@@ -112,11 +112,11 @@
   .section.active { display: block; animation: fadeIn 0.3s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
 
-  .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 415px; gap: 20px; align-items: start; max-width: 1280px; width: 100%; margin: 0 auto; }
+  .map-layout { display: grid; grid-template-columns: minmax(0, 1fr) 390px; gap: 20px; align-items: start; width: 100%; max-width: 1840px; margin: 0 auto; }
 @media (max-width: 1050px) { .map-layout { grid-template-columns: minmax(0, 1fr); gap: 14px; } }
 .map-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; background: var(--bg-card); backdrop-filter: blur(8px); border: 1px solid var(--border-iron); padding: 8px 12px; margin-bottom: 10px; }
 .map-controls-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
-.map-viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 320px; background: #040609; border: 1px solid var(--border-moon); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.95), 0 0 25px rgba(130, 150, 180, 0.14); overflow: hidden; user-select: none; cursor: grab; touch-action: none; }
+.map-viewport { position: relative; width: 100%; aspect-ratio: 4 / 3; min-height: 480px; background: #040609; border: 1px solid var(--border-moon); box-shadow: 0 25px 50px rgba(0, 0, 0, 0.95), 0 0 25px rgba(130, 150, 180, 0.14); overflow: hidden; user-select: none; cursor: grab; touch-action: none; }
 .map-viewport::after { content: ""; position: absolute; inset: 0; box-shadow: inset 0 0 55px rgba(3, 5, 8, 0.96); pointer-events: none; z-index: 5; }
 .map-viewport.grabbing { cursor: grabbing; }
 .map-canvas { position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
@@ -241,9 +241,9 @@
   .gh-publish-status.ok { border-color: #52c49b; color: #b8f5de; background: rgba(16, 54, 42, 0.45); }
   .gh-publish-status.err { border-color: var(--blood-bright); color: #ffb3b8; background: rgba(54, 14, 20, 0.55); }
 
-  body.map-tab-wide main { max-width: 96vw !important; padding-left: 16px !important; padding-right: 16px !important; }
-  body.map-tab-wide .map-layout { grid-template-columns: minmax(0, 1fr) 380px !important; gap: 18px !important; }
-  body.map-tab-wide .map-viewport { width: 100% !important; aspect-ratio: 4 / 3 !important; max-height: 80vh !important; height: auto !important; }
+ body.map-tab-wide main { max-width: 97vw !important; padding-left: 16px !important; padding-right: 16px !important; }
+  body.map-tab-wide .map-layout { grid-template-columns: minmax(0, 1fr) 390px !important; gap: 20px !important; max-width: 1840px !important; }
+  body.map-tab-wide .map-viewport { width: 100% !important; aspect-ratio: 4 / 3 !important; max-height: none !important; height: auto !important; }
 
   .city-hub-box { max-width: 1180px !important; width: 100%; background: linear-gradient(180deg, #0b1019 0%, #05070c 100%) !important; border: 1px solid var(--border-moon) !important; box-shadow: 0 0 80px rgba(0, 0, 0, 0.99), 0 0 35px rgba(164, 198, 235, 0.16) !important; }
   .city-hub-box.danger-hub { border-color: var(--blood-bright) !important; box-shadow: 0 0 80px rgba(0, 0, 0, 0.99), 0 0 35px rgba(207, 43, 54, 0.25) !important; }
@@ -3170,6 +3170,24 @@ function initAll() {
   }, { passive: true });
 
   initAll();
+  // Добавляем недостающие локации Мардиты на карту
+  const EXTRA_LOCATIONS = [
+    { id: "loc_screaming_swamps", name: "Кричащие болота", type: "Некротическая топь", x: 34.5, y: 15.5, status: "danger", icon: "🌫️", summary: "Отравленные болота к северу от аванпоста «Мантикора-Северный». Источник некротической воды и иллюзий; здесь была спасена разведчица Эдель.", facts: [{ level: "fact", text: "Вода болот заражена некротикой; без фильтрации смертельно опасна." }, { level: "theory", text: "Связаны с северным корнем заражения и Деревом-Матерью." }], links: ["loc_manticore", "loc_shibayla", "npc_edel", "sec_shibayla"] },
+    { id: "loc_fairy_temple", name: "Горный храм фей", type: "Древняя святыня", x: 52.5, y: 9.5, status: "neutral", icon: "⛩️", summary: "Высокогорный храмовый комплекс за селением шелкопрядов. Обелиск очищен ветвью Белого Древа, но здесь была похищена Госпожа Цикада.", facts: [{ level: "fact", text: "Обелиск очищен от скверны в ходе операции «Добейте Выживших»." }], links: ["loc_cicada", "loc_silkworms", "npc_cicada", "hero_river"] },
+    { id: "loc_pearly_veil", name: "Перламутровая Завеса", type: "Очаг нежити Северного леса", x: 45.0, y: 12.0, status: "danger", icon: "🔮", summary: "Глубины Северного леса за прорванным барьером обелисков. Некрофеи и нежить копят здесь силы, а на границе леса зажглись странные огни.", facts: [{ level: "fact", text: "Обелиски, удерживавшие завесу, разрушены; внутри таится смертельная угроза." }], links: ["loc_cicada", "npc_flytrap", "npc_cicada", "q_cicada"] },
+    { id: "loc_star_catacombs", name: "Катакомбы Звёздного Храма", type: "Древние руины и подземные реки", x: 66.5, y: 23.0, status: "danger", icon: "🌌", summary: "Руины возрастом свыше 3 000 лет с вратами созвездий, зеркальными механизмами и спуском к загадочным подземным рекам.", facts: [{ level: "fact", text: "Охраняются мумиями-стражами, понимающими небесный язык; проход к подземной воде уцелел после обвала." }], links: ["loc_kisar", "loc_frita", "sec_ancient_temples"] },
+    { id: "loc_necrofey_hive", name: "Улей Некрофей", type: "Логово скверны", x: 31.5, y: 31.0, status: "danger", icon: "🕸️", summary: "Мрачное подземное логово некрофей. Здесь пали ветераны Авангарда: Люцериэль «Пламя Небес», Рагнар Каменный След и Каскар Багровый.", facts: [{ level: "fact", text: "Тяжёлый штурм проведён при поддержке пиротехника Захарии." }], links: ["hero_luceriel", "hero_ragnar", "hero_kaskar", "npc_zahariy", "chr_necrofey_hive"] },
+    { id: "loc_south_farms", name: "Южные фермы и Сторожевая башня", type: "Узел Ритуала", x: 48.0, y: 56.5, status: "danger", icon: "🗼", summary: "Продовольственные фермы близ Аргиса и старая дозорная башня, где сэр Тризар Книжник творит мутантов и скрывается след Леди Джейры.", facts: [{ level: "fact", text: "Окутаны фиолетовым туманом; башня и деревня проявляют признаки магического Узла." }], links: ["loc_argis", "npc_trizar", "npc_jeyra", "q_jeyra"] },
+    { id: "loc_pioneer_frontier", name: "Рубеж Первопроходцев", type: "Аномальный хребет", x: 76.5, y: 24.5, status: "danger", icon: "⛈️", summary: "Горный рубеж, за который ссылали Рыцарей Ясного Взора. Над вершинами сгустились тёмно-фиолетовые облака угрозы «Тирания».", facts: [{ level: "fact", text: "Эпицентр грозовых аномалий, связанных с ростом Счётчика Апокалипсиса." }], links: ["npc_clearview", "npc_crane", "sec_tyranny"] },
+    { id: "loc_ulretar_fort", name: "Форт им. Ульретара и лагерь туземцев", type: "Линия фронта с Орденом", x: 76.0, y: 65.5, status: "danger", icon: "⚔️", summary: "Передовой форт на подступах к Твердыне Ордена, который штурмуют союзные туземцы. В лагере союзников вспыхнула неизвестная эпидемия.", facts: [{ level: "fact", text: "Союзники подтянули к стенам форта турель; в форте могут храниться метеоритные камни." }], links: ["loc_order_fort", "loc_merid", "npc_feodorix"] },
+    { id: "loc_order_camp", name: "Лагерь беженцев и конюшни Ордена", type: "Трудовая колония и разъезды", x: 75.5, y: 74.0, status: "danger", icon: "⛓️", summary: "Укреплённый лагерь близ бухты под началом инквизитора Хуберта Дайхарта и конюшни кавалерии, прикрывающие подступы к Крепости Ордена.", facts: [{ level: "fact", text: "Фактически используется как трудовой лагерь для пленных и беженцев." }], links: ["loc_order_fort", "loc_merid", "npc_hubert", "sec_order_bay_deals"] },
+    { id: "loc_singing_cliffs", name: "Поющие скалы и Бухта", type: "Прибрежные утёсы", x: 61.5, y: 71.5, status: "neutral", icon: "🪨", summary: "Скалистое побережье близ Мерид Поинта, где проходила передача объекта «S» и при помощи Феодорикса был сорван выход корабля Ордена на Аратею.", facts: [{ level: "fact", text: "Корабль с Рыцарем Без Имени не смог покинуть бухту благодаря диверсии отряда." }], links: ["loc_merid", "npc_feodorix", "npc_ksandro", "npc_ben"] },
+    { id: "loc_hill_homestead", name: "Поляна Магистра Хилла", type: "Уединённая усадьба", x: 64.5, y: 55.5, status: "neutral", icon: "🏡", summary: "Тихая поляна в сотне метров от реки Гремучей, где бывший магистр Ордена Уильям Хилл сложил оружие и собственноручно строит дом.", facts: [{ level: "fact", text: "Хилл оставил доспехи в стороне, но над его усадьбой сгущается угроза тёмных сил." }], links: ["loc_rattling", "loc_dolvik", "npc_hill"] }
+  ];
+  if (!Array.isArray(db.locations)) db.locations = [];
+  EXTRA_LOCATIONS.forEach(extra => {
+    if (!db.locations.some(l => l.id === extra.id)) db.locations.push(extra);
+  });
   syncServerDbOnBoot();
 })();
 </script>
