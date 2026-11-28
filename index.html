@@ -160,6 +160,12 @@
   .entity-card:hover { border-color: var(--border-moon); background: var(--bg-hover); transform: translateY(-2px); box-shadow: 0 12px 32px rgba(0,0,0,0.88), 0 0 15px rgba(184, 205, 227, 0.16); }
   .entity-card.fallen { border-color: rgba(143, 29, 36, 0.75); border-top: 2px solid var(--blood-bright); background: linear-gradient(180deg, rgba(28, 12, 16, 0.85) 0%, rgba(10, 7, 10, 0.90) 100%); }
   .entity-card.unbuilt { opacity: 0.86; border-style: dashed; }
+  .entity-card.missing { border-color: rgba(217, 155, 82, 0.72); border-top: 2px solid var(--lantern-amber); background: linear-gradient(180deg, rgba(32, 24, 12, 0.84) 0%, rgba(10, 9, 7, 0.90) 100%); }
+  .entity-card.missing h3 { color: #f5cf96; }
+  .npc-status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 5px; }
+  .npc-status-alive { background: rgba(53, 122, 104, 0.25); border: 1px solid var(--status-fact); color: #8cd4c0; }
+  .npc-status-dead { background: rgba(207, 43, 54, 0.25); border: 1px solid var(--blood-bright); color: #ff9ea4; }
+  .npc-status-missing { background: rgba(217, 155, 82, 0.22); border: 1px solid var(--lantern-amber); color: #f7cf99; }
   .card-top-row { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 10px; }
   .card-thumb { width: 62px; height: 76px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.5rem; color: var(--text-mist); }
   .card-thumb.wide-thumb { width: 84px; height: 64px; }
@@ -1503,7 +1509,20 @@ function findEntityById(id) {
          (db.npcs || []).find(x => x.id === id) ||
          (db.secrets || []).find(x => x.id === id);
 }
+function getNpcLifeStatus(n) {
+  if (!n) return 'alive';
+  if (n.npcStatus === 'dead' || n.npcStatus === 'missing' || n.npcStatus === 'alive') return n.npcStatus;
+  const hay = ((n.name || '') + ' ' + (n.role || '')).toLowerCase();
+  if ((n.name || '').startsWith('💀') || /мёртв|мертв|погиб|уничтожен|пал|казнён|казнен/.test(hay)) return 'dead';
+  if (/сбежал|пропал|похищен|исчез|в плену/.test(hay)) return 'missing';
+  return 'alive';
+}
 
+function getNpcStatusBadgeHtml(status) {
+  if (status === 'dead') return '<span class="npc-status-pill npc-status-dead">💀 Мёртв</span>';
+  if (status === 'missing') return '<span class="npc-status-pill npc-status-missing">🕯️ Пропал</span>';
+  return '<span class="npc-status-pill npc-status-alive">⚔️ Жив</span>';
+}
 function getEntityCategory(id) {
   if ((db.locations || []).some(x => x.id === id)) return 'loc';
   if ((db.buildings || []).some(x => x.id === id)) return 'bld';
@@ -1589,8 +1608,9 @@ function openEntityModal(id) {
   if (!modal || !box || !content) return;
 
   box.classList.remove('city-hub-box', 'danger-hub');
-  const displayName = item.name || item.title || '';
-  const isFallen = item.status === 'fallen' || item.group === 'fallen_god' || displayName.startsWith('💀');
+ const displayName = item.name || item.title || '';
+  const npcSt = cat === 'npc' ? getNpcLifeStatus(item) : null;
+  const isFallen = item.status === 'fallen' || item.group === 'fallen_god' || npcSt === 'dead';
   box.classList.toggle('fallen-modal', isFallen);
 
   const fallbackIcon = item.icon || (cat === 'quest' ? '📜' : (cat === 'god' ? '☀️' : (isFallen ? '🕯️' : (cat === 'hero' ? '⚔️' : '👤'))));
@@ -1644,6 +1664,7 @@ function openEntityModal(id) {
           </div>
           <button class="btn btn-gm gm-only" onclick="openEntityEditor('${id}')">✏️ Редактировать</button>
         </div>
+        ${cat === 'npc' ? `<div style="margin-bottom:8px;">${getNpcStatusBadgeHtml(npcSt)}</div>` : ''}
         <div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px; font-weight:500;">${item.rank || item.role || item.statusTag || item.status || ''}</div>
         ${quoteHtml}
         <div class="dossier-block"><h4>Общая сводка</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.18rem; white-space:pre-line;">${item.desc || item.summary || ''}</p></div>
@@ -1681,9 +1702,12 @@ function openEntityEditor(id) {
     ? `<label class="gm-label">Прогресс выполнения (0–100%)</label><input type="number" min="0" max="100" id="gmEditProgress" class="gm-input" value="${item.progress || 0}">`
     : '';
 
+ const curNpcSt = cat === 'npc' ? getNpcLifeStatus(item) : 'alive';
   let statusSelect = cat === 'hero'
     ? `<label class="gm-label">Статус бойца</label><select id="gmEditHeroStatus" class="gm-input"><option value="alive" ${item.status === 'alive' ? 'selected' : ''}>⚔️ В строю (Жив)</option><option value="fallen" ${item.status === 'fallen' ? 'selected' : ''}>🕯️ Стена Памяти (Пал)</option></select>`
-    : '';
+    : (cat === 'npc'
+      ? `<label class="gm-label">Статус НПС</label><select id="gmEditNpcStatus" class="gm-input"><option value="alive" ${curNpcSt === 'alive' ? 'selected' : ''}>⚔️ Жив</option><option value="dead" ${curNpcSt === 'dead' ? 'selected' : ''}>💀 Мёртв</option><option value="missing" ${curNpcSt === 'missing' ? 'selected' : ''}>🕯️ Пропал</option></select>`
+      : '');
 
   content.innerHTML = `
     <div>
@@ -1749,7 +1773,14 @@ function saveEntityEdit(id) {
     const st = document.getElementById('gmEditHeroStatus')?.value;
     if (st) item.status = st;
   }
-
+if (cat === 'npc') {
+    const nSt = document.getElementById('gmEditNpcStatus')?.value;
+    if (nSt) {
+      item.npcStatus = nSt;
+      const cleanName = (item.name || '').replace(/^💀\s*/, '');
+      item.name = nSt === 'dead' ? ('💀 ' + cleanName) : cleanName;
+    }
+  }
   saveDB();
   refreshCards();
   if (cat === 'loc') openDossier('loc', id);
@@ -1967,12 +1998,14 @@ function renderNpcs(filter = currentNpcsFilter) {
     return n.group === filter;
   });
   grid.innerHTML = list.map(n => {
-    const isDead = n.name.startsWith('💀');
-    const thumb = n.img ? `<img src="${n.img}" alt="${n.name}">` : (isDead ? '💀' : '👤');
+    const st = getNpcLifeStatus(n);
+    const isDead = st === 'dead';
+    const isMissing = st === 'missing';
+    const thumb = n.img ? `<img src="${n.img}" alt="${n.name}">` : (isDead ? '💀' : (isMissing ? '🕯️' : '👤'));
     return `
-      <div class="entity-card clickable ${isDead ? 'fallen' : ''}" onclick="openEntityModal('${n.id}')">
+      <div class="entity-card clickable ${isDead ? 'fallen' : ''} ${isMissing ? 'missing' : ''}" onclick="openEntityModal('${n.id}')">
         <div>
-          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div><h3>${n.name}</h3><div class="entity-sub">${n.role}</div></div></div>
+          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div>${getNpcStatusBadgeHtml(st)}<h3>${n.name}</h3><div class="entity-sub">${n.role}</div></div></div>
           <p class="entity-desc">${n.desc}</p>
         </div>
         <div>
