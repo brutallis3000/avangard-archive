@@ -250,6 +250,12 @@
   .cg-shop-row:last-child { border-bottom: none; }
   .cg-shop-row:hover { background: rgba(22, 31, 46, 0.72); }
   .cg-shop-cart { background: rgba(6, 9, 14, 0.9); border: 1px solid var(--border-moon); padding: 10px 12px; margin-bottom: 10px; }
+  .cg-portrait-box { display: flex; gap: 14px; align-items: center; padding: 12px; background: rgba(6, 9, 14, 0.86); border: 1px solid var(--border-iron); margin: 10px 0 12px 0; flex-wrap: wrap; }
+  .cg-portrait-thumb { width: 72px; height: 90px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.8rem; color: var(--text-mist); }
+  .cg-portrait-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .cg-prev-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
+  .cg-prev-portrait { width: 62px; height: 78px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.5rem; color: var(--text-mist); }
+  .cg-prev-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .step-card { background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); border-left: 3px solid var(--lantern-amber); padding: 18px 20px; margin-bottom: 14px; }
   .step-num { font-family: 'Cinzel', serif; font-size: 0.76rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
@@ -278,6 +284,20 @@
   .dice-big-num { font-family: 'Cinzel', serif; font-size: 1.8rem; font-weight: 900; color: var(--lantern-amber); text-shadow: 0 0 14px var(--lantern-glow); }
   .dice-history { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; font-size: 0.74rem; color: var(--text-mist); }
   .dice-hist-pill { background: rgba(18, 25, 38, 0.8); border: 1px solid var(--border-iron); padding: 2px 8px; }
+  .dice-btn.dt-btn-active { border-color: var(--lantern-amber) !important; color: #ffe0a8 !important; background: linear-gradient(180deg, rgba(84, 52, 16, 0.92) 0%, rgba(36, 22, 8, 0.96) 100%) !important; box-shadow: 0 0 14px rgba(226, 164, 90, 0.35); }
+  .dt-action-card { cursor: pointer; }
+  .dt-action-card.dt-card-selected { border-color: var(--lantern-amber) !important; box-shadow: 0 0 22px rgba(226, 164, 90, 0.32), 0 10px 28px rgba(0, 0, 0, 0.88) !important; background: linear-gradient(180deg, rgba(36, 26, 14, 0.88) 0%, rgba(12, 15, 23, 0.94) 100%) !important; }
+  .dt-buyin-bar { margin-top: 12px; padding: 12px 14px; background: rgba(6, 9, 14, 0.92); border: 1px solid var(--border-moon); border-left: 3px solid var(--lantern-amber); }
+  .dt-buyin-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; margin-top: 8px; }
+  .dt-ctrl-group { display: flex; align-items: center; gap: 6px; font-size: 0.8rem; color: var(--text-mist); }
+  .dt-ctrl-group .btn { padding: 3px 9px; min-height: 28px; font-size: 0.78rem; }
+  .dt-ctrl-val { font-family: 'Cinzel', serif; font-size: 0.96rem; font-weight: 700; color: var(--lantern-amber); min-width: 26px; text-align: center; }
+  .dt-select { background: #05070a; border: 1px solid var(--border-iron); color: var(--text-pale); padding: 4px 8px; font-size: 0.8rem; outline: none; min-height: 28px; }
+  .dt-select:focus { border-color: var(--lantern-amber); }
+  .dt-num-input { width: 52px; background: #05070a; border: 1px solid var(--border-iron); color: var(--lantern-amber); font-family: 'Cinzel', serif; font-size: 0.88rem; font-weight: 700; text-align: center; padding: 3px 4px; min-height: 28px; outline: none; }
+  .dt-num-input:focus { border-color: var(--lantern-amber); }
+  .dt-custom-stat-input { width: 135px; background: #05070a; border: 1px solid var(--border-iron); color: var(--text-pale); padding: 4px 8px; font-size: 0.8rem; min-height: 28px; outline: none; }
+  .dt-custom-stat-input:focus { border-color: var(--lantern-amber); }
   .mission-roster-box { margin-top: 12px; padding: 10px 14px; background: rgba(10, 16, 26, 0.85); border: 1px solid rgba(87, 115, 150, 0.5); }
   .mission-roster-head { display: flex; justify-content: space-between; align-items: center; font-family: 'Cinzel', serif; font-size: 0.78rem; color: var(--moon-silver); margin-bottom: 6px; }
   .roster-pill { display: inline-flex; align-items: center; gap: 4px; background: rgba(22, 33, 50, 0.9); border: 1px solid var(--border-moon); color: #dce8f5; padding: 3px 9px; font-size: 0.75rem; margin: 2px 4px 2px 0; cursor: pointer; transition: all 0.15s; }
@@ -595,24 +615,26 @@
   <section id="tab-downtime" class="section">
     <div class="lore-hero">
       <h2>⏳ Межсессионка и Действия Цитадели</h2>
-      <p class="lore-font" style="color:#c5ced9;">Между вылазками бойцы Авангарда могут выполнять <b>Действия Цитадели</b>. Доступность и бонусы зависят от построенных зданий в Цитадели — статус подтягивается автоматически.</p>
+      <p class="lore-font" style="color:#c5ced9;">Каждую неделю перед миссией боец может заявить одно <b>Действие Цитадели</b>. Кликни на любую карточку ниже, чтобы выбрать активность, докупить дополнительные кубы или бонусы за <b>ОС</b>, подключить <b>помощь напарника</b> и сразу сделать бросок.</p>
     </div>
     <div class="dice-roller-box">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
         <h3 style="color:var(--moon-silver); font-size:1.08rem;">🎲 Полевой кубомёт межсессионки</h3>
-        <span style="font-size:0.76rem; color:var(--text-mist);">Быстрые проверки для травм, Гарнизона и Действий Цитадели</span>
+        <span style="font-size:0.76rem; color:var(--text-mist);">Быстрые броски + докуп кубов за ОС под выбранное действие</span>
       </div>
-      <div class="dice-controls">
-        <button class="btn" onclick="rollDiceExpr('1d20', 'Проверка (1к20)')">🎲 1к20</button>
-        <button class="btn" onclick="rollDiceExpr('1d6', '🏥 Лазарет: травма (6 = исцеление)')">🏥 Лазарет (1к6)</button>
-        <button class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="rollDiceExpr('1d6', '🏰 Гарнизон: снижение Счётчика ОА', true)">🏰 Гарнизон (−1к6 ОА)</button>
-        <button class="btn" onclick="rollDiceExpr('1d4+1', '⚗️ Прирост зелий (1к4+1)')">⚗️ Зелья (1к4+1)</button>
-        <button class="btn" onclick="rollDiceExpr('1d100', 'Процентник (1к100)')">🎯 1к100</button>
+      <div class="dice-controls" id="dtQuickBtns">
+        <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d20', 'Проверка (1к20)')">🎲 1к20</button>
+        <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d6', '🏥 Лазарет: травма (6 = исцеление)')">🏥 Лазарет (1к6)</button>
+        <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d6', '🏰 Гарнизон: снижение Счётчика ОА', true)">🏰 Гарнизон (−1к6 ОА)</button>
+        <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d4+1', '⚗️ Прирост зелий (1к4+1)')">⚗️ Зелья (1к4+1)</button>
+        <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d100', 'Процентник (1к100)')">🎯 1к100</button>
         <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
           <input type="text" id="customDiceInput" placeholder="напр. 1d20+5" style="width:125px; margin:0; padding:6px 10px; font-size:0.82rem;" class="gm-input" onkeydown="if(event.key==='Enter') rollCustomDice()">
-          <button class="btn" onclick="rollCustomDice()">Бросить</button>
+          <button type="button" class="btn dice-btn" onclick="rollCustomDice(this)">Бросить</button>
         </div>
       </div>
+
+      <div id="dtBuyinBar" class="dt-buyin-bar"></div>
       <div id="diceResultBox" class="dice-result-box" style="display:none;"></div>
       <div id="diceHistory" class="dice-history"></div>
     </div>
@@ -690,6 +712,18 @@
               <div>
                 <label class="gm-label">Раса (12 разрешённых)</label>
                 <select id="cgRace" class="gm-input" onchange="onCgRaceChange()"></select>
+              </div>
+            </div>
+            <label class="gm-label" style="margin-top:4px;">Портрет персонажа (необязательно — попадёт в PDF-лист)</label>
+            <div class="cg-portrait-box">
+              <div class="cg-portrait-thumb" id="cgPortraitThumb">⚔️</div>
+              <div style="flex:1; min-width:190px;">
+                <div style="font-size:0.78rem; color:var(--text-mist); margin-bottom:8px; line-height:1.4;">Загрузи картинку с устройства (лучше всего для PDF) или вставь прямую ссылку на арт.</div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <label class="btn" style="cursor:pointer; padding:5px 10px; font-size:0.72rem;">🖼️ Загрузить файл<input type="file" id="cgPortraitFile" accept="image/*" onchange="uploadCgPortrait(event)" style="display:none;"></label>
+                  <button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="setCgPortraitUrl()">🔗 По ссылке</button>
+                  <button type="button" class="btn btn-blood" id="cgPortraitClearBtn" style="padding:5px 10px; font-size:0.72rem; display:none;" onclick="clearCgPortrait()">🗑️ Убрать</button>
+                </div>
               </div>
             </div>
             <div style="font-size:0.8rem; color:var(--text-mist); line-height:1.45;">
@@ -854,9 +888,14 @@
         </div>
 
         <aside class="cg-preview-panel">
-          <div class="dossier-type">Лист новобранца • D&amp;D 5e</div>
-          <h2 class="dossier-title" id="cgPrevName" style="margin-bottom:4px;">Безымянный боец</h2>
-          <div id="cgPrevSub" style="font-size:0.84rem; color:var(--lantern-amber); margin-bottom:10px;">—</div>
+          <div class="cg-prev-head">
+            <div class="cg-prev-portrait" id="cgPrevPortrait">⚔️</div>
+            <div style="min-width:0;">
+              <div class="dossier-type">Лист новобранца • D&amp;D 5e</div>
+              <h2 class="dossier-title" id="cgPrevName" style="margin-bottom:4px; font-size:1.22rem;">Безымянный боец</h2>
+              <div id="cgPrevSub" style="font-size:0.82rem; color:var(--lantern-amber);">—</div>
+            </div>
+          </div>
 
           <div class="cg-stat-row">
             <div class="cg-stat-pill"><span>Уровень</span><strong>3</strong></div>
@@ -1974,41 +2013,447 @@ function openClearViewNpcs() {
 
 /* ====== DOWNTIME & DICE ROLLER ====== */
 const DOWNTIME_ACTIONS = [
-  { id: 'dt_intel', icon: '🗺️', title: 'Сбор Разведданных', bldId: 'bld_intel', cost: '0 ОС', check: 'Расследование / Выживание / Скрытность', desc: 'Работа со Ставкой Разведки Хольтера Хэйди и Крисвара Койла: получение дополнительных сведений об угрозах, маршрутах и тегах личных заданий на ближайшие миссии.' },
-  { id: 'dt_heal', icon: '🏥', title: 'Лечение и реабилитация', bldId: 'bld_infirmary', cost: '0 ОС', check: 'Сеанс в Лазарете / Медицина', desc: 'Восстановление после тяжёлых физических травм и сеансы психотерапии у доктора Фулько Миллера для снятия очков безумия (плюс автобросок 1к6 после миссии: на «6» травма проходит сама).' },
-  { id: 'dt_work', icon: '🔨', title: 'Работа в Цитадели', bldId: 'bld_workshops', cost: '0 ОС', check: 'Инструменты / Ремесло (−2 к СЛ от Мастерских)', desc: 'Помощь Ропперту Строителю и Келгару Бранду в мастерских и на стройке укреплений. Приносит ОС и ускоряет развитие инфраструктуры Цитадели.' },
-  { id: 'dt_train', icon: '🎯', title: 'Тренировка', bldId: 'bld_training', alwaysBase: true, cost: '10 ОС', check: 'Обучение навыку / языку / оружию', desc: 'Оттачивание боевых и полевых навыков между вылазками под руководством ветеранов. Постройка Тренировочного центра дополнительно усиливает это действие.' },
-  { id: 'dt_carouse', icon: '🍺', title: 'Кутёж в «Багровом озере»', bldId: 'bld_tavern', cost: '5–10 ОС', check: 'Харизма / Телосложение', desc: 'Отдых в таверне Цитадели: снятие напряжения, сбор свежих слухов, укрепление связей с НПС и шанс поймать неожиданную сюжетную зацепку.' },
-  { id: 'dt_church', icon: '☀️', title: 'Церковное Служение', bldId: 'bld_church', cost: '0 ОС', check: 'Религия / Убеждение', desc: 'Служба в Церкви Нового Начала, духовная поддержка жителей и бойцов, доступ к святой воде и благословениям.' },
-  { id: 'dt_garrison', icon: '🏰', title: 'Подавление Угроз и Патруль', bldId: 'bld_garrison', cost: '0 ОС', check: 'Атлетика / Восприятие / Выживание', desc: 'Патрулирование периметра вместе с Гарнизоном для сдерживания роста Счётчика Апокалипсиса (сам Гарнизон дополнительно снижает счётчик на 1к6 каждую неделю).' },
-  { id: 'dt_alchemy', icon: '⚗️', title: 'Алхимия и Изучение образцов', bldId: 'bld_alchemy', cost: 'По прайсу ОС', check: 'Магия / Природа / Инструменты алхимика', desc: 'Работа в лаборатории Октавии Мендар: варка Зелий Лечения, Грозовых Осколков, анализ образцов монстров и метеоритных камней.' }
+  {
+    id: 'dt_train', icon: '🎯', title: 'Тренировка', bldId: 'bld_training', alwaysBase: true,
+    baseCost: 10, cost: '10 ОС (+10 ОС за доп. 1к20)', check: '1к20 + Мод. выбранной характеристики',
+    rollType: 'best_d20', buyinType: 'dice', buyinStepCost: 10, buyinLabel: '+1к20 (за 10 ОС)', helpType: 'dice',
+    desc: 'Оттачивание способностей перед заданием. Бросок 1к20 + Мод. характеристики. Можно докупить +1к20 за каждые 10 ОС и получить +1к20 от помощи союзника (берётся лучший результат). Успех даёт накопительные Преимущества по выбранной характеристике.'
+  },
+  {
+    id: 'dt_work', icon: '🔨', title: 'Работа в Цитадели', bldId: 'bld_workshops', alwaysBase: true,
+    baseCost: 0, cost: '0 ОС', check: '2к20 + навык (с помощью: 3к20, 2 лучших)',
+    rollType: 'work_2best', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Помощь жителям, мастерским, стройке или разгрузке кораблей. Бросок 2к20 (3к20 с помощью союзника — засчитываются 2 лучших). Мастерские снижают сложность на −2. Пополняет личный и общий запас ОС, но при провале возможна непредвиденная катастрофа.'
+  },
+  {
+    id: 'dt_church', icon: '☀️', title: 'Церковное Служение', bldId: 'bld_church', alwaysBase: true,
+    baseCost: 20, cost: '20 ОС (+10 ОС за +1 к броску)', check: 'Проверка Религии (1к20 + мод.)',
+    rollType: 'best_d20', buyinType: 'flat', buyinStepCost: 10, buyinStepBonus: 1, buyinLabel: '+1 к броску (за 10 ОС)', helpType: 'dice',
+    desc: 'Молитва и служба в Церкви Нового Начала за 20 ОС. Можно добавить +1 к результату за каждые дополнительные 10 ОС. Благосклонность божества дарует покровительство на следующую миссию, но иногда приносит испытание веры.'
+  },
+  {
+    id: 'dt_carouse', icon: '🍺', title: 'Кутёж в «Багровом озере»', bldId: 'bld_tavern', alwaysBase: true,
+    baseCost: 20, cost: '20 ОС (+10 ОС за +5 к броску)', check: '1к100 (+10 от помощи союзника)',
+    rollType: 'd100', buyinType: 'flat', buyinStepCost: 10, buyinStepBonus: 5, buyinLabel: '+5 к 1к100 (за 10 ОС)', helpType: 'flat10',
+    desc: 'Окунись в беспамятство в таверне за 20 ОС и кинь 1к100. Каждые +10 ОС дают +5 к результату, помощь напарника — ещё +10. Последствия непредсказуемы: от полезных знакомств, слухов и собственности до крайне сомнительных приключений.'
+  },
+  {
+    id: 'dt_help', icon: '🤝', title: 'Помощь Напарникам', bldId: null, alwaysBase: true,
+    baseCost: 0, cost: '0 ОС', check: 'Без своего броска (+1 кость или +10 союзнику)',
+    rollType: 'none', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'none',
+    desc: 'Присоединись к другому бойцу, выполняющему Действие Цитадели. Твой напарник бросает на 1 кость больше и выбирает лучший результат (или получает +10 в Кутёже). Награду и выгоду получает только основной исполнитель.'
+  },
+  {
+    id: 'dt_garrison', icon: '🏰', title: 'Подавление Угроз', bldId: 'bld_garrison', alwaysBase: true,
+    baseCost: 0, cost: '0 ОС (+25 ОС за доп. 1к20)', check: '1к20 + Бонус Мастерства (БМ)',
+    rollType: 'best_d20', buyinType: 'dice', buyinStepCost: 25, buyinLabel: '+1к20 (за 25 ОС)', helpType: 'dice',
+    desc: 'Патрулирование дорог и помощь гарнизонам против опасностей острова. Можно докупать +1к20 за каждые 25 ОС без ограничений (до броска). Снижает Счётчик Апокалипсиса (сам Гарнизон также сбивает его на 1к6 каждую неделю).'
+  },
+  {
+    id: 'dt_intel', icon: '🗺️', title: 'Сбор Разведданных', bldId: 'bld_intel',
+    baseCost: 0, cost: '0 ОС', check: 'Скрытность или Выживание (1к20 + мод.)',
+    rollType: 'best_d20', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Добыча пакетов разведданных со Ставкой Хольтера Хэйди. Пакет можно потратить на: преимущество в броске, ретроспективный предмет снаряжения от Интенданта, уязвимости/иммунитеты врага или поиск скрытого пути и тайника.'
+  },
+  {
+    id: 'dt_therapy', icon: '🧠', title: 'Психотерапия (Доктор Миллер)', bldId: 'bld_infirmary',
+    baseCost: 0, cost: '0 ОС (докуп ОС запрещён)', check: 'Проницательность (МУД) или Анализ (ИНТ)',
+    rollType: 'best_d20', buyinType: 'forbidden', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Сеанс у доктора Фулько Миллера в Лазарете. Добавлять ОС к броску нельзя, но другой персонаж может поддержать тебя (преимущество). Помогает снять эффекты безумия и укрепить ментальную выдержку.'
+  },
+  {
+    id: 'dt_heal', icon: '🏥', title: 'Лечение и реабилитация', bldId: 'bld_infirmary',
+    baseCost: 0, cost: '0 ОС', check: '1к6 после миссии (6 = исцеление) / Лазарет',
+    rollType: 'd6_heal', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'none',
+    desc: 'Восстановление после тяжёлых физических травм в Лазарете. После каждой миссии бросается 1к6 (на «6» травма проходит сама), либо можно потратить Действие Цитадели на гарантированную реабилитацию.'
+  },
+  {
+    id: 'dt_cicada', icon: '🦋', title: 'Налаживание Связей (Цикада)', bldId: null, alwaysBase: true,
+    baseCost: 0, cost: '0 ОС', check: 'Проверка Убеждения (с помощью — преимущество)',
+    rollType: 'best_d20', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Общение с разумными насекомыми-послами Северного леса ради улучшения отношений с Госпожой Цикадой. Осторожно: неумелый переговорщик может только ухудшить ситуацию.'
+  },
+  {
+    id: 'dt_fey', icon: '🌿', title: 'Фейское Паломничество', bldId: null, alwaysBase: true,
+    baseCost: 0, cost: '0 ОС', check: '1к20 + Уровень персонажа',
+    rollType: 'best_d20', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Путешествие в Северный лес к Белому Древу за Фейским Благословением (используется БМ раз в день). Бросок 1к20 + Уровень персонажа. Осторожно: прикосновение к древней силе может отразиться на разуме.'
+  },
+  {
+    id: 'dt_natives', icon: '🪶', title: 'Культурный Обмен (Туземцы)', bldId: null, alwaysBase: true,
+    baseCost: 0, cost: '0 ОС', check: 'Проверка Природы или Истории',
+    rollType: 'best_d20', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Работа с Послом Туземцев в Мерид Поинте: систематизация знаний о мире (Природа) или исторических трактатов (История). Помощь союзника даёт преимущество; некомпетентность способна испортить отношения.'
+  },
+  {
+    id: 'dt_alchemy', icon: '⚗️', title: 'Алхимия и Изучение образцов', bldId: 'bld_alchemy',
+    baseCost: 0, cost: 'По прайсу ОС', check: 'Магия / Природа / Инструменты алхимика',
+    rollType: 'best_d20', buyinType: 'none', buyinStepCost: 0, buyinLabel: '', helpType: 'dice',
+    desc: 'Работа в лаборатории Октавии Мендар: варка Зелий Лечения, Грозовых Осколков, анализ образцов чудовищ Мардиты и метеоритных камней.'
+  }
 ];
+
+let selectedDtId = 'dt_train';
+let dtBuyinCount = 0;
+let dtModVal = 0;
+let dtExtraModVal = 0;
+let dtAllyHelp = false;
+let dtStatName = 'Сила';
+let dtCustomStatText = '';
+let lastDtRollSummary = '';
+
+const DT_STAT_OPTIONS = [
+  'Сила', 'Ловкость', 'Телосложение', 'Интеллект', 'Мудрость', 'Харизма',
+  'Религия', 'Скрытность', 'Выживание', 'Убеждение', 'Природа', 'История',
+  'Проницательность', 'Анализ', 'Атлетика', 'Магия', 'Медицина',
+  'Бонус Мастерства', 'Уровень персонажа', 'Своя характеристика...'
+];
+
+const DT_DEFAULT_STAT = {
+  dt_train: 'Сила',
+  dt_work: 'Атлетика',
+  dt_church: 'Религия',
+  dt_carouse: 'Харизма',
+  dt_garrison: 'Бонус Мастерства',
+  dt_intel: 'Скрытность',
+  dt_therapy: 'Проницательность',
+  dt_heal: 'Телосложение',
+  dt_cicada: 'Убеждение',
+  dt_fey: 'Уровень персонажа',
+  dt_natives: 'Природа',
+  dt_alchemy: 'Магия'
+};
+
+function getSelectedDtAction() {
+  return DOWNTIME_ACTIONS.find(a => a.id === selectedDtId) || DOWNTIME_ACTIONS[0];
+}
+
+function getActiveDtStatLabel() {
+  if (dtStatName === 'Своя характеристика...') {
+    return (dtCustomStatText || '').trim() || 'Своя характеристика';
+  }
+  return dtStatName;
+}
+
+function selectDowntimeAction(id) {
+  selectedDtId = id;
+  dtBuyinCount = 0;
+  dtAllyHelp = false;
+  if (DT_DEFAULT_STAT[id]) dtStatName = DT_DEFAULT_STAT[id];
+  document.querySelectorAll('#dtQuickBtns .dice-btn').forEach(b => b.classList.remove('dt-btn-active'));
+  renderDowntime();
+  renderDtBuyinBar();
+  document.getElementById('dtBuyinBar')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function setDtStat(val) {
+  dtStatName = val;
+  renderDtBuyinBar();
+}
+
+function setDtCustomStat(val) {
+  dtCustomStatText = val;
+  const rollBtn = document.getElementById('dtRollActionBtn');
+  if (rollBtn) {
+    const act = getSelectedDtAction();
+    rollBtn.textContent = '🎲 Бросить: ' + getDtFormulaText(act);
+  }
+}
+
+function stepDtBuyin(delta) {
+  dtBuyinCount = Math.max(0, Math.min(20, dtBuyinCount + delta));
+  renderDtBuyinBar();
+}
+
+function stepDtMod(delta) {
+  dtModVal = Math.max(-10, Math.min(30, dtModVal + delta));
+  renderDtBuyinBar();
+}
+
+function setDtModDirect(val) {
+  const n = parseInt(val, 10);
+  dtModVal = isNaN(n) ? 0 : Math.max(-10, Math.min(30, n));
+  renderDtBuyinBar();
+}
+
+function stepDtExtraMod(delta) {
+  dtExtraModVal = Math.max(-20, Math.min(30, dtExtraModVal + delta));
+  renderDtBuyinBar();
+}
+
+function setDtExtraModDirect(val) {
+  const n = parseInt(val, 10);
+  dtExtraModVal = isNaN(n) ? 0 : Math.max(-20, Math.min(30, n));
+  renderDtBuyinBar();
+}
+
+function toggleDtAllyHelp(checked) {
+  dtAllyHelp = !!checked;
+  renderDtBuyinBar();
+}
+
+function fmtSigned(n) {
+  return n >= 0 ? `+${n}` : `−${Math.abs(n)}`;
+}
+
+function getDtFormulaText(act) {
+  if (act.rollType === 'none') {
+    return 'Помощь союзнику: +1 кость напарнику (или +10 в Кутёже)';
+  } else if (act.rollType === 'd6_heal') {
+    const mod = dtExtraModVal;
+    return `1к6${mod ? ' ' + fmtSigned(mod) : ''} (6 = исцеление)`;
+  } else if (act.rollType === 'd100') {
+    const bonus = dtBuyinCount * (act.buyinStepBonus || 5) + (dtAllyHelp ? 10 : 0) + dtModVal + dtExtraModVal;
+    return `1к100${bonus ? ' ' + fmtSigned(bonus) : ''}`;
+  } else if (act.rollType === 'work_2best') {
+    const diceCnt = 2 + (dtAllyHelp ? 1 : 0);
+    const totalMod = dtModVal + dtExtraModVal;
+    return `${diceCnt}к20 (2 лучших)${totalMod ? ' ' + fmtSigned(totalMod) : ''}`;
+  } else {
+    const extraDice = (act.buyinType === 'dice' ? dtBuyinCount : 0) + (dtAllyHelp && act.helpType === 'dice' ? 1 : 0);
+    const diceCnt = 1 + extraDice;
+    const flatBuyin = act.buyinType === 'flat' ? dtBuyinCount * (act.buyinStepBonus || 1) : 0;
+    const totalMod = dtModVal + dtExtraModVal + flatBuyin;
+    return `${diceCnt}к20${diceCnt > 1 ? ' (лучший)' : ''}${totalMod ? ' ' + fmtSigned(totalMod) : ''}`;
+  }
+}
+
+function renderDtBuyinBar() {
+  const bar = document.getElementById('dtBuyinBar');
+  if (!bar) return;
+  const act = getSelectedDtAction();
+  const totalOs = (act.baseCost || 0) + (act.buyinStepCost ? dtBuyinCount * act.buyinStepCost : 0);
+  const formulaText = getDtFormulaText(act);
+
+  let buyinHtml = '';
+  if (act.buyinType === 'dice' || act.buyinType === 'flat') {
+    buyinHtml = `
+      <div class="dt-ctrl-group">
+        <span>🪙 Докуп (${act.buyinLabel}):</span>
+        <button type="button" class="btn btn-blood" onclick="stepDtBuyin(-1)">−</button>
+        <span class="dt-ctrl-val">${dtBuyinCount}</span>
+        <button type="button" class="btn" onclick="stepDtBuyin(1)">+</button>
+      </div>`;
+  } else if (act.buyinType === 'forbidden') {
+    buyinHtml = `<span style="font-size:0.76rem; color:#ff9ea4;">🚫 Докуп ОС запрещён правилами Психотерапии</span>`;
+  } else if (act.rollType !== 'none' && act.rollType !== 'd6_heal') {
+    buyinHtml = `<span style="font-size:0.76rem; color:var(--text-mist);">Докуп кубов за ОС не предусмотрен</span>`;
+  }
+
+  let statAndModsHtml = '';
+  if (act.rollType !== 'none') {
+    const statOptsHtml = DT_STAT_OPTIONS.map(opt =>
+      `<option value="${opt}" ${dtStatName === opt ? 'selected' : ''}>${opt}</option>`
+    ).join('');
+    const customInputHtml = dtStatName === 'Своя характеристика...'
+      ? `<input type="text" class="dt-custom-stat-input" placeholder="Название стата..." value="${dtCustomStatText.replace(/"/g, '&quot;')}" oninput="setDtCustomStat(this.value)">`
+      : '';
+
+    const showStatMod = act.rollType !== 'd6_heal';
+    statAndModsHtml = `
+      <div class="dt-ctrl-group">
+        <span>🎯 Характеристика:</span>
+        <select class="dt-select" onchange="setDtStat(this.value)">${statOptsHtml}</select>
+        ${customInputHtml}
+      </div>
+      ${showStatMod ? `
+      <div class="dt-ctrl-group">
+        <span>Мод. стата:</span>
+        <button type="button" class="btn" onclick="stepDtMod(-1)">−</button>
+        <input type="number" class="dt-num-input" value="${dtModVal}" min="-10" max="30" onchange="setDtModDirect(this.value)">
+        <button type="button" class="btn" onclick="stepDtMod(1)">+</button>
+      </div>` : ''}
+      <div class="dt-ctrl-group">
+        <span>✨ Доп. модификатор:</span>
+        <button type="button" class="btn" onclick="stepDtExtraMod(-1)">−</button>
+        <input type="number" class="dt-num-input" value="${dtExtraModVal}" min="-20" max="30" onchange="setDtExtraModDirect(this.value)" title="Любой доп. бонус или штраф (бафф, предмет, БМ)">
+        <button type="button" class="btn" onclick="stepDtExtraMod(1)">+</button>
+      </div>`;
+  }
+
+  const helpHtml = act.helpType !== 'none'
+    ? `<label class="dnd5e-check-lbl" style="font-size:0.8rem;">
+        <input type="checkbox" ${dtAllyHelp ? 'checked' : ''} onchange="toggleDtAllyHelp(this.checked)">
+        <span>🤝 Помощь напарника (${act.helpType === 'flat10' ? '+10 к 1к100' : '+1к20'})</span>
+      </label>`
+    : '';
+
+  const rollBtnHtml = act.rollType === 'none'
+    ? `<button type="button" class="btn" style="border-color:var(--status-fact); color:#8cd4c0;" onclick="declareHelpAction()">🤝 Заявить помощь напарнику</button>`
+    : `<button type="button" id="dtRollActionBtn" class="btn" style="border-color:var(--lantern-amber); color:#ffe0a8; background:linear-gradient(180deg, rgba(84,52,16,0.92) 0%, rgba(36,22,8,0.96) 100%);" onclick="rollSelectedDowntimeAction()">🎲 Бросить: ${formulaText}</button>`;
+
+  bar.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+      <div>
+        <span style="font-size:0.7rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.1em;">Выбрано Действие Цитадели</span>
+        <div style="font-family:'Cinzel',serif; font-size:0.98rem; color:#ffe0a8; font-weight:700;">${act.icon} ${act.title}</div>
+      </div>
+      <div style="font-size:0.82rem; color:var(--moon-silver);">
+        Итого затрат: <strong style="color:var(--lantern-amber); font-family:'Cinzel',serif; font-size:0.95rem;">${totalOs} ОС</strong>
+      </div>
+    </div>
+    <div class="dt-buyin-grid" style="margin-top:10px; padding-top:8px; border-top:1px dashed rgba(71,95,125,0.35);">
+      <div style="display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center;">
+        ${statAndModsHtml}
+      </div>
+    </div>
+    <div class="dt-buyin-grid">
+      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center;">
+        ${buyinHtml}
+        ${helpHtml}
+      </div>
+      <div>${rollBtnHtml}</div>
+    </div>
+  `;
+}
+
+function copyLastDtRoll() {
+  if (!lastDtRollSummary) return;
+  navigator.clipboard.writeText(lastDtRollSummary);
+  alert('Результат броска межсессионки скопирован в буфер!');
+}
+
+function declareHelpAction() {
+  const resBox = document.getElementById('diceResultBox');
+  lastDtRollSummary = '⏳ Действие Цитадели: Помощь Напарникам (0 ОС) — +1 кость товарищу (или +10 к Кутёжу).';
+  if (resBox) {
+    resBox.style.display = 'flex';
+    resBox.innerHTML = `
+      <div>
+        <div style="font-size:0.74rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.08em;">🤝 Помощь Напарникам (0 ОС)</div>
+        <div style="font-size:0.86rem; color:#8cd4c0; margin-top:2px;">Ты помогаешь товарищу в его Действии Цитадели: он получает <b>+1 кость</b> (выбор лучшего) или <b>+10</b> к Кутёжу.</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px;">
+        <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="copyLastDtRoll()">📋 Копировать</button>
+        <div class="dice-big-num" style="font-size:1.35rem;">+1 к</div>
+      </div>`;
+  }
+}
+
+function rollSelectedDowntimeAction() {
+  const act = getSelectedDtAction();
+  const statLbl = getActiveDtStatLabel();
+  const totalOs = (act.baseCost || 0) + (act.buyinStepCost ? dtBuyinCount * act.buyinStepCost : 0);
+  const resBox = document.getElementById('diceResultBox');
+  let mainNum = '', detailText = '', histEntry = '', plainSummary = '';
+
+  if (act.rollType === 'd6_heal') {
+    const r = Math.floor(Math.random() * 6) + 1;
+    const sum = r + dtExtraModVal;
+    mainNum = String(sum);
+    const exStr = dtExtraModVal ? ` ${fmtSigned(dtExtraModVal)} (доп. мод.)` : '';
+    detailText = `Бросок <b>1к6</b>: [${r}]${exStr} — ${sum >= 6 ? '<b style="color:#8cd4c0;">Травма исцелена!</b>' : 'Травма пока остаётся (нужна 6 или реабилитация).'}`;
+    histEntry = `Лазарет 1к6 = ${sum}`;
+    plainSummary = `⏳ Действие Цитадели: ${act.title}\nБросок: 1к6 (${r})${exStr} = ${sum} | Затраты: ${totalOs} ОС`;
+  } else if (act.rollType === 'd100') {
+    const r = Math.floor(Math.random() * 100) + 1;
+    const buyinBonus = dtBuyinCount * (act.buyinStepBonus || 5);
+    const helpBonus = dtAllyHelp ? 10 : 0;
+    const sum = r + buyinBonus + helpBonus + dtModVal + dtExtraModVal;
+    mainNum = String(sum);
+    const parts = [`[${r}]`];
+    if (dtModVal) parts.push(`${fmtSigned(dtModVal)} (${statLbl})`);
+    if (dtExtraModVal) parts.push(`${fmtSigned(dtExtraModVal)} (доп. мод.)`);
+    if (buyinBonus) parts.push(`+${buyinBonus} (докуп)`);
+    if (helpBonus) parts.push(`+10 (помощь)`);
+    detailText = `Бросок <b>1к100</b>: ${parts.join(' ')} • Потрачено: <b>${totalOs} ОС</b>`;
+    histEntry = `Кутёж = ${sum} (${totalOs} ОС)`;
+    plainSummary = `⏳ Действие Цитадели: ${act.title}\nБросок: 1к100 ${parts.join(' ')} = ${sum} | Затраты: ${totalOs} ОС`;
+  } else if (act.rollType === 'work_2best') {
+    const diceCnt = 2 + (dtAllyHelp ? 1 : 0);
+    const rolls = Array.from({ length: diceCnt }, () => Math.floor(Math.random() * 20) + 1);
+    const sorted = [...rolls].sort((a, b) => b - a);
+    const totalMod = dtModVal + dtExtraModVal;
+    const best2 = sorted.slice(0, 2).map(x => x + totalMod);
+    mainNum = `${best2[0]} / ${best2[1]}`;
+    const modParts = [];
+    if (dtModVal) modParts.push(`${fmtSigned(dtModVal)} (${statLbl})`);
+    if (dtExtraModVal) modParts.push(`${fmtSigned(dtExtraModVal)} (доп. мод.)`);
+    const modDesc = modParts.length ? ' ' + modParts.join(' ') : '';
+    detailText = `Проверка <b>${statLbl}</b> • <b>${diceCnt}к20</b>: [${rolls.join(', ')}]${modDesc} ➔ 2 лучших: <b>${best2[0]}</b> и <b>${best2[1]}</b>`;
+    histEntry = `Работа (${statLbl}) = ${best2[0]}/${best2[1]}`;
+    plainSummary = `⏳ Действие Цитадели: ${act.title} (${statLbl})\nБросок: ${diceCnt}к20 [${rolls.join(', ')}]${modDesc} ➔ 2 лучших: ${best2[0]} / ${best2[1]} | Затраты: ${totalOs} ОС`;
+  } else {
+    const extraDice = (act.buyinType === 'dice' ? dtBuyinCount : 0) + (dtAllyHelp && act.helpType === 'dice' ? 1 : 0);
+    const diceCnt = 1 + extraDice;
+    const rolls = Array.from({ length: diceCnt }, () => Math.floor(Math.random() * 20) + 1);
+    const best = Math.max(...rolls);
+    const flatBuyin = act.buyinType === 'flat' ? dtBuyinCount * (act.buyinStepBonus || 1) : 0;
+    const totalMod = dtModVal + dtExtraModVal + flatBuyin;
+    const sum = best + totalMod;
+    mainNum = String(sum);
+    const modParts = [];
+    if (dtModVal) modParts.push(`${fmtSigned(dtModVal)} (${statLbl})`);
+    if (dtExtraModVal) modParts.push(`${fmtSigned(dtExtraModVal)} (доп. мод.)`);
+    if (flatBuyin) modParts.push(`+${flatBuyin} (докуп)`);
+    detailText = `Проверка <b>${statLbl}</b> • <b>${diceCnt}к20</b>: [${rolls.join(', ')}] ➔ лучший <b>${best}</b> ${modParts.join(' ')} • Затраты: <b>${totalOs} ОС</b>`;
+    histEntry = `${act.title} (${statLbl}): ${sum} (${totalOs} ОС)`;
+    plainSummary = `⏳ Действие Цитадели: ${act.title} (${statLbl})\nБросок: ${diceCnt}к20 [${rolls.join(', ')}] ➔ лучший ${best}${modParts.length ? ' ' + modParts.join(' ') : ''} = ${sum} | Затраты: ${totalOs} ОС`;
+  }
+
+  lastDtRollSummary = plainSummary;
+  if (resBox) {
+    resBox.style.display = 'flex';
+    resBox.innerHTML = `
+      <div>
+        <div style="font-size:0.74rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.08em;">${act.icon} ${act.title} • ${statLbl}</div>
+        <div style="font-size:0.86rem; color:var(--moon-silver); margin-top:2px;">${detailText}</div>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="copyLastDtRoll()">📋 Копировать</button>
+        <div class="dice-big-num">${mainNum}</div>
+      </div>
+    `;
+  }
+  diceRollHistory.unshift(histEntry);
+  diceRollHistory = diceRollHistory.slice(0, 6);
+  const histEl = document.getElementById('diceHistory');
+  if (histEl) {
+    histEl.innerHTML = `<span style="align-self:center;">История:</span>` + diceRollHistory.map(h => `<span class="dice-hist-pill">${h}</span>`).join('');
+  }
+}
 
 function renderDowntime() {
   const grid = document.getElementById('downtimeGrid');
   if (!grid) return;
   grid.innerHTML = DOWNTIME_ACTIONS.map(act => {
-    const bld = (db.buildings || []).find(b => b.id === act.bldId);
+    const bld = act.bldId ? (db.buildings || []).find(b => b.id === act.bldId) : null;
     const isBuilt = bld && bld.status === 'active';
-    const statusBadge = isBuilt
-      ? `<span class="badge badge-fact">🟢 Открыто (${bld.name})</span>`
-      : (act.alwaysBase
-        ? `<span class="badge badge-theory">🟡 Базово доступно (усилится после: ${bld ? bld.name : 'постройки'})</span>`
-        : `<span class="badge badge-rumor">🔒 Нужна постройка: ${bld ? bld.name : ''}</span>`);
+    const isSelected = act.id === selectedDtId;
+    let statusBadge = '';
+    if (!act.bldId) {
+      statusBadge = `<span class="badge badge-fact">🟢 Всегда доступно</span>`;
+    } else if (isBuilt) {
+      statusBadge = `<span class="badge badge-fact">🟢 Открыто (${bld.name})</span>`;
+    } else if (act.alwaysBase) {
+      statusBadge = `<span class="badge badge-theory">🟡 Базово доступно (усилится после: ${bld ? bld.name : 'постройки'})</span>`;
+    } else {
+      statusBadge = `<span class="badge badge-rumor">🔒 Нужна постройка: ${bld ? bld.name : ''}</span>`;
+    }
     return `
-      <div class="entity-card ${(!isBuilt && !act.alwaysBase) ? 'unbuilt' : ''}">
+      <div class="entity-card dt-action-card ${(!isBuilt && !act.alwaysBase) ? 'unbuilt' : ''} ${isSelected ? 'dt-card-selected' : ''}" onclick="selectDowntimeAction('${act.id}')">
         <div>
-          <div style="margin-bottom:6px;">${statusBadge}</div>
+          <div style="margin-bottom:6px; display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            ${statusBadge}
+            ${isSelected ? '<span style="font-size:0.68rem; color:#ffe0a8; font-family:\'Cinzel\',serif; font-weight:700;">★ ВЫБРАНО</span>' : ''}
+          </div>
           <h3>${act.icon} ${act.title}</h3>
           <div class="entity-sub" style="margin-bottom:8px;">Стоимость: <b>${act.cost}</b> • Проверка: ${act.check}</div>
           <p class="entity-desc" style="-webkit-line-clamp:unset;">${act.desc}</p>
         </div>
         <div class="card-open-hint">
-          <span>${bld ? bld.rank : 'Действие Цитадели'}</span>
-          ${bld ? `<span style="cursor:pointer; color:var(--lantern-amber);" onclick="openEntityModal('${bld.id}')">Здание ➔</span>` : '<span>Межсессионка</span>'}
+          <span>${bld ? bld.rank : 'Базовое Действие Цитадели'}</span>
+          ${bld ? `<span style="cursor:pointer; color:var(--lantern-amber);" onclick="event.stopPropagation(); openEntityModal('${bld.id}')">Здание ➔</span>` : '<span style="color:var(--lantern-amber);">Выбрать для броска ➔</span>'}
         </div>
       </div>`;
   }).join('');
+  renderDtBuyinBar();
+}
+
+function runQuickDice(btnEl, expr, label, isGarrisonApoc = false) {
+  document.querySelectorAll('#dtQuickBtns .dice-btn').forEach(b => b.classList.remove('dt-btn-active'));
+  if (btnEl) btnEl.classList.add('dt-btn-active');
+  rollDiceExpr(expr, label, isGarrisonApoc);
 }
 
 function rollDiceExpr(expr, label, isGarrisonApoc = false) {
@@ -2049,7 +2494,9 @@ function rollDiceExpr(expr, label, isGarrisonApoc = false) {
   }
 }
 
-function rollCustomDice() {
+function rollCustomDice(btnEl) {
+  document.querySelectorAll('#dtQuickBtns .dice-btn').forEach(b => b.classList.remove('dt-btn-active'));
+  if (btnEl) btnEl.classList.add('dt-btn-active');
   const val = (document.getElementById('customDiceInput')?.value || '').trim() || '1d20';
   rollDiceExpr(val, 'Свой бросок (' + val + ')');
 }
@@ -4340,6 +4787,7 @@ function initAll() {
   let cgCart = [];
   let cgShopFilter = 'all';
   let currentCgStep = 1;
+  let cgPortraitData = '';
 
   const calcMod = (v) => Math.floor((v - 10) / 2);
   const fmtMod = (m) => (m >= 0 ? '+' : '') + m;
@@ -4351,6 +4799,52 @@ function initAll() {
     const bWrap = document.getElementById('cgBuilderWrap'), rWrap = document.getElementById('cgRulesWrap');
     if (bWrap) bWrap.style.display = mode === 'builder' ? '' : 'none';
     if (rWrap) rWrap.style.display = mode === 'rules' ? '' : 'none';
+  };
+
+  function renderCgPortraitUI() {
+    const thumb = document.getElementById('cgPortraitThumb');
+    const prev = document.getElementById('cgPrevPortrait');
+    const clearBtn = document.getElementById('cgPortraitClearBtn');
+    const inner = cgPortraitData ? `<img src="${cgPortraitData}" alt="Портрет">` : '⚔️';
+    if (thumb) thumb.innerHTML = inner;
+    if (prev) prev.innerHTML = inner;
+    if (clearBtn) clearBtn.style.display = cgPortraitData ? '' : 'none';
+  }
+
+  window.uploadCgPortrait = function(e) {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (ev) => {
+      const imgObj = new Image();
+      imgObj.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxW = 420;
+        const ratio = Math.min(1, maxW / imgObj.width);
+        canvas.width = Math.round(imgObj.width * ratio);
+        canvas.height = Math.round(imgObj.height * ratio);
+        canvas.getContext('2d').drawImage(imgObj, 0, 0, canvas.width, canvas.height);
+        cgPortraitData = canvas.toDataURL('image/jpeg', 0.85);
+        renderCgPortraitUI();
+      };
+      imgObj.onerror = () => alert('Не удалось прочитать изображение. Попробуй другой файл (JPG/PNG/WebP).');
+      imgObj.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  window.setCgPortraitUrl = function() {
+    const url = prompt('Вставь прямую ссылку на изображение портрета (JPG/PNG/WebP):', cgPortraitData.startsWith('http') ? cgPortraitData : '');
+    if (url === null) return;
+    cgPortraitData = url.trim();
+    renderCgPortraitUI();
+  };
+
+  window.clearCgPortrait = function() {
+    cgPortraitData = '';
+    const fi = document.getElementById('cgPortraitFile');
+    if (fi) fi.value = '';
+    renderCgPortraitUI();
   };
 
   function getPbSpent() {
@@ -4683,6 +5177,7 @@ function initAll() {
   window.clearCgCart = function() {
     cgCart = [];
     renderCgCartUI();
+    window.clearCgPortrait();
     window.updateChargenPreview();
   };
 
@@ -4716,7 +5211,7 @@ function initAll() {
     const spentOs = getCgCartSpent();
     const remainingOs = roundOs(CG_BUDGET_LIMIT - spentOs);
 
-    return { name, rawName, race, cls, subclass, bg, feat, langs, bonusProfs, notes, skills, totals, mods, hpLvl3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs };
+    return { name, rawName, portrait: cgPortraitData, race, cls, subclass, bg, feat, langs, bonusProfs, notes, skills, totals, mods, hpLvl3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs };
   }
 
   function buildChargenJsonObject() {
@@ -4729,6 +5224,7 @@ function initAll() {
       schema: 'avangard-dnd5e-character-v1',
       exportedAt: new Date().toISOString(),
       name: b.name,
+      portrait: b.portrait || '',
       race: b.race.name,
       class: b.cls.name,
       subclass: b.subclass,
@@ -4969,13 +5465,16 @@ function initAll() {
     return `
       <div style="width:710px; margin:0; background:#faf7f0; color:#181c24; font-family:'Inter',Arial,sans-serif; padding:14px 18px; border:2px solid #2b3545; box-sizing:border-box;">
         <!-- HEADER -->
-        <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2.5px solid #8f1d24; padding-bottom:10px; margin-bottom:14px;">
-          <div>
-            <div style="font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.16em; color:#8f1d24; text-transform:uppercase; font-weight:700;">Авангард • Вторая Экспедиция (Мардита) • Лист D&amp;D 5e</div>
-            <div style="font-family:'Cinzel',serif; font-size:24px; font-weight:900; color:#141923; margin-top:2px;">${escapePdfHtml(data.name)}</div>
-            <div style="font-size:12px; color:#5a4628; font-weight:600; margin-top:2px;">${escapePdfHtml(data.subtitle)}</div>
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2.5px solid #8f1d24; padding-bottom:10px; margin-bottom:14px;">
+          <div style="display:flex; align-items:center; gap:12px; min-width:0;">
+            ${data.portrait ? `<div style="width:68px; height:84px; flex-shrink:0; border:2px solid #8f1d24; border-radius:4px; overflow:hidden; background:#ece6da;"><img src="${escapePdfHtml(data.portrait)}" ${data.portrait.startsWith('http') ? 'crossorigin="anonymous"' : ''} alt="Портрет" style="width:100%; height:100%; object-fit:cover; display:block;"></div>` : ''}
+            <div>
+              <div style="font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.16em; color:#8f1d24; text-transform:uppercase; font-weight:700;">Авангард • Вторая Экспедиция (Мардита) • Лист D&amp;D 5e</div>
+              <div style="font-family:'Cinzel',serif; font-size:24px; font-weight:900; color:#141923; margin-top:2px;">${escapePdfHtml(data.name)}</div>
+              <div style="font-size:12px; color:#5a4628; font-weight:600; margin-top:2px;">${escapePdfHtml(data.subtitle)}</div>
+            </div>
           </div>
-          <div style="text-align:right; font-size:10.5px; color:#4b5563;">
+          <div style="text-align:right; font-size:10.5px; color:#4b5563; flex-shrink:0;">
             <div><b>Уровень:</b> ${data.level || 3}</div>
             <div><b>Бонус мастерства:</b> +${pb}</div>
             <div><b>Пассивная внимательность:</b> ${passivePerc}</div>
@@ -5118,14 +5617,19 @@ function initAll() {
         window.scrollTo(prevScrollX, prevScrollY);
       };
 
-      setTimeout(() => {
+      const imgs = Array.from(stage.querySelectorAll('img'));
+      const waitImgs = Promise.all(imgs.map(im => im.complete ? Promise.resolve() : new Promise(res => {
+        im.onload = res; im.onerror = res; setTimeout(res, 2500);
+      })));
+
+      waitImgs.then(() => setTimeout(() => {
         window.html2pdf().set(opt).from(target).save()
           .then(cleanup)
           .catch(() => {
             cleanup();
             openPrintFallbackPdf(markup, data.name || 'Лист персонажа');
           });
-      }, 80);
+      }, 100));
     } else {
       openPrintFallbackPdf(markup, data.name || 'Лист персонажа');
     }
@@ -5138,6 +5642,7 @@ function initAll() {
     const safeName = (b.name || 'character').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'character';
     window.exportCharacterSheetPdf({
       name: b.name,
+      portrait: b.portrait || '',
       subtitle: `${b.race.name} • ${b.cls.name} (${b.subclass})`,
       level: 3,
       profBonus: 2,
@@ -5177,6 +5682,7 @@ function initAll() {
     const safeName = (hero.name || 'hero').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'hero';
     window.exportCharacterSheetPdf({
       name: hero.name,
+      portrait: hero.img || '',
       subtitle: sh.classSpec || hero.role || 'Боец Авангарда',
       level: lvl,
       profBonus: pb,
@@ -5210,7 +5716,7 @@ function initAll() {
       name: b.name,
       role: `${b.cls.name} (${b.subclass}) • ${b.race.name}`,
       status: 'alive',
-      img: '',
+      img: b.portrait || '',
       desc: b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`,
       links: ['loc_citadel'],
       dnd5e: obj.dnd5eSheet
