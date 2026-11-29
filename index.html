@@ -230,6 +230,14 @@
   .cg-stat-pill span { display: block; font-size: 0.66rem; color: var(--text-mist); text-transform: uppercase; }
   .cg-stat-pill strong { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--lantern-amber); }
   .cg-bg-hint { font-size: 0.82rem; color: #dce5f0; background: rgba(217, 155, 82, 0.08); border-left: 2px solid var(--lantern-amber); padding: 8px 12px; margin-top: -4px; margin-bottom: 12px; line-height: 1.45; }
+  .cg-stepper { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+  .cg-step-pill { flex: 1; min-width: 105px; background: rgba(7, 10, 16, 0.85); border: 1px solid var(--border-iron); color: var(--text-mist); padding: 7px 10px; font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.2s; }
+  .cg-step-pill:hover { border-color: var(--border-moon); color: var(--text-pale); }
+  .cg-step-pill.active { background: rgba(226, 164, 90, 0.16); border-color: var(--lantern-amber); color: #ffe0a8; box-shadow: 0 0 14px rgba(226, 164, 90, 0.25); }
+  .cg-step-pill.done { border-color: var(--status-fact); color: #8cd4c0; }
+  .cg-step-pane { display: none; animation: fadeIn 0.25s ease; }
+  .cg-step-pane.active { display: block; }
+  .cg-step-nav { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 14px; padding-top: 12px; border-top: 1px dashed rgba(71, 95, 125, 0.35); }
 
   .step-card { background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); border-left: 3px solid var(--lantern-amber); padding: 18px 20px; margin-bottom: 14px; }
   .step-num { font-family: 'Cinzel', serif; font-size: 0.76rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
@@ -615,12 +623,20 @@
     <div class="warehouse-layout">
       <div><table class="shop-table"><thead><tr><th>Предмет / Услуга</th><th>Описание и свойства</th><th>Цена</th><th>Подбор</th></tr></thead><tbody id="shopTableBody"></tbody></table></div>
       <aside class="cart-panel">
-        <h3 style="color:var(--moon-silver); margin-bottom:6px; font-size:1.05rem;">🧮 Калькулятор закупа</h3>
-        <div style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">Стартовый бюджет новичка (КП 3 ур.): <b style="color:var(--lantern-amber);">120 ОС</b></div>
+        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🧮 Калькулятор закупа</h3>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button type="button" class="btn active" id="btnCartModeRookie" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('rookie')">🆕 Новобранец (120)</button>
+          <button type="button" class="btn" id="btnCartModeVeteran" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('veteran')">⚔️ Ветеран (свой ОС)</button>
+        </div>
+        <div id="cartRookieInfo" style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Стартовый закуп новичка (КП 3 ур.): <b style="color:var(--lantern-amber);">120 ОС</b></div>
+        <div id="cartVeteranInfo" style="display:none; margin-bottom:10px;">
+          <label class="gm-label" style="font-size:0.68rem; margin-bottom:3px;">Твой текущий пул ОС (можно оставить пустым)</label>
+          <input type="number" id="cartVeteranBudget" class="gm-input" min="0" placeholder="Например: 450" style="margin:0; padding:6px 10px; font-size:0.84rem;" oninput="renderCart()">
+        </div>
         <div id="cartItemsList" style="max-height:320px; overflow-y:auto; margin-bottom:12px;"></div>
         <div style="border-top:1px solid var(--border-moon); padding-top:10px; font-size:0.9rem;">
           <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого выбрано:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
-          <div style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span>Остаток от 120 ОС:</span><strong id="cartRemaining">120 ОС</strong></div>
+          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Остаток от 120 ОС:</span><strong id="cartRemaining">120 ОС</strong></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
       </aside>
@@ -639,10 +655,20 @@
     </div>
 
     <div id="cgBuilderWrap">
+      <div class="cg-stepper" id="cgStepper">
+        <button type="button" class="cg-step-pill active" data-step="1" onclick="setCgStep(1)">1. Имя и Раса</button>
+        <button type="button" class="cg-step-pill" data-step="2" onclick="setCgStep(2)">2. Класс</button>
+        <button type="button" class="cg-step-pill" data-step="3" onclick="setCgStep(3)">3. Характеристики</button>
+        <button type="button" class="cg-step-pill" data-step="4" onclick="setCgStep(4)">4. Предыстория</button>
+        <button type="button" class="cg-step-pill" data-step="5" onclick="setCgStep(5)">5. Языки и Навыки</button>
+        <button type="button" class="cg-step-pill" data-step="6" onclick="setCgStep(6)">6. Финал</button>
+      </div>
+
       <div class="cg-layout">
         <div>
-          <div class="cg-card">
-            <h3>1. Личность, Раса и Класс</h3>
+          <!-- ШАГ 1 -->
+          <div class="cg-card cg-step-pane active" id="cgStep1">
+            <h3>Шаг 1 из 6 • Имя и Происхождение</h3>
             <div class="cg-grid-2">
               <div>
                 <label class="gm-label">Имя персонажа</label>
@@ -653,6 +679,18 @@
                 <select id="cgRace" class="gm-input" onchange="onCgRaceChange()"></select>
               </div>
             </div>
+            <div style="font-size:0.8rem; color:var(--text-mist); line-height:1.45;">
+              Расовые бонусы к характеристикам и скорость подставятся автоматически на Шаге 3 (ты сможешь перекинуть их по правилам Таши).
+            </div>
+            <div class="cg-step-nav">
+              <span style="font-size:0.74rem; color:var(--text-mist);">Шаг 1 / 6</span>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Класс ▶</button>
+            </div>
+          </div>
+
+          <!-- ШАГ 2 -->
+          <div class="cg-card cg-step-pane" id="cgStep2">
+            <h3>Шаг 2 из 6 • Класс и Подкласс (3-й уровень)</h3>
             <div class="cg-grid-2">
               <div>
                 <label class="gm-label">Класс (12 разрешённых)</label>
@@ -663,6 +701,41 @@
                 <select id="cgSubclass" class="gm-input" onchange="updateChargenPreview()"></select>
               </div>
             </div>
+            <div style="font-size:0.8rem; color:var(--text-mist); line-height:1.45;">
+              В Авангарде старт сразу с <b>3-го уровня</b> — все подклассы уже открыты. Кость хитов и владения спасбросками считаются автоматически.
+            </div>
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Характеристики ▶</button>
+            </div>
+          </div>
+
+          <!-- ШАГ 3 -->
+          <div class="cg-card cg-step-pane" id="cgStep3">
+            <h3>Шаг 3 из 6 • Характеристики (Point-Buy: 27 очков)</h3>
+            <div class="pb-bar">
+              <div>
+                <span style="font-size:0.78rem; color:var(--text-mist);">Осталось очков Point-Buy:</span>
+                <span class="pb-points" id="cgPbRemaining">27 / 27</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="applyCgStandardArray()">Стандартный набор</button>
+                <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.7rem;" onclick="resetCgAbilities()">Сброс (8)</button>
+              </div>
+            </div>
+            <div class="pb-grid" id="cgPbGrid"></div>
+            <div style="font-size:0.74rem; color:var(--text-mist); margin-top:8px;">
+              💡 По правилам TCE можно распределить расовые бонусы как <b>+2 / +1</b> или <b>+1 / +1 / +1</b> (для обычного человека: <b>+1 ко всем 6 характеристикам</b>).
+            </div>
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Предыстория и Черта ▶</button>
+            </div>
+          </div>
+
+          <!-- ШАГ 4 -->
+          <div class="cg-card cg-step-pane" id="cgStep4">
+            <h3>Шаг 4 из 6 • Предыстория Авангарда и Бесплатная Черта</h3>
             <label class="gm-label">Предыстория Авангарда (Личное задание на 3 000 опыта)</label>
             <select id="cgBg" class="gm-input" onchange="updateChargenPreview()"></select>
             <div id="cgBgHint" class="cg-bg-hint"></div>
@@ -676,34 +749,44 @@
                 <input type="text" id="cgFeatCustom" class="gm-input" placeholder="Необязательно" oninput="updateChargenPreview()">
               </div>
             </div>
-          </div>
-
-          <div class="cg-card">
-            <h3>2. Характеристики (Point-Buy: 27 очков + расовые бонусы)</h3>
-            <div class="pb-bar">
-              <div>
-                <span style="font-size:0.78rem; color:var(--text-mist);">Осталось очков Point-Buy:</span>
-                <span class="pb-points" id="cgPbRemaining">27 / 27</span>
-              </div>
-              <div style="display:flex; gap:6px; flex-wrap:wrap;">
-                <button class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="applyCgStandardArray()">Стандартный набор</button>
-                <button class="btn btn-blood" style="padding:4px 9px; font-size:0.7rem;" onclick="resetCgAbilities()">Сброс (8)</button>
-              </div>
-            </div>
-            <div class="pb-grid" id="cgPbGrid"></div>
-            <div style="font-size:0.74rem; color:var(--text-mist); margin-top:8px;">
-              💡 По правилам TCE можно распределить расовые бонусы как <b>+2 / +1</b> или <b>+1 / +1 / +1</b> (для обычного человека: <b>+1 ко всем 6 характеристикам</b>).
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Языки и Навыки ▶</button>
             </div>
           </div>
 
-          <div class="cg-card">
-            <h3>3. Навыки, 3 бонусных владения и Заметки</h3>
-            <label class="gm-label">Выбери навыки, которыми владеет персонаж (от класса/расы/бонуса)</label>
-            <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:175px;"></div>
-            <label class="gm-label">3 бонусных владения (навыки, инструменты или языки сверх базы)</label>
-            <input type="text" id="cgBonusProfs" class="gm-input" placeholder="Например: Инструменты кузнеца, Дварфийский язык, Воровские инструменты" oninput="updateChargenPreview()">
+          <!-- ШАГ 5 -->
+          <div class="cg-card cg-step-pane" id="cgStep5">
+            <h3>Шаг 5 из 6 • 3 языка на выбор, Навыки и 3 бонусных владения</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <label class="gm-label" style="margin:0;">🗣️ Доступные языки (выбери до 3 языков)</label>
+              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 3</span>
+            </div>
+            <div class="dnd5e-check-list" id="cgLangsList" style="max-height:150px;"></div>
+
+            <label class="gm-label">🎯 Навыки, которыми владеет персонаж (от класса/расы/бонуса)</label>
+            <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:165px;"></div>
+
+            <label class="gm-label">✨ 3 бонусных владения (навыки, инструменты или языки сверх базы)</label>
+            <input type="text" id="cgBonusProfs" class="gm-input" placeholder="Например: Инструменты кузнеца, Воровские инструменты, Выживание" oninput="updateChargenPreview()">
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Финал ▶</button>
+            </div>
+          </div>
+
+          <!-- ШАГ 6 -->
+          <div class="cg-card cg-step-pane" id="cgStep6">
+            <h3>Шаг 6 из 6 • Заметки, Закуп и Отправка Мастеру</h3>
             <label class="gm-label">Краткая биография / внешность / концепт (необязательно)</label>
-            <textarea id="cgNotes" style="height:80px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
+            <textarea id="cgNotes" style="height:110px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
+            <div style="padding:12px 14px; background:rgba(53, 122, 104, 0.16); border:1px solid var(--status-fact); font-size:0.84rem; line-height:1.48; color:#c8ede2;">
+              ✅ Персонаж готов! Проверь итоговую карточку справа, скопируй анкету для Мастера и загляни на <b>Склад Интенданта</b>, чтобы закупиться на стартовые <b>120 ОС</b>.
+            </div>
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать анкету</button>
+            </div>
           </div>
         </div>
 
@@ -729,10 +812,10 @@
           </div>
 
           <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
-            <button class="btn" style="width:100%; justify-content:center; border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать анкету для Мастера</button>
-            <button class="btn" style="width:100%; justify-content:center;" onclick="switchTab('warehouse')">🎒 Перейти к закупу на 120 ОС ➔</button>
-            <button class="btn btn-gm gm-only" style="width:100%; justify-content:center;" onclick="addChargenToHeroes()">⚔️ Добавить в «Бойцы и Павшие» (ГМ)</button>
-            <button class="btn btn-blood" style="width:100%; justify-content:center;" onclick="resetChargenAll()">🔄 Очистить конструктор</button>
+            <button type="button" class="btn" style="width:100%; justify-content:center; border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать анкету для Мастера</button>
+            <button type="button" class="btn" style="width:100%; justify-content:center;" onclick="openRookieWarehouse()">🎒 Перейти к закупу на 120 ОС ➔</button>
+            <button type="button" class="btn btn-gm gm-only" style="width:100%; justify-content:center;" onclick="addChargenToHeroes()">⚔️ Добавить в «Бойцы и Павшие» (ГМ)</button>
+            <button type="button" class="btn btn-blood" style="width:100%; justify-content:center;" onclick="resetChargenAll()">🔄 Очистить конструктор</button>
           </div>
         </aside>
       </div>
@@ -2552,19 +2635,72 @@ function removeFromCart(id) {
   renderCart();
 }
 function clearCart() { shopCart = []; renderCart(); }
+let cartMode = 'rookie';
+
+function setCartMode(mode) {
+  cartMode = mode === 'veteran' ? 'veteran' : 'rookie';
+  document.getElementById('btnCartModeRookie')?.classList.toggle('active', cartMode === 'rookie');
+  document.getElementById('btnCartModeVeteran')?.classList.toggle('active', cartMode === 'veteran');
+  const rInfo = document.getElementById('cartRookieInfo');
+  const vInfo = document.getElementById('cartVeteranInfo');
+  if (rInfo) rInfo.style.display = cartMode === 'rookie' ? '' : 'none';
+  if (vInfo) vInfo.style.display = cartMode === 'veteran' ? '' : 'none';
+  renderCart();
+}
+
+function openRookieWarehouse() {
+  switchTab('warehouse');
+  setCartMode('rookie');
+}
+
 function renderCart() {
   const listEl = document.getElementById('cartItemsList'), totalEl = document.getElementById('cartTotalCost'), remEl = document.getElementById('cartRemaining');
+  const remRow = document.getElementById('cartRemainingRow'), remLbl = document.getElementById('cartRemainingLabel');
   if (!listEl || !totalEl || !remEl) return;
   listEl.innerHTML = !shopCart.length
     ? `<div style="font-size:0.8rem; color:var(--text-mist); padding:10px 0;">Список пуст. Нажми «+ В список» напротив нужных вещей.</div>`
     : shopCart.map(c => `<div class="cart-row"><div><b>${c.name}</b> ×${c.qty}</div><div style="display:flex; align-items:center; gap:6px;"><span style="color:var(--lantern-amber);">${c.price * c.qty} ОС</span><button class="btn btn-blood" style="padding:1px 6px; font-size:0.68rem;" onclick="removeFromCart('${c.id}')">−</button></div></div>`).join('');
-  const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0), rem = 120 - total;
-  totalEl.textContent = total + ' ОС'; remEl.textContent = rem + ' ОС'; remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
+  const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
+  totalEl.textContent = total + ' ОС';
+
+  if (cartMode === 'rookie') {
+    const rem = 120 - total;
+    if (remRow) remRow.style.display = 'flex';
+    if (remLbl) remLbl.textContent = 'Остаток от 120 ОС:';
+    remEl.textContent = rem + ' ОС';
+    remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
+  } else {
+    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
+    if (rawBudget === '' || isNaN(Number(rawBudget))) {
+      if (remRow) remRow.style.display = 'none';
+    } else {
+      const budget = Math.max(0, Number(rawBudget));
+      const rem = budget - total;
+      if (remRow) remRow.style.display = 'flex';
+      if (remLbl) remLbl.textContent = `Остаток от ${budget} ОС:`;
+      remEl.textContent = rem + ' ОС';
+      remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
+    }
+  }
 }
+
 function copyCartList() {
   if (!shopCart.length) return alert('Сначала добавь предметы в список!');
   const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
-  navigator.clipboard.writeText('Закуп со склада Интенданта:\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${c.price * c.qty} ОС`).join('\n') + `\nИтого: ${total} ОС (Остаток от 120 ОС: ${120 - total} ОС)`);
+  let header = 'Закуп со склада Интенданта:';
+  let footer = `Итого: ${total} ОС`;
+  if (cartMode === 'rookie') {
+    header = 'Стартовый закуп новобранца (бюджет 120 ОС):';
+    footer = `Итого: ${total} ОС (Остаток от 120 ОС: ${120 - total} ОС)`;
+  } else {
+    header = 'Закуп ветерана со склада Интенданта:';
+    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
+    if (rawBudget !== '' && !isNaN(Number(rawBudget))) {
+      const budget = Math.max(0, Number(rawBudget));
+      footer = `Итого: ${total} ОС (Остаток от ${budget} ОС: ${budget - total} ОС)`;
+    }
+  }
+  navigator.clipboard.writeText(header + '\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${c.price * c.qty} ОС`).join('\n') + '\n' + footer);
   alert('Список закупа скопирован в буфер!');
 }
 
@@ -4099,6 +4235,12 @@ function initAll() {
     'Боевой адепт (PHB)', 'Убийца магов (PHB)', 'Эксперт в навыках (TCE)', 'Свой вариант (указать справа)'
   ];
 
+  const CG_LANGUAGES = [
+    'Континенталь (Общий)', 'Эльфийский', 'Дварфийский', 'Орочий', 'Гномий', 'Полуросличий',
+    'Великаний', 'Драконий', 'Небесный', 'Инфернальный', 'Бездны', 'Сильван (Фейский)',
+    'Подземный', 'Первичный'
+  ];
+
   const CG_ABS = [
     { key: 'str', short: 'СИЛ', name: 'Сила' }, { key: 'dex', short: 'ЛОВ', name: 'Ловкость' },
     { key: 'con', short: 'ТЕЛ', name: 'Телосложение' }, { key: 'int', short: 'ИНТ', name: 'Интеллект' },
@@ -4120,6 +4262,7 @@ function initAll() {
   const PB_COSTS = { 8:0, 9:1, 10:2, 11:3, 12:4, 13:5, 14:7, 15:9 };
   let cgBase = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
   let cgBonus = { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 };
+  let currentCgStep = 1;
 
   const calcMod = (v) => Math.floor((v - 10) / 2);
   const fmtMod = (m) => (m >= 0 ? '+' : '') + m;
@@ -4130,6 +4273,34 @@ function initAll() {
     const bWrap = document.getElementById('cgBuilderWrap'), rWrap = document.getElementById('cgRulesWrap');
     if (bWrap) bWrap.style.display = mode === 'builder' ? '' : 'none';
     if (rWrap) rWrap.style.display = mode === 'rules' ? '' : 'none';
+  };
+
+  window.setCgStep = function(stepNum) {
+    currentCgStep = Math.max(1, Math.min(6, Number(stepNum) || 1));
+    for (let i = 1; i <= 6; i++) {
+      document.getElementById('cgStep' + i)?.classList.toggle('active', i === currentCgStep);
+    }
+    document.querySelectorAll('#cgStepper .cg-step-pill').forEach(btn => {
+      const s = Number(btn.dataset.step);
+      btn.classList.toggle('active', s === currentCgStep);
+      btn.classList.toggle('done', s < currentCgStep);
+    });
+  };
+
+  window.stepCgWizard = function(delta) {
+    window.setCgStep(currentCgStep + delta);
+  };
+
+  window.onCgLangToggle = function(chk) {
+    const checked = Array.from(document.querySelectorAll('.cg-lang-chk:checked'));
+    if (checked.length > 3) {
+      chk.checked = false;
+      alert('Можно выбрать не более 3 языков!');
+      return;
+    }
+    const cntEl = document.getElementById('cgLangCounter');
+    if (cntEl) cntEl.textContent = `Выбрано: ${checked.length} / 3`;
+    window.updateChargenPreview();
   };
 
   function getPbSpent() {
@@ -4222,6 +4393,7 @@ function initAll() {
     const feat = featCustom || (document.getElementById('cgFeat')?.value || CG_FEATS[0]);
     const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
     const notes = (document.getElementById('cgNotes')?.value || '').trim();
+    const langs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
     const skills = Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value);
 
     const totals = {}, mods = {};
@@ -4235,7 +4407,7 @@ function initAll() {
     const avgPerLvl = Math.floor(cls.hd / 2) + 1;
     const hpLvl3 = Math.max(3, (cls.hd + mods.con + extraHpPerLvl) + 2 * (avgPerLvl + mods.con + extraHpPerLvl));
 
-    return { name, race, cls, subclass, bg, feat, bonusProfs, notes, skills, totals, mods, hpLvl3 };
+    return { name, race, cls, subclass, bg, feat, langs, bonusProfs, notes, skills, totals, mods, hpLvl3 };
   }
 
   window.updateChargenPreview = function() {
@@ -4266,12 +4438,14 @@ function initAll() {
 
     const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || 'Не выбраны';
+    const langNames = b.langs.length ? b.langs.join(', ') : 'Не выбраны (0/3)';
     const sumList = document.getElementById('cgPrevSummaryList');
     if (sumList) {
       sumList.innerHTML = `
         <li><b>Предыстория:</b> ${b.bg.name}</li>
         <li><b>Стартовая черта:</b> ${b.feat}</li>
         <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
+        <li><b>Языки (до 3):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
         <li><b>3 бонусных владения:</b> ${b.bonusProfs || 'Не указаны'}</li>
       `;
@@ -4281,6 +4455,7 @@ function initAll() {
   window.copyChargenSheet = function() {
     const b = getCurrentCgBuild();
     const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || '—';
+    const langNames = b.langs.length ? b.langs.join(', ') : '—';
     const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const statsLine = CG_ABS.map(a => `${a.short}: ${b.totals[a.key]} (${fmtMod(b.mods[a.key])})`).join(' | ');
     const text = [
@@ -4294,6 +4469,7 @@ function initAll() {
       `ХИТЫ (ОЗ): ${b.hpLvl3} | ИНИЦИАТИВА: ${fmtMod(b.mods.dex)} | СКОРОСТЬ: ${b.race.speed} фт. | БМ: +2`,
       `ХАРАКТЕРИСТИКИ: ${statsLine}`,
       `Спасброски: ${savesNames}`,
+      `Языки (3 на выбор): ${langNames}`,
       `Навыки: ${skillNames}`,
       `3 бонусных владения: ${b.bonusProfs || '—'}`,
       `Стартовый бюджет: 120 ОС`,
@@ -4306,10 +4482,11 @@ function initAll() {
   window.addChargenToHeroes = function() {
     if (!isGmMode) return;
     const b = getCurrentCgBuild();
-    if (!b.name || b.name === 'Безымянный боец') return alert('Сначала введи имя персонажа!');
+    if (!b.name || b.name === 'Безымянный боец') return alert('Сначала введи имя персонажа на Шаге 1!');
     if (!confirm(`Добавить бойца «${b.name}» во вкладку «Бойцы и Павшие» с готовым листом D&D 5e?`)) return;
     if (!Array.isArray(db.heroes)) db.heroes = [];
     const newId = 'hero_' + Date.now();
+    const langNames = b.langs.length ? b.langs.join(', ') : '—';
     const newHero = {
       id: newId,
       name: b.name,
@@ -4333,7 +4510,7 @@ function initAll() {
         skillsExp: [],
         traumas: '',
         equipment: 'Стартовый бюджет: 120 ОС (Склад Интенданта)',
-        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\n3 бонусных владения: ${b.bonusProfs || '—'}`
+        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${langNames}\n3 бонусных владения: ${b.bonusProfs || '—'}`
       }
     };
     db.heroes.unshift(newHero);
@@ -4348,9 +4525,12 @@ function initAll() {
     document.getElementById('cgFeatCustom').value = '';
     document.getElementById('cgBonusProfs').value = '';
     document.getElementById('cgNotes').value = '';
-    document.querySelectorAll('.cg-skill-chk').forEach(el => { el.checked = false; });
+    document.querySelectorAll('.cg-skill-chk, .cg-lang-chk').forEach(el => { el.checked = false; });
+    const cntEl = document.getElementById('cgLangCounter');
+    if (cntEl) cntEl.textContent = 'Выбрано: 0 / 3';
     window.resetCgAbilities();
     window.onCgRaceChange();
+    window.setCgStep(1);
   };
 
   function bootChargenUi() {
@@ -4358,17 +4538,20 @@ function initAll() {
     const clsSel = document.getElementById('cgClass');
     const bgSel = document.getElementById('cgBg');
     const featSel = document.getElementById('cgFeat');
+    const langWrap = document.getElementById('cgLangsList');
     const skWrap = document.getElementById('cgSkillsList');
-    if (!raceSel || !clsSel || !bgSel || !featSel || !skWrap) return;
+    if (!raceSel || !clsSel || !bgSel || !featSel || !langWrap || !skWrap) return;
 
     raceSel.innerHTML = CG_RACES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
     clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
     bgSel.innerHTML = CG_BACKGROUNDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
     featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
+    langWrap.innerHTML = CG_LANGUAGES.map(l => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-lang-chk" value="${l}" onchange="onCgLangToggle(this)"><span>${l}</span></label>`).join('');
     skWrap.innerHTML = CG_SKILLS.map(s => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-skill-chk" value="${s.id}" onchange="updateChargenPreview()"><span>${s.name} <small style="color:var(--text-mist);">(${s.ab.toUpperCase()})</small></span></label>`).join('');
 
     window.onCgRaceChange();
     window.onCgClassChange();
+    window.setCgStep(1);
   }
 
   bootChargenUi();
