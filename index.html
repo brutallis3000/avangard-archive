@@ -5735,29 +5735,46 @@ function initAll() {
     }, `${safeName}_avangard_sheet.pdf`);
   };
 
+  window.approveAndAddHeroToArchive = function(heroPayload, onApproved) {
+    if (!isGmMode) {
+      alert('Согласовать персонажа во вкладку «Бойцы и Павшие» может только Мастер.');
+      return false;
+    }
+    if (!Array.isArray(db.heroes)) db.heroes = [];
+    const newId = 'hero_' + Date.now();
+    const newHero = {
+      id: newId,
+      name: heroPayload.name,
+      role: heroPayload.role,
+      status: 'alive',
+      img: heroPayload.img || '',
+      desc: heroPayload.desc,
+      links: ['loc_citadel'],
+      dnd5e: heroPayload.dnd5e
+    };
+    db.heroes.unshift(newHero);
+    saveDB();
+    renderHeroes(currentHeroesFilter);
+    if (typeof onApproved === 'function') onApproved(newId);
+    closeCabinetModal();
+    switchTab('heroes');
+    openEntityModal(newId);
+    return true;
+  };
+
   window.addChargenToHeroes = function() {
     if (!isGmMode) return;
     if (!ensureAllStepsValidForExport()) return;
     const b = getCurrentCgBuild();
     const obj = buildChargenJsonObject();
-    if (!confirm(`Добавить бойца «${b.name}» во вкладку «Бойцы и Павшие» с готовым листом D&D 5e и стартовым снаряжением?`)) return;
-    if (!Array.isArray(db.heroes)) db.heroes = [];
-    const newId = 'hero_' + Date.now();
-    const newHero = {
-      id: newId,
+    if (!confirm(`Согласовать и добавить бойца «${b.name}» во вкладку «Бойцы и Павшие» с готовым листом D&D 5e и стартовым снаряжением?`)) return;
+    window.approveAndAddHeroToArchive({
       name: b.name,
       role: `${b.cls.name} (${b.subclass}) • ${b.race.name}`,
-      status: 'alive',
       img: b.portrait || '',
       desc: b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`,
-      links: ['loc_citadel'],
       dnd5e: obj.dnd5eSheet
-    };
-    db.heroes.unshift(newHero);
-    saveDB();
-    renderHeroes(currentHeroesFilter);
-    switchTab('heroes');
-    openEntityModal(newId);
+    });
   };
 
   window.resetChargenAll = function() {
@@ -5953,37 +5970,6 @@ function initAll() {
     renderCabinet();
   };
 
-  window.createBlankPcCharacter = async function() {
-    const client = getClient();
-    if (!client || !pcUser) return;
-    const name = prompt('Имя нового персонажа:', 'Новый боец Авангарда');
-    if (!name || !name.trim()) return;
-    const payload = {
-      user_id: pcUser.id,
-      player_name: pcUser.user_metadata?.player_name || pcUser.email.split('@')[0],
-      char_name: name.trim(),
-      is_public: true,
-      data: {
-        subtitle: '3 уровень • Авангард',
-        portrait: '',
-        hpCurrent: 24,
-        hpMax: 24,
-        osWallet: 120,
-        madness: 0,
-        traumas: '',
-        abilities: { str:10, dex:10, con:10, int:10, wis:10, cha:10 },
-        equipment: '',
-        features: '',
-        notes: ''
-      }
-    };
-    const { data, error } = await client.from('player_characters').insert(payload).select().single();
-    if (error) { setPcBanner('err', 'Не удалось создать персонажа: ' + error.message); return; }
-    pcSelectedCharId = data.id;
-    await loadPlayerData();
-    setPcBanner('ok', `Персонаж «${data.char_name}» добавлен в облако!`);
-  };
-
   window.saveCurrentChargenToCabinet = async function() {
     if (typeof getCurrentCgBuild !== 'function' || typeof buildChargenJsonObject !== 'function') {
       alert('Конструктор персонажа ещё не загружен.');
@@ -5996,6 +5982,7 @@ function initAll() {
     }
     if (!pcUser) {
       alert('Сначала войди в свой Личный кабинет, чтобы сохранить туда персонажа!');
+      closeEntityModal();
       openCabinetModal();
       return;
     }
@@ -6026,6 +6013,7 @@ function initAll() {
       gearItems: b.gear,
       features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\n3 бонусных владения: ${b.bonusProfs}`,
       notes: b.notes || '',
+      approvalStatus: 'pending',
       rawExport: jsonObj
     };
     const { data, error } = await client.from('player_characters').insert({
@@ -6042,7 +6030,58 @@ function initAll() {
     pcSelectedCharId = data.id;
     await loadPlayerData();
     openCabinetModal();
-    setPcBanner('ok', `Персонаж «${data.char_name}» сохранён в твой Личный кабинет!`);
+    setPcBanner('ok', `Персонаж «${data.char_name}» отправлен в твой Личный кабинет и ждёт согласования Мастера!`);
+  };
+
+  window.approvePcCharacterByGm = async function(charId) {
+    if (!isGmMode) {
+      alert('Согласовать персонажа может только Мастер (включи режим Мастера).');
+      return;
+    }
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => c.id === charId);
+    if (!ch) return;
+    const d = Object.assign({}, ch.data || {});
+    const abs = d.abilities || { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
+    const dexMod = Math.floor(((abs.dex || 10) - 10) / 2);
+    const sheetPayload = (d.rawExport && d.rawExport.dnd5eSheet) ? d.rawExport.dnd5eSheet : {
+      name: ch.char_name,
+      level: 3,
+      profBonus: 2,
+      ac: d.ac || (10 + dexMod),
+      hpMax: d.hpMax || 24,
+      hpCurrent: d.hpCurrent ?? d.hpMax ?? 24,
+      initiative: dexMod,
+      speed: d.speed || 30,
+      hitDice: '3 ур.',
+      abilities: abs,
+      savesProf: d.savesProf || [],
+      skillsProf: d.skillsProf || [],
+      features: d.features || '',
+      equipment: d.equipment || '',
+      notes: d.notes || ''
+    };
+    if (!confirm(`Согласовать персонажа «${ch.char_name}» и добавить во вкладку «Бойцы и Павшие»?`)) return;
+
+    const ok = typeof window.approveAndAddHeroToArchive === 'function'
+      ? window.approveAndAddHeroToArchive({
+          name: ch.char_name,
+          role: d.subtitle || 'Боец Авангарда • 3 ур.',
+          img: d.portrait || '',
+          desc: d.notes || d.features || `Новобранец Второй Экспедиции (согласован в Личном кабинете).`,
+          dnd5e: sheetPayload
+        })
+      : false;
+    if (!ok) return;
+
+    d.approvalStatus = 'approved';
+    await client
+      .from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId)
+      .eq('user_id', pcUser.id);
+    await loadPlayerData();
   };
 
   window.savePcTrackerState = async function(charId) {
@@ -6163,6 +6202,13 @@ function initAll() {
     }, `${safeName}_cabinet_sheet.pdf`);
   };
 
+  function getApprovalBadgeHtml(d) {
+    if (d && d.approvalStatus === 'approved') {
+      return '<span class="badge badge-fact" style="margin:4px 0 0 0;">✅ Согласован Мастером</span>';
+    }
+    return '<span class="badge badge-theory" style="margin:4px 0 0 0;">⏳ Ждёт согласования Мастера</span>';
+  }
+
   function renderCabinet() {
     const root = document.getElementById('pcRoot');
     if (!root) return;
@@ -6219,17 +6265,18 @@ function initAll() {
       ? pcCharacters.map(ch => {
           const cd = ch.data || {};
           const ava = cd.portrait ? `<img src="${esc(cd.portrait)}" alt="">` : '⚔️';
+          const stLabel = cd.approvalStatus === 'approved' ? '✅ Согласован' : '⏳ На согласовании';
           return `
             <div class="pc-char-item ${activeChar && ch.id === activeChar.id ? 'active' : ''}" onclick="selectPcCharacter('${ch.id}')">
               <div class="pc-mini-ava">${ava}</div>
               <div style="min-width:0; flex:1;">
                 <div style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--moon-silver); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(ch.char_name)}</div>
                 <div style="font-size:0.74rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.subtitle || 'Боец Авангарда')}</div>
-                <div style="font-size:0.7rem; color:var(--text-mist);">ОЗ: ${cd.hpCurrent ?? '—'}/${cd.hpMax ?? '—'} • ${cd.osWallet ?? 0} ОС</div>
+                <div style="font-size:0.7rem; color:var(--text-mist);">${stLabel} • ОЗ: ${cd.hpCurrent ?? '—'}/${cd.hpMax ?? '—'} • ${cd.osWallet ?? 0} ОС</div>
               </div>
             </div>`;
         }).join('')
-      : `<div style="font-size:0.82rem; color:var(--text-mist); padding:10px 0;">Персонажей пока нет. Собери бойца в Конструкторе и жми «☁️ В Личный кабинет» или создай карточку здесь.</div>`;
+      : `<div style="font-size:0.82rem; color:var(--text-mist); padding:10px 0;">Персонажей пока нет. Собери бойца в разделе <b>«📝 Создание Персонажа»</b> и нажми <b>«☁️ В Личный кабинет»</b> — после согласования Мастером он попадёт в «Бойцы и Павшие».</div>`;
 
     const notesHtml = charNotes.length
       ? charNotes.map(n => {
@@ -6265,7 +6312,7 @@ function initAll() {
           <h2 class="dossier-title" style="font-size:1.25rem;">👤 ${esc(pcUser.user_metadata?.player_name || pcUser.email)}</h2>
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn" onclick="switchTab('chargen')">📝 Открыть Конструктор</button>
+          <button type="button" class="btn" onclick="closeCabinetModal(); switchTab('chargen')">📝 Создание Персонажа</button>
           <button type="button" class="btn btn-blood" onclick="logoutPcAccount()">Выйти</button>
         </div>
       </div>
@@ -6276,7 +6323,6 @@ function initAll() {
         <div class="cg-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid rgba(71,95,125,0.35);">
             <h3 style="margin:0; padding:0; border:none;">Мои бойцы (${pcCharacters.length})</h3>
-            <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="createBlankPcCharacter()">+ Создать</button>
           </div>
           ${charsListHtml}
         </div>
@@ -6288,8 +6334,12 @@ function initAll() {
                 <div>
                   <div class="dossier-type">${esc(d.subtitle || 'Боец Авангарда')}</div>
                   <input type="text" id="pcInpCharName" class="gm-input" style="font-family:'Cinzel',serif; font-size:1.15rem; font-weight:700; margin:4px 0 0 0; padding:6px 10px;" value="${esc(activeChar.char_name)}">
+                  <div>${getApprovalBadgeHtml(d)}</div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                  ${isGmMode && d.approvalStatus !== 'approved'
+                    ? `<button type="button" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem;" onclick="approvePcCharacterByGm('${activeChar.id}')">✅ Согласовать в Бойцы</button>`
+                    : ''}
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
                   <button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="savePcTrackerState('${activeChar.id}')">💾 Сохранить</button>
                   <button type="button" class="btn btn-blood" style="padding:5px 10px; font-size:0.72rem;" onclick="deletePcCharacter('${activeChar.id}')">🗑️</button>
@@ -6340,8 +6390,8 @@ function initAll() {
             </div>
           ` : `
             <div class="cg-card">
-              <h3>Выбери или создай персонажа</h3>
-              <p style="font-size:0.86rem; color:var(--text-mist);">Справа появится трекер хитов, ОС, травм, инвентаря и личный дневник по сессиям.</p>
+              <h3>Выбери персонажа из списка слева</h3>
+              <p style="font-size:0.86rem; color:var(--text-mist);">Чтобы добавить нового бойца, перейди в раздел <b>«📝 Создание Персонажа»</b> и отправь собранного персонажа в Личный кабинет.</p>
             </div>
           `}
         </div>
