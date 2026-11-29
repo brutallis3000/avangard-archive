@@ -550,6 +550,7 @@
         <div class="search-results-dropdown" id="searchDropdown"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button class="btn" id="btnHeaderCabinet" onclick="openCabinetModal()">👤 Кабинет</button>
         <button class="btn btn-gm" id="toggleGmMode" onclick="toggleGmAccess()">🔒 Режим: Игрок</button>
         <button class="btn btn-gm gm-only" onclick="openCitadelSummaryEditor()">⚙️ Сводка</button>
         <button class="btn btn-publish gm-only" id="btnPublishGitHub" onclick="openGitHubPublishModal()">🚀 Опубликовать на сайт</button>
@@ -571,7 +572,6 @@
     <button class="nav-tab" data-tab="buildings">🏰 Постройки (<span id="buildingsCount">13</span>)</button>
     <button class="nav-tab" data-tab="downtime">⏳ Межсессионка</button>
     <button class="nav-tab" data-tab="warehouse">🎒 Склад Интенданта</button>
-    <button class="nav-tab" data-tab="cabinet">👤 Личный кабинет</button>
     <button class="nav-tab" data-tab="chargen">📝 Создание Персонажа</button>
     <button class="nav-tab" data-tab="rules">⚖️ Правила и Механики</button>
     <button class="nav-tab" data-tab="lore">📖 Лор Мира</button>
@@ -695,10 +695,6 @@
         <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
       </aside>
     </div>
-  </section>
-
-    <section id="tab-cabinet" class="section">
-    <div id="pcRoot"></div>
   </section>
 
   <section id="tab-chargen" class="section">
@@ -1144,6 +1140,16 @@
     <div class="cards-grid" id="secretsGrid"></div>
   </section>
 </main>
+
+<div class="modal-backdrop" id="cabinetModal" onclick="if(event.target===this) closeCabinetModal()">
+  <div class="modal-box char-modal-box" style="max-width:1040px;">
+    <div class="modal-sticky-bar">
+      <span style="font-size:0.74rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">👤 Личный кабинет игрока • Облачный сейв</span>
+      <button class="modal-close-btn" onclick="closeCabinetModal()">✕ Закрыть</button>
+    </div>
+    <div id="pcRoot"></div>
+  </div>
+</div>
 
 <div class="modal-backdrop" id="entityModal" onclick="if(event.target===this) closeEntityModal()">
   <div class="modal-box char-modal-box" id="entityModalBox">
@@ -5802,6 +5808,15 @@ function initAll() {
   const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
 
+  window.openCabinetModal = async function() {
+    document.getElementById('cabinetModal')?.classList.add('open');
+    await refreshCabinetSessionAndData();
+  };
+
+  window.closeCabinetModal = function() {
+    document.getElementById('cabinetModal')?.classList.remove('open');
+  };
+
   let sbClient = null;
   let pcUser = null;
   let pcCharacters = [];
@@ -5976,13 +5991,12 @@ function initAll() {
     }
     const client = getClient();
     if (!client) {
-      alert('Облачный Личный кабинет ждёт публичный ключ Supabase. Загляни во вкладку «👤 Личный кабинет».');
-      switchTab('cabinet');
+      openCabinetModal();
       return;
     }
     if (!pcUser) {
       alert('Сначала войди в свой Личный кабинет, чтобы сохранить туда персонажа!');
-      switchTab('cabinet');
+      openCabinetModal();
       return;
     }
     const b = getCurrentCgBuild();
@@ -6027,7 +6041,7 @@ function initAll() {
     }
     pcSelectedCharId = data.id;
     await loadPlayerData();
-    switchTab('cabinet');
+    openCabinetModal();
     setPcBanner('ok', `Персонаж «${data.char_name}» сохранён в твой Личный кабинет!`);
   };
 
@@ -6161,8 +6175,8 @@ function initAll() {
     if (!client) {
       root.innerHTML = `
         <div class="lore-hero">
-          <h2>👤 Личный Кабинет Игрока (Supabase)</h2>
-          <p class="lore-font" style="color:#c5ced9;">URL проекта (<code>${esc(SUPABASE_URL)}</code>) уже подставлен — осталось вписать публичный ключ (<code>anon public</code> / <code>sb_publishable_...</code>) в константу <code>SUPABASE_ANON_KEY</code>.</p>
+          <h2>👤 Личный Кабинет Игрока</h2>
+          <p class="lore-font" style="color:#c5ced9;">SDK Supabase ещё подгружается — подожди пару секунд или нажми обновить.</p>
         </div>
         ${bannerHtml}
       `;
