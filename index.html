@@ -203,6 +203,33 @@
   .stock-badge-empty { background: rgba(207, 43, 54, 0.25); border: 1px solid var(--blood-bright); color: #ff9ea4; }
   .stock-gm-ctrls { display: inline-flex; align-items: center; gap: 4px; }
   .stock-gm-ctrls .btn { padding: 2px 7px; font-size: 0.7rem; min-height: 24px; }
+  .cg-mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .cg-layout { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start; }
+  @media (max-width: 960px) { .cg-layout { grid-template-columns: 1fr; } }
+  .cg-card { background: var(--bg-card); backdrop-filter: blur(8px); border: 1px solid var(--border-iron); padding: 18px 20px; margin-bottom: 16px; box-shadow: 0 8px 26px rgba(0,0,0,0.72); }
+  .cg-card h3 { color: var(--lantern-amber); font-size: 1.05rem; margin-bottom: 12px; padding-bottom: 6px; border-bottom: 1px solid rgba(71, 95, 125, 0.35); }
+  .cg-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  @media (max-width: 600px) { .cg-grid-2 { grid-template-columns: 1fr; } }
+  .pb-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; padding: 10px 14px; background: rgba(6, 9, 14, 0.88); border: 1px solid var(--border-moon); margin-bottom: 12px; }
+  .pb-points { font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 900; color: var(--lantern-amber); }
+  .pb-points.over { color: #ff6b72; }
+  .pb-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  @media (max-width: 640px) { .pb-grid { grid-template-columns: repeat(2, 1fr); } }
+  .pb-box { background: rgba(6, 9, 14, 0.86); border: 1px solid var(--border-iron); padding: 10px; text-align: center; }
+  .pb-box-name { font-family: 'Cinzel', serif; font-size: 0.76rem; color: var(--text-mist); margin-bottom: 4px; }
+  .pb-ctrl { display: flex; justify-content: center; align-items: center; gap: 8px; margin: 6px 0; }
+  .pb-ctrl .btn { padding: 2px 9px; min-height: 28px; font-size: 0.86rem; }
+  .pb-base-val { font-family: 'Cinzel', serif; font-size: 1.1rem; font-weight: 700; min-width: 24px; color: var(--text-pale); }
+  .pb-bonus-sel { width: 100%; background: #0b0f17; border: 1px solid var(--border-iron); color: var(--lantern-amber); font-size: 0.74rem; padding: 3px 4px; margin-top: 4px; outline: none; }
+  .pb-final { margin-top: 6px; font-size: 0.78rem; color: var(--moon-silver); }
+  .pb-final strong { color: #8cd4c0; font-family: 'Cinzel', serif; font-size: 0.92rem; }
+  .cg-preview-panel { background: linear-gradient(180deg, rgba(14, 20, 32, 0.92) 0%, rgba(7, 10, 16, 0.96) 100%); backdrop-filter: blur(8px); border: 1px solid var(--border-moon); padding: 20px; position: sticky; top: 120px; box-shadow: 0 12px 40px rgba(0,0,0,0.88); }
+  @media (max-width: 960px) { .cg-preview-panel { position: static; } }
+  .cg-stat-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .cg-stat-pill { background: rgba(6, 9, 14, 0.88); border: 1px solid var(--border-iron); padding: 8px; text-align: center; }
+  .cg-stat-pill span { display: block; font-size: 0.66rem; color: var(--text-mist); text-transform: uppercase; }
+  .cg-stat-pill strong { font-family: 'Cinzel', serif; font-size: 1.15rem; color: var(--lantern-amber); }
+  .cg-bg-hint { font-size: 0.82rem; color: #dce5f0; background: rgba(217, 155, 82, 0.08); border-left: 2px solid var(--lantern-amber); padding: 8px 12px; margin-top: -4px; margin-bottom: 12px; line-height: 1.45; }
 
   .step-card { background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); border-left: 3px solid var(--lantern-amber); padding: 18px 20px; margin-bottom: 14px; }
   .step-num { font-family: 'Cinzel', serif; font-size: 0.76rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
@@ -602,10 +629,117 @@
 
   <section id="tab-chargen" class="section">
     <div class="lore-hero">
-      <h2>Правила Создания Персонажа в Авангарде</h2>
-      <p class="lore-font" style="color:#c5ced9;">Разрешены ТОЛЬКО <b>Player's Handbook (PHB)</b>, <b>Xanathar's Guide to Everything (XGE)</b> и <b>Tasha's Cauldron of Everything (TCE)</b>. Старт сразу с <b>3-го уровня</b> и бюджетом <b>120 ОС</b>. Всё, что не входит в списки ниже, недоступно.</p>
+      <h2>📝 Создание Персонажа в Авангарде (D&amp;D 5e)</h2>
+      <p class="lore-font" style="color:#c5ced9;">Разрешены ТОЛЬКО <b>Player's Handbook (PHB)</b>, <b>Xanathar's Guide to Everything (XGE)</b> и <b>Tasha's Cauldron of Everything (TCE)</b>. Старт сразу с <b>3-го уровня</b>, бесплатной чертой, <b>3 бонусными владениями</b> и бюджетом <b>120 ОС</b>.</p>
     </div>
-    <div class="step-card"><div class="step-num">Шаг 1 • Происхождение</div><h3>12 доступных рас</h3><p style="font-size:0.88rem; line-height:1.55; color:#c5ced9;">Люди (только обычные), Эльфы (Высшие, Лесные, Дроу), Полуэльфы, Дварфы (Холмовые, Горные), Гномы (Скальные, Лесные), Полурослики (Коренастые, Легконогие), Орки, Полуорки, Голиафы, Аасимары (VGM), Тифлинги, Драконорожденные.</p></div>
+
+    <div class="cg-mode-tabs">
+      <button class="btn active" id="btnCgModeBuilder" onclick="switchChargenMode('builder')">🛠️ Интерактивный конструктор (3 ур.)</button>
+      <button class="btn" id="btnCgModeRules" onclick="switchChargenMode('rules')">📖 Сводка правил Авангарда</button>
+    </div>
+
+    <div id="cgBuilderWrap">
+      <div class="cg-layout">
+        <div>
+          <div class="cg-card">
+            <h3>1. Личность, Раса и Класс</h3>
+            <div class="cg-grid-2">
+              <div>
+                <label class="gm-label">Имя персонажа</label>
+                <input type="text" id="cgName" class="gm-input" placeholder="Например: Торвальд Железный" oninput="updateChargenPreview()">
+              </div>
+              <div>
+                <label class="gm-label">Раса (12 разрешённых)</label>
+                <select id="cgRace" class="gm-input" onchange="onCgRaceChange()"></select>
+              </div>
+            </div>
+            <div class="cg-grid-2">
+              <div>
+                <label class="gm-label">Класс (12 разрешённых)</label>
+                <select id="cgClass" class="gm-input" onchange="onCgClassChange()"></select>
+              </div>
+              <div>
+                <label class="gm-label">Подкласс / Архетип</label>
+                <select id="cgSubclass" class="gm-input" onchange="updateChargenPreview()"></select>
+              </div>
+            </div>
+            <label class="gm-label">Предыстория Авангарда (Личное задание на 3 000 опыта)</label>
+            <select id="cgBg" class="gm-input" onchange="updateChargenPreview()"></select>
+            <div id="cgBgHint" class="cg-bg-hint"></div>
+            <div class="cg-grid-2">
+              <div>
+                <label class="gm-label">Бесплатная черта (PHB / XGE / TCE)</label>
+                <select id="cgFeat" class="gm-input" onchange="updateChargenPreview()"></select>
+              </div>
+              <div>
+                <label class="gm-label">Своя черта (если нет в списке)</label>
+                <input type="text" id="cgFeatCustom" class="gm-input" placeholder="Необязательно" oninput="updateChargenPreview()">
+              </div>
+            </div>
+          </div>
+
+          <div class="cg-card">
+            <h3>2. Характеристики (Point-Buy: 27 очков + расовые бонусы)</h3>
+            <div class="pb-bar">
+              <div>
+                <span style="font-size:0.78rem; color:var(--text-mist);">Осталось очков Point-Buy:</span>
+                <span class="pb-points" id="cgPbRemaining">27 / 27</span>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <button class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="applyCgStandardArray()">Стандартный набор</button>
+                <button class="btn btn-blood" style="padding:4px 9px; font-size:0.7rem;" onclick="resetCgAbilities()">Сброс (8)</button>
+              </div>
+            </div>
+            <div class="pb-grid" id="cgPbGrid"></div>
+            <div style="font-size:0.74rem; color:var(--text-mist); margin-top:8px;">
+              💡 По правилам TCE можно распределить расовые бонусы как <b>+2 / +1</b> или <b>+1 / +1 / +1</b> (для обычного человека: <b>+1 ко всем 6 характеристикам</b>).
+            </div>
+          </div>
+
+          <div class="cg-card">
+            <h3>3. Навыки, 3 бонусных владения и Заметки</h3>
+            <label class="gm-label">Выбери навыки, которыми владеет персонаж (от класса/расы/бонуса)</label>
+            <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:175px;"></div>
+            <label class="gm-label">3 бонусных владения (навыки, инструменты или языки сверх базы)</label>
+            <input type="text" id="cgBonusProfs" class="gm-input" placeholder="Например: Инструменты кузнеца, Дварфийский язык, Воровские инструменты" oninput="updateChargenPreview()">
+            <label class="gm-label">Краткая биография / внешность / концепт (необязательно)</label>
+            <textarea id="cgNotes" style="height:80px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
+          </div>
+        </div>
+
+        <aside class="cg-preview-panel">
+          <div class="dossier-type">Лист новобранца • D&amp;D 5e</div>
+          <h2 class="dossier-title" id="cgPrevName" style="margin-bottom:4px;">Безымянный боец</h2>
+          <div id="cgPrevSub" style="font-size:0.84rem; color:var(--lantern-amber); margin-bottom:10px;">—</div>
+
+          <div class="cg-stat-row">
+            <div class="cg-stat-pill"><span>Уровень</span><strong>3</strong></div>
+            <div class="cg-stat-pill"><span>Хиты (ОЗ)</span><strong id="cgPrevHp">24</strong></div>
+            <div class="cg-stat-pill"><span>БМ</span><strong>+2</strong></div>
+            <div class="cg-stat-pill"><span>Инициатива</span><strong id="cgPrevInit">+0</strong></div>
+            <div class="cg-stat-pill"><span>Скорость</span><strong id="cgPrevSpeed">30 фт.</strong></div>
+            <div class="cg-stat-pill"><span>Бюджет</span><strong>120 ОС</strong></div>
+          </div>
+
+          <div id="cgPrevAbilities" class="dnd5e-abilities-grid" style="grid-template-columns:repeat(3,1fr); margin-bottom:12px;"></div>
+
+          <div class="dossier-block" style="margin-bottom:10px;">
+            <h4>Сводка билда</h4>
+            <ul class="dossier-list" id="cgPrevSummaryList" style="font-size:0.82rem;"></ul>
+          </div>
+
+          <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
+            <button class="btn" style="width:100%; justify-content:center; border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать анкету для Мастера</button>
+            <button class="btn" style="width:100%; justify-content:center;" onclick="switchTab('warehouse')">🎒 Перейти к закупу на 120 ОС ➔</button>
+            <button class="btn btn-gm gm-only" style="width:100%; justify-content:center;" onclick="addChargenToHeroes()">⚔️ Добавить в «Бойцы и Павшие» (ГМ)</button>
+            <button class="btn btn-blood" style="width:100%; justify-content:center;" onclick="resetChargenAll()">🔄 Очистить конструктор</button>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <div id="cgRulesWrap" style="display:none;">
+      <div class="step-card"><div class="step-num">Шаг 1 • Происхождение</div><h3>12 доступных рас</h3><p style="font-size:0.88rem; line-height:1.55; color:#c5ced9;">Люди (только обычные), Эльфы (Высшие, Лесные, Дроу), Полуэльфы, Дварфы (Холмовые, Горные), Гномы (Скальные, Лесные), Полурослики (Коренастые, Легконогие), Орки, Полуорки, Голиафы, Аасимары (VGM), Тифлинги, Драконорожденные.</p></div>
     <div class="step-card"><div class="step-num">Шаг 2 • Характеристики</div><h3>Point-Buy (27 очков)</h3><ul class="dossier-list"><li><b>Распределение:</b> 27 очков по системе Point-Buy (максимум 15 до расовых бонусов).</li></ul></div>
     <div class="step-card"><div class="step-num">Шаг 3 • Владения</div><h3>3 бонусных владения</h3><ul class="dossier-list"><li><b>Выбор сверх базы:</b> 3 владения в любых навыках, инструментах или языках сверх расы и класса.</li></ul></div>
     <div class="step-card">
@@ -645,6 +779,7 @@
     <div class="step-card"><div class="step-num">Шаг 6 • Черта</div><h3>Бесплатная черта на старте</h3><ul class="dossier-list"><li><b>Источники:</b> строго из PHB, XGE или TCE.</li></ul></div>
     <div class="step-card"><div class="step-num">Шаг 7 • Закуп снаряжения</div><h3>Стартовый бюджет 120 ОС</h3><ul class="dossier-list"><li><b>Склад Интенданта:</b> закуп на стартовые <b>120 ОС</b> перед выходом на миссию.</li></ul></div>
     <div class="step-card"><div class="step-num">Шаг 8 • Стартовый уровень</div><h3>3-й уровень персонажа</h3><ul class="dossier-list"><li><b>Старт:</b> персонаж сразу создаётся на <b>3-м уровне</b>.</li></ul></div>
+    </div>
   </section>
 
   <section id="tab-rules" class="section">
@@ -3904,6 +4039,339 @@ function initAll() {
     activeDb.missions = (activeDb.missions || []).filter(x => x.id !== id);
     saveDB(); window.renderMissions();
   };
+})();
+
+(function initVanguardChargenBuilder() {
+  const CG_RACES = [
+    { id: 'human', name: 'Человек (обычный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0 },
+    { id: 'elf_high', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0 },
+    { id: 'elf_wood', name: 'Эльф (Лесной)', speed: 35, defaultBonuses: { dex:2, wis:1 }, hpPerLvl: 0 },
+    { id: 'elf_drow', name: 'Эльф (Дроу)', speed: 30, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0 },
+    { id: 'half_elf', name: 'Полуэльф', speed: 30, defaultBonuses: { cha:2, dex:1, con:1 }, hpPerLvl: 0 },
+    { id: 'dwarf_hill', name: 'Дварф (Холмовой, +1 ОЗ/ур.)', speed: 25, defaultBonuses: { con:2, wis:1 }, hpPerLvl: 1 },
+    { id: 'dwarf_mtn', name: 'Дварф (Горный)', speed: 25, defaultBonuses: { con:2, str:2 }, hpPerLvl: 0 },
+    { id: 'gnome_rock', name: 'Гном (Скальный)', speed: 25, defaultBonuses: { int:2, con:1 }, hpPerLvl: 0 },
+    { id: 'gnome_forest', name: 'Гном (Лесной)', speed: 25, defaultBonuses: { int:2, dex:1 }, hpPerLvl: 0 },
+    { id: 'halfling_stout', name: 'Полурослик (Коренастый)', speed: 25, defaultBonuses: { dex:2, con:1 }, hpPerLvl: 0 },
+    { id: 'halfling_light', name: 'Полурослик (Легконогий)', speed: 25, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0 },
+    { id: 'orc', name: 'Орк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
+    { id: 'half_orc', name: 'Полуорк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
+    { id: 'goliath', name: 'Голиаф', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
+    { id: 'aasimar', name: 'Аасимар (VGM)', speed: 30, defaultBonuses: { cha:2, wis:1 }, hpPerLvl: 0 },
+    { id: 'tiefling', name: 'Тифлинг', speed: 30, defaultBonuses: { cha:2, int:1 }, hpPerLvl: 0 },
+    { id: 'dragonborn', name: 'Драконорожденный', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0 }
+  ];
+
+  const CG_CLASSES = [
+    { id: 'bard', name: 'Бард', hd: 8, saves: ['dex','cha'], subclasses: ['Коллегия доблести','Коллегия знаний','Коллегия мечей','Коллегия очарования','Коллегия шёпотов'] },
+    { id: 'barbarian', name: 'Варвар', hd: 12, saves: ['str','con'], subclasses: ['Путь берсерка','Путь тотемного воина','Путь буревестника','Путь предка-хранителя','Путь фанатика','Путь дикой магии','Путь зверя'] },
+    { id: 'fighter', name: 'Воин', hd: 10, saves: ['str','con'], subclasses: ['Мастер боевых искусств','Мистический рыцарь','Чемпион','Мистический лучник','Самурай','Пси-воин','Рыцарь эха'] },
+    { id: 'wizard', name: 'Волшебник', hd: 6, saves: ['int','wis'], subclasses: ['Школа Воплощения','Школа Вызова','Школа Иллюзии','Школа Некромантии','Школа Ограждения','Школа Очарования','Школа Преобразования','Школа Прорицания','Военная магия'] },
+    { id: 'druid', name: 'Друид', hd: 8, saves: ['int','wis'], subclasses: ['Круг земли','Круг луны','Круг дикого огня','Круг спор','Круг снов'] },
+    { id: 'cleric', name: 'Жрец', hd: 8, saves: ['wis','cha'], subclasses: ['Домен Бури','Домен Войны','Домен Жизни','Домен Знаний','Домен Обмана','Домен Света','Домен Упокоения','Домен Кузни'] },
+    { id: 'warlock', name: 'Колдун', hd: 8, saves: ['wis','cha'], subclasses: ['Архифея','Исчадие','Ведьмовской клинок','Небожитель','Нежить'] },
+    { id: 'monk', name: 'Монах', hd: 8, saves: ['str','dex'], subclasses: ['Путь Открытой ладони','Путь Солнечной души','Путь Кенсэя','Путь Тени','Путь Четырех Стихий','Путь Милосердия'] },
+    { id: 'paladin', name: 'Паладин', hd: 10, saves: ['wis','cha'], subclasses: ['Клятва Преданности','Клятва Древних','Клятва Мести','Клятва Короны','Клятва Искупления','Клятва Покорения','Клятва Славы'] },
+    { id: 'rogue', name: 'Плут', hd: 8, saves: ['dex','int'], subclasses: ['Убийца','Вор','Мистический ловкач','Дуэлянт','Скаут','Комбинатор','Клинок души'] },
+    { id: 'ranger', name: 'Следопыт (TCE)', hd: 10, saves: ['str','dex'], subclasses: ['Охотник','Повелитель зверей','Убийца чудовищ','Хранитель роя','Наездник на дрейке'] },
+    { id: 'sorcerer', name: 'Чародей', hd: 6, saves: ['con','cha'], subclasses: ['Наследник драконьей крови','Дикая магия','Божественная душа','Теневая магия','Штормовое колдовство'] }
+  ];
+
+  const CG_BACKGROUNDS = [
+    { id: 'occultist', name: 'Оккультист — «Подчинение Узлов»', hint: 'Поиск Узлов Силы и ритуалы с метеоритными камнями. Награда: 3 000 опыта и энергия узлов.' },
+    { id: 'cursed', name: 'Проклятый — «Тёмное противостояние»', hint: 'Поиск способов обойти проклятие и одиночный бой с Духом проклятия. Награда: 3 000 опыта и сила проклятия.' },
+    { id: 'noble', name: 'Благородный — «Бесценная потеря»', hint: 'Поиск следов пропавшего родственника и утраченного наследия (тег Наследия в анонсах). Награда: 3 000 опыта.' },
+    { id: 'righteous', name: 'Праведник — «Соблюдение добродетелей»', hint: 'Воплощение пяти добродетелей (Доблесть, Мудрость, Сострадание, Честь, Щедрость) в игре. Награда: 3 000 опыта.' },
+    { id: 'folk_hero', name: 'Народный герой — «Легендарная судьба»', hint: 'Исполнение личного Героического Пророчества, согласованного с Мастером. Награда: 3 000 опыта и новая сила.' },
+    { id: 'artisan', name: 'Творец — «Создание лучшего произведения»', hint: 'Работа между миссиями над шедевром, способным вдохновить остров и отдалить катастрофу. Награда: 3 000 опыта.' },
+    { id: 'hunter', name: 'Охотник — «Великая охота»', hint: 'Столкновения с Особыми противниками и легендарными тварями. Награда: 3 000 опыта и бонусы охоты.' },
+    { id: 'criminal', name: 'Преступник — «Золотая лихорадка»', hint: 'Вынос добычи из логов и подземелий; чем больше добычи — тем выше благосклонность удачи. Награда: 3 000 опыта.' },
+    { id: 'explorer', name: 'Искатель / Натуралист', hint: 'Поиск открытий и тайных сведений на миссиях с тегом Открытия. Награда: 3 000 опыта.' },
+    { id: 'soldier', name: 'Солдат / Наёмник', hint: 'Участие в миссиях «Оборона» и «Штурм» и боевых контрактах. Награда: 3 000 опыта.' }
+  ];
+
+  const CG_FEATS = [
+    'Боевой заклинатель (PHB)', 'Бдительный (PHB)', 'Везунчик (PHB)', 'Вдохновляющий лидер (PHB)',
+    'Крепкий (PHB)', 'Мастер большого оружия (PHB)', 'Мастер древкового оружия (PHB)',
+    'Мастер щитов (PHB)', 'Меткий стрелок (PHB)', 'Подвижный (PHB)', 'Посвящённый в магию (PHB)',
+    'Стойкий (PHB)', 'Страж (PHB)', 'Эксперт в арбалетах (PHB)', 'Эльфийская точность (XGE)',
+    'Прикосновение фей (TCE)', 'Прикосновение теней (TCE)', 'Телекинетик (TCE)', 'Телепат (TCE)',
+    'Боевой адепт (PHB)', 'Убийца магов (PHB)', 'Эксперт в навыках (TCE)', 'Свой вариант (указать справа)'
+  ];
+
+  const CG_ABS = [
+    { key: 'str', short: 'СИЛ', name: 'Сила' }, { key: 'dex', short: 'ЛОВ', name: 'Ловкость' },
+    { key: 'con', short: 'ТЕЛ', name: 'Телосложение' }, { key: 'int', short: 'ИНТ', name: 'Интеллект' },
+    { key: 'wis', short: 'МУД', name: 'Мудрость' }, { key: 'cha', short: 'ХАР', name: 'Харизма' }
+  ];
+
+  const CG_SKILLS = [
+    { id: 'acrobatics', name: 'Акробатика', ab: 'dex' }, { id: 'animal_handling', name: 'Уход за животными', ab: 'wis' },
+    { id: 'arcana', name: 'Магия', ab: 'int' }, { id: 'athletics', name: 'Атлетика', ab: 'str' },
+    { id: 'deception', name: 'Обман', ab: 'cha' }, { id: 'history', name: 'История', ab: 'int' },
+    { id: 'insight', name: 'Проницательность', ab: 'wis' }, { id: 'intimidation', name: 'Запугивание', ab: 'cha' },
+    { id: 'investigation', name: 'Расследование', ab: 'int' }, { id: 'medicine', name: 'Медицина', ab: 'wis' },
+    { id: 'nature', name: 'Природа', ab: 'int' }, { id: 'perception', name: 'Восприятие', ab: 'wis' },
+    { id: 'performance', name: 'Выступление', ab: 'cha' }, { id: 'persuasion', name: 'Убеждение', ab: 'cha' },
+    { id: 'religion', name: 'Религия', ab: 'int' }, { id: 'sleight_of_hand', name: 'Ловкость рук', ab: 'dex' },
+    { id: 'stealth', name: 'Скрытность', ab: 'dex' }, { id: 'survival', name: 'Выживание', ab: 'wis' }
+  ];
+
+  const PB_COSTS = { 8:0, 9:1, 10:2, 11:3, 12:4, 13:5, 14:7, 15:9 };
+  let cgBase = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
+  let cgBonus = { str: 1, dex: 1, con: 1, int: 1, wis: 1, cha: 1 };
+
+  const calcMod = (v) => Math.floor((v - 10) / 2);
+  const fmtMod = (m) => (m >= 0 ? '+' : '') + m;
+
+  window.switchChargenMode = function(mode) {
+    document.getElementById('btnCgModeBuilder')?.classList.toggle('active', mode === 'builder');
+    document.getElementById('btnCgModeRules')?.classList.toggle('active', mode === 'rules');
+    const bWrap = document.getElementById('cgBuilderWrap'), rWrap = document.getElementById('cgRulesWrap');
+    if (bWrap) bWrap.style.display = mode === 'builder' ? '' : 'none';
+    if (rWrap) rWrap.style.display = mode === 'rules' ? '' : 'none';
+  };
+
+  function getPbSpent() {
+    return CG_ABS.reduce((acc, a) => acc + (PB_COSTS[cgBase[a.key]] || 0), 0);
+  }
+
+  function renderPbGrid() {
+    const grid = document.getElementById('cgPbGrid');
+    if (!grid) return;
+    const spent = getPbSpent();
+    const rem = 27 - spent;
+    const remEl = document.getElementById('cgPbRemaining');
+    if (remEl) {
+      remEl.textContent = `${rem} / 27`;
+      remEl.classList.toggle('over', rem < 0);
+    }
+    grid.innerHTML = CG_ABS.map(a => {
+      const base = cgBase[a.key], bonus = cgBonus[a.key] || 0, total = base + bonus, mod = calcMod(total);
+      return `
+        <div class="pb-box">
+          <div class="pb-box-name">${a.short} (${a.name})</div>
+          <div class="pb-ctrl">
+            <button type="button" class="btn" onclick="stepCgAbility('${a.key}', -1)">−</button>
+            <span class="pb-base-val">${base}</span>
+            <button type="button" class="btn" onclick="stepCgAbility('${a.key}', 1)">+</button>
+          </div>
+          <select class="pb-bonus-sel" onchange="setCgBonus('${a.key}', this.value)">
+            <option value="0" ${bonus === 0 ? 'selected' : ''}>Бонус: +0</option>
+            <option value="1" ${bonus === 1 ? 'selected' : ''}>Бонус: +1</option>
+            <option value="2" ${bonus === 2 ? 'selected' : ''}>Бонус: +2</option>
+          </select>
+          <div class="pb-final">Итого: <strong>${total}</strong> (${fmtMod(mod)})</div>
+        </div>`;
+    }).join('');
+  }
+
+  window.stepCgAbility = function(key, delta) {
+    const next = cgBase[key] + delta;
+    if (next < 8 || next > 15) return;
+    const nextSpent = getPbSpent() - (PB_COSTS[cgBase[key]] || 0) + (PB_COSTS[next] || 0);
+    if (delta > 0 && nextSpent > 27) return;
+    cgBase[key] = next;
+    renderPbGrid();
+    window.updateChargenPreview();
+  };
+
+  window.setCgBonus = function(key, val) {
+    cgBonus[key] = parseInt(val, 10) || 0;
+    renderPbGrid();
+    window.updateChargenPreview();
+  };
+
+  window.applyCgStandardArray = function() {
+    cgBase = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 };
+    renderPbGrid();
+    window.updateChargenPreview();
+  };
+
+  window.resetCgAbilities = function() {
+    cgBase = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
+    renderPbGrid();
+    window.updateChargenPreview();
+  };
+
+  window.onCgRaceChange = function() {
+    const raceId = document.getElementById('cgRace')?.value;
+    const race = CG_RACES.find(r => r.id === raceId) || CG_RACES[0];
+    cgBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...race.defaultBonuses };
+    renderPbGrid();
+    window.updateChargenPreview();
+  };
+
+  window.onCgClassChange = function() {
+    const clsId = document.getElementById('cgClass')?.value;
+    const cls = CG_CLASSES.find(c => c.id === clsId) || CG_CLASSES[0];
+    const subSel = document.getElementById('cgSubclass');
+    if (subSel) {
+      subSel.innerHTML = cls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
+    }
+    window.updateChargenPreview();
+  };
+
+  function getCurrentCgBuild() {
+    const name = (document.getElementById('cgName')?.value || '').trim() || 'Безымянный боец';
+    const race = CG_RACES.find(r => r.id === document.getElementById('cgRace')?.value) || CG_RACES[0];
+    const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
+    const subclass = document.getElementById('cgSubclass')?.value || cls.subclasses[0];
+    const bg = CG_BACKGROUNDS.find(b => b.id === document.getElementById('cgBg')?.value) || CG_BACKGROUNDS[0];
+    const featCustom = (document.getElementById('cgFeatCustom')?.value || '').trim();
+    const feat = featCustom || (document.getElementById('cgFeat')?.value || CG_FEATS[0]);
+    const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
+    const notes = (document.getElementById('cgNotes')?.value || '').trim();
+    const skills = Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value);
+
+    const totals = {}, mods = {};
+    CG_ABS.forEach(a => {
+      totals[a.key] = (cgBase[a.key] || 8) + (cgBonus[a.key] || 0);
+      mods[a.key] = calcMod(totals[a.key]);
+    });
+
+    const isDraconic = cls.id === 'sorcerer' && subclass.includes('драконьей');
+    const extraHpPerLvl = (race.hpPerLvl || 0) + (isDraconic ? 1 : 0);
+    const avgPerLvl = Math.floor(cls.hd / 2) + 1;
+    const hpLvl3 = Math.max(3, (cls.hd + mods.con + extraHpPerLvl) + 2 * (avgPerLvl + mods.con + extraHpPerLvl));
+
+    return { name, race, cls, subclass, bg, feat, bonusProfs, notes, skills, totals, mods, hpLvl3 };
+  }
+
+  window.updateChargenPreview = function() {
+    const b = getCurrentCgBuild();
+    const bgHintEl = document.getElementById('cgBgHint');
+    if (bgHintEl) bgHintEl.innerHTML = `<b>Личное задание:</b> ${b.bg.hint}`;
+
+    const nameEl = document.getElementById('cgPrevName');
+    const subEl = document.getElementById('cgPrevSub');
+    const hpEl = document.getElementById('cgPrevHp');
+    const initEl = document.getElementById('cgPrevInit');
+    const spdEl = document.getElementById('cgPrevSpeed');
+    if (nameEl) nameEl.textContent = b.name;
+    if (subEl) subEl.textContent = `${b.race.name} • ${b.cls.name} (${b.subclass})`;
+    if (hpEl) hpEl.textContent = b.hpLvl3;
+    if (initEl) initEl.textContent = fmtMod(b.mods.dex);
+    if (spdEl) spdEl.textContent = b.race.speed + ' фт.';
+
+    const abWrap = document.getElementById('cgPrevAbilities');
+    if (abWrap) {
+      abWrap.innerHTML = CG_ABS.map(a => `
+        <div class="dnd5e-ab-card">
+          <div class="dnd5e-ab-name">${a.short}</div>
+          <div class="dnd5e-ab-mod">${fmtMod(b.mods[a.key])}</div>
+          <div class="dnd5e-ab-score">${b.totals[a.key]}</div>
+        </div>`).join('');
+    }
+
+    const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
+    const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || 'Не выбраны';
+    const sumList = document.getElementById('cgPrevSummaryList');
+    if (sumList) {
+      sumList.innerHTML = `
+        <li><b>Предыстория:</b> ${b.bg.name}</li>
+        <li><b>Стартовая черта:</b> ${b.feat}</li>
+        <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
+        <li><b>Навыки:</b> ${skillNames}</li>
+        <li><b>3 бонусных владения:</b> ${b.bonusProfs || 'Не указаны'}</li>
+      `;
+    }
+  };
+
+  window.copyChargenSheet = function() {
+    const b = getCurrentCgBuild();
+    const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || '—';
+    const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
+    const statsLine = CG_ABS.map(a => `${a.short}: ${b.totals[a.key]} (${fmtMod(b.mods[a.key])})`).join(' | ');
+    const text = [
+      `⚔️ АНКЕТА НОВОБРАНЦА АВАНГАРДА (3 УРОВЕНЬ)`,
+      `Имя: ${b.name}`,
+      `Раса: ${b.race.name}`,
+      `Класс: ${b.cls.name} — ${b.subclass} (3 ур.)`,
+      `Предыстория: ${b.bg.name}`,
+      `Бесплатная черта: ${b.feat}`,
+      ``,
+      `ХИТЫ (ОЗ): ${b.hpLvl3} | ИНИЦИАТИВА: ${fmtMod(b.mods.dex)} | СКОРОСТЬ: ${b.race.speed} фт. | БМ: +2`,
+      `ХАРАКТЕРИСТИКИ: ${statsLine}`,
+      `Спасброски: ${savesNames}`,
+      `Навыки: ${skillNames}`,
+      `3 бонусных владения: ${b.bonusProfs || '—'}`,
+      `Стартовый бюджет: 120 ОС`,
+      b.notes ? `\nО персонаже:\n${b.notes}` : ''
+    ].filter(Boolean).join('\n');
+    navigator.clipboard.writeText(text);
+    alert('Анкета персонажа скопирована в буфер! Можешь отправлять Мастеру в Telegram.');
+  };
+
+  window.addChargenToHeroes = function() {
+    if (!isGmMode) return;
+    const b = getCurrentCgBuild();
+    if (!b.name || b.name === 'Безымянный боец') return alert('Сначала введи имя персонажа!');
+    if (!confirm(`Добавить бойца «${b.name}» во вкладку «Бойцы и Павшие» с готовым листом D&D 5e?`)) return;
+    if (!Array.isArray(db.heroes)) db.heroes = [];
+    const newId = 'hero_' + Date.now();
+    const newHero = {
+      id: newId,
+      name: b.name,
+      role: `${b.cls.name} (${b.subclass}) • ${b.race.name}`,
+      status: 'alive',
+      img: '',
+      desc: b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`,
+      links: ['loc_citadel'],
+      dnd5e: {
+        classSpec: `${b.cls.name} — ${b.subclass} (${b.race.name})`,
+        level: 3,
+        ac: 10 + b.mods.dex,
+        hpCurrent: b.hpLvl3,
+        hpMax: b.hpLvl3,
+        speed: b.race.speed,
+        initiativeBonus: 0,
+        inspiration: false,
+        abilities: { ...b.totals },
+        savesProf: [...b.cls.saves],
+        skillsProf: [...b.skills],
+        skillsExp: [],
+        traumas: '',
+        equipment: 'Стартовый бюджет: 120 ОС (Склад Интенданта)',
+        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\n3 бонусных владения: ${b.bonusProfs || '—'}`
+      }
+    };
+    db.heroes.unshift(newHero);
+    saveDB();
+    renderHeroes(currentHeroesFilter);
+    switchTab('heroes');
+    openEntityModal(newId);
+  };
+
+  window.resetChargenAll = function() {
+    document.getElementById('cgName').value = '';
+    document.getElementById('cgFeatCustom').value = '';
+    document.getElementById('cgBonusProfs').value = '';
+    document.getElementById('cgNotes').value = '';
+    document.querySelectorAll('.cg-skill-chk').forEach(el => { el.checked = false; });
+    window.resetCgAbilities();
+    window.onCgRaceChange();
+  };
+
+  function bootChargenUi() {
+    const raceSel = document.getElementById('cgRace');
+    const clsSel = document.getElementById('cgClass');
+    const bgSel = document.getElementById('cgBg');
+    const featSel = document.getElementById('cgFeat');
+    const skWrap = document.getElementById('cgSkillsList');
+    if (!raceSel || !clsSel || !bgSel || !featSel || !skWrap) return;
+
+    raceSel.innerHTML = CG_RACES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+    clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
+    bgSel.innerHTML = CG_BACKGROUNDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
+    featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
+    skWrap.innerHTML = CG_SKILLS.map(s => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-skill-chk" value="${s.id}" onchange="updateChargenPreview()"><span>${s.name} <small style="color:var(--text-mist);">(${s.ab.toUpperCase()})</small></span></label>`).join('');
+
+    window.onCgRaceChange();
+    window.onCgClassChange();
+  }
+
+  bootChargenUi();
 })();
 
 (function bindMobileDrawerAndBoot() {
