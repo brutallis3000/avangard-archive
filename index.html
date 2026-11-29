@@ -5975,7 +5975,17 @@ function initAll() {
   };
 
   window.saveCurrentChargenToCabinet = async function() {
-    if (typeof getCurrentCgBuild !== 'function' || typeof buildChargenJsonObject !== 'function') {
+    const getBuildFn = typeof window.getCurrentChargenBuild === 'function'
+      ? window.getCurrentChargenBuild
+      : (typeof getCurrentCgBuild === 'function' ? getCurrentCgBuild : null);
+    const buildJsonFn = typeof window.buildChargenJsonObject === 'function'
+      ? window.buildChargenJsonObject
+      : (typeof buildChargenJsonObject === 'function' ? buildChargenJsonObject : null);
+    const calcAcFn = typeof window.calcArmorClassFromGear === 'function'
+      ? window.calcArmorClassFromGear
+      : (typeof calcArmorClassFromGear === 'function' ? calcArmorClassFromGear : null);
+
+    if (!getBuildFn || !buildJsonFn) {
       alert('Конструктор персонажа ещё не загружен.');
       return;
     }
@@ -5990,9 +6000,9 @@ function initAll() {
       openCabinetModal();
       return;
     }
-    const b = getCurrentCgBuild();
-    const jsonObj = buildChargenJsonObject();
-    const ac = typeof calcArmorClassFromGear === 'function' ? calcArmorClassFromGear(b.gear, b.mods.dex) : (10 + b.mods.dex);
+    const b = getBuildFn();
+    const jsonObj = buildJsonFn();
+    const ac = calcAcFn ? calcAcFn(b.gear, b.mods.dex) : (10 + b.mods.dex);
     const gearSummary = b.gear.length
       ? b.gear.map(c => `${c.name} ×${c.qty} (${Math.round(c.price * c.qty * 100) / 100} ОС)`).join(', ')
       : '';
