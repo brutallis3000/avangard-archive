@@ -758,11 +758,11 @@
             <div class="cg-grid-2">
               <div>
                 <label class="gm-label">Бесплатная черта (PHB / XGE / TCE)</label>
-                <select id="cgFeat" class="gm-input" onchange="updateChargenPreview()"></select>
+                <select id="cgFeat" class="gm-input" onchange="onCgFeatChange()"></select>
               </div>
-              <div>
-                <label class="gm-label">Своя черта (если выбран «Свой вариант»)</label>
-                <input type="text" id="cgFeatCustom" class="gm-input" placeholder="Укажи название черты" oninput="updateChargenPreview()">
+              <div id="cgFeatCustomWrap" style="display:none;">
+                <label class="gm-label">Название своей черты *</label>
+                <input type="text" id="cgFeatCustom" class="gm-input" placeholder="Укажи название черты" disabled oninput="updateChargenPreview()">
               </div>
             </div>
             <div id="cgWarn4" class="cg-step-warn"></div>
@@ -4566,6 +4566,19 @@ function initAll() {
     window.updateChargenPreview();
   };
 
+  window.onCgFeatChange = function() {
+    const selVal = document.getElementById('cgFeat')?.value || '';
+    const isCustom = selVal.includes('Свой вариант');
+    const wrap = document.getElementById('cgFeatCustomWrap');
+    const inp = document.getElementById('cgFeatCustom');
+    if (wrap) wrap.style.display = isCustom ? '' : 'none';
+    if (inp) {
+      inp.disabled = !isCustom;
+      if (!isCustom) inp.value = '';
+    }
+    window.updateChargenPreview();
+  };
+
   /* ====== EMBEDDED STARTER SHOP (120 ОС) ====== */
   window.filterCgShop = function(cat, btn) {
     cgShopFilter = cat;
@@ -4680,8 +4693,10 @@ function initAll() {
     const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
     const subclass = document.getElementById('cgSubclass')?.value || cls.subclasses[0];
     const bg = CG_BACKGROUNDS.find(b => b.id === document.getElementById('cgBg')?.value) || CG_BACKGROUNDS[0];
-    const featCustom = (document.getElementById('cgFeatCustom')?.value || '').trim();
-    const feat = featCustom || (document.getElementById('cgFeat')?.value || CG_FEATS[0]);
+    const featSelectVal = document.getElementById('cgFeat')?.value || CG_FEATS[0];
+    const isCustomFeat = featSelectVal.includes('Свой вариант');
+    const featCustom = isCustomFeat ? (document.getElementById('cgFeatCustom')?.value || '').trim() : '';
+    const feat = isCustomFeat ? (featCustom || 'Не указана') : featSelectVal;
     const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
     const notes = (document.getElementById('cgNotes')?.value || '').trim();
     const langs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
@@ -4952,7 +4967,7 @@ function initAll() {
       : `<div style="font-size:11px; white-space:pre-line; line-height:1.45; color:#2b313d;">${escapePdfHtml(data.equipmentText || '—')}</div>`;
 
     return `
-      <div style="width:740px; margin:0 auto; background:#faf7f0; color:#181c24; font-family:'Inter',Arial,sans-serif; padding:18px 22px; border:2px solid #2b3545; box-sizing:border-box;">
+      <div style="width:710px; margin:0; background:#faf7f0; color:#181c24; font-family:'Inter',Arial,sans-serif; padding:14px 18px; border:2px solid #2b3545; box-sizing:border-box;">
         <!-- HEADER -->
         <div style="display:flex; justify-content:space-between; align-items:flex-end; border-bottom:2.5px solid #8f1d24; padding-bottom:10px; margin-bottom:14px;">
           <div>
@@ -5062,24 +5077,55 @@ function initAll() {
   window.exportCharacterSheetPdf = function(data, filename) {
     const markup = buildPdfSheetMarkup(data);
     if (typeof window.html2pdf === 'function') {
-      const overlay = document.createElement('div');
-      overlay.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(5,7,10,0.88); overflow:auto; padding:24px 12px; display:flex; flex-direction:column; align-items:center;';
-      overlay.innerHTML = `<div style="color:#ffe0a8; font-family:'Cinzel',serif; font-size:1rem; margin-bottom:14px;">⏳ Формируем PDF-лист персонажа...</div><div id="pdfRenderTarget">${markup}</div>`;
-      document.body.appendChild(overlay);
-      const target = overlay.querySelector('#pdfRenderTarget > div');
+      const prevScrollX = window.scrollX || window.pageXOffset || 0;
+      const prevScrollY = window.scrollY || window.pageYOffset || 0;
+
+      const loader = document.createElement('div');
+      loader.style.cssText = 'position:fixed; inset:0; z-index:99999; background:rgba(5,7,10,0.92); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:10px;';
+      loader.innerHTML = `<div style="color:#ffe0a8; font-family:'Cinzel',serif; font-size:1.1rem;">⏳ Формируем PDF-лист персонажа...</div><div style="color:#9cb0c9; font-size:0.82rem;">Подожди пару секунд, файл скачается автоматически</div>`;
+
+      const stage = document.createElement('div');
+      stage.style.cssText = 'position:absolute; top:0; left:0; width:710px; background:#faf7f0; z-index:99990; margin:0; padding:0;';
+      stage.innerHTML = markup;
+
+      document.body.appendChild(stage);
+      document.body.appendChild(loader);
+      window.scrollTo(0, 0);
+
+      const target = stage.firstElementChild;
       const opt = {
         margin: [6, 6, 6, 6],
         filename: filename,
         image: { type: 'jpeg', quality: 0.96 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#faf7f0' },
-        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#faf7f0',
+          scrollX: 0,
+          scrollY: 0,
+          x: 0,
+          y: 0,
+          width: 710,
+          windowWidth: 710
+        },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'legacy'] }
       };
-      window.html2pdf().set(opt).from(target).save()
-        .then(() => { overlay.remove(); })
-        .catch(() => {
-          overlay.remove();
-          openPrintFallbackPdf(markup, data.name || 'Лист персонажа');
-        });
+
+      const cleanup = () => {
+        stage.remove();
+        loader.remove();
+        window.scrollTo(prevScrollX, prevScrollY);
+      };
+
+      setTimeout(() => {
+        window.html2pdf().set(opt).from(target).save()
+          .then(cleanup)
+          .catch(() => {
+            cleanup();
+            openPrintFallbackPdf(markup, data.name || 'Лист персонажа');
+          });
+      }, 80);
     } else {
       openPrintFallbackPdf(markup, data.name || 'Лист персонажа');
     }
@@ -5178,7 +5224,9 @@ function initAll() {
 
   window.resetChargenAll = function() {
     document.getElementById('cgName').value = '';
+    document.getElementById('cgFeat').selectedIndex = 0;
     document.getElementById('cgFeatCustom').value = '';
+    window.onCgFeatChange();
     document.getElementById('cgBonusProfs').value = '';
     document.getElementById('cgNotes').value = '';
     document.querySelectorAll('.cg-skill-chk, .cg-lang-chk').forEach(el => { el.checked = false; });
@@ -5209,6 +5257,7 @@ function initAll() {
 
     window.onCgRaceChange();
     window.onCgClassChange();
+    window.onCgFeatChange();
     window.renderCgShopList();
     renderCgCartUI();
     window.setCgStep(1);
