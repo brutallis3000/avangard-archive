@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=3').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=4').catch(() => {});
     });
   }
 </script>
@@ -6542,6 +6542,7 @@ function initAll() {
                   ${isGmMode && d.approvalStatus !== 'approved'
                     ? `<button type="button" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem;" onclick="approvePcCharacterByGm('${activeChar.id}')">✅ Согласовать в Бойцы</button>`
                     : ''}
+                  <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;">⚔️ Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
                   <button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="savePcTrackerState('${activeChar.id}')">💾 Сохранить</button>
                   <button type="button" class="btn btn-blood" style="padding:5px 10px; font-size:0.72rem;" onclick="deletePcCharacter('${activeChar.id}')">🗑️</button>

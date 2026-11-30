@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover">
+<title>Боевой Лист • Архив Авангарда</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0b0f17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3">
+<style>
+  :root {
+    --bg-night: #05070a;
+    --bg-slate: #0b0f17;
+    --bg-card: rgba(11, 16, 25, 0.88);
+    --bg-card-2: rgba(16, 23, 36, 0.92);
+    --border-iron: #26354a;
+    --border-moon: #577396;
+    --moon-silver: #c8dcf0;
+    --moon-glow: rgba(164, 198, 235, 0.25);
+    --lantern-amber: #e2a45a;
+    --lantern-glow: rgba(217, 155, 82, 0.35);
+    --blood-dried: #8f1d24;
+    --blood-bright: #cf2b36;
+    --heal-green: #35946d;
+    --temp-blue: #4a90d9;
+    --text-pale: #eef3f8;
+    --text-mist: #9cb0c9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { max-width: 100vw; overflow-x: hidden; background: var(--bg-night); color: var(--text-pale); font-family: 'Inter', sans-serif; min-height: 100vh; }
+  body { padding-bottom: calc(82px + env(safe-area-inset-bottom)); }
+
+  .gothic-bg {
+    position: fixed; inset: 0; z-index: -2; pointer-events: none;
+    background:
+      radial-gradient(circle at 50% 10%, rgba(226, 164, 90, 0.08) 0%, transparent 50%),
+      radial-gradient(circle at 15% 85%, rgba(143, 29, 36, 0.12) 0%, transparent 50%),
+      linear-gradient(180deg, #070b12 0%, #05070a 100%);
+  }
+
+  h1, h2, h3, h4, .gothic { font-family: 'Cinzel', serif; letter-spacing: 0.04em; }
+
+  .btn {
+    background: linear-gradient(180deg, rgba(22, 31, 47, 0.92) 0%, rgba(10, 15, 23, 0.96) 100%);
+    border: 1px solid var(--border-moon); color: var(--moon-silver);
+    padding: 7px 12px; font-family: 'Cinzel', serif; font-size: 0.74rem; font-weight: 700;
+    cursor: pointer; transition: all 0.18s; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    border-radius: 5px; touch-action: manipulation; white-space: nowrap; text-decoration: none;
+  }
+  .btn:hover { background: #1c293f; border-color: #dce8f5; box-shadow: 0 0 12px var(--moon-glow); }
+  .btn-amber { border-color: var(--lantern-amber); color: #ffe0a8; background: linear-gradient(180deg, rgba(64, 42, 16, 0.92) 0%, rgba(28, 18, 7, 0.96) 100%); }
+  .btn-amber:hover { background: rgba(94, 62, 22, 0.96); box-shadow: 0 0 14px var(--lantern-glow); }
+  .btn-amber.active { background: var(--lantern-amber); color: #05070a; border-color: #fff; }
+  .btn-blood { border-color: var(--blood-bright); color: #ffb3b8; background: linear-gradient(180deg, rgba(64, 16, 22, 0.92) 0%, rgba(28, 7, 10, 0.96) 100%); }
+  .btn-blood:hover { background: #5a151e; box-shadow: 0 0 14px rgba(207, 43, 54, 0.45); }
+  .btn-heal { border-color: #4cc493; color: #c4fae3; background: linear-gradient(180deg, rgba(18, 66, 48, 0.92) 0%, rgba(9, 32, 24, 0.96) 100%); }
+  .btn-heal:hover { background: #1e7a57; box-shadow: 0 0 14px rgba(76, 196, 147, 0.35); }
+  .btn-sm { padding: 4px 9px; font-size: 0.68rem; min-height: 28px; }
+
+  .inp, select.inp, textarea.inp {
+    width: 100%; background: rgba(5, 8, 13, 0.92); border: 1px solid var(--border-iron);
+    color: var(--text-pale); font-family: inherit; font-size: 0.88rem; padding: 8px 10px; border-radius: 4px; outline: none;
+  }
+  .inp:focus { border-color: var(--lantern-amber); }
+
+  /* TOP HERO BAR */
+  .sheet-topbar {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(7, 10, 16, 0.94); backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border-moon);
+    padding: calc(10px + env(safe-area-inset-top)) 14px 10px 14px;
+    box-shadow: 0 8px 28px rgba(0,0,0,0.85);
+  }
+  .topbar-inner { max-width: 1020px; margin: 0 auto; }
+  .topbar-row1 { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+  .char-id-wrap { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+  .char-ava {
+    width: 46px; height: 46px; border-radius: 8px; flex-shrink: 0;
+    border: 1px solid var(--lantern-amber); background: #0e1522; overflow: hidden;
+    display: flex; align-items: center; justify-content: center; font-size: 1.35rem;
+  }
+  .char-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .char-name-block { min-width: 0; }
+  .char-name-block h1 { font-size: 1.15rem; color: var(--moon-silver); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .char-sub { font-size: 0.74rem; color: var(--lantern-amber); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .topbar-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+
+  .hp-strip-wrap { margin-top: 8px; }
+  .hp-strip-meta { display: flex; justify-content: space-between; align-items: center; font-size: 0.74rem; margin-bottom: 4px; gap: 8px; flex-wrap: wrap; }
+  .hp-bar-track {
+    position: relative; height: 12px; background: rgba(15, 21, 32, 0.95);
+    border: 1px solid var(--border-iron); border-radius: 6px; overflow: hidden;
+  }
+  .hp-bar-fill {
+    height: 100%; background: linear-gradient(90deg, #8f1d24 0%, #35946d 45%, #4cc493 100%);
+    transition: width 0.25s ease;
+  }
+  .hp-bar-temp {
+    position: absolute; top: 0; right: 0; height: 100%;
+    background: linear-gradient(90deg, rgba(74, 144, 217, 0.85), rgba(122, 189, 255, 0.95));
+    transition: width 0.25s ease;
+  }
+  .quick-badges { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-top: 6px; }
+  .qbadge {
+    font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 4px; background: rgba(16, 23, 36, 0.9);
+    border: 1px solid var(--border-iron); color: var(--moon-silver);
+  }
+  .qbadge.amber { border-color: rgba(226, 164, 90, 0.55); color: #ffe0a8; }
+  .qbadge.blood { border-color: rgba(207, 43, 54, 0.55); color: #ffb3b8; }
+
+  /* MAIN CONTAINER */
+  main { max-width: 1020px; margin: 0 auto; padding: 14px; }
+  .tab-pane { display: none; animation: fadeIn 0.2s ease; }
+  .tab-pane.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--bg-card); border: 1px solid var(--border-iron); border-radius: 8px;
+    padding: 14px; margin-bottom: 14px; box-shadow: 0 8px 26px rgba(0,0,0,0.65);
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+    padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid rgba(87, 115, 150, 0.28);
+  }
+  .card-head h2 { font-size: 0.94rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.08em; }
+
+  /* COMBAT TOP 4 PILLS */
+  .combat-stats-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+  @media (max-width: 520px) { .combat-stats-4 { grid-template-columns: repeat(2, 1fr); } }
+  .cstat-box {
+    background: var(--bg-card-2); border: 1px solid var(--border-moon); border-radius: 8px;
+    padding: 10px 8px; text-align: center; cursor: pointer; transition: all 0.16s;
+  }
+  .cstat-box:hover { border-color: var(--lantern-amber); box-shadow: 0 0 12px var(--lantern-glow); }
+  .cstat-lbl { font-size: 0.65rem; color: var(--text-mist); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; }
+  .cstat-val { font-family: 'Cinzel', serif; font-size: 1.4rem; font-weight: 900; color: var(--moon-silver); }
+  .cstat-box.insp-on { border-color: var(--lantern-amber); background: rgba(74, 48, 16, 0.45); }
+  .cstat-box.insp-on .cstat-val { color: #ffe0a8; }
+
+  /* HP CONTROLS */
+  .hp-ctrl-grid { display: grid; grid-template-columns: 1fr 90px 1fr; gap: 8px; align-items: center; }
+  @media (max-width: 480px) { .hp-ctrl-grid { grid-template-columns: 1fr 74px 1fr; } }
+  .hp-delta-inp { text-align: center; font-family: 'Cinzel', serif; font-size: 1.15rem; font-weight: 700; color: var(--lantern-amber); height: 42px; }
+  .hp-sub-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-top: 10px; padding-top: 10px; border-top: 1px dashed rgba(87, 115, 150, 0.25); }
+
+  /* DEATH SAVES */
+  .death-saves-row { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; font-size: 0.78rem; color: var(--text-mist); }
+  .ds-dots { display: inline-flex; gap: 6px; align-items: center; margin-left: 6px; }
+  .ds-dot {
+    width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--border-moon);
+    background: transparent; cursor: pointer; transition: all 0.15s;
+  }
+  .ds-dot.succ.on { background: #4cc493; border-color: #4cc493; box-shadow: 0 0 8px rgba(76, 196, 147, 0.6); }
+  .ds-dot.fail.on { background: var(--blood-bright); border-color: var(--blood-bright); box-shadow: 0 0 8px rgba(207, 43, 54, 0.6); }
+
+  /* CONDITIONS & EXHAUSTION */
+  .cond-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+  .cond-chip {
+    display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 16px;
+    background: rgba(207, 43, 54, 0.2); border: 1px solid var(--blood-bright); color: #ffb3b8;
+    font-size: 0.76rem; font-weight: 600;
+  }
+  .cond-chip button { background: none; border: none; color: #fff; cursor: pointer; font-size: 0.82rem; padding: 0 2px; }
+  .exh-bar { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; margin-top: 8px; }
+  .exh-step {
+    padding: 6px 2px; text-align: center; font-family: 'Cinzel', serif; font-size: 0.74rem; font-weight: 700;
+    background: rgba(8, 12, 19, 0.9); border: 1px solid var(--border-iron); border-radius: 4px;
+    color: var(--text-mist); cursor: pointer;
+  }
+  .exh-step.active { background: rgba(207, 43, 54, 0.32); border-color: var(--blood-bright); color: #ffcfd2; }
+  .exh-step.active.lvl0 { background: rgba(53, 148, 109, 0.24); border-color: #4cc493; color: #b8f5de; }
+
+  /* RESOURCES */
+  .res-card {
+    background: rgba(7, 11, 18, 0.88); border: 1px solid var(--border-iron); border-radius: 6px;
+    padding: 10px 12px; margin-bottom: 8px;
+  }
+  .res-card.active-state { border-color: var(--blood-bright); box-shadow: 0 0 14px rgba(207, 43, 54, 0.28); }
+  .res-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .res-dots { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .res-pip {
+    width: 24px; height: 24px; border-radius: 4px; border: 1.5px solid var(--lantern-amber);
+    background: rgba(226, 164, 90, 0.14); cursor: pointer; transition: all 0.15s;
+  }
+  .res-pip.filled { background: var(--lantern-amber); box-shadow: 0 0 8px var(--lantern-glow); }
+
+  /* WEAPONS */
+  .weapon-card {
+    background: rgba(7, 11, 18, 0.9); border: 1px solid var(--border-iron); border-radius: 6px;
+    padding: 12px; margin-bottom: 10px;
+  }
+  .weapon-card.equipped { border-left: 3px solid var(--lantern-amber); }
+  .weapon-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .weapon-name { font-family: 'Cinzel', serif; font-size: 0.98rem; color: var(--moon-silver); font-weight: 700; }
+  .weapon-meta { font-size: 0.76rem; color: var(--text-mist); margin-top: 4px; }
+  .weapon-actions { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+
+  /* ABILITIES, SAVES & SKILLS */
+  .abilities-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  @media (max-width: 680px) { .abilities-6 { grid-template-columns: repeat(3, 1fr); } }
+  .ab-box {
+    background: rgba(7, 11, 18, 0.92); border: 1px solid var(--border-moon); border-radius: 7px;
+    padding: 10px 6px; text-align: center; cursor: pointer; transition: all 0.16s;
+  }
+  .ab-box:hover { border-color: var(--lantern-amber); transform: translateY(-1px); }
+  .ab-short { font-family: 'Cinzel', serif; font-size: 0.72rem; color: var(--text-mist); }
+  .ab-mod { font-family: 'Cinzel', serif; font-size: 1.45rem; font-weight: 900; color: #ffe0a8; margin: 2px 0; }
+  .ab-score-row { display: flex; justify-content: center; align-items: center; gap: 4px; margin-top: 4px; }
+  .ab-score-btn { width: 20px; height: 20px; border-radius: 3px; border: 1px solid var(--border-iron); background: #0f1724; color: var(--text-pale); cursor: pointer; font-size: 0.75rem; line-height: 1; }
+  .ab-score-val { font-size: 0.82rem; font-weight: 700; min-width: 22px; color: var(--moon-silver); }
+
+  .two-col-list { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  @media (max-width: 640px) { .two-col-list { grid-template-columns: 1fr; } }
+  .skill-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border-radius: 5px; background: rgba(7, 11, 18, 0.88);
+    border: 1px solid rgba(38, 53, 74, 0.8); cursor: pointer; transition: all 0.15s;
+  }
+  .skill-row:hover { border-color: var(--lantern-amber); background: rgba(20, 29, 44, 0.92); }
+  .skill-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .prof-btn {
+    width: 16px; height: 16px; border-radius: 50%; flex-shrink: 0;
+    border: 1.5px solid var(--lantern-amber); background: transparent; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; font-size: 0.6rem; color: #05070a;
+  }
+  .prof-btn.prof { background: var(--lantern-amber); }
+  .prof-btn.exp { background: var(--blood-bright); border-color: var(--blood-bright); color: #fff; }
+  .skill-name { font-size: 0.84rem; color: var(--text-pale); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .skill-ab { font-size: 0.68rem; color: var(--text-mist); text-transform: uppercase; }
+  .skill-bonus { font-family: 'Cinzel', serif; font-size: 0.95rem; font-weight: 700; color: var(--moon-silver); flex-shrink: 0; }
+  .skill-bonus.pos { color: #ffe0a8; }
+
+  .passive-strip { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+  .passive-box { background: rgba(6, 9, 15, 0.92); border: 1px solid var(--border-iron); border-radius: 5px; padding: 8px; text-align: center; }
+  .passive-box span { display: block; font-size: 0.66rem; color: var(--text-mist); text-transform: uppercase; }
+  .passive-box strong { font-family: 'Cinzel', serif; font-size: 1.05rem; color: var(--lantern-amber); }
+
+  .tags-wrap { display: flex; flex-wrap: wrap; gap: 6px; }
+  .prof-tag {
+    font-size: 0.74rem; padding: 3px 9px; border-radius: 14px;
+    background: rgba(18, 26, 40, 0.9); border: 1px solid var(--border-iron); color: var(--moon-silver);
+  }
+
+  /* ROLL MODE BAR & TOAST */
+  .roll-mode-bar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+    background: rgba(10, 15, 24, 0.92); border: 1px solid var(--border-iron); border-radius: 7px;
+    padding: 8px 12px; margin-bottom: 12px;
+  }
+  .roll-toast {
+    position: fixed; left: 50%; bottom: calc(74px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(120%);
+    z-index: 300; width: min(94vw, 480px);
+    background: linear-gradient(180deg, #131c2c 0%, #090d16 100%);
+    border: 1px solid var(--lantern-amber); border-radius: 8px;
+    box-shadow: 0 14px 40px rgba(0,0,0,0.95), 0 0 22px rgba(226, 164, 90, 0.3);
+    padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; gap: 12px;
+    transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s; opacity: 0; pointer-events: none;
+  }
+  .roll-toast.show { transform: translateX(-50%) translateY(0); opacity: 1; pointer-events: auto; }
+  .roll-toast-num { font-family: 'Cinzel', serif; font-size: 2rem; font-weight: 900; color: var(--lantern-amber); line-height: 1; }
+  .roll-toast-num.crit { color: #6ef2b8; text-shadow: 0 0 14px rgba(110, 242, 184, 0.7); }
+  .roll-toast-num.fumble { color: #ff6b72; text-shadow: 0 0 14px rgba(255, 107, 114, 0.7); }
+
+  /* BOTTOM DOCK NAV */
+  .bottom-dock {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 200;
+    background: rgba(7, 10, 16, 0.96); backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border-moon);
+    padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
+  }
+  .dock-inner { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .dock-btn {
+    background: transparent; border: 1px solid transparent; border-radius: 6px;
+    color: var(--text-mist); padding: 7px 4px; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    font-family: 'Cinzel', serif; font-size: 0.66rem; font-weight: 700; transition: all 0.16s;
+  }
+  .dock-btn span.ico { font-size: 1.05rem; }
+  .dock-btn.active { background: rgba(226, 164, 90, 0.16); border-color: rgba(226, 164, 90, 0.6); color: #ffe0a8; }
+
+  /* MODAL */
+  .modal-bg {
+    display: none; position: fixed; inset: 0; z-index: 999;
+    background: rgba(2, 4, 8, 0.88); backdrop-filter: blur(5px);
+    align-items: center; justify-content: center; padding: 14px;
+  }
+  .modal-bg.open { display: flex; }
+  .modal-card {
+    background: #0c121d; border: 1px solid var(--border-moon); border-radius: 8px;
+    width: 100%; max-width: 480px; max-height: 86vh; overflow-y: auto; padding: 18px;
+    box-shadow: 0 16px 50px rgba(0,0,0,0.98);
+  }
+  .lbl { display: block; font-size: 0.72rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.08em; margin: 8px 0 4px 0; }
+
+  .save-pill { font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; border: 1px solid var(--border-iron); color: var(--text-mist); }
+  .save-pill.ok { border-color: #4cc493; color: #b8f5de; background: rgba(18, 66, 48, 0.45); }
+  .save-pill.dirty { border-color: var(--lantern-amber); color: #ffe0a8; background: rgba(74, 48, 16, 0.45); }
+</style>
+</head>
+<body>
+<div class="gothic-bg"></div>
+
+<header class="sheet-topbar">
+  <div class="topbar-inner">
+    <div class="topbar-row1">
+      <div class="char-id-wrap">
+        <a href="./index.html" class="btn btn-sm" title="Назад в Архив Авангарда">⬅ Архив</a>
+        <div class="char-ava" id="topAva">⚔️</div>
+        <div class="char-name-block">
+          <h1 id="topCharName">Загрузка бойца...</h1>
+          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита</div>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <select id="charSwitcher" class="inp" style="width:auto; max-width:155px; padding:4px 8px; font-size:0.74rem; display:none;" onchange="switchCharacter(this.value)"></select>
+        <span id="saveStatePill" class="save-pill">☁️ Синхр.</span>
+        <button type="button" class="btn btn-sm btn-heal" onclick="saveSheetToCloud()">💾 Сохранить</button>
+      </div>
+    </div>
+
+    <div class="hp-strip-wrap">
+      <div class="hp-strip-meta">
+        <span>❤️ Хиты: <strong id="topHpText" style="color:#b8f5de;">24 / 24</strong> <span id="topTempText" style="color:#7abdff;"></span></span>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" onclick="doShortRest()" title="Короткий отдых">🌙 Кор.</button>
+          <button type="button" class="btn btn-sm btn-amber" onclick="doLongRest()" title="Длинный отдых">⛺ Длин.</button>
+        </div>
+      </div>
+      <div class="hp-bar-track">
+        <div class="hp-bar-fill" id="topHpBar" style="width:100%;"></div>
+        <div class="hp-bar-temp" id="topTempBar" style="width:0%;"></div>
+      </div>
+      <div class="quick-badges" id="topBadges"></div>
+    </div>
+  </div>
+</header>
+
+<main id="sheetMain">
+  <div id="authNoticeCard" class="card" style="display:none;"></div>
+
+  <!-- ROLL MODE BAR -->
+  <div class="roll-mode-bar">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+      <span style="font-size:0.74rem; color:var(--text-mist);">🎲 Режим d20:</span>
+      <button type="button" class="btn btn-sm btn-amber active" id="rmNorm" onclick="setRollMode('norm')">Обычный</button>
+      <button type="button" class="btn btn-sm btn-heal" id="rmAdv" onclick="setRollMode('adv')">Преим. (2к20↑)</button>
+      <button type="button" class="btn btn-sm btn-blood" id="rmDis" onclick="setRollMode('dis')">Помеха (2к20↓)</button>
+    </div>
+    <button type="button" class="btn btn-sm" onclick="openRollHistoryModal()">📜 Лог (<span id="rollLogCnt">0</span>)</button>
+  </div>
+
+  <!-- TAB 1: COMBAT -->
+  <section id="pane-combat" class="tab-pane active">
+    <div class="combat-stats-4">
+      <div class="cstat-box" onclick="editQuickStat('ac')">
+        <div class="cstat-lbl">🛡️ КД (Броня)</div>
+        <div class="cstat-val" id="csAc">14</div>
+      </div>
+      <div class="cstat-box" onclick="rollInitiative()">
+        <div class="cstat-lbl">⚡ Инициатива</div>
+        <div class="cstat-val" id="csInit">+2</div>
+      </div>
+      <div class="cstat-box" onclick="editQuickStat('speed')">
+        <div class="cstat-lbl">🏃 Скорость</div>
+        <div class="cstat-val" id="csSpeed">30 фт.</div>
+      </div>
+      <div class="cstat-box" id="csInspBox" onclick="toggleInspiration()">
+        <div class="cstat-lbl">✨ Вдохновение</div>
+        <div class="cstat-val" id="csInsp">Нет</div>
+      </div>
+    </div>
+
+    <!-- HP & DEATH SAVES -->
+    <div class="card">
+      <div class="card-head">
+        <h2>❤️ Здоровье и Спасброски от смерти</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" onclick="editQuickStat('hpMax')">Макс. ОЗ: <span id="lblHpMax">24</span> ✏️</button>
+          <button type="button" class="btn btn-sm" style="border-color:var(--temp-blue); color:#9cd0ff;" onclick="addTempHpPrompt()">+ Врем. ХП</button>
+        </div>
+      </div>
+      <div class="hp-ctrl-grid">
+        <button type="button" class="btn btn-blood" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(-1)">🩸 Урон</button>
+        <input type="number" id="hpDeltaInput" class="inp hp-delta-inp" value="5" min="1" max="999">
+        <button type="button" class="btn btn-heal" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(1)">💚 Лечение</button>
+      </div>
+      <div class="hp-sub-row">
+        <div class="death-saves-row">
+          <span>Спас. от смерти:</span>
+          <span>Успех <span class="ds-dots" id="dsSuccDots"></span></span>
+          <span>Провал <span class="ds-dots" id="dsFailDots"></span></span>
+        </div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <span style="font-size:0.74rem; color:#ff9ea4;">🧠 Безумие: <strong id="csMadnessVal">0</strong></span>
+          <button type="button" class="btn btn-sm" onclick="stepMadness(-1)">−</button>
+          <button type="button" class="btn btn-sm btn-blood" onclick="stepMadness(1)">+</button>
+        </div>
+      </div>
+      <div style="margin-top:10px;">
+        <input type="text" id="csTraumaInp" class="inp" style="font-size:0.8rem;" placeholder="🩸 Травмы Мардиты / Проклятие (сохраняется в кабинет)..." oninput="onTraumaChange(this.value)">
+      </div>
+    </div>
+
+    <!-- CONDITIONS & EXHAUSTION -->
+    <div class="card">
+      <div class="card-head">
+        <h2>🌀 Состояния и Истощение</h2>
+        <button type="button" class="btn btn-sm btn-amber" onclick="openAddConditionModal()">+ Добавить состояние</button>
+      </div>
+      <div id="conditionsList" class="cond-chips"></div>
+      <div style="font-size:0.74rem; color:var(--text-mist); display:flex; justify-content:space-between; align-items:center;">
+        <span>Уровень истощения: <strong id="exhLabel" style="color:var(--lantern-amber);">0 ур.</strong></span>
+        <span id="exhEffectText" style="font-size:0.72rem; color:#ff9ea4;">Нет эффектов</span>
+      </div>
+      <div class="exh-bar" id="exhBar"></div>
+    </div>
+
+    <!-- RESOURCES -->
+    <div class="card">
+      <div class="card-head">
+        <h2>⚡ Ресурсы класса и Заряды</h2>
+        <button type="button" class="btn btn-sm btn-amber" onclick="openResourceModal()">+ Ресурс</button>
+      </div>
+      <div id="resourcesList"></div>
+    </div>
+
+    <!-- WEAPONS & ATTACKS -->
+    <div class="card">
+      <div class="card-head">
+        <h2>⚔️ Оружие и Атаки</h2>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <button type="button" class="btn btn-sm" id="btnGwmToggle" onclick="togglePowerAttack()" title="Мастер большого оружия / Меткий стрелок (−5 к атаке, +10 к урону)">−5 / +10</button>
+          <button type="button" class="btn btn-sm btn-amber" onclick="openWeaponModal()">+ Оружие</button>
+        </div>
+      </div>
+      <div id="weaponsList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 2: STATS & SKILLS -->
+  <section id="pane-stats" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <h2>🎲 Характеристики (клик — бросок проверки)</h2>
+        <span style="font-size:0.74rem; color:var(--text-mist);">БМ: <strong id="stProfBonus" style="color:var(--lantern-amber);">+2</strong> • Ур. <strong id="stLevelVal" style="color:var(--moon-silver);">3</strong> <button type="button" class="btn btn-sm" style="margin-left:4px; padding:1px 6px;" onclick="editQuickStat('level')">✏️</button></span>
+      </div>
+      <div class="abilities-6" id="abilitiesGrid"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🛡️ Спасброски</h2>
+        <span style="font-size:0.72rem; color:var(--text-mist);">Клик по точке — владение • по строке — бросок</span>
+      </div>
+      <div class="two-col-list" id="savesList"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🎯 Навыки (18)</h2>
+        <div style="display:flex; gap:6px;">
+          <button type="button" class="btn btn-sm btn-amber active" id="btnSortAlpha" onclick="setSkillSort('alpha')">А–Я</button>
+          <button type="button" class="btn btn-sm" id="btnSortStat" onclick="setSkillSort('stat')">По статам</button>
+        </div>
+      </div>
+      <div class="two-col-list" id="skillsList"></div>
+      <div class="passive-strip" id="passiveStrip"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>📜 Активные владения и языки</h2>
+      </div>
+      <div style="margin-bottom:8px;">
+        <div class="lbl" style="margin-top:0;">Языки</div>
+        <div class="tags-wrap" id="langsTags"></div>
+      </div>
+      <div>
+        <div class="lbl">Бонусные владения и инструменты</div>
+        <div class="tags-wrap" id="bonusProfsTags"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: FEATURES & BONUSES -->
+  <section id="pane-features" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <h2>🕯️ Предыстория Авангарда и Черта</h2>
+      </div>
+      <div id="vanguardProfileBox" style="font-size:0.86rem; line-height:1.55; color:#dce5f0;"></div>
+    </div>
+    <div class="card">
+      <div class="card-head">
+        <h2>⚡ Классовые и расовые умения</h2>
+        <button type="button" class="btn btn-sm btn-amber" onclick="openFeatureModal()">+ Умение</button>
+      </div>
+      <div id="featuresList"></div>
+    </div>
+  </section>
+
+  <!-- TAB 4: BAG & OS -->
+  <section id="pane-bag" class="tab-pane">
+    <div class="card">
+      <div class="card-head">
+        <h2>🪙 Кошелёк Очков Снабжения (ОС)</h2>
+        <strong id="bagOsTotal" style="font-family:'Cinzel',serif; font-size:1.25rem; color:var(--lantern-amber);">120 ОС</strong>
+      </div>
+      <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+        <input type="number" id="osDeltaInp" class="inp" style="width:110px; text-align:center; font-weight:700;" value="25" step="0.5" min="0">
+        <button type="button" class="btn btn-heal" onclick="adjustOs(1)">+ Добавить ОС</button>
+        <button type="button" class="btn btn-blood" onclick="adjustOs(-1)">− Потратить ОС</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🧪 Быстрые расходники Мардиты</h2>
+      </div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
+        <button type="button" class="btn btn-heal" onclick="rollFormula('2d4+2', '🧪 Зелье лечения')">🧪 Зелье лечения (2к4+2)</button>
+        <button type="button" class="btn" onclick="rollFormula('2d10', '⚡ Грозовой осколок')">⚡ Грозовой осколок (2к10)</button>
+        <button type="button" class="btn btn-blood" onclick="rollFormula('3d6', '💉 Сыворотка мозг. сока')">💉 Сыворотка (3к6 некр.)</button>
+        <button type="button" class="btn btn-amber" onclick="rollFormula('2d6', '✨ Святая вода')">✨ Святая вода (2к6 изл.)</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>🎒 Снаряжение и Инвентарь</h2>
+      </div>
+      <textarea id="bagEquipArea" class="inp" style="height:170px; line-height:1.5;" placeholder="Список снаряжения, трофеев и расходников..." oninput="onEquipChange(this.value)"></textarea>
+    </div>
+  </section>
+</main>
+
+<!-- ROLL TOAST -->
+<div class="roll-toast" id="rollToast" onclick="hideRollToast()">
+  <div style="min-width:0;">
+    <div id="rollToastLabel" style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em;">Проверка</div>
+    <div id="rollToastDetail" style="font-size:0.84rem; color:var(--moon-silver); margin-top:2px;">1к20 [15] + 4</div>
+  </div>
+  <div class="roll-toast-num" id="rollToastNum">19</div>
+</div>
+
+<!-- BOTTOM DOCK -->
+<nav class="bottom-dock">
+  <div class="dock-inner">
+    <button type="button" class="dock-btn active" data-pane="combat" onclick="switchPane('combat')"><span class="ico">⚔️</span>Бой</button>
+    <button type="button" class="dock-btn" data-pane="stats" onclick="switchPane('stats')"><span class="ico">📊</span>Статы</button>
+    <button type="button" class="dock-btn" data-pane="features" onclick="switchPane('features')"><span class="ico">✨</span>Умения</button>
+    <button type="button" class="dock-btn" data-pane="bag" onclick="switchPane('bag')"><span class="ico">🎒</span>Сумка</button>
+  </div>
+</nav>
+
+<!-- UNIVERSAL MODAL -->
+<div class="modal-bg" id="modalBg" onclick="if(event.target===this) closeModal()">
+  <div class="modal-card" id="modalCard"></div>
+</div>
+
+<script>
+const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
+
+const ABILITIES = [
+  { key: 'str', short: 'СИЛ', name: 'Сила' },
+  { key: 'dex', short: 'ЛОВ', name: 'Ловкость' },
+  { key: 'con', short: 'ТЕЛ', name: 'Телосложение' },
+  { key: 'int', short: 'ИНТ', name: 'Интеллект' },
+  { key: 'wis', short: 'МУД', name: 'Мудрость' },
+  { key: 'cha', short: 'ХАР', name: 'Харизма' }
+];
+
+const SKILLS = [
+  { id: 'acrobatics', name: 'Акробатика', ab: 'dex' },
+  { id: 'investigation', name: 'Анализ / Расследование', ab: 'int' },
+  { id: 'athletics', name: 'Атлетика', ab: 'str' },
+  { id: 'perception', name: 'Восприятие', ab: 'wis' },
+  { id: 'survival', name: 'Выживание', ab: 'wis' },
+  { id: 'performance', name: 'Выступление', ab: 'cha' },
+  { id: 'intimidation', name: 'Запугивание', ab: 'cha' },
+  { id: 'history', name: 'История', ab: 'int' },
+  { id: 'sleight_of_hand', name: 'Ловкость рук', ab: 'dex' },
+  { id: 'arcana', name: 'Магия', ab: 'int' },
+  { id: 'medicine', name: 'Медицина', ab: 'wis' },
+  { id: 'deception', name: 'Обман', ab: 'cha' },
+  { id: 'nature', name: 'Природа', ab: 'int' },
+  { id: 'insight', name: 'Проницательность', ab: 'wis' },
+  { id: 'religion', name: 'Религия', ab: 'int' },
+  { id: 'stealth', name: 'Скрытность', ab: 'dex' },
+  { id: 'persuasion', name: 'Убеждение', ab: 'cha' },
+  { id: 'animal_handling', name: 'Уход за животными', ab: 'wis' }
+];
+
+const STD_CONDITIONS = [
+  'Бессознательный', 'Испуганный', 'Истощённый', 'Невидимый', 'Недееспособный',
+  'Оглушённый', 'Окаменевший', 'Опутанный', 'Ослеплённый', 'Отравленный',
+  'Очарованный', 'Парализованный', 'Сбитый с ног', 'Схваченный', 'В Ярости', 'Проклят (Мардита)'
+];
+
+const EXHAUSTION_EFFECTS = [
+  'Нет эффектов',
+  '1 ур.: Помеха на проверки характеристик',
+  '2 ур.: Скорость уменьшена вдвое',
+  '3 ур.: Помеха на атаки и спасброски',
+  '4 ур.: Макс. хиты уменьшены вдвое',
+  '5 ур.: Скорость равна 0',
+  '6 ур.: Смерть'
+];
+
+let sb = null;
+let user = null;
+let allChars = [];
+let activeRecord = null; // Supabase row { id, user_id, char_name, data, ... }
+let isGmMode = sessionStorage.getItem('avangard_gm_mode') === '1';
+let rollMode = 'norm'; // norm | adv | dis
+let skillSort = 'alpha'; // alpha | stat
+let powerAttack = false;
+let rollLog = [];
+let toastTimer = null;
+let isDirty = false;
+
+const calcMod = (v) => Math.floor(((Number(v) || 10) - 10) / 2);
+const fmtMod = (m) => (m >= 0 ? '+' : '−') + Math.abs(m);
+const calcPb = (lvl) => Math.ceil(Math.max(1, Math.min(20, Number(lvl) || 3)) / 4) + 1;
+const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+
+function markDirty() {
+  isDirty = true;
+  const p = document.getElementById('saveStatePill');
+  if (p) { p.className = 'save-pill dirty'; p.textContent = '● Не сохр.'; }
+  if (activeRecord && activeRecord.id === '__local_demo__') {
+    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
+  }
+}
+
+function markSaved() {
+  isDirty = false;
+  const p = document.getElementById('saveStatePill');
+  if (p) { p.className = 'save-pill ok'; p.textContent = '✓ Сохранено'; }
+}
+
+function ensureSheetData(rec) {
+  if (!rec.data || typeof rec.data !== 'object') rec.data = {};
+  const d = rec.data;
+  if (!d.abilities) d.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
+  if (!Array.isArray(d.savesProf)) d.savesProf = [];
+  if (!Array.isArray(d.skillsProf)) d.skillsProf = [];
+  if (!Array.isArray(d.skillsExp)) d.skillsExp = [];
+  if (typeof d.level !== 'number') d.level = Number(d.rawExport?.level || 3) || 3;
+  if (typeof d.hpMax !== 'number') d.hpMax = Number(d.hpMax) || 24;
+  if (typeof d.hpCurrent !== 'number') d.hpCurrent = d.hpMax;
+  if (typeof d.tempHp !== 'number') d.tempHp = 0;
+  if (typeof d.ac !== 'number') d.ac = 10 + calcMod(d.abilities.dex);
+  if (typeof d.speed !== 'number') d.speed = 30;
+  if (typeof d.osWallet !== 'number') d.osWallet = Number(d.osWallet) || 0;
+  if (typeof d.madness !== 'number') d.madness = Number(d.madness) || 0;
+  if (typeof d.exhaustion !== 'number') d.exhaustion = 0;
+  if (typeof d.inspiration !== 'boolean') d.inspiration = false;
+  if (!Array.isArray(d.conditions)) d.conditions = [];
+  if (!d.deathSaves || typeof d.deathSaves !== 'object') d.deathSaves = { succ: 0, fail: 0 };
+
+  if (!Array.isArray(d.resources)) {
+    const sub = String(d.subtitle || '').toLowerCase();
+    d.resources = [];
+    if (sub.includes('варвар')) {
+      d.resources.push({ id: 'res_rage', name: 'Ярость', cur: 3, max: 3, rest: 'long', toggleable: true, active: false, desc: 'Преимущество на проверки/спасброски Силы, +2 к урону в ближнем бою, сопротивление дробящему, колющему и рубящему урону.' });
+    } else if (sub.includes('воин')) {
+      d.resources.push({ id: 'res_sw', name: 'Второе дыхание', cur: 1, max: 1, rest: 'short', toggleable: false, active: false, desc: 'Бонусным действием восстановить 1к10 + уровень воина ОЗ.' });
+      d.resources.push({ id: 'res_as', name: 'Всплеск действий', cur: 1, max: 1, rest: 'short', toggleable: false, active: false, desc: 'Дополнительное действие в свой ход.' });
+    } else if (sub.includes('монах')) {
+      d.resources.push({ id: 'res_ki', name: 'Очки Ци', cur: d.level, max: d.level, rest: 'short', toggleable: false, active: false, desc: 'Шквал ударов, Терпеливая оборона, Поступь ветра.' });
+    } else if (sub.includes('паладин')) {
+      d.resources.push({ id: 'res_loh', name: 'Наложение рук (ОЗ)', cur: d.level * 5, max: d.level * 5, rest: 'long', toggleable: false, active: false, desc: 'Запас исцеления касанием.' });
+      d.resources.push({ id: 'res_cd', name: 'Божественный канал', cur: 1, max: 1, rest: 'short', toggleable: false, active: false, desc: 'Особая способность клятвы паладина.' });
+    } else if (sub.includes('колдун')) {
+      d.resources.push({ id: 'res_pact', name: 'Ячейки договора (2 ур.)', cur: 2, max: 2, rest: 'short', toggleable: false, active: false, desc: 'Восстанавливаются на коротком отдыхе.' });
+    } else {
+      d.resources.push({ id: 'res_hd', name: 'Кости хитов', cur: d.level, max: d.level, rest: 'long', toggleable: false, active: false, desc: 'Тратятся на коротком отдыхе для восстановления ОЗ.' });
+    }
+  }
+
+  if (!Array.isArray(d.weapons)) {
+    d.weapons = [];
+    const gear = Array.isArray(d.gearItems) ? d.gearItems : [];
+    const weaponPresets = {
+      wpn_greatsword: { name: 'Двуручный меч', ab: 'str', dmg: '2d6', dmgType: 'рубящий', props: 'Тяжёлое, двуручное' },
+      wpn_greataxe: { name: 'Секира', ab: 'str', dmg: '1d12', dmgType: 'рубящий', props: 'Тяжёлое, двуручное' },
+      wpn_maul: { name: 'Молот', ab: 'str', dmg: '2d6', dmgType: 'дробящий', props: 'Тяжёлое, двуручное' },
+      wpn_longsword: { name: 'Длинный меч', ab: 'str', dmg: '1d8', dmgType: 'рубящий', props: 'Универсальное (1к10)' },
+      wpn_rapier: { name: 'Рапира', ab: 'dex', dmg: '1d8', dmgType: 'колющий', props: 'Фехтовальное' },
+      wpn_shortsword: { name: 'Короткий меч', ab: 'dex', dmg: '1d6', dmgType: 'колющий', props: 'Лёгкое, фехтовальное' },
+      wpn_dagger: { name: 'Кинжал', ab: 'dex', dmg: '1d4', dmgType: 'колющий', props: 'Лёгкое, фехт., мет. 20/60' },
+      wpn_longbow: { name: 'Длинный лук', ab: 'dex', dmg: '1d8', dmgType: 'колющий', props: '150/600 фт., тяжёлое' },
+      wpn_shortbow: { name: 'Короткий лук', ab: 'dex', dmg: '1d6', dmgType: 'колющий', props: '80/320 фт.' },
+      wpn_light_xbow: { name: 'Лёгкий арбалет', ab: 'dex', dmg: '1d8', dmgType: 'колющий', props: '80/320 фт., перезарядка' },
+      wpn_warhammer: { name: 'Боевой молот', ab: 'str', dmg: '1d8', dmgType: 'дробящий', props: 'Универсальное (1к10)' },
+      wpn_battleaxe: { name: 'Боевой топор', ab: 'str', dmg: '1d8', dmgType: 'рубящий', props: 'Универсальное (1к10)' },
+      wpn_spear: { name: 'Копьё', ab: 'str', dmg: '1d6', dmgType: 'колющий', props: 'Мет. 20/60, унив. (1к8)' },
+      wpn_quarterstaff: { name: 'Боевой посох', ab: 'str', dmg: '1d6', dmgType: 'дробящий', props: 'Универсальное (1к8)' },
+      wpn_mace: { name: 'Булава', ab: 'str', dmg: '1d6', dmgType: 'дробящий', props: 'Простое' }
+    };
+    gear.forEach((g, idx) => {
+      if (weaponPresets[g.id]) {
+        d.weapons.push({ id: 'w_' + idx + '_' + g.id, ...weaponPresets[g.id], prof: true, magicBonus: 0, equipped: true });
+      }
+    });
+    if (!d.weapons.length) {
+      d.weapons.push({ id: 'w_default', name: 'Безоружный удар / Основное оружие', ab: 'str', dmg: '1d6', dmgType: 'дробящий', props: 'Нажми ✏️ чтобы настроить', prof: true, magicBonus: 0, equipped: true });
+    }
+  }
+
+  if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
+  return d;
+}
+
+function getClient() {
+  if (sb) return sb;
+  if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
+  sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+  return sb;
+}
+
+function makeDemoRecord() {
+  const saved = localStorage.getItem('avangard_sheet_demo_v1');
+  if (saved) {
+    try { return JSON.parse(saved); } catch (_) {}
+  }
+  return {
+    id: '__local_demo__',
+    char_name: 'Драх\'Тар (Демо)',
+    data: {
+      subtitle: 'Полуорк • Варвар (Путь берсерка) • 3 ур.',
+      level: 3, ac: 15, hpCurrent: 35, hpMax: 35, tempHp: 0, speed: 30, osWallet: 120,
+      abilities: { str: 17, dex: 14, con: 16, int: 8, wis: 10, cha: 8 },
+      savesProf: ['str', 'con'],
+      skillsProf: ['athletics', 'perception', 'survival', 'intimidation', 'nature'],
+      background: 'Охотник — «Великая охота»',
+      feat: 'Мастер большого оружия (PHB)',
+      languages: 'Континенталь (Общий), Орочий, Инфернальный',
+      bonusProfs: 'Инструменты кузнеца, Выживание, Природа',
+      equipment: 'Молот-клевец, 2 ручных топора, Рюкзак, Рационы (5 дней), Верёвка пеньковая (50 фт.)',
+      weapons: [
+        { id: 'w_demo_1', name: 'Молот-клевец', ab: 'str', dmg: '2d6', dmgType: 'дробящий', props: 'Тяжёлое, двуручное', prof: true, magicBonus: 0, equipped: true }
+      ]
+    }
+  };
+}
+
+async function bootSheet() {
+  const params = new URLSearchParams(location.search);
+  const reqId = params.get('id');
+  const client = getClient();
+
+  if (!client) {
+    setTimeout(bootSheet, 250);
+    return;
+  }
+
+  try {
+    const { data: { session } } = await client.auth.getSession();
+    user = session && session.user ? session.user : null;
+
+    if (user) {
+      let q = client.from('player_characters').select('*').order('updated_at', { ascending: false });
+      if (!isGmMode) q = q.eq('user_id', user.id);
+      const { data: chars, error } = await q;
+      if (error) throw error;
+      allChars = Array.isArray(chars) ? chars : [];
+
+      if (allChars.length) {
+        activeRecord = (reqId && allChars.find(c => String(c.id) === String(reqId))) || allChars[0];
+        const sw = document.getElementById('charSwitcher');
+        if (sw && allChars.length > 1) {
+          sw.style.display = '';
+          sw.innerHTML = allChars.map(c => `<option value="${esc(c.id)}" ${c.id === activeRecord.id ? 'selected' : ''}>${esc(c.char_name)}</option>`).join('');
+        }
+      } else {
+        showAuthNotice('В твоём Личном кабинете пока нет сохранённых персонажей. Открыт локальный тренировочный лист (можешь создать бойца в Архиве).');
+        activeRecord = makeDemoRecord();
+      }
+    } else {
+      showAuthNotice('Ты не авторизован в Личном кабинете. Сейчас открыт локальный демо-лист (изменения сохраняются в браузере). <a href="./index.html" style="color:var(--lantern-amber); text-decoration:underline;">Войти в Кабинет в Архиве ➔</a>');
+      activeRecord = makeDemoRecord();
+    }
+  } catch (e) {
+    showAuthNotice('Не удалось подключиться к Supabase (' + esc(e.message || e) + '). Открыт локальный режим.');
+    activeRecord = makeDemoRecord();
+  }
+
+  ensureSheetData(activeRecord);
+  renderAll();
+  markSaved();
+}
+
+function showAuthNotice(htmlMsg) {
+  const el = document.getElementById('authNoticeCard');
+  if (!el) return;
+  el.style.display = '';
+  el.innerHTML = `<div style="font-size:0.84rem; color:#ffe0a8; line-height:1.45;">⚠️ ${htmlMsg}</div>`;
+}
+
+function switchCharacter(charId) {
+  const found = allChars.find(c => String(c.id) === String(charId));
+  if (!found) return;
+  activeRecord = found;
+  ensureSheetData(activeRecord);
+  const url = new URL(location.href);
+  url.searchParams.set('id', found.id);
+  history.replaceState(null, '', url.toString());
+  renderAll();
+  markSaved();
+}
+
+async function saveSheetToCloud() {
+  if (!activeRecord) return;
+  if (activeRecord.id === '__local_demo__') {
+    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
+    markSaved();
+    showToast('Сохранение', 'Локальный лист сохранён в браузере', '✓');
+    return;
+  }
+  const client = getClient();
+  if (!client || !user) return;
+  const p = document.getElementById('saveStatePill');
+  if (p) { p.className = 'save-pill dirty'; p.textContent = '⏳ Сохр...'; }
+
+  let q = client.from('player_characters')
+    .update({ data: activeRecord.data, updated_at: new Date().toISOString() })
+    .eq('id', activeRecord.id);
+  if (!isGmMode) q = q.eq('user_id', user.id);
+  const { error } = await q;
+  if (error) {
+    if (p) { p.className = 'save-pill'; p.textContent = '❌ Ошибка'; }
+    alert('Ошибка сохранения в Supabase: ' + error.message);
+    return;
+  }
+  markSaved();
+}
+
+/* ====== NAVIGATION ====== */
+function switchPane(name) {
+  document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === 'pane-' + name));
+  document.querySelectorAll('.dock-btn').forEach(b => b.classList.toggle('active', b.dataset.pane === name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ====== DICE ENGINE ====== */
+function setRollMode(mode) {
+  rollMode = mode;
+  document.getElementById('rmNorm')?.classList.toggle('active', mode === 'norm');
+  document.getElementById('rmAdv')?.classList.toggle('active', mode === 'adv');
+  document.getElementById('rmDis')?.classList.toggle('active', mode === 'dis');
+}
+
+function showToast(label, detail, numText, flag = '') {
+  const toast = document.getElementById('rollToast');
+  const numEl = document.getElementById('rollToastNum');
+  document.getElementById('rollToastLabel').textContent = label;
+  document.getElementById('rollToastDetail').textContent = detail;
+  numEl.textContent = numText;
+  numEl.className = 'roll-toast-num' + (flag ? ' ' + flag : '');
+  toast.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(hideRollToast, 4500);
+}
+
+function hideRollToast() {
+  document.getElementById('rollToast')?.classList.remove('show');
+}
+
+function pushRollLog(label, detail, total) {
+  const now = new Date();
+  const ts = now.toTimeString().slice(0, 5);
+  rollLog.unshift({ ts, label, detail, total });
+  if (rollLog.length > 25) rollLog.pop();
+  const cnt = document.getElementById('rollLogCnt');
+  if (cnt) cnt.textContent = rollLog.length;
+}
+
+function rollD20Check(bonus, label, forceMode = null) {
+  const mode = forceMode || rollMode;
+  const r1 = Math.floor(Math.random() * 20) + 1;
+  let chosen = r1, detail = '';
+  if (mode === 'adv' || mode === 'dis') {
+    const r2 = Math.floor(Math.random() * 20) + 1;
+    chosen = mode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+    detail = `${mode === 'adv' ? 'Преим.' : 'Помеха'} [${r1}, ${r2}] ➔ ${chosen} ${bonus >= 0 ? '+' : '−'} ${Math.abs(bonus)}`;
+  } else {
+    detail = `1к20 [${r1}] ${bonus >= 0 ? '+' : '−'} ${Math.abs(bonus)}`;
+  }
+  const total = chosen + bonus;
+  const flag = chosen === 20 ? 'crit' : (chosen === 1 ? 'fumble' : '');
+  const labelOut = chosen === 20 ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
+  pushRollLog(labelOut, detail, total);
+  showToast(labelOut, detail, String(total), flag);
+}
+
+function rollFormula(formula, label, extraFlat = 0) {
+  const clean = String(formula || '1d6').toLowerCase().replace(/к/g, 'd').replace(/\s+/g, '');
+  const tokens = clean.match(/[+-]?[^+-]+/g) || [];
+  let total = extraFlat;
+  const parts = [];
+  for (const tok of tokens) {
+    const sign = tok.startsWith('-') ? -1 : 1;
+    const body = tok.replace(/^[+-]/, '');
+    const m = body.match(/^(\d*)d(\d+)$/);
+    if (m) {
+      const cnt = Math.max(1, Math.min(20, parseInt(m[1] || '1', 10)));
+      const sides = Math.max(2, Math.min(1000, parseInt(m[2], 10)));
+      const rolls = Array.from({ length: cnt }, () => Math.floor(Math.random() * sides) + 1);
+      const sum = rolls.reduce((a, b) => a + b, 0);
+      total += sign * sum;
+      parts.push(`${sign < 0 ? '−' : (parts.length ? '+ ' : '')}[${rolls.join(',')}]`);
+    } else if (!isNaN(Number(body))) {
+      const v = Number(body);
+      total += sign * v;
+      parts.push(`${sign < 0 ? '−' : (parts.length ? '+ ' : '')}${v}`);
+    }
+  }
+  if (extraFlat !== 0) parts.push(`${extraFlat > 0 ? '+ ' : '− '}${Math.abs(extraFlat)}`);
+  const detail = parts.join(' ');
+  pushRollLog(label, detail, total);
+  showToast(label, detail, String(total));
+}
+
+function openRollHistoryModal() {
+  const body = rollLog.length
+    ? rollLog.map(r => `<div style="display:flex; justify-content:space-between; align-items:center; padding:8px 0; border-bottom:1px dashed rgba(87,115,150,0.25); gap:10px;"><div><div style="font-size:0.78rem; color:var(--lantern-amber);">${esc(r.ts)} • ${esc(r.label)}</div><div style="font-size:0.76rem; color:var(--text-mist);">${esc(r.detail)}</div></div><strong style="font-family:'Cinzel',serif; font-size:1.15rem; color:var(--moon-silver);">${esc(r.total)}</strong></div>`).join('')
+    : '<p style="font-size:0.84rem; color:var(--text-mist);">Бросков пока не было — кликни по любой характеристике, навыку или оружию!</p>';
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:var(--moon-silver);">📜 История бросков</h3>
+      <button type="button" class="btn btn-sm btn-blood" onclick="rollLog=[]; document.getElementById('rollLogCnt').textContent='0'; closeModal();">Очистить</button>
+    </div>
+    ${body}
+    <div style="margin-top:12px; text-align:right;"><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>
+  `);
+}
+
+/* ====== RENDER ALL ====== */
+function renderAll() {
+  if (!activeRecord) return;
+  const d = ensureSheetData(activeRecord);
+  const pb = calcPb(d.level);
+  const dexMod = calcMod(d.abilities.dex);
+
+  // Header
+  document.getElementById('topCharName').textContent = activeRecord.char_name || 'Боец Авангарда';
+  document.getElementById('topCharSub').textContent = d.subtitle || `Уровень ${d.level}`;
+  const ava = document.getElementById('topAva');
+  ava.innerHTML = d.portrait ? `<img src="${esc(d.portrait)}" alt="">` : '⚔️';
+
+  const hpPct = Math.max(0, Math.min(100, Math.round((d.hpCurrent / Math.max(1, d.hpMax)) * 100)));
+  const tempPct = Math.max(0, Math.min(100, Math.round((d.tempHp / Math.max(1, d.hpMax)) * 100)));
+  document.getElementById('topHpBar').style.width = hpPct + '%';
+  document.getElementById('topTempBar').style.width = tempPct + '%';
+  document.getElementById('topHpText').textContent = `${d.hpCurrent} / ${d.hpMax}`;
+  document.getElementById('topTempText').textContent = d.tempHp > 0 ? `(+${d.tempHp} вр.)` : '';
+
+  const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
+  document.getElementById('topBadges').innerHTML = `
+    <span class="qbadge">Ур. ${d.level}</span>
+    <span class="qbadge amber">БМ +${pb}</span>
+    <span class="qbadge">КД ${d.ac}</span>
+    <span class="qbadge amber">🪙 ${d.osWallet} ОС</span>
+    ${d.exhaustion > 0 ? `<span class="qbadge blood">Истощение ${d.exhaustion}</span>` : ''}
+    ${rageActive ? `<span class="qbadge blood">🔥 В ЯРОСТИ</span>` : ''}
+  `;
+
+  // Combat Top 4
+  document.getElementById('csAc').textContent = d.ac;
+  document.getElementById('csInit').textContent = fmtMod(dexMod);
+  document.getElementById('csSpeed').textContent = d.speed + ' фт.';
+  document.getElementById('csInsp').textContent = d.inspiration ? '✨ Есть' : 'Нет';
+  document.getElementById('csInspBox').classList.toggle('insp-on', !!d.inspiration);
+  document.getElementById('lblHpMax').textContent = d.hpMax;
+  document.getElementById('csMadnessVal').textContent = d.madness;
+  const trInp = document.getElementById('csTraumaInp');
+  if (trInp && trInp.value !== (d.traumas || '')) trInp.value = d.traumas || '';
+
+  // Death saves
+  document.getElementById('dsSuccDots').innerHTML = [1, 2, 3].map(i =>
+    `<button type="button" class="ds-dot succ ${d.deathSaves.succ >= i ? 'on' : ''}" onclick="toggleDeathSave('succ', ${i})"></button>`
+  ).join('');
+  document.getElementById('dsFailDots').innerHTML = [1, 2, 3].map(i =>
+    `<button type="button" class="ds-dot fail ${d.deathSaves.fail >= i ? 'on' : ''}" onclick="toggleDeathSave('fail', ${i})"></button>`
+  ).join('');
+
+  // Conditions
+  const cWrap = document.getElementById('conditionsList');
+  cWrap.innerHTML = d.conditions.length
+    ? d.conditions.map((c, idx) => `<span class="cond-chip">${esc(c)} <button type="button" onclick="removeCondition(${idx})">✕</button></span>`).join('')
+    : `<span style="font-size:0.78rem; color:#8cd4c0;">✓ Нет активных состояний</span>`;
+
+  // Exhaustion
+  document.getElementById('exhLabel').textContent = d.exhaustion + ' ур.';
+  document.getElementById('exhEffectText').textContent = EXHAUSTION_EFFECTS[d.exhaustion] || '';
+  document.getElementById('exhBar').innerHTML = [0, 1, 2, 3, 4, 5, 6].map(lvl =>
+    `<button type="button" class="exh-step ${d.exhaustion === lvl ? 'active' : ''} ${lvl === 0 ? 'lvl0' : ''}" onclick="setExhaustion(${lvl})">${lvl}</button>`
+  ).join('');
+
+  // Resources
+  const rWrap = document.getElementById('resourcesList');
+  rWrap.innerHTML = d.resources.length
+    ? d.resources.map((r, idx) => {
+        const restBadge = r.rest === 'short' ? 'Кор. отдых' : 'Дл. отдых';
+        const pipsHtml = r.max <= 12
+          ? `<div class="res-dots">${Array.from({ length: r.max }, (_, i) => `<button type="button" class="res-pip ${i < r.cur ? 'filled' : ''}" onclick="toggleResourcePip(${idx}, ${i})"></button>`).join('')}</div>`
+          : `<div style="display:flex; gap:6px; align-items:center; margin-top:8px;">
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepResource(${idx}, -5)">−5</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepResource(${idx}, -1)">−1</button>
+              <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber); min-width:54px; text-align:center;">${r.cur} / ${r.max}</strong>
+              <button type="button" class="btn btn-sm btn-heal" onclick="stepResource(${idx}, 1)">+1</button>
+              <button type="button" class="btn btn-sm btn-heal" onclick="stepResource(${idx}, 5)">+5</button>
+            </div>`;
+        const toggleBtn = r.toggleable
+          ? `<button type="button" class="btn btn-sm ${r.active ? 'btn-blood' : 'btn-amber'}" onclick="toggleResourceActive(${idx})">${r.active ? '🔥 Активно (Выкл)' : '⚡ Активировать'}</button>`
+          : '';
+        return `
+          <div class="res-card ${r.active ? 'active-state' : ''}">
+            <div class="res-top">
+              <div>
+                <strong style="font-family:'Cinzel',serif; color:var(--moon-silver);">${esc(r.name)}</strong>
+                <span class="qbadge" style="margin-left:6px;">${restBadge}</span>
+                <span style="font-size:0.78rem; color:var(--lantern-amber); margin-left:6px; font-weight:700;">${r.cur} / ${r.max}</span>
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;">
+                ${toggleBtn}
+                <button type="button" class="btn btn-sm" onclick="openResourceModal(${idx})">✏️</button>
+                <button type="button" class="btn btn-sm btn-blood" onclick="deleteResource(${idx})">🗑️</button>
+              </div>
+            </div>
+            ${r.desc ? `<div style="font-size:0.76rem; color:var(--text-mist); margin-top:5px; line-height:1.4;">${esc(r.desc)}</div>` : ''}
+            ${pipsHtml}
+          </div>`;
+      }).join('')
+    : `<p style="font-size:0.8rem; color:var(--text-mist);">Нет добавленных ресурсов (Ярость, Ячейки, Ци, Божественный канал).</p>`;
+
+  // Weapons
+  document.getElementById('btnGwmToggle')?.classList.toggle('active', powerAttack);
+  document.getElementById('btnGwmToggle')?.classList.toggle('btn-blood', powerAttack);
+  const wWrap = document.getElementById('weaponsList');
+  wWrap.innerHTML = d.weapons.length
+    ? d.weapons.map((w, idx) => {
+        const abMod = calcMod(d.abilities[w.ab || 'str']);
+        const mBonus = Number(w.magicBonus) || 0;
+        const atkBonus = abMod + (w.prof ? pb : 0) + mBonus + (powerAttack ? -5 : 0);
+        const rageDmg = (rageActive && (w.ab || 'str') === 'str') ? 2 : 0;
+        const dmgFlat = abMod + mBonus + rageDmg + (powerAttack ? 10 : 0);
+        const dmgStr = `${w.dmg}${dmgFlat !== 0 ? (dmgFlat > 0 ? '+' + dmgFlat : '−' + Math.abs(dmgFlat)) : ''}`;
+        return `
+          <div class="weapon-card ${w.equipped ? 'equipped' : ''}">
+            <div class="weapon-top">
+              <div>
+                <div class="weapon-name">${esc(w.name)} ${mBonus ? `<span style="color:var(--lantern-amber);">+${mBonus}</span>` : ''}</div>
+                <div class="weapon-meta">${esc(w.dmgType || '')}${w.props ? ' • ' + esc(w.props) : ''}</div>
+              </div>
+              <div style="display:flex; gap:5px;">
+                <button type="button" class="btn btn-sm" onclick="openWeaponModal(${idx})">✏️</button>
+                <button type="button" class="btn btn-sm btn-blood" onclick="deleteWeapon(${idx})">🗑️</button>
+              </div>
+            </div>
+            <div class="weapon-actions">
+              <button type="button" class="btn btn-amber" onclick="rollWeaponAttack(${idx})">🎯 Атака ${fmtMod(atkBonus)}</button>
+              <button type="button" class="btn btn-blood" onclick="rollWeaponDamage(${idx})">💥 Урон ${esc(dmgStr)}</button>
+            </div>
+          </div>`;
+      }).join('')
+    : `<p style="font-size:0.8rem; color:var(--text-mist);">Оружие не добавлено.</p>`;
+
+  // TAB 2: STATS & SKILLS
+  document.getElementById('stProfBonus').textContent = '+' + pb;
+  document.getElementById('stLevelVal').textContent = d.level;
+
+  document.getElementById('abilitiesGrid').innerHTML = ABILITIES.map(a => {
+    const val = Number(d.abilities[a.key]) || 10;
+    const mod = calcMod(val);
+    return `
+      <div class="ab-box" onclick="rollD20Check(${mod}, 'Проверка: ${a.name}')">
+        <div class="ab-short">${a.short}</div>
+        <div class="ab-mod">${fmtMod(mod)}</div>
+        <div class="ab-score-row" onclick="event.stopPropagation()">
+          <button type="button" class="ab-score-btn" onclick="stepAbility('${a.key}', -1)">−</button>
+          <span class="ab-score-val">${val}</span>
+          <button type="button" class="ab-score-btn" onclick="stepAbility('${a.key}', 1)">+</button>
+        </div>
+      </div>`;
+  }).join('');
+
+  document.getElementById('savesList').innerHTML = ABILITIES.map(a => {
+    const has = d.savesProf.includes(a.key);
+    const val = calcMod(d.abilities[a.key]) + (has ? pb : 0);
+    return `
+      <div class="skill-row" onclick="rollD20Check(${val}, 'Спасбросок: ${a.name}')">
+        <div class="skill-left">
+          <button type="button" class="prof-btn ${has ? 'prof' : ''}" onclick="event.stopPropagation(); toggleSaveProf('${a.key}')" title="Переключить владение"></button>
+          <span class="skill-name">${a.name}</span>
+          <span class="skill-ab">${a.short}</span>
+        </div>
+        <span class="skill-bonus ${val > 0 ? 'pos' : ''}">${fmtMod(val)}</span>
+      </div>`;
+  }).join('');
+
+  const sortedSkills = [...SKILLS].sort((a, b) => {
+    if (skillSort === 'stat') {
+      const order = { str: 1, dex: 2, con: 3, int: 4, wis: 5, cha: 6 };
+      return (order[a.ab] - order[b.ab]) || a.name.localeCompare(b.name, 'ru');
+    }
+    return a.name.localeCompare(b.name, 'ru');
+  });
+
+  document.getElementById('skillsList').innerHTML = sortedSkills.map(s => {
+    const isExp = d.skillsExp.includes(s.id);
+    const isProf = isExp || d.skillsProf.includes(s.id);
+    const mult = isExp ? 2 : (isProf ? 1 : 0);
+    const val = calcMod(d.abilities[s.ab]) + pb * mult;
+    const abShort = ABILITIES.find(a => a.key === s.ab)?.short || s.ab;
+    return `
+      <div class="skill-row" onclick="rollD20Check(${val}, 'Навык: ${s.name}')">
+        <div class="skill-left">
+          <button type="button" class="prof-btn ${isExp ? 'exp' : (isProf ? 'prof' : '')}" onclick="event.stopPropagation(); cycleSkillProf('${s.id}')" title="Клик: Нет ➔ Владение ➔ Компетентность (×2)">${isExp ? '2' : ''}</button>
+          <span class="skill-name">${s.name}</span>
+          <span class="skill-ab">${abShort}</span>
+        </div>
+        <span class="skill-bonus ${val > 0 ? 'pos' : ''}">${fmtMod(val)}</span>
+      </div>`;
+  }).join('');
+
+  const getSkillTotal = (id, ab) => {
+    const mult = d.skillsExp.includes(id) ? 2 : (d.skillsProf.includes(id) ? 1 : 0);
+    return calcMod(d.abilities[ab]) + pb * mult;
+  };
+  document.getElementById('passiveStrip').innerHTML = `
+    <div class="passive-box"><span>Пасс. Восприятие</span><strong>${10 + getSkillTotal('perception', 'wis')}</strong></div>
+    <div class="passive-box"><span>Пасс. Проницат.</span><strong>${10 + getSkillTotal('insight', 'wis')}</strong></div>
+    <div class="passive-box"><span>Пасс. Анализ</span><strong>${10 + getSkillTotal('investigation', 'int')}</strong></div>
+  `;
+
+  const langs = String(d.languages || '').split(',').map(x => x.trim()).filter(Boolean);
+  document.getElementById('langsTags').innerHTML = langs.length
+    ? langs.map(l => `<span class="prof-tag">🗣️ ${esc(l)}</span>`).join('')
+    : '<span style="font-size:0.78rem; color:var(--text-mist);">Не указаны</span>';
+
+  const bProfs = String(d.bonusProfs || '').split(',').map(x => x.trim()).filter(Boolean);
+  document.getElementById('bonusProfsTags').innerHTML = bProfs.length
+    ? bProfs.map(p => `<span class="prof-tag">✨ ${esc(p)}</span>`).join('')
+    : '<span style="font-size:0.78rem; color:var(--text-mist);">Не указаны</span>';
+
+  // TAB 3: FEATURES
+  document.getElementById('vanguardProfileBox').innerHTML = `
+    <div><b style="color:var(--lantern-amber);">Предыстория (3 000 опыта):</b> ${esc(d.background || 'Не указана')}</div>
+    <div style="margin-top:6px;"><b style="color:var(--lantern-amber);">Стартовая черта:</b> ${esc(d.feat || 'Не указана')}</div>
+    ${d.features ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(87,115,150,0.3); white-space:pre-line; font-size:0.82rem; color:var(--text-mist);">${esc(d.features)}</div>` : ''}
+  `;
+
+  const fWrap = document.getElementById('featuresList');
+  fWrap.innerHTML = d.customFeatures.length
+    ? d.customFeatures.map((f, idx) => `
+        <div class="res-card">
+          <div class="res-top">
+            <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber);">${esc(f.name)}</strong>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-sm" onclick="openFeatureModal(${idx})">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="deleteFeature(${idx})">🗑️</button>
+            </div>
+          </div>
+          <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; white-space:pre-line; line-height:1.45;">${esc(f.desc)}</div>
+        </div>`).join('')
+    : `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение», чтобы добавить способности класса, подкласса или расы (например, Защита без доспехов, Безрассудная атака, Воззвания колдуна).</p>`;
+
+  // TAB 4: BAG & OS
+  document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
+  const eqArea = document.getElementById('bagEquipArea');
+  if (eqArea && eqArea.value !== (d.equipment || '')) eqArea.value = d.equipment || '';
+}
+
+/* ====== INTERACTIONS ====== */
+function applyHpDelta(sign) {
+  const d = activeRecord.data;
+  const val = Math.max(1, parseInt(document.getElementById('hpDeltaInput')?.value || '1', 10) || 1);
+  if (sign < 0) {
+    let rem = val;
+    if (d.tempHp > 0) {
+      const absorbed = Math.min(d.tempHp, rem);
+      d.tempHp -= absorbed;
+      rem -= absorbed;
+    }
+    d.hpCurrent = Math.max(0, d.hpCurrent - rem);
+  } else {
+    d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + val);
+    if (d.hpCurrent > 0) d.deathSaves = { succ: 0, fail: 0 };
+  }
+  markDirty(); renderAll();
+}
+
+function addTempHpPrompt() {
+  const d = activeRecord.data;
+  const raw = prompt('Временные хиты (не складываются по правилам 5e, берётся большее):', String(d.tempHp || 5));
+  if (raw === null) return;
+  const v = Math.max(0, parseInt(raw, 10) || 0);
+  d.tempHp = v;
+  markDirty(); renderAll();
+}
+
+function editQuickStat(key) {
+  const d = activeRecord.data;
+  const labels = { ac: 'Класс Доспеха (КД)', speed: 'Скорость (фт.)', hpMax: 'Максимум хитов (ОЗ)', level: 'Уровень персонажа (1–20)' };
+  const raw = prompt(labels[key] || key, String(d[key] ?? ''));
+  if (raw === null) return;
+  const n = parseInt(raw, 10);
+  if (isNaN(n)) return;
+  if (key === 'level') d.level = Math.max(1, Math.min(20, n));
+  else if (key === 'hpMax') { d.hpMax = Math.max(1, n); if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax; }
+  else d[key] = Math.max(0, n);
+  markDirty(); renderAll();
+}
+
+function toggleInspiration() {
+  activeRecord.data.inspiration = !activeRecord.data.inspiration;
+  markDirty(); renderAll();
+}
+
+function rollInitiative() {
+  const dexMod = calcMod(activeRecord.data.abilities.dex);
+  rollD20Check(dexMod, '⚡ Инициатива');
+}
+
+function toggleDeathSave(type, idx) {
+  const ds = activeRecord.data.deathSaves;
+  ds[type] = (ds[type] === idx) ? idx - 1 : idx;
+  markDirty(); renderAll();
+}
+
+function stepMadness(delta) {
+  activeRecord.data.madness = Math.max(0, (Number(activeRecord.data.madness) || 0) + delta);
+  markDirty(); renderAll();
+}
+
+function onTraumaChange(val) {
+  activeRecord.data.traumas = val;
+  markDirty();
+}
+
+function onEquipChange(val) {
+  activeRecord.data.equipment = val;
+  markDirty();
+}
+
+function setExhaustion(lvl) {
+  activeRecord.data.exhaustion = lvl;
+  markDirty(); renderAll();
+}
+
+function openAddConditionModal() {
+  const cur = new Set(activeRecord.data.conditions);
+  const btns = STD_CONDITIONS.map(c =>
+    `<button type="button" class="btn btn-sm ${cur.has(c) ? 'btn-blood' : ''}" onclick="toggleCondition('${esc(c)}')">${cur.has(c) ? '✓ ' : '+ '}${esc(c)}</button>`
+  ).join('');
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:10px;">🌀 Добавить / убрать состояние</h3>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">${btns}</div>
+    <label class="lbl">Своё состояние (например: Психополе Ясновзорых)</label>
+    <div style="display:flex; gap:6px;">
+      <input type="text" id="customCondInp" class="inp" placeholder="Название состояния...">
+      <button type="button" class="btn btn-amber" onclick="addCustomCondition()">Добавить</button>
+    </div>
+    <div style="margin-top:12px; text-align:right;"><button type="button" class="btn" onclick="closeModal()">Готово</button></div>
+  `);
+}
+
+function toggleCondition(name) {
+  const arr = activeRecord.data.conditions;
+  const idx = arr.indexOf(name);
+  if (idx !== -1) arr.splice(idx, 1); else arr.push(name);
+  markDirty(); renderAll(); openAddConditionModal();
+}
+
+function addCustomCondition() {
+  const v = (document.getElementById('customCondInp')?.value || '').trim();
+  if (!v) return;
+  if (!activeRecord.data.conditions.includes(v)) activeRecord.data.conditions.push(v);
+  markDirty(); renderAll(); closeModal();
+}
+
+function removeCondition(idx) {
+  activeRecord.data.conditions.splice(idx, 1);
+  markDirty(); renderAll();
+}
+
+/* ====== RESOURCES ====== */
+function toggleResourcePip(rIdx, pipIdx) {
+  const r = activeRecord.data.resources[rIdx];
+  if (!r) return;
+  r.cur = (pipIdx + 1 === r.cur) ? pipIdx : (pipIdx + 1);
+  markDirty(); renderAll();
+}
+
+function stepResource(rIdx, delta) {
+  const r = activeRecord.data.resources[rIdx];
+  if (!r) return;
+  r.cur = Math.max(0, Math.min(r.max, r.cur + delta));
+  markDirty(); renderAll();
+}
+
+function toggleResourceActive(rIdx) {
+  const r = activeRecord.data.resources[rIdx];
+  if (!r) return;
+  if (!r.active) {
+    if (r.cur <= 0) { alert(`Заряды «${r.name}» закончились!`); return; }
+    r.cur -= 1;
+    r.active = true;
+  } else {
+    r.active = false;
+  }
+  markDirty(); renderAll();
+}
+
+function openResourceModal(idx = -1) {
+  const r = idx >= 0 ? activeRecord.data.resources[idx] : { name: '', cur: 2, max: 2, rest: 'long', toggleable: false, desc: '' };
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Править ресурс' : '⚡ Новый ресурс / заряды'}</h3>
+    <label class="lbl">Название (напр. Ярость, Ячейки 1 ур., Очки Ци)</label>
+    <input type="text" id="mResName" class="inp" value="${esc(r.name)}">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="lbl">Максимум зарядов</label><input type="number" id="mResMax" class="inp" min="1" max="999" value="${r.max}"></div>
+      <div><label class="lbl">Восстановление</label>
+        <select id="mResRest" class="inp">
+          <option value="short" ${r.rest === 'short' ? 'selected' : ''}>Короткий отдых</option>
+          <option value="long" ${r.rest !== 'short' ? 'selected' : ''}>Длинный отдых</option>
+        </select>
+      </div>
+    </div>
+    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.82rem; cursor:pointer;">
+      <input type="checkbox" id="mResToggle" ${r.toggleable ? 'checked' : ''}>
+      <span>Есть активный режим (как «Войти в ярость»)</span>
+    </label>
+    <label class="lbl">Краткое описание эффекта</label>
+    <textarea id="mResDesc" class="inp" style="height:80px;">${esc(r.desc || '')}</textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveResourceModal(${idx})">💾 Сохранить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function saveResourceModal(idx) {
+  const name = (document.getElementById('mResName')?.value || '').trim();
+  if (!name) return alert('Укажи название ресурса!');
+  const max = Math.max(1, parseInt(document.getElementById('mResMax')?.value || '1', 10) || 1);
+  const rest = document.getElementById('mResRest')?.value || 'long';
+  const toggleable = !!document.getElementById('mResToggle')?.checked;
+  const desc = (document.getElementById('mResDesc')?.value || '').trim();
+  if (idx >= 0) {
+    const old = activeRecord.data.resources[idx];
+    activeRecord.data.resources[idx] = { ...old, name, max, cur: Math.min(old.cur, max), rest, toggleable, desc };
+  } else {
+    activeRecord.data.resources.push({ id: 'res_' + Date.now(), name, cur: max, max, rest, toggleable, active: false, desc });
+  }
+  markDirty(); renderAll(); closeModal();
+}
+
+function deleteResource(idx) {
+  if (!confirm('Удалить этот ресурс?')) return;
+  activeRecord.data.resources.splice(idx, 1);
+  markDirty(); renderAll();
+}
+
+/* ====== WEAPONS ====== */
+function togglePowerAttack() {
+  powerAttack = !powerAttack;
+  renderAll();
+}
+
+function rollWeaponAttack(idx) {
+  const d = activeRecord.data;
+  const w = d.weapons[idx];
+  if (!w) return;
+  const pb = calcPb(d.level);
+  const bonus = calcMod(d.abilities[w.ab || 'str']) + (w.prof ? pb : 0) + (Number(w.magicBonus) || 0) + (powerAttack ? -5 : 0);
+  rollD20Check(bonus, `⚔️ Атака: ${w.name}${powerAttack ? ' (−5/+10)' : ''}`);
+}
+
+function rollWeaponDamage(idx) {
+  const d = activeRecord.data;
+  const w = d.weapons[idx];
+  if (!w) return;
+  const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
+  const rageDmg = (rageActive && (w.ab || 'str') === 'str') ? 2 : 0;
+  const flat = calcMod(d.abilities[w.ab || 'str']) + (Number(w.magicBonus) || 0) + rageDmg + (powerAttack ? 10 : 0);
+  rollFormula(w.dmg || '1d6', `💥 Урон (${w.dmgType || 'физ.'}): ${w.name}`, flat);
+}
+
+function openWeaponModal(idx = -1) {
+  const w = idx >= 0 ? activeRecord.data.weapons[idx] : { name: '', ab: 'str', dmg: '1d8', dmgType: 'рубящий', props: '', prof: true, magicBonus: 0, equipped: true };
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Править оружие' : '⚔️ Добавить оружие / заговор'}</h3>
+    <label class="lbl">Название</label>
+    <input type="text" id="mWpnName" class="inp" value="${esc(w.name)}" placeholder="Например: Секира / Потусторонний разряд">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="lbl">Характеристика</label>
+        <select id="mWpnAb" class="inp">
+          ${ABILITIES.map(a => `<option value="${a.key}" ${w.ab === a.key ? 'selected' : ''}>${a.name} (${a.short})</option>`).join('')}
+        </select>
+      </div>
+      <div><label class="lbl">Кость урона (напр. 2d6)</label><input type="text" id="mWpnDmg" class="inp" value="${esc(w.dmg)}"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="lbl">Тип урона</label><input type="text" id="mWpnType" class="inp" value="${esc(w.dmgType)}" placeholder="рубящий / колющий / огонь"></div>
+      <div><label class="lbl">Маг. бонус (+0, +1, +2)</label><input type="number" id="mWpnBonus" class="inp" value="${Number(w.magicBonus) || 0}"></div>
+    </div>
+    <label class="lbl">Свойства</label>
+    <input type="text" id="mWpnProps" class="inp" value="${esc(w.props)}" placeholder="Тяжёлое, двуручное, серебряное...">
+    <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.82rem; cursor:pointer;">
+      <input type="checkbox" id="mWpnProf" ${w.prof !== false ? 'checked' : ''}>
+      <span>Есть владение этим оружием (+БМ к атаке)</span>
+    </label>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveWeaponModal(${idx})">💾 Сохранить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function saveWeaponModal(idx) {
+  const name = (document.getElementById('mWpnName')?.value || '').trim();
+  if (!name) return alert('Укажи название оружия!');
+  const obj = {
+    id: idx >= 0 ? activeRecord.data.weapons[idx].id : ('w_' + Date.now()),
+    name,
+    ab: document.getElementById('mWpnAb')?.value || 'str',
+    dmg: (document.getElementById('mWpnDmg')?.value || '1d6').trim(),
+    dmgType: (document.getElementById('mWpnType')?.value || '').trim(),
+    magicBonus: parseInt(document.getElementById('mWpnBonus')?.value || '0', 10) || 0,
+    props: (document.getElementById('mWpnProps')?.value || '').trim(),
+    prof: !!document.getElementById('mWpnProf')?.checked,
+    equipped: true
+  };
+  if (idx >= 0) activeRecord.data.weapons[idx] = obj;
+  else activeRecord.data.weapons.push(obj);
+  markDirty(); renderAll(); closeModal();
+}
+
+function deleteWeapon(idx) {
+  if (!confirm('Удалить это оружие?')) return;
+  activeRecord.data.weapons.splice(idx, 1);
+  markDirty(); renderAll();
+}
+
+/* ====== ABILITIES, SAVES, SKILLS ====== */
+function stepAbility(key, delta) {
+  const cur = Number(activeRecord.data.abilities[key]) || 10;
+  activeRecord.data.abilities[key] = Math.max(1, Math.min(30, cur + delta));
+  markDirty(); renderAll();
+}
+
+function toggleSaveProf(key) {
+  const arr = activeRecord.data.savesProf;
+  const idx = arr.indexOf(key);
+  if (idx !== -1) arr.splice(idx, 1); else arr.push(key);
+  markDirty(); renderAll();
+}
+
+function cycleSkillProf(skillId) {
+  const d = activeRecord.data;
+  const isProf = d.skillsProf.includes(skillId);
+  const isExp = d.skillsExp.includes(skillId);
+  if (!isProf && !isExp) {
+    d.skillsProf.push(skillId);
+  } else if (isProf && !isExp) {
+    d.skillsExp.push(skillId);
+  } else {
+    d.skillsProf = d.skillsProf.filter(x => x !== skillId);
+    d.skillsExp = d.skillsExp.filter(x => x !== skillId);
+  }
+  markDirty(); renderAll();
+}
+
+function setSkillSort(mode) {
+  skillSort = mode;
+  document.getElementById('btnSortAlpha')?.classList.toggle('active', mode === 'alpha');
+  document.getElementById('btnSortAlpha')?.classList.toggle('btn-amber', mode === 'alpha');
+  document.getElementById('btnSortStat')?.classList.toggle('active', mode === 'stat');
+  document.getElementById('btnSortStat')?.classList.toggle('btn-amber', mode === 'stat');
+  renderAll();
+}
+
+/* ====== FEATURES ====== */
+function openFeatureModal(idx = -1) {
+  const f = idx >= 0 ? activeRecord.data.customFeatures[idx] : { name: '', desc: '' };
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Править умение' : '✨ Добавить умение / черту'}</h3>
+    <label class="lbl">Название умения</label>
+    <input type="text" id="mFeatName" class="inp" value="${esc(f.name)}" placeholder="Например: Безрассудная атака">
+    <label class="lbl">Описание</label>
+    <textarea id="mFeatDesc" class="inp" style="height:110px;">${esc(f.desc)}</textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveFeatureModal(${idx})">💾 Сохранить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function saveFeatureModal(idx) {
+  const name = (document.getElementById('mFeatName')?.value || '').trim();
+  if (!name) return alert('Укажи название умения!');
+  const desc = (document.getElementById('mFeatDesc')?.value || '').trim();
+  if (idx >= 0) activeRecord.data.customFeatures[idx] = { name, desc };
+  else activeRecord.data.customFeatures.push({ name, desc });
+  markDirty(); renderAll(); closeModal();
+}
+
+function deleteFeature(idx) {
+  if (!confirm('Удалить умение?')) return;
+  activeRecord.data.customFeatures.splice(idx, 1);
+  markDirty(); renderAll();
+}
+
+/* ====== RESTS & OS ====== */
+function doShortRest() {
+  if (!confirm('Провести Короткий отдых? Восстановятся ресурсы с пометкой «Кор. отдых».')) return;
+  (activeRecord.data.resources || []).forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  markDirty(); renderAll();
+  showToast('🌙 Короткий отдых', 'Ресурсы короткого отдыха восстановлены', '✓');
+}
+
+function doLongRest() {
+  if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
+  const d = activeRecord.data;
+  d.hpCurrent = d.hpMax;
+  d.tempHp = 0;
+  d.deathSaves = { succ: 0, fail: 0 };
+  if (d.exhaustion > 0) d.exhaustion -= 1;
+  (d.resources || []).forEach(r => { r.cur = r.max; r.active = false; });
+  markDirty(); renderAll();
+  showToast('⛺ Длинный отдых', 'Хиты и все ресурсы полностью восстановлены', '✓');
+}
+
+function adjustOs(sign) {
+  const delta = Math.max(0, Number(document.getElementById('osDeltaInp')?.value || '0') || 0);
+  if (!delta) return;
+  const next = Math.round((Number(activeRecord.data.osWallet || 0) + sign * delta) * 100) / 100;
+  activeRecord.data.osWallet = Math.max(0, next);
+  markDirty(); renderAll();
+}
+
+/* ====== MODAL HELPERS ====== */
+function openModal(htmlStr) {
+  document.getElementById('modalCard').innerHTML = htmlStr;
+  document.getElementById('modalBg').classList.add('open');
+}
+function closeModal() {
+  document.getElementById('modalBg').classList.remove('open');
+}
+
+window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+window.addEventListener('load', bootSheet);
+</script>
+</body>
+</html>
