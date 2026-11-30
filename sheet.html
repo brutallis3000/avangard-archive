@@ -1560,32 +1560,20 @@ function renderAll() {
     ${d.features ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(87,115,150,0.3); white-space:pre-line; font-size:0.82rem; color:var(--text-mist);">${esc(d.features)}</div>` : ''}
   `;
 
-  const autoFeats = getAutoBuildFeatures(d);
   const fWrap = document.getElementById('featuresList');
-  const autoHtml = autoFeats.map(af => `
-    <div class="res-card" style="border-left:3px solid #4cc493;">
-      <div class="res-top">
-        <div>
-          <strong style="font-family:'Cinzel',serif; color:#b8f5de;">${esc(af.name)}</strong>
-          <span class="sp-badge ritual" style="margin-left:6px;">${esc(af.tag)}</span>
-        </div>
-      </div>
-      <div style="font-size:0.8rem; color:#dce5f0; margin-top:5px; white-space:pre-line; line-height:1.42;">${esc(af.desc)}</div>
-    </div>`).join('');
-
-  const customHtml = d.customFeatures.map((f, idx) => `
-    <div class="res-card">
-      <div class="res-top">
-        <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber);">${esc(f.name)}</strong>
-        <div style="display:flex; gap:5px;">
-          <button type="button" class="btn btn-sm" onclick="openFeatureModal(${idx})">✏️</button>
-          <button type="button" class="btn btn-sm btn-blood" onclick="deleteFeature(${idx})">🗑️</button>
-        </div>
-      </div>
-      <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; white-space:pre-line; line-height:1.45;">${esc(f.desc)}</div>
-    </div>`).join('');
-
-  fWrap.innerHTML = (autoHtml + customHtml) || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение», чтобы добавить своё умение или черту.</p>`;
+  fWrap.innerHTML = d.customFeatures.length
+    ? d.customFeatures.map((f, idx) => `
+        <div class="res-card">
+          <div class="res-top">
+            <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber);">${esc(f.name)}</strong>
+            <div style="display:flex; gap:5px;">
+              <button type="button" class="btn btn-sm" onclick="openFeatureModal(${idx})">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="deleteFeature(${idx})">🗑️</button>
+            </div>
+          </div>
+          <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; white-space:pre-line; line-height:1.45;">${esc(f.desc)}</div>
+        </div>`).join('')
+    : `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение», чтобы добавить способности класса, подкласса или расы (например, Защита без доспехов, Безрассудная атака, Воззвания колдуна).</p>`;
 
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
@@ -3159,216 +3147,10 @@ function renderWildShapeBlockHtml(ws) {
     </div>`;
 }
 
-function getBuildCaps(d) {
-  const txt = [
-    ...(Array.isArray(d.classes) ? d.classes.map(c => c.name || '') : []),
-    d.subtitle || '',
-    d.feat || '',
-    ...(Array.isArray(d.customFeatures) ? d.customFeatures.map(f => f.name || '') : [])
-  ].join(' | ').toLowerCase();
-
-  const hasWarlock = txt.includes('колдун');
-  const hasSorcerer = txt.includes('чарод');
-  const hasBattlemaster = txt.includes('мастер боевых');
-  const hasDruid = txt.includes('друид');
-  const hasCompanions = txt.includes('друид') || txt.includes('следопыт') || txt.includes('волшеб') || txt.includes('колдун') || txt.includes('наездник на дрейке') || txt.includes('повелитель зверей') || txt.includes('посвящённый в магию') || txt.includes('фамильяр') || txt.includes('дрейк') || txt.includes('спутник');
-
-  return {
-    hasWarlock,
-    hasSorcerer,
-    hasBattlemaster,
-    hasSpecials: hasWarlock || hasSorcerer || hasBattlemaster,
-    hasWildShape: hasDruid,
-    hasCompanions,
-    hasForms: hasDruid || hasCompanions
-  };
-}
-
-function getAutoBuildFeatures(d) {
-  const txt = [
-    ...(Array.isArray(d.classes) ? d.classes.map(c => c.name || '') : []),
-    d.subtitle || '',
-    d.feat || '',
-    d.background || ''
-  ].join(' | ').toLowerCase();
-
-  const feats = [];
-
-  // Race features
-  if (txt.includes('полуорк') || txt.includes('орк')) {
-    feats.push({
-      name: 'Стоикость орка / Неукротимая стойкость (1/дл. отдых)',
-      tag: 'Раса',
-      desc: 'Когда ваши хиты опускаются до 0, но вы ещё не убиты окончательно, вы можете вместо этого опуститься до 1 хита. Восстанавливается после длительного отдыха.'
-    });
-    feats.push({
-      name: 'Свирепые атаки (1/ход)',
-      tag: 'Раса',
-      desc: 'При попадании рукопашной атакой оружием и выпадении максимума на кости урона оружия вы можете бросить одну из костей урона оружия ещё раз и добавить её к урону.'
-    });
-  }
-  if (txt.includes('дварф')) {
-    feats.push({
-      name: 'Дварфийская стойкость (Яды)',
-      tag: 'Раса',
-      desc: 'Преимущество на спасброски от яда и сопротивление урону ядом.'
-    });
-  }
-  if (txt.includes('эльф') || txt.includes('полуэльф')) {
-    feats.push({
-      name: 'Наследие фей',
-      tag: 'Раса',
-      desc: 'Преимущество на спасброски от очарования; магия не может усыпить вас.'
-    });
-  }
-  if (txt.includes('голиаф')) {
-    feats.push({
-      name: 'Каменная выносливость (Реакция)',
-      tag: 'Раса',
-      desc: 'Реакцией уменьшайте получаемый урон на 1к12 + модификатор Телосложения (БМ раз за короткий/длинный отдых).'
-    });
-  }
-  if (txt.includes('аасимар')) {
-    feats.push({
-      name: 'Небесное сопротивление',
-      tag: 'Раса',
-      desc: 'Сопротивление урону некротикой и излучением.'
-    });
-  }
-  if (txt.includes('тифлинг')) {
-    feats.push({
-      name: 'Адское сопротивление',
-      tag: 'Раса',
-      desc: 'Сопротивление урону огнём.'
-    });
-  }
-  if (txt.includes('полурослик')) {
-    feats.push({
-      name: 'Храбрость и Проворство полурослика',
-      tag: 'Раса',
-      desc: 'Преимущество на спасброски от испуга; можете проходить через пространство существ крупнее вас.'
-    });
-  }
-  if (txt.includes('драконорожден')) {
-    feats.push({
-      name: 'Дыхание и Сопротивление стихии',
-      tag: 'Раса',
-      desc: 'Сопротивление урону вашего типа драконьей крови и особый выдох/атака (1/короткий или длинный отдых).'
-    });
-  }
-
-  // Class & Subclass features
-  if (txt.includes('варвар')) {
-    feats.push({
-      name: 'Ярость и Защита без доспехов',
-      tag: 'Варвар',
-      desc: 'В Ярости: преимущество на проверки/спасброски Силы, доп. урон в ближнем бою и сопротивление физ. урону. Без доспехов: КД = 10 + ЛОВ + ТЕЛ (работает со щитом).'
-    });
-    feats.push({
-      name: 'Безрассудная атака',
-      tag: 'Варвар',
-      desc: 'Совершая первую атаку Силой в свой ход, получите преимущество на броски атаки, но все атаки по вам до вашего следующего хода тоже идут с преимуществом.'
-    });
-    if (txt.includes('фанатик')) {
-      feats.push({
-        name: 'Божественное неистовство (Путь фанатика)',
-        tag: 'Подкласс',
-        desc: 'Раз в ход при попадании оружием в Ярости добавьте 1к6 + половина уровня варвара урона излучением или некротикой.'
-      });
-    }
-    if (txt.includes('берсерк')) {
-      feats.push({
-        name: 'Исступление (Путь берсерка)',
-        tag: 'Подкласс',
-        desc: 'Пока вы в Ярости, вы можете совершить рукопашную атаку оружием бонусным действием в каждом своём ходу (после ярости — 1 уровень истощения).'
-      });
-    }
-  }
-  if (txt.includes('воин')) {
-    feats.push({
-      name: 'Второе дыхание и Всплеск действий',
-      tag: 'Воин',
-      desc: 'Второе дыхание: бонусным действием восстановите 1к10 + уровень воина ОЗ (1/отдых). Всплеск действий: дополнительное действие в свой ход.'
-    });
-    if (txt.includes('чемпион')) {
-      feats.push({
-        name: 'Улучшенный крит (19–20)',
-        tag: 'Подкласс',
-        desc: 'Ваши атаки оружием совершают критическое попадание при выпадении 19 или 20 на d20.'
-      });
-    }
-  }
-  if (txt.includes('плут')) {
-    feats.push({
-      name: 'Скрытая атака и Хитрое действие',
-      tag: 'Плут',
-      desc: 'Скрытая атака (2к6 на 3 ур. при преимуществе или союзнике рядом с целью с фехтовальным/дальнобойным оружием). Хитрое действие: Рывок, Отход или Спрятаться бонусным действием.'
-    });
-  }
-  if (txt.includes('монах')) {
-    feats.push({
-      name: 'Боевые искусства и Очки Ци',
-      tag: 'Монах',
-      desc: 'Шквал ударов, Терпеливая оборона и Поступь ветра за 1 очко Ци; без доспехов и щита КД = 10 + ЛОВ + МУД.'
-    });
-  }
-  if (txt.includes('паладин')) {
-    feats.push({
-      name: 'Наложение рук и Божественная кара',
-      tag: 'Паладин',
-      desc: 'Запас исцеления касанием (5 × уровень ОЗ) и трата ячеек на дополнительный урон излучением при попадании в ближнем бою.'
-    });
-  }
-
-  // Feats
-  if (txt.includes('мастер большого оружия')) {
-    feats.push({
-      name: 'Черта: Мастер большого оружия (PHB)',
-      tag: 'Черта',
-      desc: 'Кнопка «−5 / +10» во вкладке «Бой» позволяет совершать атаку тяжёлым оружием со штрафом −5 к попаданию и бонусом +10 к урону; крит или добивание врага даёт доп. атаку бонусным действием.'
-    });
-  }
-  if (txt.includes('меткий стрелок')) {
-    feats.push({
-      name: 'Черта: Меткий стрелок (PHB)',
-      tag: 'Черта',
-      desc: 'Дальнобойные атаки не получают помеху от дистанции, игнорируют укрытие на половину и на три четверти; доступен режим −5 к атаке / +10 к урону.'
-    });
-  }
-  if (txt.includes('боевой заклинатель')) {
-    feats.push({
-      name: 'Черта: Боевой заклинатель (PHB)',
-      tag: 'Черта',
-      desc: 'Преимущество на спасброски Телосложения для удержания концентрации при уроне; можно творить соматические заклинания с оружием/щитом в руках.'
-    });
-  }
-  if (txt.includes('подвижный')) {
-    feats.push({
-      name: 'Черта: Подвижный (PHB)',
-      tag: 'Черта',
-      desc: '+10 фт. к скорости; после рукопашной атаки по цели вы не провоцируете от неё атаки до конца хода.'
-    });
-  }
-
-  return feats;
-}
-
 function renderAdvancedMechanics() {
   if (!activeRecord) return;
   const d = activeRecord.data;
   ensureAdvancedData(d);
-  const caps = getBuildCaps(d);
-
-  // Hide/show subtabs based on class/race/feat capabilities
-  const btnSpec = document.querySelector('#featSubtabBar [data-fst="specials"]');
-  const btnForms = document.querySelector('#featSubtabBar [data-fst="forms"]');
-  if (btnSpec) btnSpec.style.display = caps.hasSpecials ? '' : 'none';
-  if (btnForms) btnForms.style.display = caps.hasForms ? '' : 'none';
-
-  // If user was on a subtab that is now hidden for this build, switch back to 'base'
-  if ((featSubtab === 'specials' && !caps.hasSpecials) || (featSubtab === 'forms' && !caps.hasForms)) {
-    switchFeatSubtab('base');
-  }
 
   // Multiclass pills
   const mcBox = document.getElementById('multiclassBox');
@@ -3378,11 +3160,9 @@ function renderAdvancedMechanics() {
       : `<span class="mc-pill">⚔️ ${esc(d.subtitle || 'Уровень ' + d.level)}</span>`;
   }
 
-  // Invocations (only for Warlock)
-  const invCard = document.getElementById('invocationsList')?.closest('.card');
-  if (invCard) invCard.style.display = caps.hasWarlock ? '' : 'none';
+  // Invocations
   const invEl = document.getElementById('invocationsList');
-  if (invEl && caps.hasWarlock) {
+  if (invEl) {
     invEl.innerHTML = d.invocations.length
       ? d.invocations.map((inv, idx) => `
           <div class="spec-card invoc">
@@ -3392,12 +3172,10 @@ function renderAdvancedMechanics() {
             </div>
             <div style="font-size:0.78rem; color:#cdd9e8; margin-top:5px; line-height:1.42;">${esc(inv.desc)}</div>
           </div>`).join('')
-      : `<p style="font-size:0.78rem; color:var(--text-mist);">Воззвания колдуна не выбраны.</p>`;
+      : `<p style="font-size:0.78rem; color:var(--text-mist);">Воззвания колдуна не выбраны. (Если взять «Мучительный взрыв», его +ХАР само добавится к Потустороннему разряду!)</p>`;
   }
 
-  // Sorcery Points & Metamagic (only for Sorcerer)
-  const metaCard = document.getElementById('metamagicList')?.closest('.card');
-  if (metaCard) metaCard.style.display = caps.hasSorcerer ? '' : 'none';
+  // Sorcery Points & Metamagic
   const spLbl = document.getElementById('spSorcPtsLbl');
   if (spLbl) spLbl.textContent = `${d.sorcPoints.cur}/${d.sorcPoints.max}`;
   const spPips = document.getElementById('sorcPointsPips');
@@ -3407,7 +3185,7 @@ function renderAdvancedMechanics() {
       : '';
   }
   const metaEl = document.getElementById('metamagicList');
-  if (metaEl && caps.hasSorcerer) {
+  if (metaEl) {
     metaEl.innerHTML = d.metamagic.length
       ? d.metamagic.map((m, idx) => `
           <div class="spec-card meta">
@@ -3423,9 +3201,7 @@ function renderAdvancedMechanics() {
       : `<p style="font-size:0.78rem; color:var(--text-mist);">Метамагия чародея не добавлена.</p>`;
   }
 
-  // Maneuvers & Superiority Dice (only for Battle Master)
-  const manCard = document.getElementById('maneuversList')?.closest('.card');
-  if (manCard) manCard.style.display = caps.hasBattlemaster ? '' : 'none';
+  // Maneuvers & Superiority Dice
   const sdLbl = document.getElementById('supDieLbl');
   if (sdLbl) sdLbl.textContent = d.supDice.die || '1d8';
   const sdPips = document.getElementById('supDicePips');
@@ -3435,7 +3211,7 @@ function renderAdvancedMechanics() {
       : '';
   }
   const manEl = document.getElementById('maneuversList');
-  if (manEl && caps.hasBattlemaster) {
+  if (manEl) {
     manEl.innerHTML = d.maneuvers.length
       ? d.maneuvers.map((m, idx) => `
           <div class="spec-card maneuver">
@@ -3451,9 +3227,7 @@ function renderAdvancedMechanics() {
       : `<p style="font-size:0.78rem; color:var(--text-mist);">Боевые приёмы воина не добавлены.</p>`;
   }
 
-  // Wild Shape (only for Druid or if already active)
-  const wsCard = document.getElementById('wildShapePanel')?.closest('.card');
-  if (wsCard) wsCard.style.display = (caps.hasWildShape || d.wildShape) ? '' : 'none';
+  // Wild Shape (both in Combat and in Forms subtab)
   const wsCombat = document.getElementById('combatWildShapeBox');
   const wsPanel = document.getElementById('wildShapePanel');
   const btnRev = document.getElementById('btnRevertWs');
@@ -3464,13 +3238,11 @@ function renderAdvancedMechanics() {
     if (btnRev) btnRev.style.display = '';
   } else {
     if (wsCombat) { wsCombat.style.display = 'none'; wsCombat.innerHTML = ''; }
-    if (wsPanel && caps.hasWildShape) wsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Сейчас в истинном облике. Нажми «🐾 Превратиться», чтобы выбрать зверя.</p>`;
+    if (wsPanel) wsPanel.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Сейчас в истинном облике. Нажми «🐾 Превратиться», чтобы выбрать зверя (Бурый медведь, Лютый волк, Гигантский паук, Сова и др.) — его полоска ХП и атаки сразу появятся во вкладке «⚔️ Бой».</p>`;
     if (btnRev) btnRev.style.display = 'none';
   }
 
-  // Companions (only if build supports companions or already has any)
-  const cmpCard = document.getElementById('companionsList')?.closest('.card');
-  if (cmpCard) cmpCard.style.display = (caps.hasCompanions || d.companions.length) ? '' : 'none';
+  // Companions (both in Combat and in Forms subtab)
   const cmpList = document.getElementById('companionsList');
   const cmpCombatCard = document.getElementById('combatCompanionsCard');
   const cmpCombatList = document.getElementById('combatCompanionsList');
@@ -3479,7 +3251,7 @@ function renderAdvancedMechanics() {
     if (cmpCombatCard) cmpCombatCard.style.display = 'block';
     if (cmpCombatList) cmpCombatList.innerHTML = d.companions.map((c, i) => renderCompanionCardHtml(c, i, true)).join('');
   } else {
-    if (cmpList && caps.hasCompanions) cmpList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Спутников пока нет.</p>`;
+    if (cmpList) cmpList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Спутников пока нет. Можно призвать Дрейка Следопыта, Фамильяра (Сова/Паук), Зверя TCE, Волка или добавить своего.</p>`;
     if (cmpCombatCard) cmpCombatCard.style.display = 'none';
   }
 }
