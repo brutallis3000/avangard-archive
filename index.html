@@ -6046,9 +6046,6 @@ function initAll() {
     saveDB();
     renderHeroes(currentHeroesFilter);
     if (typeof onApproved === 'function') onApproved(newId);
-    closeCabinetModal();
-    switchTab('heroes');
-    openEntityModal(newId);
     return true;
   };
 
@@ -6591,7 +6588,7 @@ function initAll() {
 
   function getApprovalBadgeHtml(d) {
     if (d && d.approvalStatus === 'approved') {
-      return '<span class="badge badge-fact" style="margin:4px 0 0 0;">✅ Согласован Мастером</span>';
+      return '';
     }
     return '<span class="badge badge-theory" style="margin:4px 0 0 0;">⏳ Ждёт согласования Мастера</span>';
   }
@@ -6659,7 +6656,7 @@ function initAll() {
           const cd = ch.data || {};
           const ava = cd.portrait ? `<img src="${esc(cd.portrait)}" alt="">` : '⚔️';
           const isPending = cd.approvalStatus !== 'approved';
-          const stLabel = isPending ? '⏳ На согласовании' : '✅ Согласован';
+          const stLabel = isPending ? '⏳ На согласовании • ' : '';
           const ownerTag = isGmMode ? `<div style="font-size:0.68rem; color:#8cd4c0;">👤 Игрок: ${esc(ch.player_name || 'Неизвестен')}${ch.user_id === pcUser.id ? ' (ты)' : ''}</div>` : '';
           return `
             <div class="pc-char-item ${activeChar && ch.id === activeChar.id ? 'active' : ''}" style="${isGmMode && isPending ? 'border-left:3px solid var(--lantern-amber);' : ''}" onclick="selectPcCharacter('${ch.id}')">
@@ -6668,7 +6665,7 @@ function initAll() {
                 <div style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--moon-silver); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(ch.char_name)}</div>
                 ${ownerTag}
                 <div style="font-size:0.74rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.subtitle || 'Боец Авангарда')}</div>
-                <div style="font-size:0.7rem; color:var(--text-mist);">${stLabel} • ОЗ: ${cd.hpCurrent ?? '—'}/${cd.hpMax ?? '—'} • ${cd.osWallet ?? 0} ОС</div>
+                <div style="font-size:0.7rem; color:var(--text-mist);">${stLabel}ОЗ: ${cd.hpCurrent ?? '—'}/${cd.hpMax ?? '—'} • ${cd.osWallet ?? 0} ОС</div>
               </div>
             </div>`;
         }).join('')
@@ -7058,6 +7055,15 @@ function initAll() {
       alert('Персонаж добавлен в архив, но статус в Supabase не обновился: ' + uErr.message);
     }
 
+    // Immediately reflect approved status in local state so badge disappears right away
+    const targetIdx = pcCharacters.findIndex(c => String(c.id) === String(charId));
+    if (targetIdx !== -1) {
+      pcCharacters[targetIdx] = Object.assign({}, pcCharacters[targetIdx], {
+        data: d,
+        updated_at: new Date().toISOString()
+      });
+    }
+    renderCabinet();
     await loadPlayerData();
   };
 
