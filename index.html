@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=11').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
     });
   }
 </script>
@@ -6483,6 +6483,53 @@ function initAll() {
     renderCabinet();
   };
 
+  window.reassignPcCharacterOwner = async function(charId) {
+    if (!isGmMode) {
+      alert('Переназначать персонажей игрокам может только Мастер.');
+      return;
+    }
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+
+    const pickedUid = (document.getElementById('pcReassignUidSelect')?.value || '').trim();
+    const manualUid = (document.getElementById('pcReassignUidManual')?.value || '').trim();
+    const targetUid = manualUid || pickedUid;
+    const newPlayerName = (document.getElementById('pcReassignPlayerName')?.value || '').trim();
+
+    if (!targetUid) {
+      setPcBanner('err', 'Укажи или выбери UUID игрока (user_id) для переназначения.');
+      return;
+    }
+
+    const d = Object.assign({}, ch.data || {});
+    d.reassignedAt = new Date().toISOString();
+    d.previousOwnerId = ch.user_id;
+
+    const payload = {
+      user_id: targetUid,
+      data: d,
+      updated_at: new Date().toISOString()
+    };
+    if (newPlayerName) payload.player_name = newPlayerName;
+
+    const { error } = await client
+      .from('player_characters')
+      .update(payload)
+      .eq('id', charId);
+
+    if (error) {
+      setPcBanner('err', 'Ошибка переназначения в Supabase (проверь RLS-политику UPDATE для Мастера): ' + error.message);
+      return;
+    }
+
+    await loadPlayerData();
+    syncWarehouseCharSelect();
+    setPcBanner('ok', `🔄 Персонаж «${ch.char_name}» переназначен игроку${newPlayerName ? ' «' + newPlayerName + '»' : ''} (${targetUid.slice(0, 8)}…).`);
+  };
+
+
   window.saveCurrentChargenToCabinet = async function() {
     const getBuildFn = typeof window.getCurrentChargenBuild === 'function'
       ? window.getCurrentChargenBuild
@@ -6887,6 +6934,16 @@ function initAll() {
       const ords = Array.isArray(ch.data?.pendingOrders) ? ch.data.pendingOrders : [];
       ords.forEach(o => allPendingOrders.push({ ch, ord: o }));
     });
+    const knownPlayersMap = new Map();
+    pcCharacters.forEach(c => {
+      if (c.user_id && !knownPlayersMap.has(c.user_id)) {
+        knownPlayersMap.set(c.user_id, { uid: c.user_id, name: c.player_name || (c.user_id === pcUser.id ? (pcUser.user_metadata?.player_name || 'Ты') : c.user_id.slice(0, 8)) });
+      }
+    });
+    if (pcUser && !knownPlayersMap.has(pcUser.id)) {
+      knownPlayersMap.set(pcUser.id, { uid: pcUser.id, name: pcUser.user_metadata?.player_name || pcUser.email || 'Ты' });
+    }
+    const knownPlayers = Array.from(knownPlayersMap.values());
     const charsListHtml = pcCharacters.length
       ? pcCharacters.map(ch => {
           const cd = ch.data || {};
@@ -7042,6 +7099,31 @@ function initAll() {
                 <input type="checkbox" id="pcChkPublic" ${activeChar.is_public !== false ? 'checked' : ''}>
                 <span>Показывать карточку персонажа в общем списке (личные заметки ниже всегда скрыты от других игроков)</span>
               </label>
+
+              ${isGmMode ? `
+                <div style="margin-top:12px; padding-top:12px; border-top:1px dashed rgba(226,164,90,0.45);">
+                  <div style="font-family:'Cinzel',serif; font-size:0.8rem; color:var(--lantern-amber); font-weight:700; margin-bottom:6px;">👑 Переназначить владельца персонажа (UUID игрока)</div>
+                  <div style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Текущий владелец: <b style="color:#8cd4c0;">${esc(activeChar.player_name || '—')}</b> • UID: <code style="color:var(--moon-silver);">${esc(activeChar.user_id || '')}</code></div>
+                  <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+                    <div>
+                      <label class="gm-label" style="font-size:0.68rem;">Из известных игроков в базе</label>
+                      <select id="pcReassignUidSelect" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" onchange="document.getElementById('pcReassignUidManual').value = this.value">
+                        <option value="">— Выбрать игрока —</option>
+                        ${knownPlayers.map(kp => `<option value="${esc(kp.uid)}" ${kp.uid === activeChar.user_id ? 'selected' : ''}>${esc(kp.name)} (${esc(kp.uid.slice(0, 8))}…)</option>`).join('')}
+                      </select>
+                    </div>
+                    <div>
+                      <label class="gm-label" style="font-size:0.68rem;">Позывной / Имя игрока</label>
+                      <input type="text" id="pcReassignPlayerName" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="Новый позывной..." value="${esc(activeChar.player_name || '')}">
+                    </div>
+                  </div>
+                  <label class="gm-label" style="font-size:0.68rem; margin-top:8px;">Точный user_id (UUID из Supabase Auth)</label>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                    <input type="text" id="pcReassignUidManual" class="gm-input" style="flex:1; min-width:210px; margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="${esc(activeChar.user_id || '')}">
+                    <button type="button" class="btn btn-gm" onclick="reassignPcCharacterOwner('${activeChar.id}')">🔄 Переназначить</button>
+                  </div>
+                </div>
+              ` : ''}`
             </div>
 
             <div class="cg-card">
