@@ -1615,8 +1615,9 @@ function renderAll() {
 
   // Detect fortified armor from inventory or equipment text in sheet.html
   const invArr = Array.isArray(d.inventory) ? d.inventory : [];
-  const fortMatch = invArr.find(it => typeof it?.name === 'string' && it.name.startsWith('Укрепление:'));
-  if (fortMatch) {
+  const fortMatchIdx = invArr.findIndex(it => typeof it?.name === 'string' && it.name.startsWith('Укрепление:'));
+  if (fortMatchIdx !== -1) {
+    const fortMatch = invArr[fortMatchIdx];
     const mPts = fortMatch.name.match(/\((\d+)\s*прочн/);
     const maxPts = Math.max(1, mPts ? parseInt(mPts[1], 10) : 1);
     if (!d.armorFortState || typeof d.armorFortState !== 'object') {
@@ -1629,21 +1630,22 @@ function renderAll() {
   }
 
   let fortCardHtml = '';
-  if (d.armorFortState && Number(d.armorFortState.cur) > 0) {
-    const curC = Number(d.armorFortState.cur) || 0;
-    const maxC = Number(d.armorFortState.max) || 1;
+  if (d.armorFortState && Number.isFinite(Number(d.armorFortState.cur))) {
+    const curC = Math.max(0, Number(d.armorFortState.cur) || 0);
+    const maxC = Math.max(1, Number(d.armorFortState.max) || 1);
+    const isDepleted = curC <= 0;
     fortCardHtml = `
-      <div class="res-card" style="border-color:var(--lantern-amber); background:rgba(226,164,90,0.08); margin-bottom:8px;">
+      <div class="res-card" style="border-color:${isDepleted ? 'var(--blood-bright)' : 'var(--lantern-amber)'}; background:${isDepleted ? 'rgba(64,16,22,0.25)' : 'rgba(226,164,90,0.08)'}; margin-bottom:8px;">
         <div class="res-top">
-          <strong style="font-family:'Cinzel',serif; color:#ffe0a8;">🛡️ Реакция: Укреплённый доспех</strong>
+          <strong style="font-family:'Cinzel',serif; color:${isDepleted ? '#ffb3b8' : '#ffe0a8'};">🛡️ Реакция: Укреплённый доспех</strong>
           <div style="display:flex; align-items:center; gap:6px;">
             <button type="button" class="btn btn-sm btn-blood" onclick="stepSheetFortCharge(-1)">−</button>
-            <span style="font-family:'Cinzel',serif; font-weight:700; color:var(--lantern-amber); font-size:0.84rem;">${curC} / ${maxC}</span>
+            <span style="font-family:'Cinzel',serif; font-weight:700; color:${isDepleted ? '#ff9ea4' : 'var(--lantern-amber)'}; font-size:0.84rem;">${curC} из ${maxC}</span>
             <button type="button" class="btn btn-sm" onclick="stepSheetFortCharge(1)">+</button>
           </div>
         </div>
         <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; line-height:1.45;">
-          ${esc(d.armorFortState.label || 'Укреплённый доспех')} • Реакцией снижает любой входящий урон (кроме психического) на <b>10</b>, расходуя <b>1 пункт прочности</b>. При 0 прочности доспех перестаёт быть магическим.
+          ${esc(d.armorFortState.label || 'Укреплённый доспех')} • Реакцией снижает любой входящий урон (кроме психического) на <b>10</b>, расходуя <b>1 пункт прочности</b>. ${isDepleted ? '<b style="color:#ff9ea4;">Заряды закончились — укрепление снято из инвентаря, доспех больше не магический.</b>' : 'При 0 прочности доспех перестаёт быть магическим.'}
         </div>
       </div>`;
   }
@@ -2065,11 +2067,16 @@ function deleteFeature(idx) {
 }
 
 function stepSheetFortCharge(delta) {
-  const st = activeRecord?.data?.armorFortState;
+  const d = activeRecord?.data;
+  const st = d?.armorFortState;
   if (!st) return;
   const maxC = Math.max(1, Number(st.max) || 1);
   const nextC = Math.max(0, Math.min(maxC, (Number(st.cur) || 0) + delta));
   st.cur = nextC;
+  st.max = maxC;
+  if (nextC <= 0 && Array.isArray(d.inventory)) {
+    d.inventory = d.inventory.filter(it => !(typeof it?.name === 'string' && it.name.startsWith('Укрепление:')));
+  }
   markDirty();
   renderAll();
 }
