@@ -3579,7 +3579,15 @@ function renderHeroes(filter = currentHeroesFilter) {
     const isHidden = isHeroHiddenForPlayer(h);
     const thumb = h.img ? `<img src="${h.img}" alt="${h.name}">` : (isFallen ? '🕯️' : '⚔️');
     const hiddenStyle = isHidden ? 'opacity:0.55; border-style:dashed;' : '';
-    const hiddenBadge = isHidden ? `<span class="badge badge-theory" style="margin-bottom:6px;">🙈 Скрыт от игроков (виден ГМ)</span>` : '';
+    const hiddenBadge = isHidden
+      ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;" onclick="event.stopPropagation()">
+          <span class="badge badge-theory" style="margin-bottom:0;">🙈 Скрыт от игроков (виден ГМ)</span>
+          ${isGmMode ? `<span style="display:inline-flex; gap:4px;">
+            <button type="button" class="btn btn-publish" style="padding:2px 7px; min-height:22px; font-size:0.66rem;" onclick="toggleHeroVisibility('${h.id}')">👁️ Вернуть</button>
+            <button type="button" class="btn btn-blood" style="padding:2px 7px; min-height:22px; font-size:0.66rem;" title="Удалить навсегда" onclick="deleteHeroFromArchive('${h.id}')">🗑️ Удалить</button>
+          </span>` : ''}
+        </div>`
+      : '';
     return `
       <div class="entity-card clickable ${isFallen ? 'fallen' : ''}" style="${hiddenStyle}" onclick="openEntityModal('${h.id}')">
         <div>
@@ -6049,15 +6057,32 @@ function initAll() {
   };
 
   window.deleteHeroFromArchive = function(heroId) {
-    return window.toggleHeroVisibility(heroId);
+    if (!isGmMode) {
+      alert('Удалять героев может только Мастер.');
+      return false;
+    }
+    if (!Array.isArray(db.heroes)) return false;
+    const hero = db.heroes.find(h => String(h.id) === String(heroId));
+    if (!hero) return false;
+    if (!confirm(`Окончательно удалить «${hero.name}» из списка «Бойцы и Павшие»?`)) return false;
+    db.heroes = db.heroes.filter(h => String(h.id) !== String(heroId));
+    saveDB();
+    renderHeroes(currentHeroesFilter);
+    if (document.getElementById('entityModal')?.classList.contains('open')) {
+      closeEntityModal();
+    }
+    return true;
   };
 
   window.getHeroModalActionBtnHtml = function(heroId) {
     if (!Array.isArray(db.heroes)) return '';
-    const hero = db.heroes.find(h => h.id === heroId);
+    const hero = db.heroes.find(h => String(h.id) === String(heroId));
     if (!hero) return '';
     if (isHeroHiddenForPlayer(hero)) {
-      return `<button class="btn btn-publish gm-only" onclick="toggleHeroVisibility('${heroId}')">👁️ Вернуть героя</button>`;
+      return `
+        <button class="btn btn-publish gm-only" onclick="toggleHeroVisibility('${heroId}')">👁️ Вернуть героя</button>
+        <button class="btn btn-blood gm-only" onclick="deleteHeroFromArchive('${heroId}')">🗑️ Удалить навсегда</button>
+      `;
     }
     return `<button class="btn btn-blood gm-only" onclick="toggleHeroVisibility('${heroId}')">🙈 Скрыть героя</button>`;
   };
