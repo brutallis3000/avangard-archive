@@ -4531,37 +4531,37 @@
   },
   "warehouseStock": {
     "itm_heal_pot": {
-      "current": 1,
+      "current": 10,
       "max": 10,
       "group": "Количество Расходников",
       "name": "Зелье Лечения"
     },
     "itm_thunder_shard": {
-      "current": 1,
+      "current": 2,
       "max": 2,
       "group": "Количество Расходников",
       "name": "Грозовой Осколок"
     },
     "itm_gasmask": {
-      "current": 1,
+      "current": 5,
       "max": 5,
       "group": "Снаряжение Мастерской",
       "name": "Противогазы"
     },
     "itm_bomb": {
-      "current": 1,
+      "current": 2,
       "max": 2,
       "group": "Снаряжение Мастерской",
       "name": "Бомбы Захарии"
     },
     "itm_brain_serum": {
-      "current": 1,
+      "current": 2,
       "max": 2,
       "group": "Снаряжение Мастерской",
       "name": "Сыворотки Мозгового Сока"
     },
     "itm_scroll_cantrip": {
-      "current": 0,
+      "current": 5,
       "max": 5,
       "group": "Свитки Заклинаний",
       "name": "Заговоры (Свитки)"
