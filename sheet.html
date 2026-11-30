@@ -501,6 +501,15 @@
         <div class="hp-bar-fill" id="topHpBar" style="width:100%;"></div>
         <div class="hp-bar-temp" id="topTempBar" style="width:0%;"></div>
       </div>
+      <div id="topXpWrap" style="margin-top:7px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.7rem; color:var(--text-mist); margin-bottom:3px; gap:6px; flex-wrap:wrap;">
+          <span>✨ Опыт: <strong id="topXpText" style="color:var(--lantern-amber);">900 / 2 700 XP</strong></span>
+          <span id="topXpGmCtrls"></span>
+        </div>
+        <div class="hp-bar-track" style="height:7px;">
+          <div id="topXpBar" style="height:100%; width:0%; background:linear-gradient(90deg, #9e631c 0%, #e2a45a 60%, #ffe0a8 100%); transition:width 0.25s ease;"></div>
+        </div>
+      </div>
       <div class="quick-badges" id="topBadges"></div>
     </div>
   </div>
@@ -637,7 +646,7 @@
       <div id="statsEditBanner" class="edit-mode-banner" style="display:none;">
         <span>✏️ <b>Режим редактирования открыт:</b> можно менять статы, уровень и базовую скорость.</span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="editQuickStat('level')">Уровень ✏️</button>
+          ${isGmMode ? `<button type="button" class="btn btn-sm" onclick="editQuickStat('level')">Уровень ✏️</button>` : ''}
           <button type="button" class="btn btn-sm" onclick="editBaseSpeedForced()">Баз. скорость ✏️</button>
           <button type="button" class="btn btn-sm btn-amber" onclick="toggleStatsEditMode()">🔒 Зафиксировать</button>
         </div>
@@ -986,6 +995,29 @@ let isDirty = false;
 
 const calcMod = (v) => Math.floor(((Number(v) || 10) - 10) / 2);
 const fmtMod = (m) => (m >= 0 ? '+' : '−') + Math.abs(m);
+
+const DND5E_XP_THRESHOLDS = {
+  1: 0, 2: 300, 3: 900, 4: 2700, 5: 6500,
+  6: 14000, 7: 23000, 8: 34000, 9: 48000, 10: 64000,
+  11: 85000, 12: 100000, 13: 120000, 14: 140000, 15: 165000,
+  16: 195000, 17: 225000, 18: 265000, 19: 305000, 20: 355000
+};
+
+function getXpProgressInfo(d) {
+  const lvl = Math.max(1, Math.min(20, parseInt(d.level ?? d.rawExport?.level ?? 3, 10) || 3));
+  const curThreshold = DND5E_XP_THRESHOLDS[lvl] ?? 900;
+  const nextThreshold = lvl < 20 ? DND5E_XP_THRESHOLDS[lvl + 1] : curThreshold;
+  const rawXp = Number(d.xp);
+  const xp = Number.isFinite(rawXp) && rawXp >= 0 ? Math.floor(rawXp) : curThreshold;
+  if (lvl >= 20) {
+    return { lvl, xp, curThreshold, nextThreshold, pct: 100, isMax: true, canLevelUp: false };
+  }
+  const span = Math.max(1, nextThreshold - curThreshold);
+  const earnedInLvl = Math.max(0, xp - curThreshold);
+  const pct = Math.max(0, Math.min(100, Math.round((earnedInLvl / span) * 100)));
+  return { lvl, xp, curThreshold, nextThreshold, pct, isMax: false, canLevelUp: xp >= nextThreshold };
+}
+
 const calcPb = (lvl) => Math.ceil(Math.max(1, Math.min(20, Number(lvl) || 3)) / 4) + 1;
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -1335,6 +1367,22 @@ function renderAll() {
   d.ac = acCalc.total;
   d.speed = spdCalc.total;
 
+  const xpInfo = getXpProgressInfo(d);
+  const topXpTextEl = document.getElementById('topXpText');
+  const topXpBarEl = document.getElementById('topXpBar');
+  const topXpGmEl = document.getElementById('topXpGmCtrls');
+  if (topXpTextEl) {
+    topXpTextEl.textContent = xpInfo.isMax
+      ? `${xpInfo.xp.toLocaleString('ru-RU')} XP (Макс. 20 ур.)`
+      : `${xpInfo.xp.toLocaleString('ru-RU')} / ${xpInfo.nextThreshold.toLocaleString('ru-RU')} XP (${xpInfo.pct}%)`;
+  }
+  if (topXpBarEl) topXpBarEl.style.width = xpInfo.pct + '%';
+  if (topXpGmEl) {
+    topXpGmEl.innerHTML = isGmMode
+      ? `<button type="button" class="btn btn-sm btn-amber" style="padding:1px 7px; min-height:20px; font-size:0.65rem;" onclick="gmEditSheetXp()">👑 Изменить XP</button>`
+      : `<span>🔒 Только ГМ</span>`;
+  }
+
   const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
   document.getElementById('topBadges').innerHTML = `
     <span class="qbadge">Ур. ${d.level}</span>
@@ -1610,6 +1658,47 @@ function addTempHpPrompt() {
   const v = Math.max(0, parseInt(raw, 10) || 0);
   d.tempHp = v;
   markDirty(); renderAll();
+}
+
+
+function gmEditSheetXp() {
+  if (!isGmMode || !activeRecord) {
+    alert('Изменять опыт может только Мастер!');
+    return;
+  }
+  const d = activeRecord.data;
+  const info = getXpProgressInfo(d);
+  const raw = prompt(`Текущий опыт «${activeRecord.char_name}»: ${info.xp} XP.\nВведи новое значение опыта (или +число для прибавки, например +500):`, String(info.xp));
+  if (raw === null) return;
+  const trimmed = raw.trim();
+  let nextXp = info.xp;
+  if (trimmed.startsWith('+') || trimmed.startsWith('-')) {
+    const delta = parseInt(trimmed, 10);
+    if (isNaN(delta)) return;
+    nextXp = Math.max(0, info.xp + delta);
+  } else {
+    const exact = parseInt(trimmed, 10);
+    if (isNaN(exact) || exact < 0) return;
+    nextXp = exact;
+  }
+  d.xp = nextXp;
+  let newLvl = info.lvl;
+  for (let l = 20; l >= 1; l--) {
+    if (nextXp >= DND5E_XP_THRESHOLDS[l]) {
+      newLvl = Math.max(info.lvl, l);
+      break;
+    }
+  }
+  d.level = newLvl;
+  if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = newLvl;
+  if (typeof d.subtitle === 'string') {
+    d.subtitle = d.subtitle.replace(/\b\d+\s*ур\./i, `${newLvl} ур.`);
+  }
+  markDirty();
+  renderAll();
+  if (typeof saveSheetToCloud === 'function' && activeRecord.id !== '__local_demo__') {
+    saveSheetToCloud().catch(() => {});
+  }
 }
 
 function editQuickStat(key) {

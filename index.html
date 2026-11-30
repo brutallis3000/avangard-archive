@@ -6559,6 +6559,74 @@ function initAll() {
 
 
 
+  
+const DND5E_XP_THRESHOLDS = {
+  1: 0, 2: 300, 3: 900, 4: 2700, 5: 6500,
+  6: 14000, 7: 23000, 8: 34000, 9: 48000, 10: 64000,
+  11: 85000, 12: 100000, 13: 120000, 14: 140000, 15: 165000,
+  16: 195000, 17: 225000, 18: 265000, 19: 305000, 20: 355000
+};
+
+function getXpProgressInfo(d) {
+  const lvl = Math.max(1, Math.min(20, parseInt(d.level ?? d.rawExport?.level ?? 3, 10) || 3));
+  const curThreshold = DND5E_XP_THRESHOLDS[lvl] ?? 900;
+  const nextThreshold = lvl < 20 ? DND5E_XP_THRESHOLDS[lvl + 1] : curThreshold;
+  const rawXp = Number(d.xp);
+  const xp = Number.isFinite(rawXp) && rawXp >= 0 ? Math.floor(rawXp) : curThreshold;
+  if (lvl >= 20) {
+    return { lvl, xp, curThreshold, nextThreshold, pct: 100, isMax: true, canLevelUp: false };
+  }
+  const span = Math.max(1, nextThreshold - curThreshold);
+  const earnedInLvl = Math.max(0, xp - curThreshold);
+  const pct = Math.max(0, Math.min(100, Math.round((earnedInLvl / span) * 100)));
+  return { lvl, xp, curThreshold, nextThreshold, pct, isMax: false, canLevelUp: xp >= nextThreshold };
+}
+
+
+  
+  window.adjustPcXpByGm = async function(charId, deltaOrExact, isExact = false) {
+    if (!isGmMode) {
+      alert('Изменять опыт персонажа может только Мастер!');
+      return;
+    }
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const d = Object.assign({}, ch.data || {});
+    const info = getXpProgressInfo(d);
+    const nextXp = isExact
+      ? Math.max(0, Math.floor(Number(deltaOrExact) || 0))
+      : Math.max(0, Math.floor(info.xp + (Number(deltaOrExact) || 0)));
+    d.xp = nextXp;
+
+    // Auto-update level if XP reached a higher level threshold
+    let newLvl = info.lvl;
+    for (let l = 20; l >= 1; l--) {
+      if (nextXp >= DND5E_XP_THRESHOLDS[l]) {
+        newLvl = Math.max(info.lvl, l);
+        break;
+      }
+    }
+    d.level = newLvl;
+    if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = newLvl;
+    if (typeof d.subtitle === 'string') {
+      d.subtitle = d.subtitle.replace(/\b\d+\s*ур\./i, `${newLvl} ур.`);
+    }
+
+    const { error } = await client
+      .from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', ch.id);
+    if (error) {
+      setPcBanner('err', 'Ошибка сохранения опыта: ' + error.message);
+      return;
+    }
+    ch.data = d;
+    renderCabinet();
+    setPcBanner('ok', `✨ Опыт «${ch.char_name}» обновлён: ${nextXp.toLocaleString('ru-RU')} XP (Уровень ${newLvl}).`);
+  };
+
   window.savePcTrackerState = async function(charId) {
     const client = getClient();
     if (!client || !pcUser) return;
@@ -6569,6 +6637,15 @@ function initAll() {
     d.hpMax = parseInt(document.getElementById('pcInpHpMax')?.value ?? d.hpMax ?? 24, 10) || 1;
     d.osWallet = Number(document.getElementById('pcInpOs')?.value ?? d.osWallet ?? 0) || 0;
     d.madness = parseInt(document.getElementById('pcInpMadness')?.value ?? d.madness ?? 0, 10) || 0;
+    if (isGmMode) {
+      const xpInp = document.getElementById('pcInpXp');
+      if (xpInp) {
+        const parsedXp = parseInt(xpInp.value, 10);
+        if (Number.isFinite(parsedXp) && parsedXp >= 0) {
+          d.xp = parsedXp;
+        }
+      }
+    }
     d.traumas = (document.getElementById('pcInpTraumas')?.value || '').trim();
     d.equipment = (document.getElementById('pcInpEquip')?.value || '').trim();
     const isPub = !!document.getElementById('pcChkPublic')?.checked;
@@ -6935,6 +7012,34 @@ function initAll() {
                   <input type="number" id="pcInpMadness" class="gm-input" style="margin:0; text-align:center; font-family:'Cinzel',serif; font-weight:700;" value="${d.madness ?? 0}">
                 </div>
               </div>
+
+              ${(() => {
+                const xpInfo = getXpProgressInfo(d);
+                const xpBarText = xpInfo.isMax
+                  ? `${xpInfo.xp.toLocaleString('ru-RU')} XP (Макс. 20 ур.)`
+                  : `${xpInfo.xp.toLocaleString('ru-RU')} / ${xpInfo.nextThreshold.toLocaleString('ru-RU')} XP (${xpInfo.pct}%)`;
+                const gmXpCtrls = isGmMode ? `
+                  <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap; margin-top:8px;">
+                    <input type="number" id="pcInpXp" class="gm-input" min="0" step="100" style="margin:0; width:115px; padding:4px 8px; text-align:center; font-family:'Cinzel',serif; font-weight:700; font-size:0.82rem;" value="${xpInfo.xp}">
+                    <button type="button" class="btn btn-gm" style="padding:4px 8px; font-size:0.7rem;" onclick="adjustPcXpByGm('${activeChar.id}', document.getElementById('pcInpXp')?.value, true)">✓ Задать</button>
+                    <button type="button" class="btn" style="padding:4px 8px; font-size:0.7rem;" onclick="adjustPcXpByGm('${activeChar.id}', 300, false)">+300</button>
+                    <button type="button" class="btn" style="padding:4px 8px; font-size:0.7rem;" onclick="adjustPcXpByGm('${activeChar.id}', 1000, false)">+1 000</button>
+                    <button type="button" class="btn btn-publish" style="padding:4px 8px; font-size:0.7rem;" onclick="adjustPcXpByGm('${activeChar.id}', 3000, false)" title="Награда за личное задание предыстории">+3 000 (Квест)</button>
+                  </div>
+                ` : `<div style="font-size:0.7rem; color:var(--text-mist); margin-top:5px;">🔒 Опыт начисляет только Мастер</div>`;
+                return `
+                  <div style="background:rgba(6,9,14,0.88); border:1px solid var(--border-iron); border-radius:10px; padding:10px 12px; margin-bottom:14px;">
+                    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                      <span style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.06em;">✨ Опыт персонажа • <strong style="color:var(--moon-silver);">Ур. ${xpInfo.lvl}</strong></span>
+                      <strong style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber);">${xpBarText}</strong>
+                    </div>
+                    <div style="height:10px; background:rgba(15,21,32,0.95); border:1px solid var(--border-iron); border-radius:999px; overflow:hidden;">
+                      <div style="height:100%; width:${xpInfo.pct}%; background:linear-gradient(90deg, #9e631c 0%, #e2a45a 60%, #ffe0a8 100%); border-radius:999px; transition:width 0.25s ease;"></div>
+                    </div>
+                    ${gmXpCtrls}
+                  </div>
+                `;
+              })()}
 
               <label class="gm-label">Травмы и особые отметки</label>
               <input type="text" id="pcInpTraumas" class="gm-input" placeholder="Например: растяжение, след проклятия..." value="${esc(d.traumas || '')}">
