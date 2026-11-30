@@ -455,6 +455,17 @@
   }
   .trauma-quick-row { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 6px; }
 
+
+  /* === WAREHOUSE-SYNCED INVENTORY ITEMS === */
+  .inv-item-card {
+    background: rgba(7, 11, 18, 0.92); border: 1px solid var(--border-iron); border-radius: 12px;
+    padding: 10px 12px; margin-bottom: 8px; transition: border-color 0.16s;
+  }
+  .inv-item-card.equipped { border-left: 3px solid #4cc493; background: rgba(14, 30, 26, 0.88); }
+  .inv-item-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; flex-wrap: wrap; }
+  .inv-item-name { font-family: 'Cinzel', serif; font-size: 0.92rem; font-weight: 700; color: var(--moon-silver); }
+  .inv-item-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
+
 </style>
 </head>
 <body>
@@ -671,6 +682,18 @@
 
   <!-- TAB 3: SPELLBOOK -->
   <section id="pane-spells" class="tab-pane">
+    <div id="nonCasterLockCard" class="card" style="display:none; text-align:center; padding:26px 18px;">
+      <div style="font-size:2.4rem; margin-bottom:8px;">🚫🔮</div>
+      <h2 style="color:var(--moon-silver); font-size:1.15rem; margin-bottom:8px;">Книга заклинаний недоступна для этого класса</h2>
+      <p id="nonCasterLockDesc" style="font-size:0.84rem; color:var(--text-mist); max-width:460px; margin:0 auto 14px auto; line-height:1.5;">
+        Твой текущий класс не владеет заклинаниями. Магия открыта для Барда, Волшебника, Друида, Жреца, Колдуна, Паладина, Следопыта, Чародея, а также Мистического рыцаря и Мистического ловкача.
+      </p>
+      <div style="display:flex; gap:8px; justify-content:center; flex-wrap:wrap;">
+        <button type="button" class="btn btn-amber" onclick="switchPane('features'); openMulticlassModal();">⚔️ Добавить магический мультикласс</button>
+        <button type="button" class="btn" onclick="unlockMagicByFeat()">✨ Открыть чертой (Посвящённый в магию)</button>
+      </div>
+    </div>
+    <div id="spellbookContentWrap">
     <div id="concBanner" class="conc-banner" style="display:none;"></div>
 
     <div class="card">
@@ -732,6 +755,7 @@
       </div>
       <input type="text" id="spellSearchInp" class="inp" style="margin-bottom:10px; font-size:0.82rem;" placeholder="Поиск по названию или описанию заклинания..." oninput="renderSpellbook()">
       <div id="spellsList"></div>
+    </div>
     </div>
   </section>
 
@@ -831,16 +855,29 @@
 
   <!-- TAB 4: BAG & OS -->
   <section id="pane-bag" class="tab-pane">
+    <div id="bagPendingBanner" class="card" style="display:none; border-color:var(--lantern-amber); background:rgba(46, 32, 13, 0.55);"></div>
+
     <div class="card">
       <div class="card-head">
         <h2>🪙 Кошелёк Очков Снабжения (ОС)</h2>
-        <strong id="bagOsTotal" style="font-family:'Cinzel',serif; font-size:1.25rem; color:var(--lantern-amber);">120 ОС</strong>
+        <div style="display:flex; gap:8px; align-items:center;">
+          <a href="./index.html" class="btn btn-sm btn-amber" title="Перейти на Склад Интенданта">🏪 На Склад</a>
+          <strong id="bagOsTotal" style="font-family:'Cinzel',serif; font-size:1.25rem; color:var(--lantern-amber);">120 ОС</strong>
+        </div>
       </div>
       <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
         <input type="number" id="osDeltaInp" class="inp" style="width:110px; text-align:center; font-weight:700;" value="25" step="0.5" min="0">
         <button type="button" class="btn btn-heal" onclick="adjustOs(1)">+ Добавить ОС</button>
         <button type="button" class="btn btn-blood" onclick="adjustOs(-1)">− Потратить ОС</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>📦 Инвентарь и Экипировка (<span id="invItemsCnt">0</span>)</h2>
+        <button type="button" class="btn btn-sm btn-amber" onclick="openAddInventoryModal()">+ Добавить предмет</button>
+      </div>
+      <div id="bagInventoryList"></div>
     </div>
 
     <div class="card">
@@ -857,9 +894,9 @@
 
     <div class="card">
       <div class="card-head">
-        <h2>🎒 Снаряжение и Инвентарь</h2>
+        <h2>📜 Текстовый список снаряжения и заметок</h2>
       </div>
-      <textarea id="bagEquipArea" class="inp" style="height:170px; line-height:1.5;" placeholder="Список снаряжения, трофеев и расходников..." oninput="onEquipChange(this.value)"></textarea>
+      <textarea id="bagEquipArea" class="inp" style="height:140px; line-height:1.5;" placeholder="Дополнительный список снаряжения, трофеев и расходников..." oninput="onEquipChange(this.value)"></textarea>
     </div>
   </section>
 </main>
@@ -1045,6 +1082,7 @@ function ensureSheetData(rec) {
   ensureSpellData(d);
   ensureAdvancedData(d);
   ensureDerivedStates(d);
+  ensureInventoryData(d);
   return d;
 }
 
@@ -1543,6 +1581,7 @@ function renderAll() {
   if (eqArea && eqArea.value !== (d.equipment || '')) eqArea.value = d.equipment || '';
   renderSpellbook();
   renderAdvancedMechanics();
+  renderInventory();
 }
 
 /* ====== INTERACTIONS ====== */
@@ -1965,60 +2004,125 @@ const WARLOCK_PACT_TABLE = {
   16:{max:3,lvl:5}, 17:{max:4,lvl:5}, 18:{max:4,lvl:5}, 19:{max:4,lvl:5}, 20:{max:4,lvl:5}
 };
 
+const CASTER_CLASS_NAMES = {
+  bard: 'Бард',
+  wizard: 'Волшебник',
+  druid: 'Друид',
+  cleric: 'Жрец',
+  warlock: 'Колдун',
+  paladin: 'Паладин',
+  ranger: 'Следопыт',
+  sorcerer: 'Чародей'
+};
+
 const SPELL_CATALOG = [
   // Заговоры (0)
-  { name:'Огненный снаряд', level:0, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'огонь', src:'PHB', desc:'Дальнобойная атака заклинанием. Наносит 1к10 урона огнём (2к10 на 5 ур.). Поджигает горючие предметы.' },
-  { name:'Потусторонний разряд', level:0, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'силовое поле', src:'PHB', desc:'Луч трескучей энергии (1к10 силового поля; 2 луча на 5 ур.). Основной заговор колдуна.' },
-  { name:'Священное пламя', level:0, school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'излучение', src:'PHB', desc:'Спасбросок Ловкости (укрытие не помогает) или 1к8 урона излучением.' },
-  { name:'Погребальный звон', level:0, school:'Некромантия', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d12', dmgType:'некротика', src:'XGE', desc:'Спасбросок Мудрости или 1к8 урона некротикой (1к12, если у цели не полные хиты).' },
-  { name:'Луч холода', level:0, school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'холод', src:'PHB', desc:'Дальнобойная атака: 1к8 урона холодом и скорость цели снижается на 10 фт. до вашего след. хода.' },
-  { name:'Злая насмешка', level:0, school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'психический', src:'PHB', desc:'Спасбросок Мудрости или 1к4 психического урона + помеха на следующую атаку цели.' },
-  { name:'Указание', level:0, school:'Прорицание', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'Цель может добавить 1к4 к одной проверке характеристики в течение 1 минуты.' },
-  { name:'Клинок зелёного пламени', level:0, school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'огонь', src:'TCE', desc:'Рукопашная атака оружием; зелёное пламя перескакивает на второе существо в 5 фт. (урон = мод. заклинателя).' },
-  { name:'Громовой клинок', level:0, school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'звук', src:'TCE', desc:'Рукопашная атака оружием; если цель добровольно сдвинется до вашего след. хода — получает 1к8 урона звуком.' },
-  { name:'Волшебная рука', level:0, school:'Вызов', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спектральная парящая рука, способная открывать двери, переносить до 10 фунтов и проверять ловушки.' },
+  { name:'Огненный снаряд', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'огонь', src:'PHB', desc:'Дальнобойная атака заклинанием. Наносит 1к10 урона огнём (2к10 на 5 ур.). Поджигает горючие предметы.' },
+  { name:'Потусторонний разряд', level:0, classes:['warlock'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'силовое поле', src:'PHB', desc:'Луч трескучей энергии (1к10 силового поля; 2 луча на 5 ур.). Основной заговор колдуна.' },
+  { name:'Священное пламя', level:0, classes:['cleric'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'излучение', src:'PHB', desc:'Спасбросок Ловкости (укрытие не помогает) или 1к8 урона излучением.' },
+  { name:'Погребальный звон', level:0, classes:['cleric','warlock','wizard'], school:'Некромантия', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d12', dmgType:'некротика', src:'XGE', desc:'Спасбросок Мудрости или 1к8 урона некротикой (1к12, если у цели не полные хиты).' },
+  { name:'Луч холода', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'холод', src:'PHB', desc:'Дальнобойная атака: 1к8 урона холодом и скорость цели снижается на 10 фт. до вашего след. хода.' },
+  { name:'Злая насмешка', level:0, classes:['bard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'психический', src:'PHB', desc:'Спасбросок Мудрости или 1к4 психического урона + помеха на следующую атаку цели.' },
+  { name:'Указание', level:0, classes:['cleric','druid'], school:'Прорицание', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'Цель может добавить 1к4 к одной проверке характеристики в течение 1 минуты.' },
+  { name:'Терновый кнут', level:0, classes:['druid'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:true, dmg:'1d6', dmgType:'колющий', src:'PHB', desc:'Рукопашная атака заклинанием: 1к6 колющего урона и притягивание цели на 10 фт. к себе.' },
+  { name:'Сотворение пламени', level:0, classes:['druid'], school:'Вызов', time:'1 действие', range:'На себя (30 фт.)', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'огонь', src:'PHB', desc:'Огонёк в руке освещает 10 фт.; можно метнуть как дальнобойную атаку на 1к8 урона огнём.' },
+  { name:'Клинок зелёного пламени', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'огонь', src:'TCE', desc:'Рукопашная атака оружием; зелёное пламя перескакивает на второе существо в 5 фт. (урон = мод. заклинателя).' },
+  { name:'Громовой клинок', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'звук', src:'TCE', desc:'Рукопашная атака оружием; если цель добровольно сдвинется до вашего след. хода — получает 1к8 урона звуком.' },
+  { name:'Волшебная рука', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Вызов', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спектральная парящая рука, способная открывать двери, переносить до 10 фунтов и проверять ловушки.' },
+  { name:'Малая иллюзия', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Иллюзия', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Создаёт звук или неподвижный иллюзорный образ объекта (до 5 фт.) на 1 минуту.' },
+  { name:'Чудотворство', level:0, classes:['cleric'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Малое чудо: громовой голос, дрожь земли, изменение цвета глаз или распахивание окон.' },
+  { name:'Искусство друидов', level:0, classes:['druid'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Предсказание погоды, мгновенное распускание цветка, дуновение ветра или искра пламени.' },
+
   // 1 круг
-  { name:'Щит', level:1, school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Реакцией при попадании по вам: +5 к КД до начала вашего следующего хода и иммунитет к Волшебной стреле.' },
-  { name:'Волшебная стрела', level:1, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'3d4+3', dmgType:'силовое поле', src:'PHB', desc:'3 светящихся дротика, автоматически попадающих в цели (каждый наносит 1к4+1 силового поля).' },
-  { name:'Лечащее слово', level:1, school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'лечение', src:'PHB', desc:'Восстанавливает цели 1к4 + модификатор заклинателя ОЗ на расстоянии. Идеально поднимать павших!' },
-  { name:'Лечение ран', level:1, school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'лечение', src:'PHB', desc:'Восстанавливает существу при касании 1к8 + модификатор заклинателя ОЗ.' },
-  { name:'Благословение', level:1, school:'Очарование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'До 3 существ добавляют 1к4 к броскам атаки и спасброскам, пока держится концентрация (1 мин).' },
-  { name:'Сглаз (Порча)', level:1, school:'Очарование', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'некротика', src:'PHB', desc:'+1к6 некротики к каждой вашей атаке по цели + помеха цели на проверки выбранной характеристики.' },
-  { name:'Метка охотника', level:1, school:'Прорицание', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'урон', src:'PHB', desc:'+1к6 урона от попаданий оружием по отмеченной цели + преимущество на Восприятие/Выживание при выслеживании.' },
-  { name:'Направляющий снаряд', level:1, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'4d6', dmgType:'излучение', src:'PHB', desc:'Дальнобойная атака: 4к6 урона излучением + следующая атака по этой цели совершается с преимуществом.' },
-  { name:'Нанесение ран', level:1, school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:true, dmg:'3d10', dmgType:'некротика', src:'PHB', desc:'Рукопашная атака заклинанием: 3к10 урона некротикой.' },
-  { name:'Поглощение стихий', level:1, school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'стихия', src:'XGE', desc:'Реакция на урон кислотой/холодом/огнём/молнией/звуком: сопротивление до след. хода и +1к6 к след. рукопашной атаке.' },
-  { name:'Опутывание', level:1, school:'Вызов', time:'1 действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Квадрат 20 фт. становится труднопроходимой местностью; спасбросок Силы или состояние Опутанный.' },
-  { name:'Волна грома', level:1, school:'Воплощение', time:'1 действие', range:'На себя (куб 15 фт.)', conc:false, ritual:false, attack:false, dmg:'2d8', dmgType:'звук', src:'PHB', desc:'Спасбросок Телосложения: 2к8 урона звуком и отталкивание на 10 фт. (при успехе половина урона).' },
-  { name:'Опознание', level:1, school:'Прорицание', time:'1 минута', range:'Касание', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Раскрывает магические свойства предмета или заклинания на существе.' },
-  { name:'Поиск фамильяра', level:1, school:'Вызов', time:'1 час', range:'10 фт.', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Призывает духа-фамильяра (сова, паук, ворон и т.д.).' },
+  { name:'Щит', level:1, classes:['wizard','sorcerer'], school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Реакцией при попадании по вам: +5 к КД до начала вашего следующего хода и иммунитет к Волшебной стреле.' },
+  { name:'Доспехи мага', level:1, classes:['wizard','sorcerer'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'На 8 часов базовый КД цели без доспехов становится 13 + мод. Ловкости.' },
+  { name:'Волшебная стрела', level:1, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'3d4+3', dmgType:'силовое поле', src:'PHB', desc:'3 светящихся дротика, автоматически попадающих в цели (каждый наносит 1к4+1 силового поля).' },
+  { name:'Лечащее слово', level:1, classes:['bard','cleric','druid'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'лечение', src:'PHB', desc:'Восстанавливает цели 1к4 + модификатор заклинателя ОЗ на расстоянии. Идеально поднимать павших!' },
+  { name:'Лечение ран', level:1, classes:['bard','cleric','druid','paladin','ranger'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'лечение', src:'PHB', desc:'Восстанавливает существу при касании 1к8 + модификатор заклинателя ОЗ.' },
+  { name:'Благословение', level:1, classes:['cleric','paladin'], school:'Очарование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'До 3 существ добавляют 1к4 к броскам атаки и спасброскам, пока держится концентрация (1 мин).' },
+  { name:'Щит веры', level:1, classes:['cleric','paladin'], school:'Ограждение', time:'1 бон. действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Мерцающее поле окружает существо и даёт +2 к КД на время концентрации (до 10 мин).' },
+  { name:'Сглаз (Порча)', level:1, classes:['warlock'], school:'Очарование', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'некротика', src:'PHB', desc:'+1к6 некротики к каждой вашей атаке по цели + помеха цели на проверки выбранной характеристики.' },
+  { name:'Метка охотника', level:1, classes:['ranger'], school:'Прорицание', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'урон', src:'PHB', desc:'+1к6 урона от попаданий оружием по отмеченной цели + преимущество на Восприятие/Выживание при выслеживании.' },
+  { name:'Направляющий снаряд', level:1, classes:['cleric'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'4d6', dmgType:'излучение', src:'PHB', desc:'Дальнобойная атака: 4к6 урона излучением + следующая атака по этой цели совершается с преимуществом.' },
+  { name:'Нанесение ран', level:1, classes:['cleric'], school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:true, dmg:'3d10', dmgType:'некротика', src:'PHB', desc:'Рукопашная атака заклинанием: 3к10 урона некротикой.' },
+  { name:'Диссонирующий шёпот', level:1, classes:['bard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'3d6', dmgType:'психический', src:'PHB', desc:'Спасбросок Мудрости или 3к6 психического урона и немедленное бегство цели реакцией (провоцирует атаки!).' },
+  { name:'Огонь фей', level:1, classes:['bard','druid'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 20 фт.: спас. Ловкости или цели подсвечены (невидимость не работает, все атаки по ним с преимуществом!).' },
+  { name:'Усыпление', level:1, classes:['bard','wizard','sorcerer'], school:'Очарование', time:'1 действие', range:'90 фт.', conc:false, ritual:false, attack:false, dmg:'5d8', dmgType:'хиты сна', src:'PHB', desc:'5к8 хитов существ в радиусе 20 фт. погружаются в магический сон без спасброска.' },
+  { name:'Поглощение стихий', level:1, classes:['druid','ranger','sorcerer','wizard'], school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'стихия', src:'XGE', desc:'Реакция на урон кислотой/холодом/огнём/молнией/звуком: сопротивление до след. хода и +1к6 к след. рукопашной атаке.' },
+  { name:'Опутывание', level:1, classes:['druid','ranger'], school:'Вызов', time:'1 действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Квадрат 20 фт. становится труднопроходимой местностью; спасбросок Силы или состояние Опутанный.' },
+  { name:'Волна грома', level:1, classes:['bard','druid','sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'На себя (куб 15 фт.)', conc:false, ritual:false, attack:false, dmg:'2d8', dmgType:'звук', src:'PHB', desc:'Спасбросок Телосложения: 2к8 урона звуком и отталкивание на 10 фт. (при успехе половина урона).' },
+  { name:'Опознание', level:1, classes:['bard','wizard'], school:'Прорицание', time:'1 минута', range:'Касание', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Раскрывает магические свойства предмета или заклинания на существе.' },
+  { name:'Поиск фамильяра', level:1, classes:['wizard'], school:'Вызов', time:'1 час', range:'10 фт.', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Призывает духа-фамильяра (сова, паук, ворон и т.д.).' },
+  { name:'Адское возмездие', level:1, classes:['warlock'], school:'Воплощение', time:'1 реакция', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'2d10', dmgType:'огонь', src:'PHB', desc:'Реакция на получение урона: атакующий проходит спас. Ловкости или получает 2к10 урона огнём.' },
+  { name:'Громовая кара', level:1, classes:['paladin'], school:'Воплощение', time:'1 бон. действие', range:'На себя', conc:true, ritual:false, attack:false, dmg:'2d6', dmgType:'звук', src:'PHB', desc:'Следующее попадание оружием наносит +2к6 урона звуком и толкает цель на 10 фт. (спас. Силы или ничком).' },
+
   // 2 круг
-  { name:'Туманный шаг', level:2, school:'Вызов', time:'1 бон. действие', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Мгновенная телепортация на расстояние до 30 футов в видимое свободное пространство.' },
-  { name:'Тишина', level:2, school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Сфера радиусом 20 фт.: полная тишина, иммунитет к звуку, невозможно творить заклинания с вербальным компонентом. Проверено против Шибайлы!' },
-  { name:'Удержание личности', level:2, school:'Очарование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Гуманоид проходит спасбросок Мудрости или становится Парализованным (автокриты в ближнем бою!).' },
-  { name:'Божественное оружие', level:2, school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'силовое поле', src:'PHB', desc:'Без концентрации! Парящее призрачное оружие бьёт бонусным действием на 1к8 + мод. заклинателя силового поля.' },
-  { name:'Бесследное передвижение', level:2, school:'Ограждение', time:'1 действие', range:'На себя', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Все союзники в 30 фт. получают +10 к Скрытности и не оставляют следов.' },
-  { name:'Палящий луч', level:2, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'2d6', dmgType:'огонь', src:'PHB', desc:'3 огненных луча; на каждый отдельный бросок дальнобойной атаки на 2к6 урона огнём.' },
-  { name:'Малое восстановление', level:2, school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает одну болезнь или состояние: Ослеплённый, Оглохший, Парализованный или Отравленный.' },
-  { name:'Тьма', level:2, school:'Воплощение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Магическая тьма радиусом 15 фт., через которую не видит даже обычное тёмное зрение.' },
-  { name:'Паутина', level:2, school:'Вызов', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 20 фт. липкой паутины: спасбросок Ловкости или Опутанный.' },
+  { name:'Туманный шаг', level:2, classes:['sorcerer','warlock','wizard'], school:'Вызов', time:'1 бон. действие', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Мгновенная телепортация на расстояние до 30 футов в видимое свободное пространство.' },
+  { name:'Тишина', level:2, classes:['bard','cleric','ranger'], school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Сфера радиусом 20 фт.: полная тишина, иммунитет к звуку, невозможно творить заклинания с вербальным компонентом. Проверено против Шибайлы!' },
+  { name:'Удержание личности', level:2, classes:['bard','cleric','druid','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Гуманоид проходит спасбросок Мудрости или становится Парализованным (автокриты в ближнем бою!).' },
+  { name:'Божественное оружие', level:2, classes:['cleric'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'силовое поле', src:'PHB', desc:'Без концентрации! Парящее призрачное оружие бьёт бонусным действием на 1к8 + мод. заклинателя силового поля.' },
+  { name:'Бесследное передвижение', level:2, classes:['druid','ranger'], school:'Ограждение', time:'1 действие', range:'На себя', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Все союзники в 30 фт. получают +10 к Скрытности и не оставляют следов.' },
+  { name:'Палящий луч', level:2, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'2d6', dmgType:'огонь', src:'PHB', desc:'3 огненных луча; на каждый отдельный бросок дальнобойной атаки на 2к6 урона огнём.' },
+  { name:'Малое восстановление', level:2, classes:['bard','cleric','druid','paladin','ranger'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает одну болезнь или состояние: Ослеплённый, Оглохший, Парализованный или Отравленный.' },
+  { name:'Невидимость', level:2, classes:['bard','sorcerer','warlock','wizard'], school:'Иллюзия', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Существо при касании становится невидимым до 1 часа (пока не атакует или не сотворит заклинание).' },
+  { name:'Тьма', level:2, classes:['sorcerer','warlock','wizard'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Магическая тьма радиусом 15 фт., через которую не видит даже обычное тёмное зрение.' },
+  { name:'Паутина', level:2, classes:['sorcerer','wizard'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 20 фт. липкой паутины: спасбросок Ловкости или Опутанный.' },
+  { name:'Лунный луч', level:2, classes:['druid'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'2d10', dmgType:'излучение', src:'PHB', desc:'Цилиндр лунного света 5 фт.: спас. Телосложения или 2к10 урона излучением (перевёртыши делают спасбросок с помехой!).' },
+  { name:'Раскалённый металл', level:2, classes:['bard','druid'], school:'Преобразование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'2d8', dmgType:'огонь', src:'PHB', desc:'Металлический предмет раскаляется докрасна: 2к8 урона огнём и помеха на атаки/проверки, если не бросить предмет.' },
+  { name:'Внушение', level:2, classes:['bard','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спасбросок Мудрости или цель выполняет разумно звучащее поручение до 8 часов.' },
+  { name:'Помощь', level:2, classes:['bard','cleric','paladin','ranger'], school:'Ограждение', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'TCE', desc:'До 3 существ увеличивают текущие и максимальные хиты на 5 на 8 часов.' },
+
   // 3 круг
-  { name:'Огненный шар', level:3, school:'Воплощение', time:'1 действие', range:'150 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'огонь', src:'PHB', desc:'Сфера радиусом 20 фт.: спасбросок Ловкости или 8к6 урона огнём (половина при успехе).' },
-  { name:'Контрзаклинание', level:3, school:'Ограждение', time:'1 реакция', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Прерывает заклинание 3-го круга или ниже автоматически (или проверкой характеристики для более высоких кругов).' },
-  { name:'Духовные стражи', level:3, school:'Вызов', time:'1 действие', range:'На себя (15 фт.)', conc:true, ritual:false, attack:false, dmg:'3d8', dmgType:'излучение/некротика', src:'PHB', desc:'Аура 15 фт.: враги замедлены вдвое, спасбросок Мудрости или 3к8 урона излучением/некротикой.' },
-  { name:'Возрождение', level:3, school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Возвращает к жизни существо, умершее не более 1 минуты назад, с 1 ОЗ (требует бриллиант за 300 ОС).' },
-  { name:'Ускорение', level:3, school:'Преобразование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Скорость ×2, +2 к КД, преимущество на спас. Ловкости и доп. действие (1 атака/рывок/отход).' },
-  { name:'Рассеивание магии', level:3, school:'Ограждение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает магические эффекты 3-го круга и ниже (более высокие — проверкой характеристики).' },
-  { name:'Гипнотический узор', level:3, school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 30 фт.: спасбросок Мудрости или Очарованный и Недееспособный (скорость 0).' },
+  { name:'Огненный шар', level:3, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'150 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'огонь', src:'PHB', desc:'Сфера радиусом 20 фт.: спасбросок Ловкости или 8к6 урона огнём (половина при успехе).' },
+  { name:'Контрзаклинание', level:3, classes:['sorcerer','warlock','wizard'], school:'Ограждение', time:'1 реакция', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Прерывает заклинание 3-го круга или ниже автоматически (или проверкой характеристики для более высоких кругов).' },
+  { name:'Духовные стражи', level:3, classes:['cleric'], school:'Вызов', time:'1 действие', range:'На себя (15 фт.)', conc:true, ritual:false, attack:false, dmg:'3d8', dmgType:'излучение/некротика', src:'PHB', desc:'Аура 15 фт.: враги замедлены вдвое, спасбросок Мудрости или 3к8 урона излучением/некротикой.' },
+  { name:'Возрождение', level:3, classes:['cleric','druid','paladin','ranger'], school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Возвращает к жизни существо, умершее не более 1 минуты назад, с 1 ОЗ (требует бриллиант за 300 ОС).' },
+  { name:'Ускорение', level:3, classes:['sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Скорость ×2, +2 к КД, преимущество на спас. Ловкости и доп. действие (1 атака/рывок/отход).' },
+  { name:'Рассеивание магии', level:3, classes:['bard','cleric','druid','paladin','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает магические эффекты 3-го круга и ниже (более высокие — проверкой характеристики).' },
+  { name:'Гипнотический узор', level:3, classes:['bard','sorcerer','warlock','wizard'], school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 30 фт.: спасбросок Мудрости или Очарованный и Недееспособный (скорость 0).' },
+  { name:'Призыв животных', level:3, classes:['druid','ranger'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Призывает духов фей в облике зверей (например, 8 волков ПО 1/4 или 2 лютых волка ПО 1).' },
+  { name:'Массовое лечащее слово', level:3, classes:['bard','cleric'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'лечение', src:'TCE', desc:'До 6 существ в 60 фт. восстанавливают 1к4 + мод. заклинателя ОЗ бонусным действием.' },
+  { name:'Полёт', level:3, classes:['sorcerer','warlock','wizard'], school:'Преобразование', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Цель получает скорость полёта 60 фт. на 10 минут (концентрация).' },
+  { name:'Голод Хадара', level:3, classes:['warlock'], school:'Вызов', time:'1 действие', range:'150 фт.', conc:true, ritual:false, attack:false, dmg:'2d6', dmgType:'холод/кислота', src:'PHB', desc:'Сфера 20 фт. непроглядной тьмы: 2к6 холодом в начале хода и 2к6 кислотой (спас. ЛОВ) в конце.' },
+
   // 4-5 круги
-  { name:'Превращение', level:4, school:'Преобразование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Превращает существо в зверя с ПО ≤ его уровню/ПО.' },
-  { name:'Высшая невидимость', level:4, school:'Иллюзия', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Цель невидима 1 минуту и НЕ теряет невидимость при атаках и сотворении заклинаний.' },
-  { name:'Дверь измерений', level:4, school:'Вызов', time:'1 действие', range:'500 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Телепортация вас и одного союзника на расстояние до 500 футов.' },
-  { name:'Изгнание', level:4, school:'Ограждение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спасбросок Харизмы или цель изгоняется на другой план до 1 минуты.' },
-  { name:'Стена силы', level:5, school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Неразрушимая невидимая стена или купол из чистого силового поля.' }
+  { name:'Превращение', level:4, classes:['bard','druid','sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Превращает существо в зверя с ПО ≤ его уровню/ПО.' },
+  { name:'Высшая невидимость', level:4, classes:['bard','sorcerer','wizard'], school:'Иллюзия', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Цель невидима 1 минуту и НЕ теряет невидимость при атаках и сотворении заклинаний.' },
+  { name:'Дверь измерений', level:4, classes:['bard','sorcerer','warlock','wizard'], school:'Вызов', time:'1 действие', range:'500 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Телепортация вас и одного союзника на расстояние до 500 футов.' },
+  { name:'Изгнание', level:4, classes:['cleric','paladin','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спасбросок Харизмы или цель изгоняется на другой план до 1 минуты.' },
+  { name:'Стена силы', level:5, classes:['wizard'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Неразрушимая невидимая стена или купол из чистого силового поля.' },
+  { name:'Высшее восстановление', level:5, classes:['bard','cleric','druid','ranger'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает проклятие, окаменение, очарование, снижение характеристик или уменьшение макс. хитов.' },
+  { name:'Синаптический разряд', level:5, classes:['bard','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'психический', src:'XGE', desc:'Сфера 20 фт.: спасбросок Интеллекта или 8к6 психического урона + штраф −1к6 к атакам и проверкам.' }
 ];
 
 let spellFilter = 'all';
+
+function detectCasterClasses(d) {
+  const sources = [];
+  if (Array.isArray(d.classes) && d.classes.length) {
+    d.classes.forEach(c => sources.push(String(c.name || '').toLowerCase()));
+  }
+  sources.push(String(d.subtitle || '').toLowerCase());
+  const fullText = sources.join(' | ');
+
+  const found = new Set();
+  if (fullText.includes('бард')) found.add('bard');
+  if (fullText.includes('волшеб') || fullText.includes('мистический рыцарь') || fullText.includes('мистический ловкач')) found.add('wizard');
+  if (fullText.includes('друид')) found.add('druid');
+  if (fullText.includes('жрец')) found.add('cleric');
+  if (fullText.includes('колдун')) found.add('warlock');
+  if (fullText.includes('паладин')) found.add('paladin');
+  if (fullText.includes('следопыт')) found.add('ranger');
+  if (fullText.includes('чарод')) found.add('sorcerer');
+  return Array.from(found);
+}
+
+function hasMagicAccess(d) {
+  if (d.forceEnableMagic) return true;
+  if (detectCasterClasses(d).length > 0) return true;
+  if (Array.isArray(d.spells) && d.spells.length > 0) return true;
+  return false;
+}
 
 function detectDefaultSpellAbility(sub) {
   const s = String(sub || '').toLowerCase();
@@ -2287,42 +2391,92 @@ function rollSpellDmgOnly(idx) {
   rollFormula(sp.dmg, `💥 ${sp.name} (${sp.dmgType || 'эффект'})`, addMod);
 }
 
+let catMagicalSecretsMode = false;
+
+function unlockMagicByFeat() {
+  activeRecord.data.forceEnableMagic = true;
+  markDirty();
+  renderAll();
+  showToast('✨ Магия открыта', 'Доступ к книге заклинаний разблокирован чертой', '✓');
+}
+
 function openSpellCatalogModal() {
+  const d = activeRecord.data;
+  if (!hasMagicAccess(d)) {
+    alert('Твой класс не владеет заклинаниями!');
+    return;
+  }
+  catMagicalSecretsMode = false;
+  const casterCls = detectCasterClasses(d);
+  const clsLabels = casterCls.length
+    ? casterCls.map(c => CASTER_CLASS_NAMES[c] || c).join(' / ')
+    : 'Магия от черты / предмета';
+  const isBard = casterCls.includes('bard');
+
   openModal(`
-    <h3 style="color:var(--moon-silver); margin-bottom:8px;">📚 Справочник заклинаний (PHB / XGE / TCE)</h3>
-    <input type="text" id="catSpellSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск (напр. Щит, Огненный шар, Тишина)..." oninput="renderCatalogModalList()">
-    <div id="catSpellList" style="max-height:54vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.9);"></div>
+    <h3 style="color:var(--moon-silver); margin-bottom:6px;">📚 Справочник: <span style="color:var(--lantern-amber);">${esc(clsLabels)}</span></h3>
+    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Показаны только заклинания, доступные твоему классу по правилам D&amp;D 5e (PHB / XGE / TCE).</p>
+    ${isBard ? `
+      <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#ffe0a8; margin-bottom:8px; cursor:pointer;">
+        <input type="checkbox" onchange="catMagicalSecretsMode=this.checked; renderCatalogModalList();">
+        <span>🎵 Тайны магии Барда (открыть заклинания других классов)</span>
+      </label>` : ''}
+    <input type="text" id="catSpellSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск (напр. Лечащее слово, Тишина, Щит)..." oninput="renderCatalogModalList()">
+    <div id="catSpellList" style="max-height:52vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.9);"></div>
     <div style="margin-top:12px; text-align:right;"><button type="button" class="btn" onclick="closeModal()">Готово</button></div>
   `);
   renderCatalogModalList();
 }
 
 function renderCatalogModalList() {
+  const d = activeRecord.data;
+  const casterCls = detectCasterClasses(d);
   const q = (document.getElementById('catSpellSearch')?.value || '').trim().toLowerCase();
-  const have = new Set((activeRecord.data.spells || []).map(s => s.name.toLowerCase()));
-  const filtered = SPELL_CATALOG.filter(s => !q || s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || String(s.level) === q);
+  const have = new Set((d.spells || []).map(s => s.name.toLowerCase()));
+
+  const filtered = SPELL_CATALOG.filter(s => {
+    // Strict class check unless Magical Secrets is toggled or unlocked only via feat with no base caster class
+    if (!catMagicalSecretsMode && casterCls.length > 0) {
+      const allowed = Array.isArray(s.classes) && s.classes.some(c => casterCls.includes(c));
+      if (!allowed) return false;
+    }
+    if (!q) return true;
+    return s.name.toLowerCase().includes(q) || s.desc.toLowerCase().includes(q) || String(s.level) === q;
+  });
+
   const el = document.getElementById('catSpellList');
   if (!el) return;
   el.innerHTML = filtered.length
-    ? filtered.map((s, i) => {
+    ? filtered.map((s) => {
         const realIdx = SPELL_CATALOG.indexOf(s);
         const added = have.has(s.name.toLowerCase());
+        const clsNames = (s.classes || []).map(c => CASTER_CLASS_NAMES[c] || c).join(', ');
         return `
           <div class="cat-item">
             <div style="min-width:0;">
               <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">${esc(s.name)} <span style="font-size:0.7rem; color:var(--lantern-amber);">(${s.level === 0 ? 'Заговор' : s.level + ' кр.'} • ${s.src})</span></div>
+              <div style="font-size:0.68rem; color:#8cd4c0; margin-top:1px;">Классы: ${esc(clsNames)}</div>
               <div style="font-size:0.74rem; color:var(--text-mist); margin-top:2px;">${esc(s.desc)}</div>
             </div>
             <button type="button" class="btn btn-sm ${added ? 'btn-heal' : 'btn-amber'}" onclick="addFromCatalog(${realIdx})">${added ? '✓ Есть' : '+ Взять'}</button>
           </div>`;
       }).join('')
-    : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.82rem;">Ничего не найдено. Можешь добавить заклинание вручную кнопкой «+ Своё».</div>';
+    : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.82rem;">Подходящих заклинаний для твоего класса не найдено.</div>';
 }
 
 function addFromCatalog(catIdx) {
+  const d = activeRecord.data;
   const s = SPELL_CATALOG[catIdx];
   if (!s) return;
-  const arr = activeRecord.data.spells;
+  const casterCls = detectCasterClasses(d);
+  if (!catMagicalSecretsMode && casterCls.length > 0) {
+    const allowed = Array.isArray(s.classes) && s.classes.some(c => casterCls.includes(c));
+    if (!allowed) {
+      alert(`Заклинание «${s.name}» недоступно твоему классу!`);
+      return;
+    }
+  }
+  const arr = d.spells;
   if (arr.some(x => x.name.toLowerCase() === s.name.toLowerCase())) return;
   arr.push({ id: 'sp_' + Date.now() + '_' + catIdx, ...s, prepared: true });
   markDirty(); renderSpellbook(); renderCatalogModalList();
@@ -2401,6 +2555,24 @@ function renderSpellbook() {
   if (!activeRecord) return;
   const d = activeRecord.data;
   ensureSpellData(d);
+
+  const magicOk = hasMagicAccess(d);
+  const dockSpellBtn = document.querySelector('.dock-btn[data-pane="spells"]');
+  if (dockSpellBtn) {
+    dockSpellBtn.style.opacity = magicOk ? '1' : '0.42';
+    dockSpellBtn.title = magicOk ? 'Книга заклинаний' : 'Недоступно для немагического класса';
+  }
+  const lockCard = document.getElementById('nonCasterLockCard');
+  const spWrapBox = document.getElementById('spellbookContentWrap');
+  if (lockCard && spWrapBox) {
+    lockCard.style.display = magicOk ? 'none' : 'block';
+    spWrapBox.style.display = magicOk ? 'block' : 'none';
+    if (!magicOk) {
+      const descEl = document.getElementById('nonCasterLockDesc');
+      if (descEl) descEl.innerHTML = `Персонаж <b>${esc(activeRecord.char_name)}</b> (${esc(d.subtitle || 'без магии')}) не владеет заклинаниями. Магия доступна только магическим классам и подклассам (Бард, Волшебник, Друид, Жрец, Колдун, Паладин, Следопыт, Чародей, Мистический рыцарь / ловкач).`;
+      return;
+    }
+  }
 
   const pb = calcPb(d.level);
   const spAb = d.spellAbility || 'int';
@@ -3531,6 +3703,326 @@ function applyAsiFeat() {
     showToast('✨ Новая черта', fname, '✓');
   }
   markDirty(); renderAll(); closeModal();
+}
+
+
+/* ====== WAREHOUSE-SYNCED INVENTORY, EQUIP & USE ====== */
+function inferInventoryMeta(id, name) {
+  const sid = String(id || '');
+  const nm = String(name || '').toLowerCase();
+  const weaponMap = {
+    wpn_dagger: { ab:'dex', dmg:'1d4', dmgType:'колющий', props:'Лёгкое, фехт., мет. 20/60' },
+    wpn_shortsword: { ab:'dex', dmg:'1d6', dmgType:'колющий', props:'Лёгкое, фехтовальное' },
+    wpn_rapier: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'Фехтовальное' },
+    wpn_scimitar: { ab:'dex', dmg:'1d6', dmgType:'рубящий', props:'Лёгкое, фехтовальное' },
+    wpn_longsword: { ab:'str', dmg:'1d8', dmgType:'рубящий', props:'Универсальное (1к10)' },
+    wpn_greatsword: { ab:'str', dmg:'2d6', dmgType:'рубящий', props:'Тяжёлое, двуручное' },
+    wpn_battleaxe: { ab:'str', dmg:'1d8', dmgType:'рубящий', props:'Универсальное (1к10)' },
+    wpn_greataxe: { ab:'str', dmg:'1d12', dmgType:'рубящий', props:'Тяжёлое, двуручное' },
+    wpn_warhammer: { ab:'str', dmg:'1d8', dmgType:'дробящий', props:'Универсальное (1к10)' },
+    wpn_maul: { ab:'str', dmg:'2d6', dmgType:'дробящий', props:'Тяжёлое, двуручное' },
+    wpn_spear: { ab:'str', dmg:'1d6', dmgType:'колющий', props:'Мет. 20/60, унив. (1к8)' },
+    wpn_handaxe: { ab:'str', dmg:'1d6', dmgType:'рубящий', props:'Лёгкое, мет. 20/60' },
+    wpn_mace: { ab:'str', dmg:'1d6', dmgType:'дробящий', props:'Простое' },
+    wpn_quarterstaff: { ab:'str', dmg:'1d6', dmgType:'дробящий', props:'Универсальное (1к8)' },
+    wpn_light_xbow: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'80/320 фт., перезарядка' },
+    wpn_shortbow: { ab:'dex', dmg:'1d6', dmgType:'колющий', props:'80/320 фт.' },
+    wpn_longbow: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'150/600 фт., тяжёлое' }
+  };
+  const armorMap = {
+    arm_padded: 'padded', arm_leather: 'leather', arm_studded: 'studded',
+    arm_hide: 'hide', arm_chain_shirt: 'chain_shirt', arm_scale_mail: 'scale_mail',
+    arm_breastplate: 'breastplate', arm_half_plate: 'half_plate',
+    arm_ring_mail: 'ring_mail', arm_chain_mail: 'chain_mail', arm_splint: 'splint', arm_plate: 'plate'
+  };
+  const consMap = {
+    itm_heal_pot: { roll:'2d4+2', rollLabel:'🧪 Зелье лечения' },
+    itm_thunder_shard: { roll:'2d10', rollLabel:'⚡ Грозовой осколок' },
+    itm_brain_serum: { roll:'3d6', rollLabel:'💉 Сыворотка мозгового сока' },
+    itm_holy_water: { roll:'2d6', rollLabel:'✨ Святая вода' },
+    itm_alch_fire: { roll:'1d4', rollLabel:'🔥 Алхимический огонь' },
+    itm_bomb: { roll:'3d6', rollLabel:'💣 Бомба Захарии' }
+  };
+  if (sid === 'arm_shield' || nm === 'щит') return { kind:'shield', shield:true };
+  if (armorMap[sid]) return { kind:'armor', armorId: armorMap[sid] };
+  if (weaponMap[sid]) return { kind:'weapon', weapon: weaponMap[sid] };
+  if (consMap[sid]) return { kind:'consumable', ...consMap[sid] };
+  if (nm.includes('зелье лечения')) return { kind:'consumable', roll:'2d4+2', rollLabel: name };
+  if (nm.includes('грозовой осколок')) return { kind:'consumable', roll:'2d10', rollLabel: name };
+  if (nm.includes('сыворотка')) return { kind:'consumable', roll:'3d6', rollLabel: name };
+  if (nm.includes('святая вода')) return { kind:'consumable', roll:'2d6', rollLabel: name };
+  if (nm.includes('зелье') || nm.includes('свиток') || nm.includes('противогаз') || nm.includes('бомба')) {
+    return { kind:'consumable', roll:'', rollLabel: name };
+  }
+  return { kind:'gear' };
+}
+
+function ensureInventoryData(d) {
+  if (!Array.isArray(d.inventory)) {
+    d.inventory = [];
+    // Migrate starter gearItems from chargen if present
+    if (Array.isArray(d.gearItems) && d.gearItems.length) {
+      d.gearItems.forEach((g, idx) => {
+        const meta = inferInventoryMeta(g.id, g.name);
+        const isEquippable = ['weapon', 'armor', 'shield'].includes(meta.kind);
+        d.inventory.push({
+          id: 'inv_init_' + idx + '_' + (g.id || 'itm'),
+          shopId: g.id || '',
+          name: g.name,
+          qty: Math.max(1, Number(g.qty) || 1),
+          desc: g.desc || '',
+          equipped: isEquippable,
+          meta
+        });
+      });
+    }
+  }
+}
+
+function toggleInventoryEquip(idx) {
+  const d = activeRecord.data;
+  const item = d.inventory[idx];
+  if (!item) return;
+  const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
+  const nextState = !item.equipped;
+  item.equipped = nextState;
+
+  if (meta.kind === 'armor' && meta.armorId) {
+    ensureDerivedStates(d);
+    if (nextState) {
+      // Unequip other body armors in inventory
+      d.inventory.forEach((other, oIdx) => {
+        if (oIdx !== idx && (other.meta?.kind === 'armor')) other.equipped = false;
+      });
+      d.armorState.armorId = meta.armorId;
+      showToast('🛡️ Броня надета', `${item.name} — КД пересчитан`, '✓');
+    } else {
+      const sub = String(d.subtitle || '').toLowerCase();
+      d.armorState.armorId = sub.includes('варвар') ? 'unarmored_barb' : (sub.includes('монах') ? 'unarmored_monk' : 'none');
+      showToast('🛡️ Броня снята', item.name, '—');
+    }
+  } else if (meta.kind === 'shield') {
+    ensureDerivedStates(d);
+    if (nextState) {
+      d.inventory.forEach((other, oIdx) => {
+        if (oIdx !== idx && (other.meta?.kind === 'shield')) other.equipped = false;
+      });
+      d.armorState.shield = true;
+      showToast('🛡️ Щит в руке', '+2 к Классу Доспеха', '+2');
+    } else {
+      d.armorState.shield = false;
+      showToast('🛡️ Щит убран', 'Бонус щита снят', '—');
+    }
+  } else if (meta.kind === 'weapon') {
+    const wTag = 'inv_wpn_' + item.id;
+    if (nextState) {
+      if (!d.weapons.some(w => w.id === wTag)) {
+        const wSpec = meta.weapon || { ab:'str', dmg:'1d6', dmgType:'физ.', props:'' };
+        d.weapons.push({
+          id: wTag,
+          name: item.name,
+          ab: wSpec.ab || 'str',
+          dmg: wSpec.dmg || '1d6',
+          dmgType: wSpec.dmgType || '',
+          props: wSpec.props || '',
+          prof: true,
+          magicBonus: 0,
+          equipped: true
+        });
+      }
+      showToast('⚔️ Оружие экипировано', `${item.name} добавлено во вкладку «Бой»`, '✓');
+    } else {
+      d.weapons = d.weapons.filter(w => w.id !== wTag);
+      showToast('⚔️ Оружие убрано', `${item.name} убрано из активных атак`, '—');
+    }
+  }
+
+  markDirty();
+  renderAll();
+}
+
+function useInventoryConsumable(idx) {
+  const d = activeRecord.data;
+  const item = d.inventory[idx];
+  if (!item) return;
+  const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
+
+  if (meta.roll) {
+    rollFormula(meta.roll, meta.rollLabel || `🧪 ${item.name}`);
+  } else {
+    showToast(`🧪 Использовано: ${item.name}`, item.desc ? item.desc.slice(0, 85) : 'Предмет применён в бою', '−1');
+  }
+
+  if (item.qty > 1) {
+    item.qty -= 1;
+  } else {
+    d.inventory.splice(idx, 1);
+  }
+  markDirty();
+  renderAll();
+}
+
+function stepInventoryQty(idx, delta) {
+  const item = activeRecord.data.inventory[idx];
+  if (!item) return;
+  const next = (Number(item.qty) || 1) + delta;
+  if (next <= 0) {
+    if (!confirm(`Удалить «${item.name}» из инвентаря?`)) return;
+    if (item.equipped) toggleInventoryEquip(idx);
+    activeRecord.data.inventory.splice(idx, 1);
+  } else {
+    item.qty = next;
+  }
+  markDirty();
+  renderAll();
+}
+
+function openAddInventoryModal() {
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">📦 Добавить предмет в инвентарь</h3>
+    <label class="lbl">Название предмета</label>
+    <input type="text" id="mInvName" class="inp" placeholder="Например: Кольчуга / Зелье лечения / Кинжал">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="lbl">Тип</label>
+        <select id="mInvKind" class="inp" onchange="onInvKindModalChange(this.value)">
+          <option value="gear">🎒 Снаряжение / Трофей</option>
+          <option value="consumable">🧪 Расходник / Зелье / Свиток</option>
+          <option value="weapon">⚔️ Оружие</option>
+          <option value="armor">🛡️ Доспех</option>
+          <option value="shield">🛡️ Щит (+2 КД)</option>
+        </select>
+      </div>
+      <div><label class="lbl">Количество</label><input type="number" id="mInvQty" class="inp" min="1" max="99" value="1"></div>
+    </div>
+
+    <div id="mInvWpnFields" style="display:none; margin-top:6px;">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div><label class="lbl">Стат</label><select id="mInvAb" class="inp"><option value="str">Сила</option><option value="dex">Ловкость</option></select></div>
+        <div><label class="lbl">Урон (напр. 1d8)</label><input type="text" id="mInvDmg" class="inp" value="1d8"></div>
+      </div>
+    </div>
+
+    <div id="mInvArmorFields" style="display:none; margin-top:6px;">
+      <label class="lbl">Тип доспеха</label>
+      <select id="mInvArmorId" class="inp">
+        ${ARMOR_CATALOG.filter(a => ['light','medium','heavy'].includes(a.cat)).map(a => `<option value="${a.id}">${esc(a.name)}</option>`).join('')}
+      </select>
+    </div>
+
+    <div id="mInvConsFields" style="display:none; margin-top:6px;">
+      <label class="lbl">Формула броска при использовании (необязательно)</label>
+      <input type="text" id="mInvRoll" class="inp" placeholder="Например: 2d4+2">
+    </div>
+
+    <label class="lbl">Описание / заметка</label>
+    <input type="text" id="mInvDesc" class="inp" placeholder="Кратко свойства...">
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveNewInventoryModal()">💾 Добавить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function onInvKindModalChange(k) {
+  document.getElementById('mInvWpnFields').style.display = (k === 'weapon') ? 'block' : 'none';
+  document.getElementById('mInvArmorFields').style.display = (k === 'armor') ? 'block' : 'none';
+  document.getElementById('mInvConsFields').style.display = (k === 'consumable') ? 'block' : 'none';
+}
+
+function saveNewInventoryModal() {
+  const name = (document.getElementById('mInvName')?.value || '').trim();
+  if (!name) return alert('Укажи название предмета!');
+  const kind = document.getElementById('mInvKind')?.value || 'gear';
+  const qty = Math.max(1, parseInt(document.getElementById('mInvQty')?.value || '1', 10) || 1);
+  const desc = (document.getElementById('mInvDesc')?.value || '').trim();
+  let meta = { kind };
+  if (kind === 'weapon') {
+    meta.weapon = { ab: document.getElementById('mInvAb')?.value || 'str', dmg: (document.getElementById('mInvDmg')?.value || '1d6').trim(), dmgType: 'физ.', props: desc };
+  } else if (kind === 'armor') {
+    meta.armorId = document.getElementById('mInvArmorId')?.value || 'leather';
+  } else if (kind === 'shield') {
+    meta.shield = true;
+  } else if (kind === 'consumable') {
+    meta.roll = (document.getElementById('mInvRoll')?.value || '').trim();
+    meta.rollLabel = '🧪 ' + name;
+  }
+  activeRecord.data.inventory.push({
+    id: 'inv_custom_' + Date.now(),
+    shopId: '',
+    name,
+    qty,
+    desc,
+    equipped: false,
+    meta
+  });
+  markDirty(); renderAll(); closeModal();
+}
+
+function renderInventory() {
+  if (!activeRecord) return;
+  const d = activeRecord.data;
+  ensureInventoryData(d);
+
+  // Show pending warehouse orders banner if player has any awaiting GM approval
+  const pendBan = document.getElementById('bagPendingBanner');
+  const pOrders = Array.isArray(d.pendingOrders) ? d.pendingOrders : [];
+  if (pendBan) {
+    if (pOrders.length) {
+      pendBan.style.display = 'block';
+      pendBan.innerHTML = `
+        <div style="font-family:'Cinzel',serif; font-size:0.86rem; color:#ffe0a8; font-weight:700; margin-bottom:6px;">⏳ Заявки на Складе Интенданта ждут одобрения Мастера (${pOrders.length})</div>
+        ${pOrders.map(o => `<div style="font-size:0.78rem; color:#dce5f0; margin-top:4px;">• Заказ от ${esc(o.createdAt || '')} на <b>${o.totalCost} ОС</b>: ${(o.items || []).map(i => `${esc(i.name)} ×${i.qty}`).join(', ')}</div>`).join('')}
+      `;
+    } else {
+      pendBan.style.display = 'none';
+    }
+  }
+
+  document.getElementById('invItemsCnt').textContent = d.inventory.length;
+  const wrap = document.getElementById('bagInventoryList');
+  if (!wrap) return;
+
+  if (!d.inventory.length) {
+    wrap.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">В инвентаре пока пусто. Закажи снаряжение на <b>Складе Интенданта</b> в Архиве (после одобрения Мастером оно появится здесь) или добавь вручную кнопкой «+ Добавить предмет».</p>`;
+    return;
+  }
+
+  wrap.innerHTML = d.inventory.map((it, idx) => {
+    const meta = it.meta || inferInventoryMeta(it.shopId, it.name);
+    const kindBadge = {
+      armor: '<span class="sp-badge src">🛡️ Броня</span>',
+      shield: '<span class="sp-badge src">🛡️ Щит</span>',
+      weapon: '<span class="sp-badge src">⚔️ Оружие</span>',
+      consumable: '<span class="sp-badge ritual">🧪 Расходник</span>',
+      gear: '<span class="sp-badge">🎒 Снаряжение</span>'
+    }[meta.kind] || '';
+
+    let actionBtn = '';
+    if (meta.kind === 'armor' || meta.kind === 'shield' || meta.kind === 'weapon') {
+      actionBtn = `<button type="button" class="btn btn-sm ${it.equipped ? 'btn-heal' : 'btn-amber'}" onclick="toggleInventoryEquip(${idx})">${it.equipped ? '✓ Надето / В руках (Снять)' : '⚡ Экипировать'}</button>`;
+    } else if (meta.kind === 'consumable') {
+      actionBtn = `<button type="button" class="btn btn-sm btn-heal" onclick="useInventoryConsumable(${idx})">🧪 Использовать${meta.roll ? ' (' + esc(meta.roll) + ')' : ''}</button>`;
+    }
+
+    return `
+      <div class="inv-item-card ${it.equipped ? 'equipped' : ''}">
+        <div class="inv-item-top">
+          <div>
+            <div class="inv-item-name">${esc(it.name)} <span style="color:var(--lantern-amber); font-size:0.82rem;">×${it.qty}</span></div>
+            <div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">
+              ${kindBadge}
+              ${it.equipped ? '<span class="sp-badge ritual">✓ Экипировано</span>' : ''}
+            </div>
+          </div>
+          <div style="display:flex; gap:4px; align-items:center;">
+            <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
+            <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, 1)">+</button>
+          </div>
+        </div>
+        ${it.desc ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; line-height:1.38;">${esc(it.desc)}</div>` : ''}
+        ${actionBtn ? `<div class="inv-item-actions">${actionBtn}</div>` : ''}
+      </div>`;
+  }).join('');
 }
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });

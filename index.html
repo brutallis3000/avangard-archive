@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=8').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=10').catch(() => {});
     });
   }
 </script>
@@ -827,6 +827,14 @@
           <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Остаток от 120 ОС:</span><strong id="cartRemaining">120 ОС</strong></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
+        <div id="cartSubmitOrderBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.4);">
+          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Боец из Кабинета для заявки</label>
+          <select id="cartOrderCharSelect" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.82rem;">
+            <option value="">Войди в Кабинет для отправки...</option>
+          </select>
+          <button type="button" class="btn btn-publish" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
+          <div id="cartOrderStatus" style="font-size:0.74rem; color:var(--text-mist); margin-top:6px; line-height:1.35;">После одобрения Мастером стафф сам прилетит в инвентарь боевого листа.</div>
+        </div>
       </aside>
     </div>
   </section>
@@ -3401,6 +3409,80 @@ function copyCartList() {
   navigator.clipboard.writeText(header + '\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${c.price * c.qty} ОС`).join('\n') + '\n' + footer);
   alert('Список закупа скопирован в буфер!');
 }
+
+function classifyShopItemForSheet(item) {
+  const id = String(item.id || '');
+  const cat = String(item.cat || '');
+  const nm = String(item.name || '').toLowerCase();
+
+  const weaponMap = {
+    wpn_dagger: { ab:'dex', dmg:'1d4', dmgType:'колющий', props:'Лёгкое, фехт., мет. 20/60' },
+    wpn_shortsword: { ab:'dex', dmg:'1d6', dmgType:'колющий', props:'Лёгкое, фехтовальное' },
+    wpn_rapier: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'Фехтовальное' },
+    wpn_scimitar: { ab:'dex', dmg:'1d6', dmgType:'рубящий', props:'Лёгкое, фехтовальное' },
+    wpn_longsword: { ab:'str', dmg:'1d8', dmgType:'рубящий', props:'Универсальное (1к10)' },
+    wpn_greatsword: { ab:'str', dmg:'2d6', dmgType:'рубящий', props:'Тяжёлое, двуручное' },
+    wpn_battleaxe: { ab:'str', dmg:'1d8', dmgType:'рубящий', props:'Универсальное (1к10)' },
+    wpn_greataxe: { ab:'str', dmg:'1d12', dmgType:'рубящий', props:'Тяжёлое, двуручное' },
+    wpn_warhammer: { ab:'str', dmg:'1d8', dmgType:'дробящий', props:'Универсальное (1к10)' },
+    wpn_maul: { ab:'str', dmg:'2d6', dmgType:'дробящий', props:'Тяжёлое, двуручное' },
+    wpn_spear: { ab:'str', dmg:'1d6', dmgType:'колющий', props:'Мет. 20/60, унив. (1к8)' },
+    wpn_handaxe: { ab:'str', dmg:'1d6', dmgType:'рубящий', props:'Лёгкое, мет. 20/60' },
+    wpn_mace: { ab:'str', dmg:'1d6', dmgType:'дробящий', props:'Простое' },
+    wpn_quarterstaff: { ab:'str', dmg:'1d6', dmgType:'дробящий', props:'Универсальное (1к8)' },
+    wpn_light_xbow: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'80/320 фт., перезарядка' },
+    wpn_shortbow: { ab:'dex', dmg:'1d6', dmgType:'колющий', props:'80/320 фт.' },
+    wpn_longbow: { ab:'dex', dmg:'1d8', dmgType:'колющий', props:'150/600 фт., тяжёлое' },
+    wpn_club: { ab:'str', dmg:'1d4', dmgType:'дробящий', props:'Лёгкое' },
+    wpn_greatclub: { ab:'str', dmg:'1d8', dmgType:'дробящий', props:'Двуручное' },
+    wpn_javelin: { ab:'str', dmg:'1d6', dmgType:'колющий', props:'Мет. 30/120 фт.' },
+    wpn_light_hammer: { ab:'str', dmg:'1d4', dmgType:'дробящий', props:'Лёгкое, мет. 20/60' },
+    wpn_sickle: { ab:'str', dmg:'1d4', dmgType:'рубящий', props:'Лёгкое' },
+    wpn_dart: { ab:'dex', dmg:'1d4', dmgType:'колющий', props:'Фехт., мет. 20/60' },
+    wpn_sling: { ab:'dex', dmg:'1d4', dmgType:'дробящий', props:'30/120 фт.' },
+    wpn_halberd: { ab:'str', dmg:'1d10', dmgType:'рубящий', props:'Тяжёлое, досяг. 10 фт., двуручное' },
+    wpn_glaive: { ab:'str', dmg:'1d10', dmgType:'рубящий', props:'Тяжёлое, досяг. 10 фт., двуручное' },
+    wpn_pike: { ab:'str', dmg:'1d10', dmgType:'колющий', props:'Тяжёлое, досяг. 10 фт., двуручное' },
+    wpn_lance: { ab:'str', dmg:'1d12', dmgType:'колющий', props:'Досяг. 10 фт., верхом' },
+    wpn_war_pick: { ab:'str', dmg:'1d8', dmgType:'колющий', props:'Воинское' },
+    wpn_morningstar: { ab:'str', dmg:'1d8', dmgType:'колющий', props:'Воинское' },
+    wpn_flail: { ab:'str', dmg:'1d8', dmgType:'дробящий', props:'Воинское' },
+    wpn_whip: { ab:'dex', dmg:'1d4', dmgType:'рубящий', props:'Фехтовальное, досяг. 10 фт.' },
+    wpn_trident: { ab:'str', dmg:'1d6', dmgType:'колющий', props:'Мет. 20/60, унив. (1к8)' },
+    wpn_hand_xbow: { ab:'dex', dmg:'1d6', dmgType:'колющий', props:'Лёгкое, 30/120 фт.' },
+    wpn_heavy_xbow: { ab:'dex', dmg:'1d10', dmgType:'колющий', props:'Тяжёлое, 100/400 фт.' },
+    wpn_blowgun: { ab:'dex', dmg:'1', dmgType:'колющий', props:'25/100 фт.' },
+    itm_aldor_sword: { ab:'str', dmg:'1d8', dmgType:'рубящий', props:'Трофей сэра Альдора' },
+    itm_free_greatsword: { ab:'str', dmg:'2d6', dmgType:'рубящий', props:'Тяжёлое, двуручное' }
+  };
+
+  const armorMap = {
+    arm_padded: 'padded', arm_leather: 'leather', arm_studded: 'studded',
+    arm_hide: 'hide', arm_chain_shirt: 'chain_shirt', arm_scale_mail: 'scale_mail',
+    arm_breastplate: 'breastplate', arm_half_plate: 'half_plate',
+    arm_ring_mail: 'ring_mail', arm_chain_mail: 'chain_mail', arm_splint: 'splint', arm_plate: 'plate'
+  };
+
+  const consumableMap = {
+    itm_heal_pot: { roll:'2d4+2', rollLabel:'🧪 Зелье лечения' },
+    itm_thunder_shard: { roll:'2d10', rollLabel:'⚡ Грозовой осколок (молния)' },
+    itm_brain_serum: { roll:'3d6', rollLabel:'💉 Сыворотка мозгового сока (некр.)' },
+    itm_holy_water: { roll:'2d6', rollLabel:'✨ Святая вода (излучение)' },
+    itm_alch_fire: { roll:'1d4', rollLabel:'🔥 Алхимический огонь' },
+    itm_bomb: { roll:'3d6', rollLabel:'💣 Бомба Захарии' }
+  };
+
+  if (id === 'arm_shield') return { kind:'shield', shield:true };
+  if (armorMap[id]) return { kind:'armor', armorId: armorMap[id] };
+  if (weaponMap[id]) return { kind:'weapon', weapon: weaponMap[id] };
+  if (consumableMap[id]) return { kind:'consumable', ...consumableMap[id] };
+  if (cat === 'alchemy' || cat === 'scrolls' || nm.includes('зелье') || nm.includes('свиток') || nm.includes('противогаз')) {
+    return { kind:'consumable', roll:'', rollLabel: item.name };
+  }
+  return { kind:'gear' };
+}
+window.classifyShopItemForSheet = classifyShopItemForSheet;
+
 
 function renderBuildings(filter = currentBuildingsFilter) {
   currentBuildingsFilter = filter;
@@ -6092,6 +6174,7 @@ function initAll() {
       setPcBanner('err', 'Ошибка подключения к Supabase: ' + (e.message || e));
     }
     renderCabinet();
+    syncWarehouseCharSelect();
   }
 
   window.refreshCabinetSessionAndData = refreshCabinetSessionAndData;
@@ -6121,6 +6204,184 @@ function initAll() {
     if (nErr) throw nErr;
     pcNotes = Array.isArray(notes) ? notes : [];
   }
+
+  function syncWarehouseCharSelect() {
+    const sel = document.getElementById('cartOrderCharSelect');
+    const st = document.getElementById('cartOrderStatus');
+    if (!sel) return;
+    if (!pcUser) {
+      sel.innerHTML = '<option value="">Войди в Кабинет (кнопка сверху)</option>';
+      if (st) st.innerHTML = 'Чтобы отправить заказ на склад, сначала войди в <a href="javascript:void(0)" onclick="openCabinetModal()" style="color:var(--lantern-amber); text-decoration:underline;">Личный кабинет</a>.';
+      return;
+    }
+    const myChars = isGmMode ? pcCharacters : pcCharacters.filter(c => c.user_id === pcUser.id);
+    if (!myChars.length) {
+      sel.innerHTML = '<option value="">Нет персонажей в Кабинете</option>';
+      if (st) st.textContent = 'Создай бойца во вкладке «📝 Создание Персонажа» и сохрани в Кабинет.';
+      return;
+    }
+    const prev = sel.value;
+    sel.innerHTML = myChars.map(c => {
+      const os = Number(c.data?.osWallet ?? 0);
+      return `<option value="${esc(c.id)}">${esc(c.char_name)} (${os} ОС)</option>`;
+    }).join('');
+    if (prev && myChars.some(c => String(c.id) === String(prev))) sel.value = prev;
+    else if (pcSelectedCharId && myChars.some(c => String(c.id) === String(pcSelectedCharId))) sel.value = pcSelectedCharId;
+    if (st) st.textContent = 'Заказ уйдёт Мастеру на одобрение. После подтверждения стафф появится в боевом листе.';
+  }
+
+  window.submitWarehouseOrder = async function() {
+    if (!shopCart.length) { alert('Корзина пуста! Добавь товары со склада.'); return; }
+    const client = getClient();
+    if (!client || !pcUser) {
+      alert('Сначала войди в Личный кабинет (кнопка «👤 Кабинет» в шапке)!');
+      openCabinetModal();
+      return;
+    }
+    const charId = document.getElementById('cartOrderCharSelect')?.value;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) { alert('Выбери персонажа из списка!'); return; }
+
+    const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
+    const curOs = Number(ch.data?.osWallet ?? 0);
+    if (cartMode === 'rookie' && totalCost > 120) {
+      if (!confirm(`Сумма закупа (${totalCost} ОС) превышает 120 ОС новобранца! Всё равно отправить заявку Мастеру?`)) return;
+    } else if (cartMode !== 'rookie' && totalCost > curOs) {
+      if (!confirm(`У бойца ${ch.char_name} сейчас ${curOs} ОС, а заказ на ${totalCost} ОС. Отправить заявку Мастеру на согласование?`)) return;
+    }
+
+    const d = Object.assign({}, ch.data || {});
+    if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
+
+    const orderItems = shopCart.map(c => {
+      const shopDef = (db.shopItems || []).find(s => s.id === c.id) || c;
+      const meta = classifyShopItemForSheet(shopDef);
+      return {
+        shopId: c.id,
+        name: c.name,
+        qty: c.qty,
+        price: c.price,
+        desc: shopDef.desc || '',
+        meta
+      };
+    });
+
+    const orderObj = {
+      id: 'ord_' + Date.now(),
+      createdAt: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+      mode: cartMode,
+      totalCost,
+      items: orderItems
+    };
+    d.pendingOrders.push(orderObj);
+
+    let q = client.from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', ch.id);
+    if (!isGmMode) q = q.eq('user_id', pcUser.id);
+    const { error } = await q;
+    if (error) {
+      alert('Ошибка отправки заявки в Supabase: ' + error.message);
+      return;
+    }
+
+    shopCart = [];
+    renderCart();
+    await loadPlayerData();
+    syncWarehouseCharSelect();
+    alert(`✅ Заявка на ${totalCost} ОС для «${ch.char_name}» отправлена Мастеру! После одобрения в Кабинете стафф появится в боевом листе.`);
+  };
+
+  window.approveWarehouseOrderByGm = async function(charId, orderId) {
+    if (!isGmMode) return;
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const d = Object.assign({}, ch.data || {});
+    const orders = Array.isArray(d.pendingOrders) ? d.pendingOrders : [];
+    const ordIdx = orders.findIndex(o => o.id === orderId);
+    if (ordIdx === -1) return;
+    const ord = orders[ordIdx];
+
+    const curOs = Number(d.osWallet ?? 0);
+    const shouldDeduct = (ord.mode !== 'rookie');
+    if (shouldDeduct && curOs < ord.totalCost) {
+      if (!confirm(`У бойца ${ch.char_name} только ${curOs} ОС, а заказ на ${ord.totalCost} ОС. Одобрить с обнулением кошелька до 0 ОС?`)) return;
+    }
+
+    if (shouldDeduct) {
+      d.osWallet = Math.max(0, Math.round((curOs - ord.totalCost) * 100) / 100);
+    }
+
+    if (!Array.isArray(d.inventory)) d.inventory = [];
+    const addedNames = [];
+    let stockChanged = false;
+
+    (ord.items || []).forEach((it, i) => {
+      const qty = Math.max(1, Number(it.qty) || 1);
+      d.inventory.push({
+        id: 'inv_' + Date.now() + '_' + i,
+        shopId: it.shopId,
+        name: it.name,
+        qty,
+        desc: it.desc || '',
+        equipped: false,
+        meta: it.meta || classifyShopItemForSheet({ id: it.shopId, name: it.name })
+      });
+      addedNames.push(`${it.name} (×${qty})`);
+
+      // Deduct from limited warehouse stock if applicable
+      if (db.warehouseStock && db.warehouseStock[it.shopId]) {
+        db.warehouseStock[it.shopId].current = Math.max(0, (db.warehouseStock[it.shopId].current || 0) - qty);
+        stockChanged = true;
+      }
+    });
+
+    if (stockChanged) {
+      saveDB();
+      renderWarehouseStock();
+      renderShop();
+    }
+
+    // Also append to text equipment log for backward compatibility
+    const oldEq = (d.equipment || '').trim();
+    const newLine = '📦 Склад (' + ord.createdAt + '): ' + addedNames.join(', ');
+    d.equipment = oldEq ? (oldEq + '\n' + newLine) : newLine;
+
+    orders.splice(ordIdx, 1);
+    d.pendingOrders = orders;
+
+    const { error } = await client.from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', ch.id);
+    if (error) {
+      setPcBanner('err', 'Ошибка одобрения заказа: ' + error.message);
+      return;
+    }
+
+    await loadPlayerData();
+    syncWarehouseCharSelect();
+    setPcBanner('ok', `✅ Заказ для «${ch.char_name}» одобрен! Выдано в боевой лист: ${addedNames.join(', ')}.`);
+  };
+
+  window.rejectWarehouseOrderByGm = async function(charId, orderId) {
+    if (!isGmMode) return;
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    if (!confirm('Отклонить и удалить эту заявку со склада?')) return;
+    const d = Object.assign({}, ch.data || {});
+    d.pendingOrders = (Array.isArray(d.pendingOrders) ? d.pendingOrders : []).filter(o => o.id !== orderId);
+    const { error } = await client.from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', ch.id);
+    if (error) { setPcBanner('err', 'Ошибка: ' + error.message); return; }
+    await loadPlayerData();
+    setPcBanner('ok', 'Заявка со склада отклонена.');
+  };
+
 
   window.switchPcAuthTab = function(mode) {
     pcAuthTab = mode === 'register' ? 'register' : 'login';
@@ -6516,6 +6777,11 @@ function initAll() {
       : pcNotes;
 
     const pendingCount = pcCharacters.filter(c => (c.data || {}).approvalStatus !== 'approved').length;
+    const allPendingOrders = [];
+    pcCharacters.forEach(ch => {
+      const ords = Array.isArray(ch.data?.pendingOrders) ? ch.data.pendingOrders : [];
+      ords.forEach(o => allPendingOrders.push({ ch, ord: o }));
+    });
     const charsListHtml = pcCharacters.length
       ? pcCharacters.map(ch => {
           const cd = ch.data || {};
@@ -6584,6 +6850,26 @@ function initAll() {
             ${isGmMode && pendingCount > 0 ? `<span class="badge badge-theory" style="margin:0;">⏳ Ждут: ${pendingCount}</span>` : ''}
           </div>
           ${charsListHtml}
+          ${isGmMode && allPendingOrders.length ? `
+            <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-moon);">
+              <h4 style="font-family:'Cinzel',serif; font-size:0.86rem; color:var(--lantern-amber); margin-bottom:8px;">📦 Заявки со Склада (${allPendingOrders.length})</h4>
+              ${allPendingOrders.map(({ ch, ord }) => `
+                <div style="background:rgba(7,11,18,0.92); border:1px solid var(--lantern-amber); border-radius:10px; padding:10px; margin-bottom:8px; font-size:0.78rem;">
+                  <div style="display:flex; justify-content:space-between; gap:6px; margin-bottom:4px;">
+                    <strong style="color:var(--moon-silver);">${esc(ch.char_name)}</strong>
+                    <span style="color:var(--lantern-amber); font-weight:700;">${ord.totalCost} ОС ${ord.mode === 'rookie' ? '(Новичок)' : ''}</span>
+                  </div>
+                  <div style="color:var(--text-mist); margin-bottom:8px; line-height:1.4;">
+                    ${(ord.items || []).map(it => `• ${esc(it.name)} ×${it.qty}`).join('<br>')}
+                  </div>
+                  <div style="display:flex; gap:6px;">
+                    <button type="button" class="btn btn-sm btn-publish" style="flex:1; justify-content:center;" onclick="approveWarehouseOrderByGm('${ch.id}', '${ord.id}')">✅ Одобрить</button>
+                    <button type="button" class="btn btn-sm btn-blood" onclick="rejectWarehouseOrderByGm('${ch.id}', '${ord.id}')">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          ` : ''}
         </div>
 
         <div>
@@ -6627,6 +6913,18 @@ function initAll() {
 
               <label class="gm-label">Травмы и особые отметки</label>
               <input type="text" id="pcInpTraumas" class="gm-input" placeholder="Например: растяжение, след проклятия..." value="${esc(d.traumas || '')}">
+
+              ${Array.isArray(d.pendingOrders) && d.pendingOrders.length ? `
+                <div style="background:rgba(226,164,90,0.1); border:1px solid rgba(226,164,90,0.5); border-radius:10px; padding:10px 12px; margin-bottom:12px;">
+                  <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:#ffe0a8; font-weight:700; margin-bottom:6px;">⏳ Ожидают одобрения Мастера со Склада (${d.pendingOrders.length})</div>
+                  ${d.pendingOrders.map(o => `
+                    <div style="font-size:0.78rem; color:#dce5f0; padding:4px 0; border-top:1px dashed rgba(226,164,90,0.25); display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+                      <span>${(o.items || []).map(it => `${esc(it.name)} ×${it.qty}`).join(', ')} — <b>${o.totalCost} ОС</b></span>
+                      ${isGmMode ? `<button type="button" class="btn btn-sm btn-publish" onclick="approveWarehouseOrderByGm('${activeChar.id}', '${o.id}')">✅ Одобрить</button>` : '<span style="color:var(--lantern-amber); font-size:0.72rem;">На проверке</span>'}
+                    </div>
+                  `).join('')}
+                </div>
+              ` : ''}
 
               <label class="gm-label">Снаряжение и инвентарь</label>
               <textarea id="pcInpEquip" style="height:75px;">${esc(d.equipment || '')}</textarea>
