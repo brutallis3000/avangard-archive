@@ -1613,8 +1613,43 @@ function renderAll() {
     ${d.features ? `<div style="margin-top:8px; padding-top:8px; border-top:1px dashed rgba(87,115,150,0.3); white-space:pre-line; font-size:0.82rem; color:var(--text-mist);">${esc(d.features)}</div>` : ''}
   `;
 
+  // Detect fortified armor from inventory or equipment text in sheet.html
+  const invArr = Array.isArray(d.inventory) ? d.inventory : [];
+  const fortMatch = invArr.find(it => typeof it?.name === 'string' && it.name.startsWith('Укрепление:'));
+  if (fortMatch) {
+    const mPts = fortMatch.name.match(/\((\d+)\s*прочн/);
+    const maxPts = Math.max(1, mPts ? parseInt(mPts[1], 10) : 1);
+    if (!d.armorFortState || typeof d.armorFortState !== 'object') {
+      d.armorFortState = { label: fortMatch.name, max: maxPts, cur: maxPts };
+    } else {
+      d.armorFortState.label = fortMatch.name;
+      d.armorFortState.max = maxPts;
+      if (typeof d.armorFortState.cur !== 'number') d.armorFortState.cur = maxPts;
+    }
+  }
+
+  let fortCardHtml = '';
+  if (d.armorFortState && Number(d.armorFortState.cur) > 0) {
+    const curC = Number(d.armorFortState.cur) || 0;
+    const maxC = Number(d.armorFortState.max) || 1;
+    fortCardHtml = `
+      <div class="res-card" style="border-color:var(--lantern-amber); background:rgba(226,164,90,0.08); margin-bottom:8px;">
+        <div class="res-top">
+          <strong style="font-family:'Cinzel',serif; color:#ffe0a8;">🛡️ Реакция: Укреплённый доспех</strong>
+          <div style="display:flex; align-items:center; gap:6px;">
+            <button type="button" class="btn btn-sm btn-blood" onclick="stepSheetFortCharge(-1)">−</button>
+            <span style="font-family:'Cinzel',serif; font-weight:700; color:var(--lantern-amber); font-size:0.84rem;">${curC} / ${maxC}</span>
+            <button type="button" class="btn btn-sm" onclick="stepSheetFortCharge(1)">+</button>
+          </div>
+        </div>
+        <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; line-height:1.45;">
+          ${esc(d.armorFortState.label || 'Укреплённый доспех')} • Реакцией снижает любой входящий урон (кроме психического) на <b>10</b>, расходуя <b>1 пункт прочности</b>. При 0 прочности доспех перестаёт быть магическим.
+        </div>
+      </div>`;
+  }
+
   const fWrap = document.getElementById('featuresList');
-  fWrap.innerHTML = d.customFeatures.length
+  const customCardsHtml = d.customFeatures.length
     ? d.customFeatures.map((f, idx) => `
         <div class="res-card">
           <div class="res-top">
@@ -1626,7 +1661,8 @@ function renderAll() {
           </div>
           <div style="font-size:0.82rem; color:#dce5f0; margin-top:6px; white-space:pre-line; line-height:1.45;">${esc(f.desc)}</div>
         </div>`).join('')
-    : `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение», чтобы добавить способности класса, подкласса или расы (например, Защита без доспехов, Безрассудная атака, Воззвания колдуна).</p>`;
+    : (fortCardHtml ? '' : `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение», чтобы добавить способности класса, подкласса или расы (например, Защита без доспехов, Безрассудная атака, Воззвания колдуна).</p>`);
+  fWrap.innerHTML = fortCardHtml + customCardsHtml;
 
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
@@ -2026,6 +2062,16 @@ function deleteFeature(idx) {
   if (!confirm('Удалить умение?')) return;
   activeRecord.data.customFeatures.splice(idx, 1);
   markDirty(); renderAll();
+}
+
+function stepSheetFortCharge(delta) {
+  const st = activeRecord?.data?.armorFortState;
+  if (!st) return;
+  const maxC = Math.max(1, Number(st.max) || 1);
+  const nextC = Math.max(0, Math.min(maxC, (Number(st.cur) || 0) + delta));
+  st.cur = nextC;
+  markDirty();
+  renderAll();
 }
 
 /* ====== RESTS & OS ====== */

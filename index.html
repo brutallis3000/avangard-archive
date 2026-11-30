@@ -2173,8 +2173,8 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-purgeOldDbStorageKeys('avangard_mardita_db_v28');
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v28') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+purgeOldDbStorageKeys('avangard_mardita_db_v29');
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v29') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2480,7 +2480,7 @@ function safeWriteDbStorage(key, jsonStr) {
 }
 
 function saveDB() {
-  safeWriteDbStorage('avangard_mardita_db_v28', JSON.stringify(db));
+  safeWriteDbStorage('avangard_mardita_db_v29', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
   updatePublishButtonBadge();
@@ -4717,7 +4717,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    safeWriteDbStorage('avangard_mardita_db_v28', prettyJson);
+    safeWriteDbStorage('avangard_mardita_db_v29', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4741,7 +4741,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      safeWriteDbStorage('avangard_mardita_db_v28', JSON.stringify(db));
+      safeWriteDbStorage('avangard_mardita_db_v29', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
