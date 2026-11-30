@@ -685,7 +685,6 @@
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="btnHeaderCabinet" onclick="openCabinetModal()">👤 Кабинет</button>
-        <button class="btn btn-gm" id="toggleGmMode" onclick="toggleGmAccess()">🔒 Режим: Игрок</button>
         <button class="btn btn-gm gm-only" onclick="openCitadelSummaryEditor()">⚙️ Сводка</button>
         <button class="btn btn-publish gm-only" id="btnPublishGitHub" onclick="openGitHubPublishModal()">🚀 Опубликовать на сайт</button>
         <label class="btn gm-only" style="cursor:pointer;">🖼️ Карта<input type="file" id="mapUpload" accept="image/*" style="display:none;"></label>
@@ -1925,6 +1924,8 @@ function syncMasterAccessFromSession(session) {
 }
 
 let isGmMode = false;
+window.isGmMode = false;
+sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
 let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v17')) || JSON.parse(JSON.stringify(serverBaseDb));
@@ -2100,55 +2101,10 @@ function applyGmUI() {
 }
 
 async function toggleGmAccess() {
-  let email = currentAuthEmail;
-  try {
-    const client = (typeof getClient === 'function') ? getClient() : window.sb;
-    if (client && client.auth && typeof client.auth.getSession === 'function') {
-      const { data: { session } } = await client.auth.getSession();
-      if (session && session.user && session.user.email) {
-        email = session.user.email;
-        currentAuthEmail = email;
-      }
-    }
-  } catch (_) {}
-
-  if (!isAllowedGmEmail(email)) {
-    isGmMode = false;
-    window.isGmMode = false;
-    sessionStorage.removeItem('avangard_gm_mode');
-    editPinsMode = false;
-    applyGmUI();
-    alert('Права Мастера привязаны к списку разрешённых аккаунтов (сейчас: mddudin@mail.ru). Войди под этим аккаунтом в Кабинете.');
-    return;
-  }
-
-  if (isGmMode) {
-    isGmMode = false;
-    window.isGmMode = false;
-    sessionStorage.removeItem('avangard_gm_mode');
-    editPinsMode = false;
-    applyGmUI();
-    renderHeroes(currentHeroesFilter);
-    renderSecrets(currentSecretsFilter);
-    renderWarehouseStock();
-    if (typeof window.renderMissions === 'function') window.renderMissions();
-    if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
-      window.refreshCabinetSessionAndData();
-    }
-    return;
-  }
-
   isGmMode = true;
   window.isGmMode = true;
   sessionStorage.setItem('avangard_gm_mode', '1');
   applyGmUI();
-  renderHeroes(currentHeroesFilter);
-  renderSecrets(currentSecretsFilter);
-  renderWarehouseStock();
-  if (typeof window.renderMissions === 'function') window.renderMissions();
-  if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
-    window.refreshCabinetSessionAndData();
-  }
 }
 
 function syncWideMapClass() {
