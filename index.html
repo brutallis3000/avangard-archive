@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=10').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=11').catch(() => {});
     });
   }
 </script>
@@ -3558,7 +3558,13 @@ function renderHeroes(filter = currentHeroesFilter) {
         </div>
         <div>
           <div onclick="event.stopPropagation()">${(h.links || []).map(l => { const t = findEntityById(l); return t ? `<span class="tag-link" onclick="smartOpen('${l}')">${t.name || t.title}</span>` : ''; }).join('')}</div>
-          <div class="card-open-hint"><span>${isHidden ? '🙈 Скрыт' : (h.img ? '🖼️ Портрет есть' : 'Боец')}</span><span>Полное досье ➔</span></div>
+          <div class="card-open-hint">
+            <span>${isHidden ? '🙈 Скрыт' : (h.img ? '🖼️ Портрет есть' : 'Боец')}</span>
+            <span style="display:inline-flex; gap:4px; align-items:center;" onclick="event.stopPropagation()">
+              ${isGmMode ? `<button type="button" class="btn ${isHidden ? 'btn-publish' : 'btn-gm'}" style="padding:2px 7px; min-height:22px; font-size:0.65rem;" onclick="toggleHeroVisibility('${h.id}')" title="${isHidden ? 'Показать игрокам' : 'Скрыть от игроков'}">${isHidden ? '👁️ Показать' : '🙈 Скрыть'}</button><button type="button" class="btn btn-blood" style="padding:2px 7px; min-height:22px; font-size:0.65rem;" onclick="hardDeleteHeroFromArchive('${h.id}')" title="Удалить карточку безвозвратно">🗑️</button>` : ''}
+              <span onclick="openEntityModal('${h.id}')">Досье ➔</span>
+            </span>
+          </div>
         </div>
       </div>`;
   }).join('');
@@ -3938,7 +3944,7 @@ function runGlobalSearch() {
   (db.buildings || []).forEach(x => { if ((x.name + ' ' + x.rank + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.name, tag: '🏰 Постройка', sub: x.rank, action: () => openEntityModal(x.id) }); });
   (db.locations || []).forEach(x => { if ((x.name + ' ' + x.summary).toLowerCase().includes(q)) hits.push({ title: x.name, tag: '🗺️ Локация', sub: x.summary, action: () => openDossier('loc', x.id) }); });
   (db.pantheon || []).forEach(x => { if ((x.name + ' ' + x.domain + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.name, tag: '☀️ Пантеон', sub: x.statusTag, action: () => openEntityModal(x.id) }); });
-  (db.heroes || []).forEach(x => { if ((x.name + ' ' + x.role + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.name, tag: x.status === 'fallen' ? '🕯️ Павший' : '⚔️ Боец', sub: x.role, action: () => openEntityModal(x.id) }); });
+  (db.heroes || []).filter(x => isGmMode || !isHeroHiddenForPlayer(x)).forEach(x => { if ((x.name + ' ' + x.role + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.name, tag: x.status === 'fallen' ? '🕯️ Павший' : '⚔️ Боец', sub: x.role, action: () => openEntityModal(x.id) }); });
   (db.npcs || []).forEach(x => { if ((x.name + ' ' + x.role + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.name, tag: '👤 NPC', sub: x.role, action: () => openEntityModal(x.id) }); });
   (db.quests || []).forEach(x => { if ((x.title + ' ' + x.desc).toLowerCase().includes(q)) hits.push({ title: x.title, tag: '📜 Квест', sub: x.status, action: () => openEntityModal(x.id) }); });
   (db.chronicle || []).forEach(x => { if ((x.title + ' ' + x.text + ' ' + (x.squad || '')).toLowerCase().includes(q)) hits.push({ title: x.title, tag: '🕰️ ' + x.date, sub: x.text, action: () => switchTab('chronicle') }); });
@@ -5973,7 +5979,7 @@ function initAll() {
     }, `${safeName}_avangard_sheet.pdf`);
   };
 
-  window.toggleHeroVisibility = function(heroId) {
+  window.toggleHeroVisibility = async function(heroId) {
     if (!isGmMode) {
       alert('Менять видимость героев может только Мастер.');
       return false;
@@ -5983,29 +5989,58 @@ function initAll() {
     if (!hero) return false;
     const nextHidden = !isHeroHiddenForPlayer(hero);
     const msg = nextHidden
-      ? `Скрыть «${hero.name}» от игроков? В режиме Мастера он останется и его можно будет вернуть.`
-      : `Вернуть «${hero.name}» в видимый список для игроков?`;
+      ? `Скрыть карточку «${hero.name}» от всех игроков? В режиме Мастера она останется и её можно будет вернуть.`
+      : `Вернуть карточку «${hero.name}» в видимый список для игроков?`;
     if (!confirm(msg)) return false;
     hero.hidden = nextHidden;
     hero.isVisible = !nextHidden;
     saveDB();
+    if (typeof window.syncCabinetHeroVisibilityByGm === 'function' && hero.cabinetCharId) {
+      await window.syncCabinetHeroVisibilityByGm(hero.cabinetCharId, !nextHidden);
+    }
     renderHeroes(currentHeroesFilter);
-    openEntityModal(heroId);
+    if (document.getElementById('entityModal')?.classList.contains('open')) {
+      openEntityModal(heroId);
+    }
+    return true;
+  };
+
+  window.hardDeleteHeroFromArchive = async function(heroId) {
+    if (!isGmMode) {
+      alert('Удалять карточки персонажей может только Мастер.');
+      return false;
+    }
+    if (!Array.isArray(db.heroes)) return false;
+    const idx = db.heroes.findIndex(h => h.id === heroId);
+    if (idx === -1) return false;
+    const hero = db.heroes[idx];
+    if (!confirm(`БЕЗВОЗВРАТНО удалить карточку «${hero.name}» из «Бойцы и Павшие»?\n(Не забудь нажать «🚀 Опубликовать на сайт», чтобы удаление применилось для всех игроков).`)) return false;
+    const linkedCabId = hero.cabinetCharId;
+    db.heroes.splice(idx, 1);
+    saveDB();
+    renderHeroes(currentHeroesFilter);
+    if (document.getElementById('entityModal')?.classList.contains('open')) {
+      closeEntityModal();
+    }
+    if (linkedCabId && typeof window.detachDeletedHeroInCabinetByGm === 'function') {
+      await window.detachDeletedHeroInCabinetByGm(linkedCabId);
+    }
     return true;
   };
 
   window.deleteHeroFromArchive = function(heroId) {
-    return window.toggleHeroVisibility(heroId);
+    return window.hardDeleteHeroFromArchive(heroId);
   };
 
   window.getHeroModalActionBtnHtml = function(heroId) {
     if (!Array.isArray(db.heroes)) return '';
     const hero = db.heroes.find(h => h.id === heroId);
     if (!hero) return '';
-    if (isHeroHiddenForPlayer(hero)) {
-      return `<button class="btn btn-publish gm-only" onclick="toggleHeroVisibility('${heroId}')">👁️ Вернуть героя</button>`;
-    }
-    return `<button class="btn btn-blood gm-only" onclick="toggleHeroVisibility('${heroId}')">🙈 Скрыть героя</button>`;
+    const visBtn = isHeroHiddenForPlayer(hero)
+      ? `<button class="btn btn-publish gm-only" onclick="toggleHeroVisibility('${heroId}')">👁️ Показать игрокам</button>`
+      : `<button class="btn btn-gm gm-only" onclick="toggleHeroVisibility('${heroId}')">🙈 Скрыть от игроков</button>`;
+    const delBtn = `<button class="btn btn-blood gm-only" onclick="hardDeleteHeroFromArchive('${heroId}')">🗑️ Удалить карточку</button>`;
+    return visBtn + delBtn;
   };
 
   window.revokeApprovedHeroByPlayerEdit = function(charId, charName, d) {
@@ -6622,17 +6657,87 @@ function initAll() {
     setPcBanner('ok', 'Состояние персонажа, ОС и снаряжение сохранены!' + revokedNotice);
   };
 
+  window.togglePcCharPublicByGm = async function(charId) {
+    if (!isGmMode) return;
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const nextPublic = (ch.is_public === false);
+    const d = Object.assign({}, ch.data || {});
+    d.gmHidden = !nextPublic;
+
+    const { error } = await client.from('player_characters')
+      .update({ is_public: nextPublic, data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId);
+    if (error) {
+      setPcBanner('err', 'Ошибка смены видимости: ' + error.message);
+      return;
+    }
+
+    if (Array.isArray(db.heroes)) {
+      const h = db.heroes.find(x => (d.linkedHeroId && x.id === d.linkedHeroId) || x.cabinetCharId === charId);
+      if (h) {
+        h.hidden = !nextPublic;
+        h.isVisible = nextPublic;
+        saveDB();
+        renderHeroes(currentHeroesFilter);
+      }
+    }
+
+    await loadPlayerData();
+    setPcBanner('ok', nextPublic ? `👁️ Карточка «${ch.char_name}» снова видна игрокам.` : `🙈 Карточка «${ch.char_name}» скрыта от других игроков.`);
+  };
+
+  window.syncCabinetHeroVisibilityByGm = async function(charId, isVisibleNow) {
+    const client = getClient();
+    if (!client || !pcUser || !isGmMode) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    const d = Object.assign({}, ch?.data || {});
+    d.gmHidden = !isVisibleNow;
+    await client.from('player_characters')
+      .update({ is_public: isVisibleNow, data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId);
+    if (ch) await loadPlayerData();
+  };
+
+  window.detachDeletedHeroInCabinetByGm = async function(charId) {
+    const client = getClient();
+    if (!client || !pcUser || !isGmMode) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const d = Object.assign({}, ch.data || {});
+    d.approvalStatus = 'pending';
+    d.linkedHeroId = '';
+    await client.from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId);
+    await loadPlayerData();
+  };
+
   window.deletePcCharacter = async function(charId) {
     const client = getClient();
     if (!client || !pcUser) return;
-    if (!confirm('Удалить этого персонажа и все его заметки из облака?')) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!confirm(`Удалить персонажа «${ch?.char_name || ''}» и все его заметки из облака${isGmMode ? ' (и из вкладки «Бойцы и Павшие»)' : ''}?`)) return;
     let delQuery = client.from('player_characters').delete().eq('id', charId);
     if (!isGmMode) delQuery = delQuery.eq('user_id', pcUser.id);
     const { error } = await delQuery;
     if (error) { setPcBanner('err', 'Ошибка удаления: ' + error.message); return; }
+
+    if (Array.isArray(db.heroes) && ch) {
+      const linkedId = ch.data?.linkedHeroId;
+      const before = db.heroes.length;
+      db.heroes = db.heroes.filter(h => !( (linkedId && h.id === linkedId) || h.cabinetCharId === charId ));
+      if (db.heroes.length !== before) {
+        saveDB();
+        renderHeroes(currentHeroesFilter);
+      }
+    }
+
     if (pcSelectedCharId === charId) pcSelectedCharId = null;
     await loadPlayerData();
-    setPcBanner('ok', 'Персонаж удалён.');
+    setPcBanner('ok', 'Персонаж полностью удалён.');
   };
 
   window.addPcNote = async function(ev) {
@@ -6787,7 +6892,8 @@ function initAll() {
           const cd = ch.data || {};
           const ava = cd.portrait ? `<img src="${esc(cd.portrait)}" alt="">` : '⚔️';
           const isPending = cd.approvalStatus !== 'approved';
-          const stLabel = isPending ? '⏳ На согласовании' : '✅ Согласован';
+          const isPriv = ch.is_public === false;
+          const stLabel = (isPending ? '⏳ На согласовании' : '✅ Согласован') + (isPriv ? ' • 🙈 Скрыт' : '');
           const ownerTag = isGmMode ? `<div style="font-size:0.68rem; color:#8cd4c0;">👤 Игрок: ${esc(ch.player_name || 'Неизвестен')}${ch.user_id === pcUser.id ? ' (ты)' : ''}</div>` : '';
           return `
             <div class="pc-char-item ${activeChar && ch.id === activeChar.id ? 'active' : ''}" style="${isGmMode && isPending ? 'border-left:3px solid var(--lantern-amber);' : ''}" onclick="selectPcCharacter('${ch.id}')">
@@ -6884,6 +6990,9 @@ function initAll() {
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
                   ${isGmMode && d.approvalStatus !== 'approved'
                     ? `<button type="button" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem;" onclick="approvePcCharacterByGm('${activeChar.id}')">✅ Согласовать в Бойцы</button>`
+                    : ''}
+                  ${isGmMode
+                    ? `<button type="button" class="btn ${activeChar.is_public === false ? 'btn-publish' : 'btn-gm'}" style="padding:5px 10px; font-size:0.72rem;" onclick="togglePcCharPublicByGm('${activeChar.id}')">${activeChar.is_public === false ? '👁️ Открыть видимость' : '🙈 Скрыть от игроков'}</button>`
                     : ''}
                   <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;">⚔️ Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
