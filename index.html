@@ -2173,8 +2173,8 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-purgeOldDbStorageKeys('avangard_mardita_db_v27');
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v27') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+purgeOldDbStorageKeys('avangard_mardita_db_v28');
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v28') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2480,7 +2480,7 @@ function safeWriteDbStorage(key, jsonStr) {
 }
 
 function saveDB() {
-  safeWriteDbStorage('avangard_mardita_db_v27', JSON.stringify(db));
+  safeWriteDbStorage('avangard_mardita_db_v28', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
   updatePublishButtonBadge();
@@ -3602,23 +3602,66 @@ function restockAllWarehouse() {
 }
 
 
+function extractTextFromCabinetChar(cChar) {
+  if (!cChar || typeof cChar !== 'object') return '';
+  const d = cChar.data || cChar;
+  const parts = [];
+  if (cChar.name) parts.push(cChar.name);
+  if (d.name) parts.push(d.name);
+  if (d.classSpec) parts.push(d.classSpec);
+  if (d.armor) parts.push(typeof d.armor === 'string' ? d.armor : JSON.stringify(d.armor));
+  if (d.equippedArmor) parts.push(typeof d.equippedArmor === 'string' ? d.equippedArmor : JSON.stringify(d.equippedArmor));
+  if (d.shield) parts.push(typeof d.shield === 'string' ? d.shield : JSON.stringify(d.shield));
+  if (d.equipment) parts.push(typeof d.equipment === 'string' ? d.equipment : JSON.stringify(d.equipment));
+  if (Array.isArray(d.inventory)) {
+    d.inventory.forEach(it => {
+      if (typeof it === 'string') parts.push(it);
+      else if (it && typeof it === 'object') {
+        if (it.equipped || it.isEquipped || it.cat === 'armor' || it.cat === 'weapons') {
+          parts.push(`${it.name || ''} ${it.desc || ''} ${it.type || ''}`);
+        }
+      }
+    });
+  }
+  if (Array.isArray(d.items)) {
+    d.items.forEach(it => {
+      if (typeof it === 'string') parts.push(it);
+      else if (it && typeof it === 'object') parts.push(`${it.name || ''} ${it.desc || ''}`);
+    });
+  }
+  if (d.dnd5eSheet && d.dnd5eSheet.equipment) parts.push(d.dnd5eSheet.equipment);
+  return parts.join(' ').toLowerCase();
+}
+
+function findMatchingCabinetChar(hero) {
+  const cabList = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+  if (!hero || !cabList.length) return null;
+  const hName = String(hero.name || '').trim().toLowerCase();
+  const hCabId = hero.cabinetCharId ? String(hero.cabinetCharId) : '';
+  return cabList.find(c => {
+    const d = (c && c.data) || c || {};
+    if (hCabId && String(c.id || '') === hCabId) return true;
+    const cName = String(c.name || d.name || '').trim().toLowerCase();
+    return hName && cName && cName === hName;
+  }) || null;
+}
+
 function detectHeroArmorAndShield(hero) {
   const s = (hero && hero.dnd5e) || {};
   const equipTxt = String(s.equipment || '').toLowerCase();
   const roleTxt = String((s.classSpec || '') + ' ' + (hero && hero.role || '') + ' ' + (hero && hero.desc || '')).toLowerCase();
-  const combined = equipTxt + ' ' + roleTxt;
+  const cabMatch = findMatchingCabinetChar(hero);
+  const cabTxt = cabMatch ? extractTextFromCabinetChar(cabMatch) : '';
+  const combined = `${equipTxt} ${roleTxt} ${cabTxt}`.toLowerCase();
 
   const hasShield = /щит|shield/.test(combined);
   let armorTier = null;
   if (/латы|plate|наборный|splint|кольчуг|chain mail|кольчатый|ring mail/.test(combined)) {
     armorTier = 'heavy';
-  } else if (/кираса|breastplate|полулаты|half plate|чешуйчат|scale|кожаный доспех|leather|проклёпанн|studded|шкурный|hide|кольчужная рубаха|chain shirt|стёганый|padded/.test(combined)) {
-    // Distinguish medium vs light where obvious
-    if (/кираса|breastplate|полулаты|half plate|чешуйчат|scale|шкурный|hide|кольчужная рубаха|chain shirt/.test(combined)) {
-      armorTier = 'medium';
-    } else {
-      armorTier = 'light';
-    }
+  } else if (/кираса|breastplate|полулаты|half plate|чешуйчат|scale|шкурный|hide|кольчужная рубаха|chain shirt/.test(combined)) {
+    armorTier = 'medium';
+  } else if (/кожаный доспех|кожанн|leather|проклёпанн|studded|стёганый|padded/.test(combined)) {
+    armorTier = 'light';
   }
   return { hasShield, armorTier, rawText: combined };
 }
@@ -3628,23 +3671,59 @@ function populateArmorFortHeroSelect() {
   if (!sel) return;
   const prevVal = sel.value;
   const heroes = (db.heroes || []).filter(h => h.status !== 'fallen');
-  sel.innerHTML = `<option value="">— Выбери бойца Авангарда —</option>` + heroes.map(h => {
+  const cabList = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+
+  const options = [];
+  heroes.forEach(h => {
     const det = detectHeroArmorAndShield(h);
     const tierLbl = det.armorTier === 'heavy' ? 'Тяж. доспех' : (det.armorTier === 'medium' ? 'Сред. доспех' : (det.armorTier === 'light' ? 'Лёг. доспех' : 'Доспех не указан'));
     const shLbl = det.hasShield ? ' + Щит' : '';
-    return `<option value="${h.id}">${h.name} (${tierLbl}${shLbl})</option>`;
-  }).join('');
-  if (prevVal && heroes.some(h => h.id === prevVal)) {
+    options.push(`<option value="hero:${h.id}">${h.name} (${tierLbl}${shLbl})</option>`);
+  });
+
+  cabList.forEach(c => {
+    const d = (c && c.data) || c || {};
+    const cName = c.name || d.name || 'Боец из кабинета';
+    const alreadyInHeroes = heroes.some(h => String(h.name || '').trim().toLowerCase() === String(cName).trim().toLowerCase());
+    if (!alreadyInHeroes) {
+      const dummyHero = { name: cName, dnd5e: { equipment: extractTextFromCabinetChar(c) } };
+      const det = detectHeroArmorAndShield(dummyHero);
+      const tierLbl = det.armorTier === 'heavy' ? 'Тяж. доспех' : (det.armorTier === 'medium' ? 'Сред. доспех' : (det.armorTier === 'light' ? 'Лёг. доспех' : 'Доспех не указан'));
+      const shLbl = det.hasShield ? ' + Щит' : '';
+      options.push(`<option value="cab:${c.id}">${cName} [Кабинет] (${tierLbl}${shLbl})</option>`);
+    }
+  });
+
+  sel.innerHTML = `<option value="">— Выбери бойца Авангарда —</option>` + options.join('');
+  if (prevVal && sel.querySelector(`option[value="${prevVal}"]`)) {
     sel.value = prevVal;
-  } else if (heroes.length && !sel.value) {
-    sel.value = heroes[0].id;
+  } else if (options.length && !sel.value) {
+    sel.selectedIndex = 1;
   }
 }
 
 function getArmorFortState() {
   populateArmorFortHeroSelect();
-  const heroId = document.getElementById('afHeroSelect')?.value || '';
-  const hero = (db.heroes || []).find(h => h.id === heroId) || null;
+  const rawSel = document.getElementById('afHeroSelect')?.value || '';
+  let heroId = '';
+  let hero = null;
+  if (rawSel.startsWith('hero:')) {
+    heroId = rawSel.slice(5);
+    hero = (db.heroes || []).find(h => h.id === heroId) || null;
+  } else if (rawSel.startsWith('cab:')) {
+    heroId = rawSel.slice(4);
+    const cabList = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+    const cRow = cabList.find(c => String(c.id) === String(heroId));
+    if (cRow) {
+      const d = (cRow && cRow.data) || cRow || {};
+      hero = {
+        id: 'cab_' + cRow.id,
+        name: cRow.name || d.name || 'Боец из кабинета',
+        role: d.classSpec || '',
+        dnd5e: { equipment: extractTextFromCabinetChar(cRow), features: '' }
+      };
+    }
+  }
   const det = hero ? detectHeroArmorAndShield(hero) : { hasShield: false, armorTier: null };
 
   const targetType = document.getElementById('afTargetType')?.value || 'armor';
@@ -4638,7 +4717,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    safeWriteDbStorage('avangard_mardita_db_v27', prettyJson);
+    safeWriteDbStorage('avangard_mardita_db_v28', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4662,7 +4741,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      safeWriteDbStorage('avangard_mardita_db_v27', JSON.stringify(db));
+      safeWriteDbStorage('avangard_mardita_db_v28', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
@@ -6785,6 +6864,8 @@ function initAll() {
       });
     } catch (_) {}
     pcCharacters = loadedChars;
+    window.__avangardCabinetChars = pcCharacters;
+    if (typeof populateArmorFortHeroSelect === 'function') { populateArmorFortHeroSelect(); updateArmorFortCalc(); }
     if (!pcCharacters.some(c => c.id === pcSelectedCharId)) {
       pcSelectedCharId = pcCharacters.length ? pcCharacters[0].id : null;
     }
