@@ -2167,6 +2167,51 @@
   ],
   "heroes": [
     {
+      "id": "hero_1796072583781",
+      "cabinetCharId": "44df8624-671e-4290-be3a-69dd072e38a0",
+      "name": "Острида",
+      "role": "Полуорк • Паладин (Клятва Мести) • 3 ур.",
+      "status": "alive",
+      "img": "",
+      "desc": "я есть закон",
+      "links": [
+        "loc_citadel"
+      ],
+      "dnd5e": {
+        "ac": 10,
+        "hpMax": 28,
+        "level": 3,
+        "speed": 30,
+        "traumas": "",
+        "features": "Предыстория: Охотник — «Великая охота»\nЧерта: Мастер древкового оружия (PHB)\nЯзыки: Континенталь (Общий), Орочий, Небесный\n3 бонусных владения: природа",
+        "abilities": {
+          "cha": 15,
+          "con": 14,
+          "dex": 10,
+          "int": 8,
+          "str": 17,
+          "wis": 10
+        },
+        "classSpec": "Паладин — Клятва Мести (Полуорк)",
+        "equipment": "Стартовый закуп (95/120 ОС, ост. 25 ОС): Кольчуга ×1 (75 ОС), Алебарда ×1 (20 ОС)",
+        "hpCurrent": 28,
+        "savesProf": [
+          "wis",
+          "cha"
+        ],
+        "skillsExp": [],
+        "skillsProf": [
+          "athletics",
+          "nature",
+          "perception",
+          "religion",
+          "survival"
+        ],
+        "inspiration": false,
+        "initiativeBonus": 0
+      }
+    },
+    {
       "id": "hero_1796072341873",
       "cabinetCharId": "44df8624-671e-4290-be3a-69dd072e38a0",
       "name": "Острида",
