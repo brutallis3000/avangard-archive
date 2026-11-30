@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=15').catch(() => {});
     });
   }
 </script>
@@ -7121,7 +7121,7 @@ function initAll() {
                   '<input type="text" id="pcReassignUidManual" class="gm-input" style="flex:1; min-width:210px; margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" value="' + esc(activeChar.user_id || '') + '">' +
                   '<button type="button" class="btn btn-gm" onclick="reassignPcCharacterOwner(\'' + esc(activeChar.id) + '\')">🔄 Переназначить</button>' +
                 '</div>' +
-              '</div>' : ''}`
+              '</div>' : ''}
             </div>
 
             <div class="cg-card">
