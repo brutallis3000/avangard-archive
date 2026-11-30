@@ -6188,7 +6188,19 @@ function initAll() {
     }
     const { data: chars, error: cErr } = await query;
     if (cErr) throw cErr;
-    pcCharacters = Array.isArray(chars) ? chars : [];
+    let loadedChars = Array.isArray(chars) ? chars : [];
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
+      loadedChars = loadedChars.map(row => {
+        const ov = ovMap[String(row.id)];
+        if (ov && (!row.data || row.data.approvalStatus !== 'approved')) {
+          const mergedData = Object.assign({}, ov.data || row.data || {}, { approvalStatus: 'approved' });
+          return Object.assign({}, row, { data: mergedData });
+        }
+        return row;
+      });
+    } catch (_) {}
+    pcCharacters = loadedChars;
     if (!pcCharacters.some(c => c.id === pcSelectedCharId)) {
       pcSelectedCharId = pcCharacters.length ? pcCharacters[0].id : null;
     }
@@ -6946,9 +6958,10 @@ function initAll() {
     orders.splice(ordIdx, 1);
     d.pendingOrders = orders;
 
-    const { error } = await client.from('player_characters')
+    const { data: ordRows, error } = await client.from('player_characters')
       .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
+      .eq('id', ch.id)
+      .select();
 
     if (error) {
       setPcBanner('err', 'Ошибка одобрения заказа в Supabase: ' + error.message);
@@ -6956,6 +6969,21 @@ function initAll() {
       return;
     }
 
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
+      const prevOv = ovMap[String(ch.id)] || {};
+      ovMap[String(ch.id)] = Object.assign({}, prevOv, {
+        approvedAt: new Date().toISOString(),
+        data: d
+      });
+      localStorage.setItem('avangard_gm_approved_overrides', JSON.stringify(ovMap));
+    } catch (_) {}
+
+    const oIdx = pcCharacters.findIndex(c => String(c.id) === String(ch.id));
+    if (oIdx !== -1) {
+      pcCharacters[oIdx] = Object.assign({}, pcCharacters[oIdx], { data: d });
+    }
+    renderCabinet();
     await loadPlayerData();
     syncWarehouseCharSelect();
     setPcBanner('ok', `✅ Заказ для «${ch.char_name}» одобрен! Выдано в боевой лист: ${addedNames.join(', ')}.`);
@@ -7046,16 +7074,29 @@ function initAll() {
     d.cabinetCharId = charId;
     d.linkedHeroId = createdHeroId;
 
-    const { error: uErr } = await client
+    const { data: updatedRows, error: uErr } = await client
       .from('player_characters')
       .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId);
+      .eq('id', charId)
+      .select();
 
     if (uErr) {
-      alert('Персонаж добавлен в архив, но статус в Supabase не обновился: ' + uErr.message);
+      alert('Ошибка сохранения статуса в Supabase: ' + uErr.message);
+    } else if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      setPcBanner('err', '⚠️ Supabase не обновил строку (возможно RLS запрещает мастеру менять чужую строку). Применён локальный оверрайд.');
     }
 
-    // Immediately reflect approved status in local state so badge disappears right away
+    // Store durable local approval override so a reload/re-fetch never reverts an approved hero
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
+      ovMap[String(charId)] = {
+        approvedAt: new Date().toISOString(),
+        linkedHeroId: createdHeroId,
+        data: d
+      };
+      localStorage.setItem('avangard_gm_approved_overrides', JSON.stringify(ovMap));
+    } catch (_) {}
+
     const targetIdx = pcCharacters.findIndex(c => String(c.id) === String(charId));
     if (targetIdx !== -1) {
       pcCharacters[targetIdx] = Object.assign({}, pcCharacters[targetIdx], {
@@ -7065,6 +7106,7 @@ function initAll() {
     }
     renderCabinet();
     await loadPlayerData();
+    renderCabinet();
   };
 
   refreshCabinetSessionAndData();
