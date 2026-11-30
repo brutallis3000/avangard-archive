@@ -1989,7 +1989,7 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v20')) || JSON.parse(JSON.stringify(serverBaseDb));
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v21')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2254,7 +2254,7 @@ if (mapViewport && mapCanvas) {
 }
 
 function saveDB() {
-  localStorage.setItem('avangard_mardita_db_v20', JSON.stringify(db));
+  localStorage.setItem('avangard_mardita_db_v21', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   localStorage.setItem('avangard_gh_dirty', '1');
   updatePublishButtonBadge();
@@ -3787,17 +3787,27 @@ function renderChronicle(filter = currentChronicleFilter) {
   let list = entries.filter(({ item }) => filter === 'all' || item.marshal === filter);
   if (chronicleReverse) list = [...list].reverse();
 
-  listEl.innerHTML = list.map(({ item, uid }) => `
-    <div class="timeline-item" style="cursor:pointer;" data-chr-uid="${uid}" onclick="openChronicleByUid(this.dataset.chrUid)">
+  listEl.innerHTML = '';
+  list.forEach(({ item, realIdx, uid }) => {
+    const card = document.createElement('div');
+    card.className = 'timeline-item';
+    card.style.cursor = 'pointer';
+    card.dataset.chrUid = uid;
+    card.innerHTML = `
       <div class="timeline-meta">
-        <span>${item.date} • Ветка: ${item.marshal}</span>
+        <span>${item.date || ''} • Ветка: ${item.marshal || ''}</span>
         ${item.squad ? `<span style="color:var(--text-mist);">Отряд: ${item.squad}</span>` : ''}
       </div>
-      <h3 style="color:var(--moon-silver); margin-bottom:6px;">${item.title}</h3>
-      <p style="font-size:0.9rem; line-height:1.5; color:#c5ced9;">${item.text}</p>
+      <h3 style="color:var(--moon-silver); margin-bottom:6px;">${item.title || ''}</h3>
+      <p style="font-size:0.9rem; line-height:1.5; color:#c5ced9;">${item.text || ''}</p>
       <div class="card-open-hint"><span>Отчёт по миссии</span><span>Подробнее ➔</span></div>
-    </div>
-  `).join('');
+    `;
+    card.addEventListener('click', (ev) => {
+      ev.preventDefault();
+      openChronicleModal(realIdx);
+    });
+    listEl.appendChild(card);
+  });
 }
 
 function openChronicleByUid(uid) {
@@ -4124,7 +4134,7 @@ function applyJson() {
 }
 
 function resetStorage() {
-  localStorage.removeItem('avangard_mardita_db_v20');
+  localStorage.removeItem('avangard_mardita_db_v21');
   localStorage.removeItem('avangard_gh_dirty');
   hasUnsavedGitHubChanges = false;
   db = JSON.parse(JSON.stringify(serverBaseDb));
@@ -4247,7 +4257,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    localStorage.setItem('avangard_mardita_db_v20', prettyJson);
+    localStorage.setItem('avangard_mardita_db_v21', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4271,7 +4281,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      localStorage.setItem('avangard_mardita_db_v20', JSON.stringify(db));
+      localStorage.setItem('avangard_mardita_db_v21', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
