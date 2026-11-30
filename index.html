@@ -1916,7 +1916,10 @@ const FULL_LORE_DETAILS = {
 <script>
 const GM_PASS = 'mardita2026';
 const ALLOWED_GM_EMAILS = ['mddudin@mail.ru'];
+const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
+const AVANGARD_SB_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
 let currentAuthEmail = '';
+let __avangardRootSb = null;
 
 function isAllowedGmEmail(email) {
   const clean = String(email || '').trim().toLowerCase();
@@ -1924,34 +1927,69 @@ function isAllowedGmEmail(email) {
   return ALLOWED_GM_EMAILS.includes(clean);
 }
 
-function syncMasterAccessFromSession(session) {
+function getRootSupabaseClient() {
+  if (__avangardRootSb) return __avangardRootSb;
+  if (window.sb && window.sb.auth) {
+    __avangardRootSb = window.sb;
+    return __avangardRootSb;
+  }
+  if (window.supabase && typeof window.supabase.createClient === 'function') {
+    __avangardRootSb = window.supabase.createClient(AVANGARD_SB_URL, AVANGARD_SB_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    window.sb = __avangardRootSb;
+    return __avangardRootSb;
+  }
+  return null;
+}
+
+function refreshAllViewsForRole() {
+  applyGmUI();
+  if (typeof renderHeaderStatus === 'function') renderHeaderStatus();
+  if (typeof renderPins === 'function') renderPins();
+  if (typeof renderBuildings === 'function') renderBuildings(currentBuildingsFilter);
+  if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
+  if (typeof renderShop === 'function') renderShop();
+  if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+  if (typeof renderNpcs === 'function') renderNpcs(currentNpcsFilter);
+  if (typeof renderQuests === 'function') renderQuests();
+  if (typeof renderChronicle === 'function') renderChronicle(currentChronicleFilter);
+  if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
+  if (typeof window.renderMissions === 'function') window.renderMissions();
+}
+
+function syncMasterAccessFromSession(session, shouldRefreshViews = true) {
+  const prevGm = isGmMode;
   const email = (session && session.user && session.user.email) ? String(session.user.email).trim().toLowerCase() : '';
   currentAuthEmail = email;
   if (isAllowedGmEmail(email)) {
     isGmMode = true;
     window.isGmMode = true;
     sessionStorage.setItem('avangard_gm_mode', '1');
+    localStorage.setItem('avangard_gm_auth_email', email);
   } else {
     isGmMode = false;
     window.isGmMode = false;
     sessionStorage.removeItem('avangard_gm_mode');
+    localStorage.removeItem('avangard_gm_auth_email');
     editPinsMode = false;
   }
-  applyGmUI();
-  if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
-  if (typeof renderShop === 'function') renderShop();
-  if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
-  if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
-  if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (shouldRefreshViews || prevGm !== isGmMode) {
+    refreshAllViewsForRole();
+  } else {
+    applyGmUI();
+  }
   return isGmMode;
 }
 
-let isGmMode = false;
-window.isGmMode = false;
-sessionStorage.removeItem('avangard_gm_mode');
+const cachedGmEmail = (localStorage.getItem('avangard_gm_auth_email') || '').trim().toLowerCase();
+let isGmMode = isAllowedGmEmail(cachedGmEmail);
+window.isGmMode = isGmMode;
+if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
+else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v19')) || JSON.parse(JSON.stringify(serverBaseDb));
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v20')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2216,7 +2254,7 @@ if (mapViewport && mapCanvas) {
 }
 
 function saveDB() {
-  localStorage.setItem('avangard_mardita_db_v19', JSON.stringify(db));
+  localStorage.setItem('avangard_mardita_db_v20', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   localStorage.setItem('avangard_gh_dirty', '1');
   updatePublishButtonBadge();
@@ -4086,7 +4124,7 @@ function applyJson() {
 }
 
 function resetStorage() {
-  localStorage.removeItem('avangard_mardita_db_v19');
+  localStorage.removeItem('avangard_mardita_db_v20');
   localStorage.removeItem('avangard_gh_dirty');
   hasUnsavedGitHubChanges = false;
   db = JSON.parse(JSON.stringify(serverBaseDb));
@@ -4209,7 +4247,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    localStorage.setItem('avangard_mardita_db_v19', prettyJson);
+    localStorage.setItem('avangard_mardita_db_v20', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4233,7 +4271,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      localStorage.setItem('avangard_mardita_db_v19', JSON.stringify(db));
+      localStorage.setItem('avangard_mardita_db_v20', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
@@ -7426,22 +7464,22 @@ function getXpProgressInfo(d) {
   syncServerDbOnBoot();
 
   (async function bindSessionGmOnBoot() {
-    for (let i = 0; i < 30; i++) {
-      const c = (typeof getClient === 'function') ? getClient() : window.sb;
+    for (let i = 0; i < 40; i++) {
+      const c = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
       if (c && c.auth && typeof c.auth.getSession === 'function') {
         try {
           const { data: { session } } = await c.auth.getSession();
-          syncMasterAccessFromSession(session);
+          syncMasterAccessFromSession(session, true);
         } catch (_) {}
         if (typeof c.auth.onAuthStateChange === 'function' && !window.__avangardAuthSub) {
           window.__avangardAuthSub = true;
           c.auth.onAuthStateChange((_ev, sess) => {
-            syncMasterAccessFromSession(sess);
+            syncMasterAccessFromSession(sess, true);
           });
         }
         break;
       }
-      await new Promise(r => setTimeout(r, 150));
+      await new Promise(r => setTimeout(r, 120));
     }
   })();
 })();
