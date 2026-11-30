@@ -1898,7 +1898,33 @@ const FULL_LORE_DETAILS = {
 
 <script>
 const GM_PASS = 'mardita2026';
-let isGmMode = sessionStorage.getItem('avangard_gm_mode') === '1';
+const ALLOWED_GM_EMAILS = ['mddudin@mail.ru'];
+let currentAuthEmail = '';
+
+function isAllowedGmEmail(email) {
+  const clean = String(email || '').trim().toLowerCase();
+  if (!clean) return false;
+  return ALLOWED_GM_EMAILS.includes(clean);
+}
+
+function syncMasterAccessFromSession(session) {
+  const email = (session && session.user && session.user.email) ? String(session.user.email).trim().toLowerCase() : '';
+  currentAuthEmail = email;
+  if (isAllowedGmEmail(email)) {
+    isGmMode = true;
+    window.isGmMode = true;
+    sessionStorage.setItem('avangard_gm_mode', '1');
+  } else {
+    isGmMode = false;
+    window.isGmMode = false;
+    sessionStorage.removeItem('avangard_gm_mode');
+    editPinsMode = false;
+  }
+  applyGmUI();
+  return isGmMode;
+}
+
+let isGmMode = false;
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
 let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v17')) || JSON.parse(JSON.stringify(serverBaseDb));
@@ -2073,9 +2099,32 @@ function applyGmUI() {
   updatePublishButtonBadge();
 }
 
-function toggleGmAccess() {
+async function toggleGmAccess() {
+  let email = currentAuthEmail;
+  try {
+    const client = (typeof getClient === 'function') ? getClient() : window.sb;
+    if (client && client.auth && typeof client.auth.getSession === 'function') {
+      const { data: { session } } = await client.auth.getSession();
+      if (session && session.user && session.user.email) {
+        email = session.user.email;
+        currentAuthEmail = email;
+      }
+    }
+  } catch (_) {}
+
+  if (!isAllowedGmEmail(email)) {
+    isGmMode = false;
+    window.isGmMode = false;
+    sessionStorage.removeItem('avangard_gm_mode');
+    editPinsMode = false;
+    applyGmUI();
+    alert('Права Мастера привязаны к списку разрешённых аккаунтов (сейчас: mddudin@mail.ru). Войди под этим аккаунтом в Кабинете.');
+    return;
+  }
+
   if (isGmMode) {
     isGmMode = false;
+    window.isGmMode = false;
     sessionStorage.removeItem('avangard_gm_mode');
     editPinsMode = false;
     applyGmUI();
@@ -2088,21 +2137,17 @@ function toggleGmAccess() {
     }
     return;
   }
-  const pass = prompt('Введи пароль Мастера для редактирования карточек и базы:');
-  if (pass === null) return;
-  if (pass.trim() === GM_PASS) {
-    isGmMode = true;
-    sessionStorage.setItem('avangard_gm_mode', '1');
-    applyGmUI();
-    renderHeroes(currentHeroesFilter);
-    renderSecrets(currentSecretsFilter);
-    renderWarehouseStock();
-    if (typeof window.renderMissions === 'function') window.renderMissions();
-    if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
-      window.refreshCabinetSessionAndData();
-    }
-  } else {
-    alert('Неверный пароль Мастера.');
+
+  isGmMode = true;
+  window.isGmMode = true;
+  sessionStorage.setItem('avangard_gm_mode', '1');
+  applyGmUI();
+  renderHeroes(currentHeroesFilter);
+  renderSecrets(currentSecretsFilter);
+  renderWarehouseStock();
+  if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
+    window.refreshCabinetSessionAndData();
   }
 }
 
@@ -4000,6 +4045,23 @@ function applyJson() {
     db = JSON.parse(cleaned);
     saveDB();
     initAll();
+(async function bindSessionGmOnBoot() {
+  for (let i = 0; i < 20; i++) {
+    const c = (typeof getClient === 'function') ? getClient() : window.sb;
+    if (c && c.auth && typeof c.auth.getSession === 'function') {
+      try {
+        const { data: { session } } = await c.auth.getSession();
+        syncMasterAccessFromSession(session);
+        renderHeroes(currentHeroesFilter);
+        renderSecrets(currentSecretsFilter);
+        renderWarehouseStock();
+        if (typeof window.renderMissions === 'function') window.renderMissions();
+      } catch (_) {}
+      break;
+    }
+    await new Promise(r => setTimeout(r, 150));
+  }
+})();
     closeModal();
   } catch (e) {
     alert('Ошибка в формате JSON: ' + e.message);
@@ -6185,6 +6247,9 @@ function initAll() {
     try {
       const { data: { session } } = await client.auth.getSession();
       pcUser = session && session.user ? session.user : null;
+      if (typeof syncMasterAccessFromSession === 'function') {
+        syncMasterAccessFromSession(session);
+      }
       if (pcUser) {
         await loadPlayerData();
       } else {

@@ -1132,6 +1132,10 @@ async function bootSheet() {
   try {
     const { data: { session } } = await client.auth.getSession();
     user = session && session.user ? session.user : null;
+    const uEmail = (user && user.email) ? String(user.email).trim().toLowerCase() : '';
+    isGmMode = (uEmail === 'mddudin@mail.ru');
+    if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
+    else sessionStorage.removeItem('avangard_gm_mode');
 
     if (user) {
       let q = client.from('player_characters').select('*').order('updated_at', { ascending: false });
