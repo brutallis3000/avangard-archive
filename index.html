@@ -1920,6 +1920,11 @@ function syncMasterAccessFromSession(session) {
     editPinsMode = false;
   }
   applyGmUI();
+  if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
+  if (typeof renderShop === 'function') renderShop();
+  if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+  if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
+  if (typeof window.renderMissions === 'function') window.renderMissions();
   return isGmMode;
 }
 
@@ -4028,23 +4033,7 @@ function applyJson() {
     db = JSON.parse(cleaned);
     saveDB();
     initAll();
-(async function bindSessionGmOnBoot() {
-  for (let i = 0; i < 20; i++) {
-    const c = (typeof getClient === 'function') ? getClient() : window.sb;
-    if (c && c.auth && typeof c.auth.getSession === 'function') {
-      try {
-        const { data: { session } } = await c.auth.getSession();
-        syncMasterAccessFromSession(session);
-        renderHeroes(currentHeroesFilter);
-        renderSecrets(currentSecretsFilter);
-        renderWarehouseStock();
-        if (typeof window.renderMissions === 'function') window.renderMissions();
-      } catch (_) {}
-      break;
-    }
-    await new Promise(r => setTimeout(r, 150));
-  }
-})();
+
     closeModal();
   } catch (e) {
     alert('Ошибка в формате JSON: ' + e.message);
@@ -7285,6 +7274,26 @@ function initAll() {
 
   initAll();
   syncServerDbOnBoot();
+
+  (async function bindSessionGmOnBoot() {
+    for (let i = 0; i < 30; i++) {
+      const c = (typeof getClient === 'function') ? getClient() : window.sb;
+      if (c && c.auth && typeof c.auth.getSession === 'function') {
+        try {
+          const { data: { session } } = await c.auth.getSession();
+          syncMasterAccessFromSession(session);
+        } catch (_) {}
+        if (typeof c.auth.onAuthStateChange === 'function' && !window.__avangardAuthSub) {
+          window.__avangardAuthSub = true;
+          c.auth.onAuthStateChange((_ev, sess) => {
+            syncMasterAccessFromSession(sess);
+          });
+        }
+        break;
+      }
+      await new Promise(r => setTimeout(r, 150));
+    }
+  })();
 })();
 
 function hideAvangardSplash() {
