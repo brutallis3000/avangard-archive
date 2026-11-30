@@ -940,6 +940,10 @@
         <span class="price-badge">100–300 ОС</span>
       </div>
 
+            <div style="margin-bottom:10px;">
+        <label class="gm-label">Боец (проверка наличия доспеха / щита)</label>
+        <select id="afHeroSelect" class="gm-input" style="margin:0;" onchange="updateArmorFortCalc()"></select>
+      </div>
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:10px; margin-bottom:10px;">
         <div>
           <label class="gm-label">Что укрепляем / чиним</label>
@@ -978,7 +982,7 @@
           <input type="text" id="afCustomName" class="gm-input" style="margin:0;" placeholder="Например: Кираса / Латы / Щит" oninput="updateArmorFortCalc()">
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-          <button type="button" class="btn" onclick="addArmorFortToCart()">➕ В калькулятор</button>
+          <button type="button" id="afAddCartBtn" type="button" class="btn" onclick="addArmorFortToCart()">➕ В калькулятор</button>
           <button type="button" class="btn" onclick="copyArmorFortOrder()">📋 Копировать</button>
         </div>
       </div>
@@ -2169,8 +2173,8 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-purgeOldDbStorageKeys('avangard_mardita_db_v26');
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v26') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+purgeOldDbStorageKeys('avangard_mardita_db_v27');
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v27') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2476,7 +2480,7 @@ function safeWriteDbStorage(key, jsonStr) {
 }
 
 function saveDB() {
-  safeWriteDbStorage('avangard_mardita_db_v26', JSON.stringify(db));
+  safeWriteDbStorage('avangard_mardita_db_v27', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
   updatePublishButtonBadge();
@@ -3598,7 +3602,51 @@ function restockAllWarehouse() {
 }
 
 
+function detectHeroArmorAndShield(hero) {
+  const s = (hero && hero.dnd5e) || {};
+  const equipTxt = String(s.equipment || '').toLowerCase();
+  const roleTxt = String((s.classSpec || '') + ' ' + (hero && hero.role || '') + ' ' + (hero && hero.desc || '')).toLowerCase();
+  const combined = equipTxt + ' ' + roleTxt;
+
+  const hasShield = /щит|shield/.test(combined);
+  let armorTier = null;
+  if (/латы|plate|наборный|splint|кольчуг|chain mail|кольчатый|ring mail/.test(combined)) {
+    armorTier = 'heavy';
+  } else if (/кираса|breastplate|полулаты|half plate|чешуйчат|scale|кожаный доспех|leather|проклёпанн|studded|шкурный|hide|кольчужная рубаха|chain shirt|стёганый|padded/.test(combined)) {
+    // Distinguish medium vs light where obvious
+    if (/кираса|breastplate|полулаты|half plate|чешуйчат|scale|шкурный|hide|кольчужная рубаха|chain shirt/.test(combined)) {
+      armorTier = 'medium';
+    } else {
+      armorTier = 'light';
+    }
+  }
+  return { hasShield, armorTier, rawText: combined };
+}
+
+function populateArmorFortHeroSelect() {
+  const sel = document.getElementById('afHeroSelect');
+  if (!sel) return;
+  const prevVal = sel.value;
+  const heroes = (db.heroes || []).filter(h => h.status !== 'fallen');
+  sel.innerHTML = `<option value="">— Выбери бойца Авангарда —</option>` + heroes.map(h => {
+    const det = detectHeroArmorAndShield(h);
+    const tierLbl = det.armorTier === 'heavy' ? 'Тяж. доспех' : (det.armorTier === 'medium' ? 'Сред. доспех' : (det.armorTier === 'light' ? 'Лёг. доспех' : 'Доспех не указан'));
+    const shLbl = det.hasShield ? ' + Щит' : '';
+    return `<option value="${h.id}">${h.name} (${tierLbl}${shLbl})</option>`;
+  }).join('');
+  if (prevVal && heroes.some(h => h.id === prevVal)) {
+    sel.value = prevVal;
+  } else if (heroes.length && !sel.value) {
+    sel.value = heroes[0].id;
+  }
+}
+
 function getArmorFortState() {
+  populateArmorFortHeroSelect();
+  const heroId = document.getElementById('afHeroSelect')?.value || '';
+  const hero = (db.heroes || []).find(h => h.id === heroId) || null;
+  const det = hero ? detectHeroArmorAndShield(hero) : { hasShield: false, armorTier: null };
+
   const targetType = document.getElementById('afTargetType')?.value || 'armor';
   const tier = document.getElementById('afArmorTier')?.value || 'light';
   const opMode = document.getElementById('afOpMode')?.value || 'fortify';
@@ -3631,9 +3679,28 @@ function getArmorFortState() {
   const customName = (document.getElementById('afCustomName')?.value || '').trim();
   const baseObjName = customName || (targetType === 'shield' ? 'Щит' : info.label);
   const opWord = opMode === 'fortify' ? 'Укрепление' : 'Ремонт';
-  const label = `${opWord}: ${baseObjName} (${pts} прочн.)`;
+  const label = `${opWord}: ${baseObjName} (${pts} прочн.)${hero ? ' — ' + hero.name : ''}`;
 
-  return { targetType, tier, info, opMode, pts, totalCost, label };
+  let eligible = false;
+  let reason = '';
+  if (!hero) {
+    eligible = false;
+    reason = 'Выбери бойца, чтобы проверить наличие подходящего доспеха или щита.';
+  } else if (targetType === 'shield') {
+    eligible = !!det.hasShield;
+    reason = eligible
+      ? `У бойца ${hero.name} есть щит — укрепление доступно.`
+      : `У бойца ${hero.name} не найден щит в снаряжении/описании (укажи щит в листе бойца или выбери другого бойца).`;
+  } else {
+    eligible = det.armorTier === tier;
+    const reqName = info.label;
+    const curName = det.armorTier === 'heavy' ? 'Тяжёлый доспех' : (det.armorTier === 'medium' ? 'Средний доспех' : (det.armorTier === 'light' ? 'Лёгкий доспех' : 'не указан'));
+    reason = eligible
+      ? `У бойца ${hero.name} подтверждён подходящий тип: ${reqName}.`
+      : `Требуется: ${reqName}, но у ${hero.name} указан тип: ${curName}.`;
+  }
+
+  return { hero, heroId, det, targetType, tier, info, opMode, pts, totalCost, label, eligible, reason };
 }
 
 function onAfTargetTypeChange() {
@@ -3646,16 +3713,48 @@ function onAfTargetTypeChange() {
 function updateArmorFortCalc() {
   const st = getArmorFortState();
   const box = document.getElementById('afCalcSummary');
+  const addBtn = document.getElementById('afAddCartBtn');
+  if (addBtn) {
+    addBtn.disabled = !st.eligible && !isGmMode;
+    addBtn.style.opacity = (!st.eligible && !isGmMode) ? '0.45' : '';
+  }
   if (!box) return;
+  const statusColor = st.eligible ? '#8cd4c0' : '#ff9ea4';
   const ruleNote = st.opMode === 'fortify'
     ? 'Укрепление оформляется на всю стоимость. После траты всех пунктов прочности предмет перестаёт быть магическим.'
     : 'Частичный по стоимости возможен только ремонт (100 ОС за пункт), если после боя предмет остался магическим.';
-  box.innerHTML = `<b>${st.label}</b> • Стоимость: <strong style="color:var(--lantern-amber);">${st.totalCost} ОС</strong> • Реакция: −10 урона (кроме психического) за 1 пункт прочности.<br><span style="color:var(--text-mist);">${ruleNote}</span>`;
+  box.innerHTML = `<b>${st.label}</b> • Стоимость: <strong style="color:var(--lantern-amber);">${st.totalCost} ОС</strong> • Реакция: −10 урона (кроме психического) за 1 пункт прочности.<br><span style="color:${statusColor};">🔒 Проверка: ${st.reason}</span><br><span style="color:var(--text-mist);">${ruleNote}</span>`;
+}
+
+function applyFortificationToHeroSheet(hero, st) {
+  if (!hero || typeof ensureHero5eData !== 'function') return;
+  const s = ensureHero5eData(hero);
+  if (st.targetType === 'armor') {
+    if (st.opMode === 'fortify') {
+      s.armorFortified = true;
+      s.armorFortTier = st.tier;
+      s.fortMaxCharges = st.info.maxPts;
+      s.fortCharges = st.info.maxPts;
+    } else if (st.opMode === 'repair') {
+      s.armorFortified = true;
+      const maxC = Number(s.fortMaxCharges) || st.info.maxPts;
+      s.fortMaxCharges = maxC;
+      s.fortCharges = Math.min(maxC, (Number(s.fortCharges) || 0) + st.pts);
+    }
+  }
+  saveDB();
 }
 
 function addArmorFortToCart() {
   const st = getArmorFortState();
-  const customId = `af_${st.targetType}_${st.tier}_${st.opMode}_${st.pts}_${st.totalCost}`;
+  if (!st.eligible && !isGmMode) {
+    alert(st.reason);
+    return;
+  }
+  if (st.hero) {
+    applyFortificationToHeroSheet(st.hero, st);
+  }
+  const customId = `af_${st.heroId || 'none'}_${st.targetType}_${st.tier}_${st.opMode}_${st.pts}_${st.totalCost}`;
   const existing = shopCart.find(c => c.id === customId);
   if (existing) {
     existing.qty += 1;
@@ -3663,6 +3762,7 @@ function addArmorFortToCart() {
     shopCart.push({ id: customId, name: st.label, price: st.totalCost, qty: 1 });
   }
   if (typeof renderCart === 'function') renderCart();
+  alert(`Добавлено в список и обновлено в листе: ${st.label}`);
 }
 
 function copyArmorFortOrder() {
@@ -3671,6 +3771,27 @@ function copyArmorFortOrder() {
   navigator.clipboard.writeText(text);
   alert('Строка укрепления/ремонта скопирована в буфер!');
 }
+
+window.adjustHeroFortCharge = function(heroId, delta) {
+  const hero = (db.heroes || []).find(h => h.id === heroId);
+  if (!hero || typeof ensureHero5eData !== 'function') return;
+  const s = ensureHero5eData(hero);
+  const maxC = Math.max(1, Number(s.fortMaxCharges) || 1);
+  let curC = Number.isFinite(Number(s.fortCharges)) ? Number(s.fortCharges) : maxC;
+  curC = Math.max(0, Math.min(maxC, curC + delta));
+  s.fortCharges = curC;
+  s.fortMaxCharges = maxC;
+  if (curC <= 0) {
+    s.armorFortified = false;
+  } else {
+    s.armorFortified = true;
+  }
+  saveDB();
+  const sheetWrap = document.getElementById('hero5eSheetContainer');
+  if (sheetWrap && typeof renderHero5eView === 'function') {
+    renderHero5eView(heroId, sheetWrap);
+  }
+};
 
 function renderShop() {
   ensureWarehouseStock();
@@ -4517,7 +4638,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    safeWriteDbStorage('avangard_mardita_db_v26', prettyJson);
+    safeWriteDbStorage('avangard_mardita_db_v27', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4541,7 +4662,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      safeWriteDbStorage('avangard_mardita_db_v26', JSON.stringify(db));
+      safeWriteDbStorage('avangard_mardita_db_v27', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
@@ -4968,6 +5089,10 @@ function initAll() {
       hero.dnd5e.savesProf = Array.isArray(hero.dnd5e.savesProf) ? hero.dnd5e.savesProf : [];
       hero.dnd5e.skillsProf = Array.isArray(hero.dnd5e.skillsProf) ? hero.dnd5e.skillsProf : [];
       hero.dnd5e.skillsExp = Array.isArray(hero.dnd5e.skillsExp) ? hero.dnd5e.skillsExp : [];
+      hero.dnd5e.armorFortified = !!hero.dnd5e.armorFortified;
+      hero.dnd5e.armorFortTier = hero.dnd5e.armorFortTier || '';
+      hero.dnd5e.fortMaxCharges = Number(hero.dnd5e.fortMaxCharges) || 0;
+      hero.dnd5e.fortCharges = Number.isFinite(Number(hero.dnd5e.fortCharges)) ? Number(hero.dnd5e.fortCharges) : hero.dnd5e.fortMaxCharges;
     }
     return hero.dnd5e;
   }
@@ -5033,7 +5158,23 @@ function initAll() {
           <div class="dnd5e-panel"><h4>🩸 Травмы, безумие и состояния</h4><p style="font-size:0.84rem; line-height:1.45; color:#f2b5b9; white-space:pre-line;">${s.traumas || 'Действующих травм и состояний безумия не отмечено.'}</p></div>
           <div class="dnd5e-panel"><h4>🎒 Снаряжение и артефакты</h4><p style="font-size:0.84rem; line-height:1.45; color:var(--text-pale); white-space:pre-line;">${s.equipment || 'Снаряжение не заполнено.'}</p></div>
         </div>
-        <div class="dnd5e-panel"><h4>⚡ Умения, черты и особенности</h4><p style="font-size:0.84rem; line-height:1.45; color:var(--text-pale); white-space:pre-line;">${s.features || 'Особенности класса и предыстории не указаны.'}</p></div>
+        <div class="dnd5e-panel"><h4>⚡ Умения, черты и особенности</h4>
+          ${(s.armorFortified && (Number(s.fortCharges) || 0) > 0) ? `
+            <div style="margin-bottom:10px; padding:10px 12px; background:rgba(226,164,90,0.10); border:1px solid var(--lantern-amber); border-radius:9px;">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                <strong style="color:#ffe0a8; font-family:'Cinzel',serif; font-size:0.86rem;">🛡️ Реакция: Укреплённый доспех</strong>
+                <div style="display:flex; align-items:center; gap:6px;">
+                  <button type="button" class="btn btn-blood" style="padding:2px 8px; font-size:0.72rem; min-height:24px;" onclick="adjustHeroFortCharge('${hero.id}', -1)">−</button>
+                  <span style="font-family:'Cinzel',serif; font-weight:700; color:var(--lantern-amber); font-size:0.88rem;">Заряды: ${Number(s.fortCharges) || 0} / ${Number(s.fortMaxCharges) || (Number(s.fortCharges) || 1)}</span>
+                  <button type="button" class="btn" style="padding:2px 8px; font-size:0.72rem; min-height:24px;" onclick="adjustHeroFortCharge('${hero.id}', 1)">+</button>
+                </div>
+              </div>
+              <div style="font-size:0.8rem; color:#dce5f0; margin-top:4px; line-height:1.4;">
+                Реакцией снижает любой входящий урон (кроме психического) на <b>10</b>, расходуя <b>1 пункт прочности</b>. При 0 прочности доспех перестаёт быть магическим.
+              </div>
+            </div>` : ''}
+          <p style="font-size:0.84rem; line-height:1.45; color:var(--text-pale); white-space:pre-line;">${s.features || 'Особенности класса и предыстории не указаны.'}</p>
+        </div>
       </div>`;
   }
 
@@ -5072,6 +5213,13 @@ function initAll() {
         </div>
         <label class="gm-label">🩸 Травмы, безумие и состояния</label><textarea id="e5e_traumas" style="height:75px;">${s.traumas || ''}</textarea>
         <label class="gm-label">🎒 Снаряжение и инвентарь</label><textarea id="e5e_equipment" style="height:85px;">${s.equipment || ''}</textarea>
+        <div style="padding:10px; border:1px solid var(--border-iron); border-radius:9px; margin-bottom:10px; background:rgba(6,9,14,0.7);">
+          <label class="dnd5e-check-lbl" style="margin-bottom:6px;"><input type="checkbox" id="e5e_fort_on" ${s.armorFortified ? 'checked' : ''}><span>🛡️ Доспех магически укреплён (показать реакцию в Умениях)</span></label>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div><label class="gm-label">Текущая прочность (заряды)</label><input type="number" min="0" max="10" id="e5e_fort_cur" class="gm-input" style="margin:0;" value="${Number(s.fortCharges) || 0}"></div>
+            <div><label class="gm-label">Макс. прочность</label><input type="number" min="0" max="10" id="e5e_fort_max" class="gm-input" style="margin:0;" value="${Number(s.fortMaxCharges) || 0}"></div>
+          </div>
+        </div>
         <label class="gm-label">⚡ Умения, черты и особенности</label><textarea id="e5e_features" style="height:85px;">${s.features || ''}</textarea>
         <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
           <button type="button" class="btn" onclick="saveHero5eSheet('${hero.id}')">💾 Сохранить лист</button>
@@ -5099,6 +5247,10 @@ function initAll() {
     s.skillsProf = Array.from(document.querySelectorAll('.e5e-sk-prof:checked')).map(el => el.value);
     s.traumas = document.getElementById('e5e_traumas')?.value || '';
     s.equipment = document.getElementById('e5e_equipment')?.value || '';
+    s.armorFortified = !!document.getElementById('e5e_fort_on')?.checked;
+    s.fortCharges = Math.max(0, Number(document.getElementById('e5e_fort_cur')?.value) || 0);
+    s.fortMaxCharges = Math.max(0, Number(document.getElementById('e5e_fort_max')?.value) || 0);
+    if (s.fortCharges <= 0) s.armorFortified = false;
     s.features = document.getElementById('e5e_features')?.value || '';
     saveDB();
     window.switchHeroModalMode(hero.id, 'view5e');
