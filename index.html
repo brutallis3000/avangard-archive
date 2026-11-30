@@ -9,6 +9,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#0b0f17">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<script>
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+</script>
 <style>
   :root {
     --bg-night: #05070a;
@@ -1924,6 +1937,9 @@ function toggleGmAccess() {
     renderSecrets(currentSecretsFilter);
     renderWarehouseStock();
     if (typeof window.renderMissions === 'function') window.renderMissions();
+    if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
+      window.refreshCabinetSessionAndData();
+    }
     return;
   }
   const pass = prompt('Введи пароль Мастера для редактирования карточек и базы:');
@@ -1936,6 +1952,9 @@ function toggleGmAccess() {
     renderSecrets(currentSecretsFilter);
     renderWarehouseStock();
     if (typeof window.renderMissions === 'function') window.renderMissions();
+    if (document.getElementById('cabinetModal')?.classList.contains('open') && typeof window.refreshCabinetSessionAndData === 'function') {
+      window.refreshCabinetSessionAndData();
+    }
   } else {
     alert('Неверный пароль Мастера.');
   }
@@ -5954,14 +5973,19 @@ function initAll() {
     renderCabinet();
   }
 
+  window.refreshCabinetSessionAndData = refreshCabinetSessionAndData;
+
   async function loadPlayerData() {
     const client = getClient();
     if (!client || !pcUser) return;
-    const { data: chars, error: cErr } = await client
+    let query = client
       .from('player_characters')
       .select('*')
-      .eq('user_id', pcUser.id)
       .order('updated_at', { ascending: false });
+    if (!isGmMode) {
+      query = query.eq('user_id', pcUser.id);
+    }
+    const { data: chars, error: cErr } = await query;
     if (cErr) throw cErr;
     pcCharacters = Array.isArray(chars) ? chars : [];
     if (!pcCharacters.some(c => c.id === pcSelectedCharId)) {
@@ -6162,11 +6186,15 @@ function initAll() {
     d.approvalStatus = 'approved';
     d.cabinetCharId = charId;
     d.linkedHeroId = createdHeroId;
-    await client
+    let updQuery = client
       .from('player_characters')
       .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId)
-      .eq('user_id', pcUser.id);
+      .eq('id', charId);
+    if (!isGmMode) updQuery = updQuery.eq('user_id', pcUser.id);
+    const { error: uErr } = await updQuery;
+    if (uErr) {
+      alert('Не удалось обновить статус заявки в Supabase (проверь RLS-политику для Мастера): ' + uErr.message);
+    }
     await loadPlayerData();
   };
 
@@ -6201,11 +6229,12 @@ function initAll() {
       revokedNotice = ' Изменены ХП или ОС — персонаж снят из «Бойцы и Павшие» и отправлен на повторное согласование Мастеру.';
     }
 
-    const { error } = await client
+    let trQuery = client
       .from('player_characters')
       .update({ char_name: newCharName, is_public: isPub, data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId)
-      .eq('user_id', pcUser.id);
+      .eq('id', charId);
+    if (!isGmMode) trQuery = trQuery.eq('user_id', pcUser.id);
+    const { error } = await trQuery;
     if (error) { setPcBanner('err', 'Ошибка сохранения: ' + error.message); return; }
     await loadPlayerData();
     setPcBanner('ok', 'Состояние персонажа, ОС и снаряжение сохранены!' + revokedNotice);
@@ -6215,7 +6244,9 @@ function initAll() {
     const client = getClient();
     if (!client || !pcUser) return;
     if (!confirm('Удалить этого персонажа и все его заметки из облака?')) return;
-    const { error } = await client.from('player_characters').delete().eq('id', charId).eq('user_id', pcUser.id);
+    let delQuery = client.from('player_characters').delete().eq('id', charId);
+    if (!isGmMode) delQuery = delQuery.eq('user_id', pcUser.id);
+    const { error } = await delQuery;
     if (error) { setPcBanner('err', 'Ошибка удаления: ' + error.message); return; }
     if (pcSelectedCharId === charId) pcSelectedCharId = null;
     await loadPlayerData();
@@ -6363,16 +6394,20 @@ function initAll() {
       ? pcNotes.filter(n => n.character_id === activeChar.id || !n.character_id)
       : pcNotes;
 
+    const pendingCount = pcCharacters.filter(c => (c.data || {}).approvalStatus !== 'approved').length;
     const charsListHtml = pcCharacters.length
       ? pcCharacters.map(ch => {
           const cd = ch.data || {};
           const ava = cd.portrait ? `<img src="${esc(cd.portrait)}" alt="">` : '⚔️';
-          const stLabel = cd.approvalStatus === 'approved' ? '✅ Согласован' : '⏳ На согласовании';
+          const isPending = cd.approvalStatus !== 'approved';
+          const stLabel = isPending ? '⏳ На согласовании' : '✅ Согласован';
+          const ownerTag = isGmMode ? `<div style="font-size:0.68rem; color:#8cd4c0;">👤 Игрок: ${esc(ch.player_name || 'Неизвестен')}${ch.user_id === pcUser.id ? ' (ты)' : ''}</div>` : '';
           return `
-            <div class="pc-char-item ${activeChar && ch.id === activeChar.id ? 'active' : ''}" onclick="selectPcCharacter('${ch.id}')">
+            <div class="pc-char-item ${activeChar && ch.id === activeChar.id ? 'active' : ''}" style="${isGmMode && isPending ? 'border-left:3px solid var(--lantern-amber);' : ''}" onclick="selectPcCharacter('${ch.id}')">
               <div class="pc-mini-ava">${ava}</div>
               <div style="min-width:0; flex:1;">
                 <div style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--moon-silver); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(ch.char_name)}</div>
+                ${ownerTag}
                 <div style="font-size:0.74rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.subtitle || 'Боец Авангарда')}</div>
                 <div style="font-size:0.7rem; color:var(--text-mist);">${stLabel} • ОЗ: ${cd.hpCurrent ?? '—'}/${cd.hpMax ?? '—'} • ${cd.osWallet ?? 0} ОС</div>
               </div>
@@ -6424,7 +6459,8 @@ function initAll() {
       <div class="pc-layout">
         <div class="cg-card">
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:12px; padding-bottom:6px; border-bottom:1px solid rgba(71,95,125,0.35);">
-            <h3 style="margin:0; padding:0; border:none;">Мои бойцы (${pcCharacters.length})</h3>
+            <h3 style="margin:0; padding:0; border:none;">${isGmMode ? `👑 Заявки и бойцы (${pcCharacters.length})` : `Мои бойцы (${pcCharacters.length})`}</h3>
+            ${isGmMode && pendingCount > 0 ? `<span class="badge badge-theory" style="margin:0;">⏳ Ждут: ${pendingCount}</span>` : ''}
           </div>
           ${charsListHtml}
         </div>
