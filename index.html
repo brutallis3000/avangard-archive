@@ -2963,6 +2963,7 @@ function openEntityModal(id) {
           </div>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-gm gm-only" onclick="openEntityEditor('${id}')">✏️ Редактировать</button>
+            ${cat === 'hero' ? `<button class="btn btn-blood gm-only" onclick="deleteHeroFromArchive('${id}')">🗑️ Удалить</button>` : ''}
             ${cat === 'hero' ? (typeof window.getHeroModalActionBtnHtml === 'function' ? window.getHeroModalActionBtnHtml('${id}') : `<button class="btn btn-blood gm-only" onclick="toggleHeroVisibility('${id}')">🙈 Скрыть героя</button>`) : ''}
           </div>
         </div>
@@ -3554,6 +3555,18 @@ function isHeroHiddenForPlayer(h) {
   return !!(h && (h.hidden === true || h.isVisible === false || h.gmHidden === true));
 }
 
+function deleteHeroFromArchive(heroId) {
+  if (!isGmMode) return;
+  if (!Array.isArray(db.heroes)) return;
+  const hero = db.heroes.find(h => String(h.id) === String(heroId));
+  if (!hero) return;
+  if (!confirm(`Удалить «${hero.name}» из списка «Бойцы и Павшие»?`)) return;
+  db.heroes = db.heroes.filter(h => String(h.id) !== String(heroId));
+  saveDB();
+  if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+  if (document.getElementById('entityModal')?.classList.contains('open')) closeEntityModal();
+}
+
 function renderHeroes(filter = currentHeroesFilter) {
   currentHeroesFilter = filter;
   const grid = document.getElementById('heroesGrid');
@@ -3576,7 +3589,13 @@ function renderHeroes(filter = currentHeroesFilter) {
         </div>
         <div>
           <div onclick="event.stopPropagation()">${(h.links || []).map(l => { const t = findEntityById(l); return t ? `<span class="tag-link" onclick="smartOpen('${l}')">${t.name || t.title}</span>` : ''; }).join('')}</div>
-          <div class="card-open-hint"><span>${isHidden ? '🙈 Скрыт' : (h.img ? '🖼️ Портрет есть' : 'Боец')}</span><span>Полное досье ➔</span></div>
+          <div class="card-open-hint">
+            <span>${isHidden ? '🙈 Скрыт' : (h.img ? '🖼️ Портрет есть' : 'Боец')}</span>
+            <span style="display:inline-flex; align-items:center; gap:8px;">
+              ${isGmMode ? `<button type="button" class="btn btn-blood" style="padding:2px 7px; min-height:24px; font-size:0.7rem;" title="Удалить из Бойцы и Павшие" onclick="event.stopPropagation(); deleteHeroFromArchive('${h.id}')">🗑️</button>` : ''}
+              <span>Полное досье ➔</span>
+            </span>
+          </div>
         </div>
       </div>`;
   }).join('');
@@ -6551,15 +6570,61 @@ function initAll() {
   };
 
   window.deletePcCharacter = async function(charId) {
+    if (!confirm('Удалить этого персонажа и все его заметки?')) return;
+    const targetObj = pcCharacters.find(c => String(c.id) === String(charId));
+    const realId = targetObj ? targetObj.id : charId;
+
+    // Clean any local approval override
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides_v1') || '{}');
+      if (ovMap && ovMap[String(realId)]) {
+        delete ovMap[String(realId)];
+        localStorage.setItem('avangard_gm_approved_overrides_v1', JSON.stringify(ovMap));
+      }
+    } catch (_) {}
+
+    // Remove linked hero from db.heroes if present
+    if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
+      const dObj = (targetObj && targetObj.data) || {};
+      const lHid = dObj.linkedHeroId || '';
+      const nmLower = String((targetObj && targetObj.char_name) || '').trim().toLowerCase();
+      db.heroes = db.heroes.filter(h => {
+        if (lHid && String(h.id) === String(lHid)) return false;
+        if (h.cabinetCharId && String(h.cabinetCharId) === String(realId)) return false;
+        if (nmLower && h.cabinetCharId && String(h.name || '').trim().toLowerCase() === nmLower) return false;
+        return true;
+      });
+      if (typeof saveDB === 'function') saveDB();
+      if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+    }
+
     const client = getClient();
-    if (!client || !pcUser) return;
-    if (!confirm('Удалить этого персонажа и все его заметки из облака?')) return;
-    let delQuery = client.from('player_characters').delete().eq('id', charId);
-    if (!isGmMode) delQuery = delQuery.eq('user_id', pcUser.id);
-    const { error } = await delQuery;
-    if (error) { setPcBanner('err', 'Ошибка удаления: ' + error.message); return; }
-    if (pcSelectedCharId === charId) pcSelectedCharId = null;
-    await loadPlayerData();
+    if (client) {
+      try {
+        // Delete notes linked to this character first if allowed
+        await client.from('player_notes').delete().eq('character_id', realId);
+      } catch (_) {}
+
+      let delQuery = client.from('player_characters').delete().eq('id', realId);
+      if (!isGmMode && pcUser && pcUser.id) delQuery = delQuery.eq('user_id', pcUser.id);
+      const { data: deletedRows, error } = await delQuery.select();
+      if (error) {
+        setPcBanner('err', 'Ошибка удаления в Supabase: ' + error.message);
+        return;
+      }
+      if (!Array.isArray(deletedRows) || deletedRows.length === 0) {
+        setPcBanner('err', '⚠️ Supabase не удалил строку из таблицы (проверь политику DELETE в RLS для мастера).');
+      }
+    }
+
+    pcCharacters = pcCharacters.filter(c => String(c.id) !== String(realId));
+    pcNotes = pcNotes.filter(n => String(n.character_id) !== String(realId));
+    if (String(pcSelectedCharId) === String(realId)) {
+      pcSelectedCharId = pcCharacters[0] ? pcCharacters[0].id : null;
+    }
+    renderCabinet();
+    if (typeof syncWarehouseCharSelect === 'function') syncWarehouseCharSelect();
+    try { await loadPlayerData(); renderCabinet(); } catch (_) {}
     setPcBanner('ok', 'Персонаж удалён.');
   };
 
