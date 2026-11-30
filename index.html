@@ -7065,15 +7065,24 @@ function initAll() {
       const fallbackMeta = (typeof window.classifyShopItemForSheet === 'function')
         ? window.classifyShopItemForSheet({ id: it.shopId, name: it.name, cat: it.cat })
         : { kind: 'gear' };
-      d.inventory.push({
-        id: 'inv_' + Date.now() + '_' + i,
-        shopId: it.shopId || '',
-        name: it.name,
-        qty,
-        desc: it.desc || '',
-        equipped: false,
-        meta: it.meta || fallbackMeta
-      });
+      const resolvedMeta = it.meta || fallbackMeta;
+      const existingIdx = d.inventory.findIndex(ex =>
+        ((it.shopId && ex.shopId === it.shopId) || String(ex.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase())
+        && !ex.equipped
+      );
+      if (existingIdx !== -1) {
+        d.inventory[existingIdx].qty = (Number(d.inventory[existingIdx].qty) || 1) + qty;
+      } else {
+        d.inventory.push({
+          id: 'inv_' + Date.now() + '_' + i,
+          shopId: it.shopId || '',
+          name: it.name,
+          qty,
+          desc: it.desc || '',
+          equipped: false,
+          meta: resolvedMeta
+        });
+      }
       addedNames.push(`${it.name} (×${qty})`);
 
       if (typeof db !== 'undefined' && db.warehouseStock && it.shopId && db.warehouseStock[it.shopId]) {

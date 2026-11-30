@@ -882,14 +882,10 @@
 
     <div class="card">
       <div class="card-head">
-        <h2>🧪 Быстрые расходники Мардиты</h2>
+        <h2>🧪 Быстрые расходники Мардиты (<span id="quickConsCnt">0</span>)</h2>
+        <span style="font-size:0.72rem; color:var(--text-mist);">Из инвентаря • тратятся при клике</span>
       </div>
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:8px;">
-        <button type="button" class="btn btn-heal" onclick="rollFormula('2d4+2', '🧪 Зелье лечения')">🧪 Зелье лечения (2к4+2)</button>
-        <button type="button" class="btn" onclick="rollFormula('2d10', '⚡ Грозовой осколок')">⚡ Грозовой осколок (2к10)</button>
-        <button type="button" class="btn btn-blood" onclick="rollFormula('3d6', '💉 Сыворотка мозг. сока')">💉 Сыворотка (3к6 некр.)</button>
-        <button type="button" class="btn btn-amber" onclick="rollFormula('2d6', '✨ Святая вода')">✨ Святая вода (2к6 изл.)</button>
-      </div>
+      <div id="quickConsumablesList"></div>
     </div>
 
     <div class="card">
@@ -3740,23 +3736,28 @@ function inferInventoryMeta(id, name) {
     arm_ring_mail: 'ring_mail', arm_chain_mail: 'chain_mail', arm_splint: 'splint', arm_plate: 'plate'
   };
   const consMap = {
-    itm_heal_pot: { roll:'2d4+2', rollLabel:'🧪 Зелье лечения' },
-    itm_thunder_shard: { roll:'2d10', rollLabel:'⚡ Грозовой осколок' },
-    itm_brain_serum: { roll:'3d6', rollLabel:'💉 Сыворотка мозгового сока' },
-    itm_holy_water: { roll:'2d6', rollLabel:'✨ Святая вода' },
-    itm_alch_fire: { roll:'1d4', rollLabel:'🔥 Алхимический огонь' },
-    itm_bomb: { roll:'3d6', rollLabel:'💣 Бомба Захарии' }
+    itm_heal_pot: { roll:'2d4+2', rollLabel:'🧪 Зелье лечения', btnClass:'btn-heal', icon:'🧪' },
+    itm_thunder_shard: { roll:'2d10', rollLabel:'⚡ Грозовой осколок', btnClass:'', icon:'⚡' },
+    itm_brain_serum: { roll:'3d6', rollLabel:'💉 Сыворотка мозгового сока', btnClass:'btn-blood', icon:'💉' },
+    itm_holy_water: { roll:'2d6', rollLabel:'✨ Святая вода', btnClass:'btn-amber', icon:'✨' },
+    itm_alch_fire: { roll:'1d4', rollLabel:'🔥 Алхимический огонь', btnClass:'btn-blood', icon:'🔥' },
+    itm_bomb: { roll:'3d6', rollLabel:'💣 Бомба Захарии', btnClass:'btn-blood', icon:'💣' },
+    itm_antitoxin: { roll:'', rollLabel:'🛡️ Противоядие (преимущество 1 ч.)', btnClass:'btn-heal', icon:'🛡️' },
+    itm_poison: { roll:'1d4', rollLabel:'☠️ Базовый яд', btnClass:'btn-blood', icon:'☠️' },
+    itm_gasmask: { roll:'', rollLabel:'😷 Противогаз', btnClass:'', icon:'😷' }
   };
   if (sid === 'arm_shield' || nm === 'щит') return { kind:'shield', shield:true };
   if (armorMap[sid]) return { kind:'armor', armorId: armorMap[sid] };
   if (weaponMap[sid]) return { kind:'weapon', weapon: weaponMap[sid] };
   if (consMap[sid]) return { kind:'consumable', ...consMap[sid] };
-  if (nm.includes('зелье лечения')) return { kind:'consumable', roll:'2d4+2', rollLabel: name };
-  if (nm.includes('грозовой осколок')) return { kind:'consumable', roll:'2d10', rollLabel: name };
-  if (nm.includes('сыворотка')) return { kind:'consumable', roll:'3d6', rollLabel: name };
-  if (nm.includes('святая вода')) return { kind:'consumable', roll:'2d6', rollLabel: name };
-  if (nm.includes('зелье') || nm.includes('свиток') || nm.includes('противогаз') || nm.includes('бомба')) {
-    return { kind:'consumable', roll:'', rollLabel: name };
+  if (nm.includes('зелье лечения')) return { kind:'consumable', roll:'2d4+2', rollLabel: name, btnClass:'btn-heal', icon:'🧪' };
+  if (nm.includes('грозовой осколок')) return { kind:'consumable', roll:'2d10', rollLabel: name, btnClass:'', icon:'⚡' };
+  if (nm.includes('сыворотка')) return { kind:'consumable', roll:'3d6', rollLabel: name, btnClass:'btn-blood', icon:'💉' };
+  if (nm.includes('святая вода')) return { kind:'consumable', roll:'2d6', rollLabel: name, btnClass:'btn-amber', icon:'✨' };
+  if (nm.includes('алхимический огонь')) return { kind:'consumable', roll:'1d4', rollLabel: name, btnClass:'btn-blood', icon:'🔥' };
+  if (nm.includes('бомба')) return { kind:'consumable', roll:'3d6', rollLabel: name, btnClass:'btn-blood', icon:'💣' };
+  if (nm.includes('противоядие') || nm.includes('зелье') || nm.includes('свиток') || nm.includes('противогаз') || nm.includes('яд')) {
+    return { kind:'consumable', roll:'', rollLabel: name, btnClass:'btn-amber', icon:'🧪' };
   }
   return { kind:'gear' };
 }
@@ -3864,6 +3865,9 @@ function useInventoryConsumable(idx) {
   }
   markDirty();
   renderAll();
+  if (typeof saveSheetToCloud === 'function' && activeRecord && activeRecord.id !== '__local_demo__') {
+    saveSheetToCloud().catch(() => {});
+  }
 }
 
 function stepInventoryQty(idx, delta) {
@@ -3962,10 +3966,42 @@ function saveNewInventoryModal() {
   markDirty(); renderAll(); closeModal();
 }
 
+function renderQuickConsumables(d) {
+  const qWrap = document.getElementById('quickConsumablesList');
+  const qCntEl = document.getElementById('quickConsCnt');
+  if (!qWrap) return;
+  const consumables = [];
+  (d.inventory || []).forEach((it, idx) => {
+    const qty = Number(it.qty) || 0;
+    if (qty <= 0) return;
+    const meta = it.meta || inferInventoryMeta(it.shopId, it.name);
+    if (meta.kind === 'consumable') {
+      consumables.push({ it, idx, qty, meta });
+    }
+  });
+  if (qCntEl) qCntEl.textContent = consumables.reduce((sum, x) => sum + x.qty, 0);
+  if (!consumables.length) {
+    qWrap.innerHTML = `<div style="font-size:0.8rem; color:var(--text-mist); line-height:1.45;">У персонажа сейчас нет расходников в инвентаре. Закажи зелья, осколки или сыворотку на <b>Складе Интенданта</b> — после одобрения Мастером они появятся здесь и будут списываться при использовании.</div>`;
+    return;
+  }
+  qWrap.innerHTML = `<div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(195px, 1fr)); gap:8px;">` +
+    consumables.map(({ it, idx, qty, meta }) => {
+      const ico = meta.icon || '🧪';
+      const btnCls = meta.btnClass !== undefined ? meta.btnClass : 'btn-heal';
+      const rollTag = meta.roll ? ` (${esc(meta.roll)})` : '';
+      return `<button type="button" class="btn ${btnCls}" style="justify-content:space-between; width:100%;" onclick="useInventoryConsumable(${idx})" title="Использовать 1 шт. (спишется из инвентаря)">
+        <span style="overflow:hidden; text-overflow:ellipsis;">${ico} ${esc(it.name)}${rollTag}</span>
+        <span class="qbadge amber" style="margin-left:6px; flex-shrink:0;">×${qty}</span>
+      </button>`;
+    }).join('') +
+  `</div>`;
+}
+
 function renderInventory() {
   if (!activeRecord) return;
   const d = activeRecord.data;
   ensureInventoryData(d);
+  renderQuickConsumables(d);
 
   // Show pending warehouse orders banner if player has any awaiting GM approval
   const pendBan = document.getElementById('bagPendingBanner');
