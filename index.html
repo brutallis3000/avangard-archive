@@ -652,6 +652,128 @@
     border-radius: 3px !important;
   }
 
+
+  /* === UNIVERSAL MOBILE & RESPONSIVE POLISH (ALL RESOLUTIONS) === */
+  @media (max-width: 860px) {
+    html, body {
+      max-width: 100%;
+      overflow-x: clip;
+      font-size: clamp(13.5px, 3.6vw, 15px);
+    }
+    .mobile-top-bar {
+      padding: calc(8px + env(safe-area-inset-top)) 10px 8px 10px;
+      gap: 8px;
+    }
+    .mobile-bar-title {
+      font-size: clamp(0.86rem, 3.8vw, 1rem);
+    }
+    .mobile-bar-title img {
+      width: 22px !important;
+      height: 22px !important;
+      flex-shrink: 0;
+    }
+    .brand-title h1 {
+      font-size: clamp(1.02rem, 4.4vw, 1.24rem);
+    }
+    .lore-font {
+      font-size: clamp(1rem, 3.8vw, 1.14rem);
+      line-height: 1.5;
+    }
+    h2, .dossier-title {
+      font-size: clamp(1.05rem, 4.2vw, 1.32rem);
+    }
+    h3 {
+      font-size: clamp(0.96rem, 3.9vw, 1.12rem);
+    }
+    .btn, .nav-tab {
+      font-size: clamp(0.7rem, 3.1vw, 0.82rem);
+      padding: 6px 10px;
+      min-height: 34px;
+      white-space: normal;
+      text-align: left;
+    }
+    .filter-bar .btn, .cg-shop-bar .btn {
+      white-space: nowrap;
+    }
+    .map-viewport {
+      aspect-ratio: 4 / 3 !important;
+      min-height: 220px !important;
+      max-height: 68dvh !important;
+    }
+    .pin-icon {
+      width: clamp(16px, 4.2vw, 22px);
+      height: clamp(16px, 4.2vw, 22px);
+    }
+    .pin-icon svg {
+      width: clamp(10px, 2.8vw, 14px);
+      height: clamp(10px, 2.8vw, 14px);
+    }
+    .pin-label {
+      font-size: clamp(0.46rem, 1.65vw, 0.62rem);
+      max-width: 78px;
+      padding: 1px 4px;
+    }
+    .card-thumb {
+      width: clamp(50px, 14vw, 62px);
+      height: clamp(62px, 17vw, 76px);
+      font-size: clamp(1.2rem, 4vw, 1.5rem);
+    }
+    .card-thumb.wide-thumb {
+      width: clamp(68px, 18vw, 84px);
+      height: clamp(52px, 14vw, 64px);
+    }
+    .cg-stat-row {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .cg-stat-pill strong {
+      font-size: clamp(0.95rem, 3.8vw, 1.15rem);
+    }
+    .dnd5e-abilities-grid {
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+    .modal-backdrop {
+      padding: calc(8px + env(safe-area-inset-top)) 8px calc(8px + env(safe-area-inset-bottom)) 8px;
+    }
+    .modal-box, .char-modal-box, .city-hub-box {
+      width: 100%;
+      max-width: 100%;
+      max-height: 90dvh;
+      padding: 12px;
+      border-radius: 14px !important;
+    }
+    .modal-sticky-bar {
+      top: -12px;
+      margin: -12px -12px 10px -12px;
+      padding: 8px 12px;
+    }
+    .modal-close-btn {
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      min-height: 32px;
+    }
+    .dt-buyin-bar, .dice-roller-box, .dossier-panel, .cart-panel, .stock-panel, .cg-card, .cg-preview-panel {
+      padding: 12px;
+    }
+    .dt-custom-stat-input {
+      width: 100%;
+      max-width: 100%;
+    }
+  }
+  @media (max-width: 390px) {
+    .app-chrome {
+      width: 92vw;
+      max-width: 320px;
+    }
+    .pb-grid {
+      grid-template-columns: 1fr;
+    }
+    .dnd5e-edit-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
 </style>
 </head>
 <body>
@@ -1989,8 +2111,8 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-purgeOldDbStorageKeys('avangard_mardita_db_v24');
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v24') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+purgeOldDbStorageKeys('avangard_mardita_db_v25');
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v25') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2296,7 +2418,7 @@ function safeWriteDbStorage(key, jsonStr) {
 }
 
 function saveDB() {
-  safeWriteDbStorage('avangard_mardita_db_v24', JSON.stringify(db));
+  safeWriteDbStorage('avangard_mardita_db_v25', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
   updatePublishButtonBadge();
@@ -4262,7 +4384,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    safeWriteDbStorage('avangard_mardita_db_v24', prettyJson);
+    safeWriteDbStorage('avangard_mardita_db_v25', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4286,7 +4408,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      safeWriteDbStorage('avangard_mardita_db_v24', JSON.stringify(db));
+      safeWriteDbStorage('avangard_mardita_db_v25', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
