@@ -6292,78 +6292,7 @@ function initAll() {
     alert(`✅ Заявка на ${totalCost} ОС для «${ch.char_name}» отправлена Мастеру! После одобрения в Кабинете стафф появится в боевом листе.`);
   };
 
-  window.approveWarehouseOrderByGm = async function(charId, orderId) {
-    if (!isGmMode) return;
-    const client = getClient();
-    if (!client || !pcUser) return;
-    const ch = pcCharacters.find(c => String(c.id) === String(charId));
-    if (!ch) return;
-    const d = Object.assign({}, ch.data || {});
-    const orders = Array.isArray(d.pendingOrders) ? d.pendingOrders : [];
-    const ordIdx = orders.findIndex(o => o.id === orderId);
-    if (ordIdx === -1) return;
-    const ord = orders[ordIdx];
 
-    const curOs = Number(d.osWallet ?? 0);
-    const shouldDeduct = (ord.mode !== 'rookie');
-    if (shouldDeduct && curOs < ord.totalCost) {
-      if (!confirm(`У бойца ${ch.char_name} только ${curOs} ОС, а заказ на ${ord.totalCost} ОС. Одобрить с обнулением кошелька до 0 ОС?`)) return;
-    }
-
-    if (shouldDeduct) {
-      d.osWallet = Math.max(0, Math.round((curOs - ord.totalCost) * 100) / 100);
-    }
-
-    if (!Array.isArray(d.inventory)) d.inventory = [];
-    const addedNames = [];
-    let stockChanged = false;
-
-    (ord.items || []).forEach((it, i) => {
-      const qty = Math.max(1, Number(it.qty) || 1);
-      d.inventory.push({
-        id: 'inv_' + Date.now() + '_' + i,
-        shopId: it.shopId,
-        name: it.name,
-        qty,
-        desc: it.desc || '',
-        equipped: false,
-        meta: it.meta || classifyShopItemForSheet({ id: it.shopId, name: it.name })
-      });
-      addedNames.push(`${it.name} (×${qty})`);
-
-      // Deduct from limited warehouse stock if applicable
-      if (db.warehouseStock && db.warehouseStock[it.shopId]) {
-        db.warehouseStock[it.shopId].current = Math.max(0, (db.warehouseStock[it.shopId].current || 0) - qty);
-        stockChanged = true;
-      }
-    });
-
-    if (stockChanged) {
-      saveDB();
-      renderWarehouseStock();
-      renderShop();
-    }
-
-    // Also append to text equipment log for backward compatibility
-    const oldEq = (d.equipment || '').trim();
-    const newLine = '📦 Склад (' + ord.createdAt + '): ' + addedNames.join(', ');
-    d.equipment = oldEq ? (oldEq + '\n' + newLine) : newLine;
-
-    orders.splice(ordIdx, 1);
-    d.pendingOrders = orders;
-
-    const { error } = await client.from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
-    if (error) {
-      setPcBanner('err', 'Ошибка одобрения заказа: ' + error.message);
-      return;
-    }
-
-    await loadPlayerData();
-    syncWarehouseCharSelect();
-    setPcBanner('ok', `✅ Заказ для «${ch.char_name}» одобрен! Выдано в боевой лист: ${addedNames.join(', ')}.`);
-  };
 
   window.rejectWarehouseOrderByGm = async function(charId, orderId) {
     if (!isGmMode) return;
@@ -6521,64 +6450,7 @@ function initAll() {
     setPcBanner('ok', `Персонаж «${data.char_name}» отправлен в твой Личный кабинет и ждёт согласования Мастера!`);
   };
 
-  window.approvePcCharacterByGm = async function(charId) {
-    if (!isGmMode) {
-      alert('Согласовать персонажа может только Мастер (включи режим Мастера).');
-      return;
-    }
-    const client = getClient();
-    if (!client || !pcUser) return;
-    const ch = pcCharacters.find(c => c.id === charId);
-    if (!ch) return;
-    const d = Object.assign({}, ch.data || {});
-    const abs = d.abilities || { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
-    const dexMod = Math.floor(((abs.dex || 10) - 10) / 2);
-    const sheetPayload = (d.rawExport && d.rawExport.dnd5eSheet) ? d.rawExport.dnd5eSheet : {
-      name: ch.char_name,
-      level: 3,
-      profBonus: 2,
-      ac: d.ac || (10 + dexMod),
-      hpMax: d.hpMax || 24,
-      hpCurrent: d.hpCurrent ?? d.hpMax ?? 24,
-      initiative: dexMod,
-      speed: d.speed || 30,
-      hitDice: '3 ур.',
-      abilities: abs,
-      savesProf: d.savesProf || [],
-      skillsProf: d.skillsProf || [],
-      features: d.features || '',
-      equipment: d.equipment || '',
-      notes: d.notes || ''
-    };
-    if (!confirm(`Согласовать персонажа «${ch.char_name}» и добавить во вкладку «Бойцы и Павшие»?`)) return;
 
-    let createdHeroId = '';
-    const ok = typeof window.approveAndAddHeroToArchive === 'function'
-      ? window.approveAndAddHeroToArchive({
-          cabinetCharId: charId,
-          name: ch.char_name,
-          role: d.subtitle || 'Боец Авангарда • 3 ур.',
-          img: d.portrait || '',
-          desc: d.notes || d.features || `Новобранец Второй Экспедиции (согласован в Личном кабинете).`,
-          dnd5e: sheetPayload
-        }, (newId) => { createdHeroId = newId; })
-      : false;
-    if (!ok) return;
-
-    d.approvalStatus = 'approved';
-    d.cabinetCharId = charId;
-    d.linkedHeroId = createdHeroId;
-    let updQuery = client
-      .from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId);
-    if (!isGmMode) updQuery = updQuery.eq('user_id', pcUser.id);
-    const { error: uErr } = await updQuery;
-    if (uErr) {
-      alert('Не удалось обновить статус заявки в Supabase (проверь RLS-политику для Мастера): ' + uErr.message);
-    }
-    await loadPlayerData();
-  };
 
   window.savePcTrackerState = async function(charId) {
     const client = getClient();
@@ -6956,6 +6828,238 @@ function initAll() {
       </div>
     `;
   }
+
+
+  function ensureSupabaseReady() {
+    if (typeof getClient === 'function') {
+      const c = getClient();
+      if (c) return c;
+    }
+    if (window.sb) return window.sb;
+    if (window.supabase && typeof window.supabase.createClient === 'function') {
+      window.sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+      return window.sb;
+    }
+    return null;
+  }
+
+  function hasMasterRights() {
+    if (typeof isGmMode !== 'undefined' && isGmMode) return true;
+    if (window.isGmMode) return true;
+    return sessionStorage.getItem('avangard_gm_mode') === '1';
+  }
+
+  async function ensureActiveSessionUser(client) {
+    if (pcUser && pcUser.id) return pcUser;
+    const { data: { session } } = await client.auth.getSession();
+    if (session && session.user) {
+      pcUser = session.user;
+      return pcUser;
+    }
+    return null;
+  }
+
+  window.approveWarehouseOrderByGm = async function(charId, orderId) {
+    if (!hasMasterRights()) {
+      alert('Одобрять заявки со склада может только Мастер (включи «Режим: Мастер»).');
+      return;
+    }
+    const client = ensureSupabaseReady();
+    if (!client) {
+      alert('Нет подключения к Supabase.');
+      return;
+    }
+    const actor = await ensureActiveSessionUser(client);
+    if (!actor) {
+      alert('Войди в Личный кабинет, чтобы одобрять заказы.');
+      return;
+    }
+
+    let ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) {
+      const { data: freshRow, error: fErr } = await client
+        .from('player_characters')
+        .select('*')
+        .eq('id', charId)
+        .single();
+      if (fErr || !freshRow) {
+        alert('Не удалось найти карточку персонажа: ' + (fErr ? fErr.message : 'не найдено'));
+        return;
+      }
+      ch = freshRow;
+    }
+
+    const d = Object.assign({}, ch.data || {});
+    const orders = Array.isArray(d.pendingOrders) ? [...d.pendingOrders] : [];
+    const ordIdx = orders.findIndex(o => String(o.id) === String(orderId));
+    if (ordIdx === -1) {
+      alert('Заявка уже обработана или не найдена.');
+      await loadPlayerData();
+      return;
+    }
+    const ord = orders[ordIdx];
+
+    const curOs = Number(d.osWallet ?? 0);
+    const shouldDeduct = (ord.mode !== 'rookie');
+    if (shouldDeduct && curOs < Number(ord.totalCost || 0)) {
+      if (!confirm(`У бойца ${ch.char_name} только ${curOs} ОС, а заказ на ${ord.totalCost} ОС. Одобрить с обнулением кошелька до 0 ОС?`)) return;
+    }
+
+    if (shouldDeduct) {
+      d.osWallet = Math.max(0, Math.round((curOs - Number(ord.totalCost || 0)) * 100) / 100);
+    }
+
+    if (!Array.isArray(d.inventory)) d.inventory = [];
+    else d.inventory = [...d.inventory];
+    const addedNames = [];
+    let stockChanged = false;
+
+    (ord.items || []).forEach((it, i) => {
+      const qty = Math.max(1, Number(it.qty) || 1);
+      const fallbackMeta = (typeof window.classifyShopItemForSheet === 'function')
+        ? window.classifyShopItemForSheet({ id: it.shopId, name: it.name, cat: it.cat })
+        : { kind: 'gear' };
+      d.inventory.push({
+        id: 'inv_' + Date.now() + '_' + i,
+        shopId: it.shopId || '',
+        name: it.name,
+        qty,
+        desc: it.desc || '',
+        equipped: false,
+        meta: it.meta || fallbackMeta
+      });
+      addedNames.push(`${it.name} (×${qty})`);
+
+      if (typeof db !== 'undefined' && db.warehouseStock && it.shopId && db.warehouseStock[it.shopId]) {
+        db.warehouseStock[it.shopId].current = Math.max(0, (db.warehouseStock[it.shopId].current || 0) - qty);
+        stockChanged = true;
+      }
+    });
+
+    if (stockChanged && typeof saveDB === 'function') {
+      saveDB();
+      if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
+      if (typeof renderShop === 'function') renderShop();
+    }
+
+    const oldEq = (d.equipment || '').trim();
+    const newLine = '📦 Склад (' + (ord.createdAt || '') + '): ' + addedNames.join(', ');
+    d.equipment = oldEq ? (oldEq + '\n' + newLine) : newLine;
+
+    orders.splice(ordIdx, 1);
+    d.pendingOrders = orders;
+
+    const { error } = await client.from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', ch.id);
+
+    if (error) {
+      setPcBanner('err', 'Ошибка одобрения заказа в Supabase: ' + error.message);
+      alert('Ошибка одобрения заказа: ' + error.message);
+      return;
+    }
+
+    await loadPlayerData();
+    syncWarehouseCharSelect();
+    setPcBanner('ok', `✅ Заказ для «${ch.char_name}» одобрен! Выдано в боевой лист: ${addedNames.join(', ')}.`);
+  };
+
+  window.approvePcCharacterByGm = async function(charId) {
+    if (!hasMasterRights()) {
+      alert('Согласовать персонажа может только Мастер (включи «Режим: Мастер»).');
+      return;
+    }
+    const client = ensureSupabaseReady();
+    if (!client) {
+      alert('Нет подключения к Supabase.');
+      return;
+    }
+    const actor = await ensureActiveSessionUser(client);
+    if (!actor) {
+      alert('Войди в Личный кабинет, чтобы согласовать персонажа.');
+      return;
+    }
+
+    let ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) {
+      const { data: freshRow, error: fErr } = await client
+        .from('player_characters')
+        .select('*')
+        .eq('id', charId)
+        .single();
+      if (fErr || !freshRow) {
+        alert('Не удалось найти карточку персонажа: ' + (fErr ? fErr.message : 'не найдено'));
+        return;
+      }
+      ch = freshRow;
+    }
+
+    const d = Object.assign({}, ch.data || {});
+    const abs = d.abilities || { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
+    const dexMod = Math.floor(((abs.dex || 10) - 10) / 2);
+    const sheetPayload = (d.rawExport && d.rawExport.dnd5eSheet) ? d.rawExport.dnd5eSheet : {
+      name: ch.char_name,
+      level: d.level || 3,
+      profBonus: 2,
+      ac: d.ac || (10 + dexMod),
+      hpMax: d.hpMax || 24,
+      hpCurrent: d.hpCurrent ?? d.hpMax ?? 24,
+      initiative: dexMod,
+      speed: d.speed || 30,
+      hitDice: (d.level || 3) + ' ур.',
+      abilities: abs,
+      savesProf: d.savesProf || [],
+      skillsProf: d.skillsProf || [],
+      features: d.features || '',
+      equipment: d.equipment || '',
+      notes: d.notes || ''
+    };
+
+    if (!confirm(`Согласовать персонажа «${ch.char_name}» и добавить во вкладку «Бойцы и Павшие»?`)) return;
+
+    let createdHeroId = '';
+    if (typeof window.approveAndAddHeroToArchive === 'function') {
+      const ok = window.approveAndAddHeroToArchive({
+        cabinetCharId: charId,
+        name: ch.char_name,
+        role: d.subtitle || 'Боец Авангарда • 3 ур.',
+        img: d.portrait || '',
+        desc: d.notes || d.features || 'Новобранец Второй Экспедиции (согласован в Личном кабинете).',
+        dnd5e: sheetPayload
+      }, (newId) => { createdHeroId = newId; });
+      if (!ok) return;
+    } else if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
+      createdHeroId = 'hero_' + Date.now();
+      db.heroes.unshift({
+        id: createdHeroId,
+        cabinetCharId: charId,
+        name: ch.char_name,
+        role: d.subtitle || 'Боец Авангарда • 3 ур.',
+        status: 'alive',
+        img: d.portrait || '',
+        desc: d.notes || d.features || 'Новобранец Второй Экспедиции.',
+        links: ['loc_citadel'],
+        dnd5e: sheetPayload
+      });
+      if (typeof saveDB === 'function') saveDB();
+      if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+    }
+
+    d.approvalStatus = 'approved';
+    d.cabinetCharId = charId;
+    d.linkedHeroId = createdHeroId;
+
+    const { error: uErr } = await client
+      .from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId);
+
+    if (uErr) {
+      alert('Персонаж добавлен в архив, но статус в Supabase не обновился: ' + uErr.message);
+    }
+
+    await loadPlayerData();
+  };
 
   refreshCabinetSessionAndData();
 })();
