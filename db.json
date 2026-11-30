@@ -2167,51 +2167,6 @@
   ],
   "heroes": [
     {
-      "id": "hero_1796070593381",
-      "cabinetCharId": "08af87b3-4371-4440-b986-f78a0bd2fac9",
-      "name": "тест 1",
-      "role": "Полуорк • Паладин (Клятва Мести) • 3 ур.",
-      "status": "alive",
-      "img": "",
-      "desc": "клан БРАТ",
-      "links": [
-        "loc_citadel"
-      ],
-      "dnd5e": {
-        "ac": 10,
-        "hpMax": 28,
-        "level": 3,
-        "speed": 30,
-        "traumas": "",
-        "features": "Предыстория: Охотник — «Великая охота»\nЧерта: Мастер древкового оружия (PHB)\nЯзыки: Континенталь (Общий), Орочий, Небесный\n3 бонусных владения: природа",
-        "abilities": {
-          "cha": 15,
-          "con": 14,
-          "dex": 10,
-          "int": 8,
-          "str": 17,
-          "wis": 10
-        },
-        "classSpec": "Паладин — Клятва Мести (Полуорк)",
-        "equipment": "Стартовый закуп (18/120 ОС, ост. 102 ОС): Рюкзак ×1 (2 ОС), Копьё ×1 (1 ОС), Боевой молот ×1 (15 ОС)",
-        "hpCurrent": 28,
-        "savesProf": [
-          "wis",
-          "cha"
-        ],
-        "skillsExp": [],
-        "skillsProf": [
-          "athletics",
-          "medicine",
-          "perception",
-          "religion",
-          "survival"
-        ],
-        "inspiration": false,
-        "initiativeBonus": 0
-      }
-    },
-    {
       "id": "hero_1796065075300",
       "cabinetCharId": "8703a537-5bb9-406d-a6df-d886a4be3a9c",
       "name": "Милфаил",
