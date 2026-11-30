@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=4').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=5').catch(() => {});
     });
   }
 </script>
@@ -593,6 +593,63 @@
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
+  }
+
+
+  /* === PREMIUM ROUNDED DARK-GOTHIC POLISH === */
+  .modal-box, .char-modal-box, .city-hub-box {
+    border-radius: 18px !important;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.96), inset 0 1px 0 rgba(255, 255, 255, 0.08) !important;
+  }
+  .modal-sticky-bar {
+    border-radius: 16px 16px 0 0;
+  }
+  .lore-hero, .dossier-panel, .cart-panel, .stock-panel, .dice-roller-box,
+  .cg-preview-panel, .pc-hero-bar, .pc-auth-box, .map-viewport, .atlas-web-wrap,
+  .mission-card, .missions-week-banner {
+    border-radius: 16px !important;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .entity-card, .lore-box, .step-card, .cg-card, .timeline-item,
+  .dnd5e-sheet, .dnd5e-panel, .city-banner, .apoc-counter-hero, .shop-table {
+    border-radius: 14px !important;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  }
+  .shop-table { overflow: hidden; }
+  .map-toolbar, .filter-sub-bar, .stock-group-box, .pb-bar, .pb-box,
+  .cg-shop-list, .cg-shop-cart, .cg-portrait-box, .cg-bg-hint, .cg-step-warn,
+  .dt-buyin-bar, .dice-result-box, .pc-char-item, .pc-tracker-card, .pc-note-card,
+  .pc-status-banner, .mission-roster-box, .mission-loc-box, .mission-intel-box,
+  .mission-priority-note, .m-meta-cell, .dnd5e-box-stat, .dnd5e-ab-card,
+  .dnd5e-check-list, .axiom-card, .gh-publish-status, .search-results-dropdown {
+    border-radius: 10px !important;
+  }
+  .status-pill, .cg-stat-pill, .portrait-frame, .card-thumb, .cg-portrait-thumb,
+  .cg-prev-portrait, .pc-mini-ava {
+    border-radius: 10px !important;
+    overflow: hidden;
+  }
+  .btn, .nav-tab, .cg-step-pill, .modal-close-btn,
+  .search-box input, textarea, .gm-input, .dt-select, .dt-num-input,
+  .dt-custom-stat-input, .pb-bonus-sel, #shopSearch, #cgShopSearch {
+    border-radius: 9px !important;
+  }
+  .btn {
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  }
+  .badge, .tag-link, .npc-status-pill, .price-badge, .stock-badge,
+  .dice-hist-pill, .roster-pill, .mission-status-pill, .dnd5e-ab-score,
+  .pin-label, .web-node-title, .web-node-sub, .web-legend span {
+    border-radius: 999px !important;
+  }
+  .pin-icon {
+    border-radius: 8px !important;
+  }
+  .progress-wrap, .progress-fill {
+    border-radius: 999px !important;
+  }
+  .timeline-item::before, .mission-dot {
+    border-radius: 3px !important;
   }
 
 </style>
