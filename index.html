@@ -535,9 +535,77 @@
     .dossier-title, .lore-hero h2 { font-size: 1.12rem; }
     .status-pill { padding: 6px 8px; }
   }
+
+  .avangard-splash {
+    position: fixed;
+    inset: 0;
+    z-index: 999999;
+    background: #05070a url('./splash-mobile.jpg') center center / cover no-repeat;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 0 20px calc(68px + env(safe-area-inset-bottom)) 20px;
+    transition: opacity 0.55s ease, visibility 0.55s ease;
+    pointer-events: auto;
+  }
+  .avangard-splash::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5,7,10,0.22) 0%, rgba(5,7,10,0.12) 45%, rgba(5,7,10,0.82) 100%);
+    pointer-events: none;
+  }
+  .avangard-splash-inner {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    width: 100%;
+    max-width: 520px;
+  }
+  .avangard-splash-title {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(2.1rem, 9.5vw, 3.6rem);
+    font-weight: 900;
+    letter-spacing: 0.16em;
+    line-height: 1.08;
+    background: linear-gradient(180deg, #fff2cc 0%, #e7b15a 52%, #9e631c 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    filter: drop-shadow(0 0 18px rgba(226, 164, 90, 0.55)) drop-shadow(0 4px 12px rgba(0, 0, 0, 0.98));
+  }
+  .avangard-splash-line {
+    width: min(72%, 280px);
+    height: 2px;
+    margin: 12px auto 10px auto;
+    background: linear-gradient(90deg, transparent, #e2a45a, #fff0c2, #e2a45a, transparent);
+  }
+  .avangard-splash-sub {
+    font-family: 'Cinzel', serif;
+    font-size: clamp(0.68rem, 2.7vw, 0.86rem);
+    letter-spacing: 0.2em;
+    color: #e6cfa2;
+    text-transform: uppercase;
+    text-shadow: 0 2px 10px #000;
+  }
+  .avangard-splash.hide {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
 </style>
 </head>
 <body>
+<div class="avangard-splash" id="avangardSplash" onclick="hideAvangardSplash()">
+  <div class="avangard-splash-inner">
+    <div class="avangard-splash-title">АВАНГАРД</div>
+    <div class="avangard-splash-line"></div>
+    <div class="avangard-splash-sub">Вторая Экспедиция • Мардита</div>
+  </div>
+</div>
+
 
 <div class="gothic-backdrop"></div>
 <div class="mist-layer"></div>
@@ -6565,6 +6633,20 @@ function initAll() {
   initAll();
   syncServerDbOnBoot();
 })();
+
+function hideAvangardSplash() {
+  const el = document.getElementById('avangardSplash');
+  if (!el || el.classList.contains('hide')) return;
+  el.classList.add('hide');
+  setTimeout(() => { el.remove(); }, 650);
+}
+window.addEventListener('DOMContentLoaded', () => {
+  setTimeout(hideAvangardSplash, 1300);
+});
+window.addEventListener('load', () => {
+  setTimeout(hideAvangardSplash, 900);
+});
+setTimeout(hideAvangardSplash, 2600);
 </script>
 </body>
 </html>
