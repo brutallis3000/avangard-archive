@@ -1989,7 +1989,7 @@ if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
-let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v21')) || JSON.parse(JSON.stringify(serverBaseDb));
+let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -2254,7 +2254,7 @@ if (mapViewport && mapCanvas) {
 }
 
 function saveDB() {
-  localStorage.setItem('avangard_mardita_db_v21', JSON.stringify(db));
+  localStorage.setItem('avangard_mardita_db_v23', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   localStorage.setItem('avangard_gh_dirty', '1');
   updatePublishButtonBadge();
@@ -3745,28 +3745,9 @@ function renderQuests() {
   `).join('');
 }
 
-function getChronicleUid(item, idx = 0) {
-  if (!item) return String(idx);
-  if (item.id) return String(item.id);
-  return encodeURIComponent(`${item.date || ''}__${item.title || ''}__${idx}`);
-}
-
-function findChronicleIndexByUid(uid) {
-  const arr = db.chronicle || [];
-  const target = String(uid || '');
-  for (let i = 0; i < arr.length; i++) {
-    const it = arr[i];
-    if (it && it.id && String(it.id) === target) return i;
-    if (it && encodeURIComponent(`${it.date || ''}__${it.title || ''}__${i}`) === target) return i;
-  }
-  const numIdx = Number(target);
-  if (Number.isInteger(numIdx) && numIdx >= 0 && numIdx < arr.length) return numIdx;
-  return -1;
-}
-
 function getMergedChronicle(item, idx) {
   const key = item.id || `${item.date}__${item.title}`;
-  const extra = FULL_CHRONICLE_DETAILS[key] || null;
+  const extra = FULL_CHRONICLE_DETAILS[key] || FULL_CHRONICLE_DETAILS[idx] || null;
   return {
     task: item.task || (extra && extra.task) || '',
     notes: (Array.isArray(item.notes) && item.notes.length) ? item.notes : ((extra && extra.notes) || []),
@@ -3783,43 +3764,26 @@ function renderChronicle(filter = currentChronicleFilter) {
   if (fCnt) fCnt.textContent = chrList.length;
   const listEl = document.getElementById('chronicleList');
   if (!listEl) return;
-  const entries = chrList.map((item, realIdx) => ({ item, realIdx, uid: getChronicleUid(item, realIdx) }));
+  const entries = chrList.map((item, realIdx) => ({ item, realIdx }));
   let list = entries.filter(({ item }) => filter === 'all' || item.marshal === filter);
   if (chronicleReverse) list = [...list].reverse();
 
-  listEl.innerHTML = '';
-  list.forEach(({ item, realIdx, uid }) => {
-    const card = document.createElement('div');
-    card.className = 'timeline-item';
-    card.style.cursor = 'pointer';
-    card.dataset.chrUid = uid;
-    card.innerHTML = `
+  listEl.innerHTML = list.map(({ item, realIdx }) => `
+    <div class="timeline-item" style="cursor:pointer;" onclick="openChronicleModal(${realIdx})">
       <div class="timeline-meta">
-        <span>${item.date || ''} • Ветка: ${item.marshal || ''}</span>
+        <span>${item.date} • Ветка: ${item.marshal}</span>
         ${item.squad ? `<span style="color:var(--text-mist);">Отряд: ${item.squad}</span>` : ''}
       </div>
-      <h3 style="color:var(--moon-silver); margin-bottom:6px;">${item.title || ''}</h3>
-      <p style="font-size:0.9rem; line-height:1.5; color:#c5ced9;">${item.text || ''}</p>
+      <h3 style="color:var(--moon-silver); margin-bottom:6px;">${item.title}</h3>
+      <p style="font-size:0.9rem; line-height:1.5; color:#c5ced9;">${item.text}</p>
       <div class="card-open-hint"><span>Отчёт по миссии</span><span>Подробнее ➔</span></div>
-    `;
-    card.addEventListener('click', (ev) => {
-      ev.preventDefault();
-      openChronicleModal(realIdx);
-    });
-    listEl.appendChild(card);
-  });
-}
-
-function openChronicleByUid(uid) {
-  const realIdx = findChronicleIndexByUid(uid);
-  if (realIdx < 0) return;
-  openChronicleModal(realIdx);
+    </div>
+  `).join('');
 }
 
 function openChronicleModal(realIdx) {
   const item = (db.chronicle || [])[realIdx];
   if (!item) return;
-  const uid = getChronicleUid(item, realIdx);
   const modal = document.getElementById('entityModal');
   const box = document.getElementById('entityModalBox');
   const content = document.getElementById('entityModalContent');
@@ -3839,19 +3803,18 @@ function openChronicleModal(realIdx) {
           <div class="dossier-type">🕰️ Хроника • ${item.date} • Ветка: ${item.marshal}</div>
           <h2 class="dossier-title" style="margin-bottom:6px;">${item.title}</h2>
         </div>
-        <div style="display:flex; gap:6px; flex-wrap:wrap;" data-chr-uid="${uid}">
-          <button class="btn btn-gm gm-only" onclick="openChronicleEditor(findChronicleIndexByUid(this.parentElement.dataset.chrUid))">✏️ Редактировать отчёт</button>
-          <button class="btn btn-blood gm-only" onclick="deleteChronicleEntry(findChronicleIndexByUid(this.parentElement.dataset.chrUid))">🗑️</button>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-gm gm-only" onclick="openChronicleEditor(${realIdx})">✏️ Редактировать отчёт</button>
+          <button class="btn btn-blood gm-only" onclick="deleteChronicleEntry(${realIdx})">🗑️</button>
         </div>
       </div>
-      ${item.squad ? `<div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px; font-weight:500;">Состав / Участники: ${item.squad}</div>` : ''}
+      ${item.squad ? `<div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px;"><b>Состав / Участники:</b> ${item.squad}</div>` : ''}
       <div class="dossier-block"><h4>Краткая сводка</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.18rem;">${item.text}</p></div>
       ${taskHtml}
       ${notesHtml}
       ${outcomeHtml}
     </div>
   `;
-
   modal.classList.add('open');
 }
 
@@ -4134,7 +4097,7 @@ function applyJson() {
 }
 
 function resetStorage() {
-  localStorage.removeItem('avangard_mardita_db_v21');
+  localStorage.removeItem('avangard_mardita_db_v23');
   localStorage.removeItem('avangard_gh_dirty');
   hasUnsavedGitHubChanges = false;
   db = JSON.parse(JSON.stringify(serverBaseDb));
@@ -4257,7 +4220,7 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
-    localStorage.setItem('avangard_mardita_db_v21', prettyJson);
+    localStorage.setItem('avangard_mardita_db_v23', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
     updatePublishButtonBadge();
@@ -4281,7 +4244,7 @@ async function syncServerDbOnBoot() {
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
     if (!isDirty) {
       db = JSON.parse(JSON.stringify(remoteData));
-      localStorage.setItem('avangard_mardita_db_v21', JSON.stringify(db));
+      localStorage.setItem('avangard_mardita_db_v23', JSON.stringify(db));
       initAll();
     }
   } catch (_) {
