@@ -14,6 +14,8 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png">
 <link rel="apple-touch-icon" href="./icon-192.png">
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
@@ -542,7 +544,7 @@
 
 <div class="mobile-top-bar">
   <button class="btn" id="openMobileDrawer" style="padding:7px 11px;">☰ Меню</button>
-  <div class="mobile-bar-title">🕯️ Архив Авангарда</div>
+  <div class="mobile-bar-title" style="display:flex; align-items:center; gap:7px;"><img src="./icon-192.png" alt="" style="width:24px; height:24px; border-radius:4px; object-fit:contain; background:#000;"><span>Архив Авангарда</span></div>
   <button class="btn btn-blood" id="mobileApocBtn" onclick="openApocalypseModal()" style="padding:6px 9px; font-size:0.72rem;">☄️ 469</button>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -555,7 +557,7 @@
     </div>
     <div class="header-top">
       <div class="brand">
-        <div class="brand-crest"><span>🕯️</span></div>
+        <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
         <div class="brand-title"><h1>Архив Авангарда</h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
