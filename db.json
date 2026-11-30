@@ -2207,7 +2207,9 @@
         ],
         "inspiration": false,
         "initiativeBonus": 0
-      }
+      },
+      "hidden": true,
+      "isVisible": false
     },
     {
       "id": "hero_1796072848028",
@@ -2252,7 +2254,9 @@
         ],
         "inspiration": false,
         "initiativeBonus": 0
-      }
+      },
+      "hidden": true,
+      "isVisible": false
     },
     {
       "id": "hero_kelgar",
