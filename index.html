@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=14').catch(() => {});
     });
   }
 </script>
@@ -1029,27 +1029,20 @@
     <div class="warehouse-layout">
       <div><table class="shop-table"><thead><tr><th>Предмет / Услуга</th><th>Описание и свойства</th><th>Цена</th><th>Подбор</th></tr></thead><tbody id="shopTableBody"></tbody></table></div>
       <aside class="cart-panel">
-        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🧮 Калькулятор закупа</h3>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button type="button" class="btn active" id="btnCartModeRookie" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('rookie')">🆕 Новобранец (120)</button>
-          <button type="button" class="btn" id="btnCartModeVeteran" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('veteran')">⚔️ Ветеран (свой ОС)</button>
-        </div>
-        <div id="cartRookieInfo" style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Стартовый закуп новичка (КП 3 ур.): <b style="color:var(--lantern-amber);">120 ОС</b></div>
-        <div id="cartVeteranInfo" style="display:none; margin-bottom:10px;">
-          <label class="gm-label" style="font-size:0.68rem; margin-bottom:3px;">Твой текущий пул ОС (можно оставить пустым)</label>
-          <input type="number" id="cartVeteranBudget" class="gm-input" min="0" placeholder="Например: 450" style="margin:0; padding:6px 10px; font-size:0.84rem;" oninput="renderCart()">
+        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🛒 Корзина склада</h3>
+        <div style="margin-bottom:10px;">
+          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Боец из Кабинета (баланс и заявка)</label>
+          <select id="cartOrderCharSelect" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.82rem;" onchange="renderCart()">
+            <option value="">Войди в Кабинет для выбора бойца...</option>
+          </select>
         </div>
         <div id="cartItemsList" style="max-height:320px; overflow-y:auto; margin-bottom:12px;"></div>
         <div style="border-top:1px solid var(--border-moon); padding-top:10px; font-size:0.9rem;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого выбрано:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
-          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Остаток от 120 ОС:</span><strong id="cartRemaining">120 ОС</strong></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого к списанию:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
+          <div id="cartRemainingRow" style="display:none; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Остаток ОС:</span><strong id="cartRemaining">0 ОС</strong></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
         <div id="cartSubmitOrderBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.4);">
-          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Боец из Кабинета для заявки</label>
-          <select id="cartOrderCharSelect" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.82rem;">
-            <option value="">Войди в Кабинет для отправки...</option>
-          </select>
           <button type="button" class="btn btn-publish" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
           <div id="cartOrderStatus" style="font-size:0.74rem; color:var(--text-mist); margin-top:6px; line-height:1.35;">После одобрения Мастером стафф сам прилетит в инвентарь боевого листа.</div>
         </div>
@@ -4037,22 +4030,11 @@ function removeFromCart(id) {
   renderCart();
 }
 function clearCart() { shopCart = []; renderCart(); }
-let cartMode = 'rookie';
-
-function setCartMode(mode) {
-  cartMode = mode === 'veteran' ? 'veteran' : 'rookie';
-  document.getElementById('btnCartModeRookie')?.classList.toggle('active', cartMode === 'rookie');
-  document.getElementById('btnCartModeVeteran')?.classList.toggle('active', cartMode === 'veteran');
-  const rInfo = document.getElementById('cartRookieInfo');
-  const vInfo = document.getElementById('cartVeteranInfo');
-  if (rInfo) rInfo.style.display = cartMode === 'rookie' ? '' : 'none';
-  if (vInfo) vInfo.style.display = cartMode === 'veteran' ? '' : 'none';
-  renderCart();
-}
-
-function openRookieWarehouse() {
-  switchTab('warehouse');
-  setCartMode('rookie');
+function getSelectedWarehouseChar() {
+  const selId = document.getElementById('cartOrderCharSelect')?.value || '';
+  const pool = window.__avangardCabinetChars || [];
+  if (!selId || !Array.isArray(pool)) return null;
+  return pool.find(c => String(c.id) === String(selId)) || null;
 }
 
 function renderCart() {
@@ -4060,50 +4042,36 @@ function renderCart() {
   const remRow = document.getElementById('cartRemainingRow'), remLbl = document.getElementById('cartRemainingLabel');
   if (!listEl || !totalEl || !remEl) return;
   listEl.innerHTML = !shopCart.length
-    ? `<div style="font-size:0.8rem; color:var(--text-mist); padding:10px 0;">Список пуст. Нажми «+ В список» напротив нужных вещей.</div>`
+    ? `<div style="font-size:0.8rem; color:var(--text-mist); padding:10px 0;">Корзина пуста. Нажми «+ В список» напротив нужных вещей.</div>`
     : shopCart.map(c => `<div class="cart-row"><div><b>${c.name}</b> ×${c.qty}</div><div style="display:flex; align-items:center; gap:6px;"><span style="color:var(--lantern-amber);">${c.price * c.qty} ОС</span><button class="btn btn-blood" style="padding:1px 6px; font-size:0.68rem;" onclick="removeFromCart('${c.id}')">−</button></div></div>`).join('');
   const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
   totalEl.textContent = total + ' ОС';
 
-  if (cartMode === 'rookie') {
-    const rem = 120 - total;
+  const ch = getSelectedWarehouseChar();
+  if (ch && ch.data && typeof ch.data.osWallet !== 'undefined') {
+    const osPool = Number(ch.data.osWallet) || 0;
+    const rem = Math.round((osPool - total) * 100) / 100;
     if (remRow) remRow.style.display = 'flex';
-    if (remLbl) remLbl.textContent = 'Остаток от 120 ОС:';
+    if (remLbl) remLbl.textContent = `Остаток у ${ch.char_name} (${osPool} ОС):`;
     remEl.textContent = rem + ' ОС';
     remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
-  } else {
-    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
-    if (rawBudget === '' || isNaN(Number(rawBudget))) {
-      if (remRow) remRow.style.display = 'none';
-    } else {
-      const budget = Math.max(0, Number(rawBudget));
-      const rem = budget - total;
-      if (remRow) remRow.style.display = 'flex';
-      if (remLbl) remLbl.textContent = `Остаток от ${budget} ОС:`;
-      remEl.textContent = rem + ' ОС';
-      remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
-    }
+  } else if (remRow) {
+    remRow.style.display = 'none';
   }
 }
 
 function copyCartList() {
-  if (!shopCart.length) return alert('Сначала добавь предметы в список!');
+  if (!shopCart.length) return alert('Сначала добавь предметы в корзину!');
   const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
-  let header = 'Закуп со склада Интенданта:';
+  const ch = getSelectedWarehouseChar();
+  let header = ch ? `Заявка со склада для «${ch.char_name}»:` : 'Заявка со склада Интенданта:';
   let footer = `Итого: ${total} ОС`;
-  if (cartMode === 'rookie') {
-    header = 'Стартовый закуп новобранца (бюджет 120 ОС):';
-    footer = `Итого: ${total} ОС (Остаток от 120 ОС: ${120 - total} ОС)`;
-  } else {
-    header = 'Закуп ветерана со склада Интенданта:';
-    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
-    if (rawBudget !== '' && !isNaN(Number(rawBudget))) {
-      const budget = Math.max(0, Number(rawBudget));
-      footer = `Итого: ${total} ОС (Остаток от ${budget} ОС: ${budget - total} ОС)`;
-    }
+  if (ch && ch.data && typeof ch.data.osWallet !== 'undefined') {
+    const osPool = Number(ch.data.osWallet) || 0;
+    footer = `Итого: ${total} ОС (Остаток у бойца: ${Math.round((osPool - total) * 100) / 100} ОС)`;
   }
   navigator.clipboard.writeText(header + '\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${c.price * c.qty} ОС`).join('\n') + '\n' + footer);
-  alert('Список закупа скопирован в буфер!');
+  alert('Список скопирован в буфер!');
 }
 
 function classifyShopItemForSheet(item) {
@@ -7037,9 +7005,9 @@ function initAll() {
 
     const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
     const curOs = Number(ch.data?.osWallet ?? 0);
-    if (cartMode === 'rookie' && totalCost > 120) {
+    if (false && totalCost > 120) {
       if (!confirm(`Сумма закупа (${totalCost} ОС) превышает 120 ОС новобранца! Всё равно отправить заявку Мастеру?`)) return;
-    } else if (cartMode !== 'rookie' && totalCost > curOs) {
+    if (totalCost > curOs) {
       if (!confirm(`У бойца ${ch.char_name} сейчас ${curOs} ОС, а заказ на ${totalCost} ОС. Отправить заявку Мастеру на согласование?`)) return;
     }
 
@@ -7062,7 +7030,7 @@ function initAll() {
     const orderObj = {
       id: 'ord_' + Date.now(),
       createdAt: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
-      mode: cartMode,
+      mode: 'standard',
       totalCost,
       items: orderItems
     };
@@ -7845,7 +7813,7 @@ function getXpProgressInfo(d) {
     const ord = orders[ordIdx];
 
     const curOs = Number(d.osWallet ?? 0);
-    const shouldDeduct = (ord.mode !== 'rookie');
+    const shouldDeduct = true;
     if (shouldDeduct && curOs < Number(ord.totalCost || 0)) {
       if (!confirm(`У бойца ${ch.char_name} только ${curOs} ОС, а заказ на ${ord.totalCost} ОС. Одобрить с обнулением кошелька до 0 ОС?`)) return;
     }
