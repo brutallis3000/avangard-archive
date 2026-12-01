@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=21').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=22').catch(() => {});
     });
   }
 </script>
@@ -3411,8 +3411,44 @@ function openEntityModal(id) {
 
   modal.classList.add('open');
 
-  if (typeof id === 'string' && id.startsWith('hero_') && typeof window.injectHero5eIntoModal === 'function') {
-    window.injectHero5eIntoModal(id);
+  if (typeof id === 'string' && id.startsWith('hero_')) {
+    if (typeof window.injectHero5eIntoModal === 'function') {
+      window.injectHero5eIntoModal(id);
+    }
+    if (isGmMode && typeof window.linkArchiveHeroToPlayer === 'function') {
+      const mBox = document.getElementById('entityModalContent');
+      const hObj = (db.heroes || []).find(x => x.id === id);
+      if (mBox && hObj && !mBox.querySelector('#gmHeroOwnerBindBox')) {
+        const players = (window.__avangardCabinetChars || []).reduce((acc, c) => {
+          if (c && c.user_id && !acc.some(x => x.uid === String(c.user_id))) {
+            acc.push({ uid: String(c.user_id), name: c.player_name || c.user_id.slice(0, 8) });
+          }
+          return acc;
+        }, []);
+        const opts = players.map(p =>
+          `<option value="${p.uid}" ${p.uid === String(hObj.ownerUserId || '') ? 'selected' : ''}>${p.name} (${p.uid.slice(0, 8)}…)</option>`
+        ).join('');
+        const bindEl = document.createElement('div');
+        bindEl.id = 'gmHeroOwnerBindBox';
+        bindEl.style.cssText = 'margin-top:14px; padding:12px; border-radius:10px; background:rgba(226,164,90,0.08); border:1px solid rgba(226,164,90,0.45);';
+        bindEl.innerHTML = `
+          <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700; margin-bottom:6px;">👤 Мастер: Привязка бойца к зарегистрированному игроку</div>
+          <div style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Текущий игрок: <b style="color:#8cd4c0;">${hObj.ownerPlayerName || 'Не привязан'}</b>${hObj.ownerUserId ? ` • <code>${hObj.ownerUserId}</code>` : ''}</div>
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+            <select id="gmLinkHeroPlayerSelect" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.78rem;">
+              <option value="">— Выбрать игрока из базы —</option>
+              ${opts}
+            </select>
+            <input type="text" id="gmLinkHeroCustomName" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.78rem;" placeholder="Имя / позывной игрока" value="${(hObj.ownerPlayerName || '').replace(/"/g, '&quot;')}">
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+            <input type="text" id="gmLinkHeroCustomUid" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.76rem; flex:1; min-width:200px;" placeholder="UUID (user_id) игрока в Supabase" value="${(hObj.ownerUserId || '').replace(/"/g, '&quot;')}">
+            <button type="button" class="btn btn-gm" style="padding:6px 12px; font-size:0.74rem;" onclick="linkArchiveHeroToPlayer('${id}')">🔗 Привязать / Передать</button>
+          </div>
+        `;
+        mBox.appendChild(bindEl);
+      }
+    }
   }
 }
 
@@ -7508,6 +7544,172 @@ function initAll() {
     renderCabinet();
   };
 
+  function getKnownCabinetPlayersList() {
+    const map = new Map();
+    if (pcUser && pcUser.id) {
+      map.set(String(pcUser.id), {
+        userId: String(pcUser.id),
+        label: `${pcUser.user_metadata?.player_name || pcUser.email || 'Текущий игрок'} (Вы)`
+      });
+    }
+    (pcCharacters || []).forEach(c => {
+      if (c && c.user_id) {
+        const uid = String(c.user_id);
+        if (!map.has(uid)) {
+          map.set(uid, {
+            userId: uid,
+            label: `${c.player_name || 'Игрок'} (${uid.slice(0, 8)}…)`
+          });
+        }
+      }
+    });
+    return Array.from(map.values());
+  }
+
+  window.reassignPcCharacterOwner = async function(charId) {
+    if (!isGmMode) {
+      alert('Переназначать владельца персонажа может только Мастер.');
+      return;
+    }
+    const client = getClient();
+    if (!client) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+
+    const selVal = (document.getElementById('gmReassignPlayerSelect')?.value || '').trim();
+    const customUid = (document.getElementById('gmReassignCustomUid')?.value || '').trim();
+    const customName = (document.getElementById('gmReassignCustomName')?.value || '').trim();
+    const targetUid = customUid || selVal;
+    if (!targetUid) {
+      alert('Укажи или выбери нового владельца (user_id игрока).');
+      return;
+    }
+
+    const known = getKnownCabinetPlayersList().find(p => p.userId === targetUid);
+    const nextPlayerName = customName || (known ? known.label.replace(/\s*\([^)]*\)\s*$/, '') : (ch.player_name || 'Игрок'));
+
+    const d = Object.assign({}, ch.data || {}, {
+      reassignedAt: new Date().toISOString(),
+      previousOwnerId: ch.user_id || ''
+    });
+
+    const { error } = await client
+      .from('player_characters')
+      .update({
+        user_id: targetUid,
+        player_name: nextPlayerName,
+        data: d,
+        updated_at: new Date().toISOString()
+      })
+      .eq('id', ch.id);
+
+    if (error) {
+      setPcBanner('err', 'Ошибка переназначения владельца в Supabase (проверь RLS-политику UPDATE для Мастера): ' + error.message);
+      return;
+    }
+
+    await loadPlayerData();
+    pcSelectedCharId = ch.id;
+    renderCabinet();
+    setPcBanner('ok', `Персонаж «${ch.char_name}» передан игроку «${nextPlayerName}» (${targetUid.slice(0, 8)}…).`);
+  };
+
+  window.linkArchiveHeroToPlayer = async function(heroId) {
+    if (!isGmMode) {
+      alert('Привязывать бойца к игроку может только Мастер.');
+      return;
+    }
+    const client = getClient();
+    if (!client) {
+      alert('Нет подключения к Supabase.');
+      return;
+    }
+    const hero = (db.heroes || []).find(h => h.id === heroId);
+    if (!hero) return;
+
+    const selVal = (document.getElementById('gmLinkHeroPlayerSelect')?.value || '').trim();
+    const customUid = (document.getElementById('gmLinkHeroCustomUid')?.value || '').trim();
+    const customName = (document.getElementById('gmLinkHeroCustomName')?.value || '').trim();
+    const targetUid = customUid || selVal || (pcUser && pcUser.id) || '';
+    if (!targetUid) {
+      alert('Укажи user_id зарегистрированного игрока (или войди в Кабинет).');
+      return;
+    }
+
+    const known = getKnownCabinetPlayersList().find(p => p.userId === targetUid);
+    const nextPlayerName = customName || (known ? known.label.replace(/\s*\([^)]*\)\s*$/, '') : (pcUser?.user_metadata?.player_name || pcUser?.email || 'Игрок'));
+
+    const existingRow = (pcCharacters || []).find(c =>
+      String(c.data?.linkedHeroId || '') === String(hero.id) ||
+      (c.char_name && hero.name && c.char_name.trim().toLowerCase() === hero.name.trim().toLowerCase())
+    );
+
+    const d5 = hero.dnd5e || {};
+    const recordData = Object.assign({}, existingRow?.data || {}, {
+      subtitle: hero.role || 'Боец Авангарда',
+      portrait: hero.img || '',
+      ac: d5.ac ?? 12,
+      hpCurrent: d5.hpCurrent ?? 24,
+      hpMax: d5.hpMax ?? 24,
+      speed: d5.speed ?? 30,
+      osWallet: existingRow?.data?.osWallet ?? 120,
+      madness: existingRow?.data?.madness ?? 0,
+      traumas: d5.traumas || '',
+      abilities: d5.abilities || { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+      savesProf: d5.savesProf || [],
+      skillsProf: d5.skillsProf || [],
+      equipment: d5.equipment || '',
+      features: d5.features || '',
+      notes: hero.desc || '',
+      approvalStatus: 'approved',
+      linkedHeroId: hero.id
+    });
+
+    let savedId = existingRow?.id;
+    if (existingRow) {
+      const { error } = await client
+        .from('player_characters')
+        .update({
+          user_id: targetUid,
+          player_name: nextPlayerName,
+          char_name: hero.name,
+          is_public: true,
+          data: recordData,
+          updated_at: new Date().toISOString()
+        })
+        .eq('id', existingRow.id);
+      if (error) {
+        alert('Ошибка привязки в кабинете: ' + error.message);
+        return;
+      }
+    } else {
+      const { data, error } = await client
+        .from('player_characters')
+        .insert({
+          user_id: targetUid,
+          player_name: nextPlayerName,
+          char_name: hero.name,
+          is_public: true,
+          data: recordData
+        })
+        .select()
+        .single();
+      if (error) {
+        alert('Ошибка создания карточки в кабинете: ' + error.message);
+        return;
+      }
+      savedId = data.id;
+    }
+
+    hero.ownerUserId = targetUid;
+    hero.ownerPlayerName = nextPlayerName;
+    hero.cabinetCharId = savedId;
+    saveDB();
+    renderHeroes(currentHeroesFilter);
+    try { await loadPlayerData(); } catch (_) {}
+    alert(`✅ Боец «${hero.name}» привязан к игроку «${nextPlayerName}» (${targetUid.slice(0, 8)}…).`);
+  };
+
   window.saveCurrentChargenToCabinet = async function() {
     const getBuildFn = typeof window.getCurrentChargenBuild === 'function'
       ? window.getCurrentChargenBuild
@@ -8087,6 +8289,33 @@ function getXpProgressInfo(d) {
                 <input type="checkbox" id="pcChkPublic" ${activeChar.is_public !== false ? 'checked' : ''}>
                 <span>Показывать карточку персонажа в общем списке (личные заметки ниже всегда скрыты от других игроков)</span>
               </label>
+
+              ${isGmMode ? (() => {
+                const knownPlayers = getKnownCabinetPlayersList();
+                const optsHtml = knownPlayers.map(p =>
+                  `<option value="${esc(p.userId)}" ${String(p.userId) === String(activeChar.user_id) ? 'selected' : ''}>${esc(p.label)}</option>`
+                ).join('');
+                return `
+                  <div style="margin-top:12px; padding:11px 12px; border-radius:10px; background:rgba(226,164,90,0.08); border:1px solid rgba(226,164,90,0.45);">
+                    <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700; margin-bottom:6px;">🔄 Мастер: Передать персонажа другому игроку</div>
+                    <div style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Текущий владелец: <b style="color:#8cd4c0;">${esc(activeChar.player_name || 'Игрок')}</b> • UUID: <code>${esc(String(activeChar.user_id || ''))}</code></div>
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:8px;">
+                      <div>
+                        <label class="gm-label" style="font-size:0.66rem;">Из известных игроков</label>
+                        <select id="gmReassignPlayerSelect" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.78rem;">${optsHtml}</select>
+                      </div>
+                      <div>
+                        <label class="gm-label" style="font-size:0.66rem;">Имя / позывной игрока</label>
+                        <input type="text" id="gmReassignCustomName" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.78rem;" placeholder="Напр. Сёма" value="${esc(activeChar.player_name || '')}">
+                      </div>
+                    </div>
+                    <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                      <input type="text" id="gmReassignCustomUid" class="gm-input" style="margin:0; padding:6px 8px; font-size:0.76rem; flex:1; min-width:210px;" placeholder="Или вставь точный UUID (user_id) игрока из Supabase">
+                      <button type="button" class="btn btn-gm" style="padding:6px 12px; font-size:0.74rem;" onclick="reassignPcCharacterOwner('${activeChar.id}')">🔁 Передать владение</button>
+                    </div>
+                  </div>
+                `;
+              })() : ''}
             </div>
 
             <div class="cg-card">
