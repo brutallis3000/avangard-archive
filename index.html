@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.6').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.7').catch(() => {});
     });
   }
 </script>
@@ -826,22 +826,19 @@
     el.style.opacity = '0';
     el.style.visibility = 'hidden';
     el.style.pointerEvents = 'none';
-    setTimeout(function() {
-      if (el && el.parentNode) el.parentNode.removeChild(el);
-    }, 350);
   }
   window.hideAvangardSplash = dismissSplashNow;
   if (document.readyState === 'interactive' || document.readyState === 'complete') {
-    setTimeout(dismissSplashNow, 150);
+    setTimeout(dismissSplashNow, 120);
   } else {
     document.addEventListener('DOMContentLoaded', function() {
-      setTimeout(dismissSplashNow, 250);
+      setTimeout(dismissSplashNow, 200);
     }, { once: true });
   }
   window.addEventListener('load', function() {
-    setTimeout(dismissSplashNow, 150);
+    setTimeout(dismissSplashNow, 120);
   }, { once: true });
-  setTimeout(dismissSplashNow, 1200);
+  setTimeout(dismissSplashNow, 900);
 })();
 </script>
 
@@ -866,7 +863,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.6 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.7 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -5292,7 +5289,7 @@ function initAll() {
         <div class="dossier-block" style="margin-bottom:16px;">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
             <h4 style="margin:0; border:none; padding:0;">🕸️ Паутина связей локации, НПС и объектов</h4>
-            <div class="gm-only" id="webGmDrawBar" style="gap:6px; flex-wrap:wrap; align-items:center;">
+            <div id="webGmDrawBar" style="display:${isGmMode ? 'flex' : 'none'}; gap:6px; flex-wrap:wrap; align-items:center;">
               <button type="button" class="btn btn-gm ${window.__webGmDrawMode ? 'gm-active' : ''}" id="btnToggleWebDraw" onclick="toggleWebGmDrawMode('${loc.id}')">✏️ Рисовать связи</button>
               <select id="webGmAddTargetType" class="dt-select" style="max-width:140px;" onchange="populateWebGmTargetSelect()">
                 <option value="hero">⚔️ Бойцы</option>
@@ -7721,6 +7718,13 @@ window.addChargenToHeroes = function() {
 
   window.openCabinetModal = async function() {
     document.getElementById('cabinetModal')?.classList.add('open');
+    renderCabinet();
+    if (!getClient()) {
+      for (let i = 0; i < 12; i++) {
+        await new Promise(r => setTimeout(r, 150));
+        if (getClient()) break;
+      }
+    }
     await refreshCabinetSessionAndData();
   };
 
@@ -7744,9 +7748,19 @@ window.addChargenToHeroes = function() {
 
   function getClient() {
     if (sbClient) return sbClient;
+    if (typeof getRootSupabaseClient === 'function') {
+      const rootC = getRootSupabaseClient();
+      if (rootC) {
+        sbClient = rootC;
+        return sbClient;
+      }
+    }
     if (!window.supabase || typeof window.supabase.createClient !== 'function') return null;
     if (!SUPABASE_URL || !SUPABASE_ANON_KEY || SUPABASE_ANON_KEY === 'PENDING_ANON_KEY') return null;
-    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    sbClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+    window.sb = sbClient;
     return sbClient;
   }
 
