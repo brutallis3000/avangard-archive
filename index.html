@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=16').catch(() => {});
     });
   }
 </script>
@@ -1029,28 +1029,22 @@
     <div class="warehouse-layout">
       <div><table class="shop-table"><thead><tr><th>Предмет / Услуга</th><th>Описание и свойства</th><th>Цена</th><th>Подбор</th></tr></thead><tbody id="shopTableBody"></tbody></table></div>
       <aside class="cart-panel">
-        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🧮 Калькулятор закупа</h3>
-        <div style="display:flex; gap:6px; margin-bottom:10px;">
-          <button type="button" class="btn active" id="btnCartModeRookie" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('rookie')">🆕 Новобранец (120)</button>
-          <button type="button" class="btn" id="btnCartModeVeteran" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setCartMode('veteran')">⚔️ Ветеран (свой ОС)</button>
-        </div>
-        <div id="cartRookieInfo" style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Стартовый закуп новичка (КП 3 ур.): <b style="color:var(--lantern-amber);">120 ОС</b></div>
-        <div id="cartVeteranInfo" style="display:none; margin-bottom:10px;">
-          <label class="gm-label" style="font-size:0.68rem; margin-bottom:3px;">Твой текущий пул ОС (можно оставить пустым)</label>
-          <input type="number" id="cartVeteranBudget" class="gm-input" min="0" placeholder="Например: 450" style="margin:0; padding:6px 10px; font-size:0.84rem;" oninput="renderCart()">
+        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🛒 Корзина склада</h3>
+        <div style="margin-bottom:10px;">
+          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Активный боец из Кабинета</label>
+          <select id="cartOrderCharSelect" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.82rem;" onchange="if(typeof onWarehouseCharSelectChange==='function'){onWarehouseCharSelectChange(this.value);}else{renderCart();}">
+            <option value="">Войди в Кабинет для выбора бойца...</option>
+          </select>
+          <div id="cartActiveHeroCard" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(6,9,14,0.88); border:1px solid var(--border-iron); font-size:0.78rem; color:var(--text-mist); line-height:1.38;">Выбери активного бойца из Кабинета, чтобы привязать закуп к его балансу ОС.</div>
         </div>
         <div id="cartItemsList" style="max-height:320px; overflow-y:auto; margin-bottom:12px;"></div>
         <div style="border-top:1px solid var(--border-moon); padding-top:10px; font-size:0.9rem;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого выбрано:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
-          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Остаток от 120 ОС:</span><strong id="cartRemaining">120 ОС</strong></div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого к списанию:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
+          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Баланс бойца:</span><strong id="cartRemaining">—</strong></div>
         </div>
         <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
         <div id="cartSubmitOrderBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.4);">
-          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Боец из Кабинета для заявки</label>
-          <select id="cartOrderCharSelect" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.82rem;">
-            <option value="">Войди в Кабинет для отправки...</option>
-          </select>
-          <button type="button" class="btn btn-publish" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
+          <button type="button" class="btn btn-publish" id="btnSubmitWarehouseOrder" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
           <div id="cartOrderStatus" style="font-size:0.74rem; color:var(--text-mist); margin-top:6px; line-height:1.35;">После одобрения Мастером стафф сам прилетит в инвентарь боевого листа.</div>
         </div>
       </aside>
@@ -4037,72 +4031,85 @@ function removeFromCart(id) {
   renderCart();
 }
 function clearCart() { shopCart = []; renderCart(); }
-let cartMode = 'rookie';
-
-function setCartMode(mode) {
-  cartMode = mode === 'veteran' ? 'veteran' : 'rookie';
-  document.getElementById('btnCartModeRookie')?.classList.toggle('active', cartMode === 'rookie');
-  document.getElementById('btnCartModeVeteran')?.classList.toggle('active', cartMode === 'veteran');
-  const rInfo = document.getElementById('cartRookieInfo');
-  const vInfo = document.getElementById('cartVeteranInfo');
-  if (rInfo) rInfo.style.display = cartMode === 'rookie' ? '' : 'none';
-  if (vInfo) vInfo.style.display = cartMode === 'veteran' ? '' : 'none';
-  renderCart();
+function getSelectedWarehouseChar() {
+  const selId = document.getElementById('cartOrderCharSelect')?.value || '';
+  const pool = window.__avangardCabinetChars || [];
+  if (!selId || !Array.isArray(pool)) return null;
+  return pool.find(c => String(c.id) === String(selId)) || null;
 }
 
-function openRookieWarehouse() {
-  switchTab('warehouse');
-  setCartMode('rookie');
+function getHeroOsBalance(ch) {
+  if (!ch || !ch.data) return 0;
+  const raw = ch.data.osWallet;
+  const n = Number(raw);
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : 0;
 }
 
 function renderCart() {
-  const listEl = document.getElementById('cartItemsList'), totalEl = document.getElementById('cartTotalCost'), remEl = document.getElementById('cartRemaining');
-  const remRow = document.getElementById('cartRemainingRow'), remLbl = document.getElementById('cartRemainingLabel');
+  const listEl = document.getElementById('cartItemsList');
+  const totalEl = document.getElementById('cartTotalCost');
+  const remEl = document.getElementById('cartRemaining');
+  const remRow = document.getElementById('cartRemainingRow');
+  const remLbl = document.getElementById('cartRemainingLabel');
+  const heroCard = document.getElementById('cartActiveHeroCard');
+  const submitBtn = document.getElementById('btnSubmitWarehouseOrder');
   if (!listEl || !totalEl || !remEl) return;
+
   listEl.innerHTML = !shopCart.length
-    ? `<div style="font-size:0.8rem; color:var(--text-mist); padding:10px 0;">Список пуст. Нажми «+ В список» напротив нужных вещей.</div>`
-    : shopCart.map(c => `<div class="cart-row"><div><b>${c.name}</b> ×${c.qty}</div><div style="display:flex; align-items:center; gap:6px;"><span style="color:var(--lantern-amber);">${c.price * c.qty} ОС</span><button class="btn btn-blood" style="padding:1px 6px; font-size:0.68rem;" onclick="removeFromCart('${c.id}')">−</button></div></div>`).join('');
-  const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
+    ? `<div style="font-size:0.8rem; color:var(--text-mist); padding:10px 0;">Корзина пуста. Нажми «+ В список» напротив нужных вещей.</div>`
+    : shopCart.map(c => `<div class="cart-row"><div><b>${c.name}</b> ×${c.qty}</div><div style="display:flex; align-items:center; gap:6px;"><span style="color:var(--lantern-amber);">${Math.round(c.price * c.qty * 100) / 100} ОС</span><button class="btn btn-blood" style="padding:1px 6px; font-size:0.68rem;" onclick="removeFromCart('${c.id}')">−</button></div></div>`).join('');
+
+  const total = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
   totalEl.textContent = total + ' ОС';
 
-  if (cartMode === 'rookie') {
-    const rem = 120 - total;
-    if (remRow) remRow.style.display = 'flex';
-    if (remLbl) remLbl.textContent = 'Остаток от 120 ОС:';
-    remEl.textContent = rem + ' ОС';
-    remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
-  } else {
-    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
-    if (rawBudget === '' || isNaN(Number(rawBudget))) {
-      if (remRow) remRow.style.display = 'none';
-    } else {
-      const budget = Math.max(0, Number(rawBudget));
-      const rem = budget - total;
-      if (remRow) remRow.style.display = 'flex';
-      if (remLbl) remLbl.textContent = `Остаток от ${budget} ОС:`;
-      remEl.textContent = rem + ' ОС';
-      remEl.style.color = rem < 0 ? '#ff6b72' : '#8cd4c0';
+  const ch = getSelectedWarehouseChar();
+  if (!ch) {
+    if (heroCard) {
+      heroCard.style.borderColor = 'var(--border-iron)';
+      heroCard.innerHTML = `Активный персонаж не выбран. <a href="javascript:void(0)" onclick="openCabinetModal()" style="color:var(--lantern-amber); text-decoration:underline;">Войди в Кабинет</a> или выбери бойца выше, чтобы привязать закуп к его балансу ОС.`;
     }
+    if (remRow) remRow.style.display = 'flex';
+    if (remLbl) remLbl.textContent = 'Баланс бойца:';
+    remEl.textContent = 'Не выбран';
+    remEl.style.color = '#ff9ea4';
+    if (submitBtn) submitBtn.disabled = true;
+    return;
   }
+
+  const osPool = getHeroOsBalance(ch);
+  const rem = Math.round((osPool - total) * 100) / 100;
+  const overBudget = rem < 0;
+  const subTxt = ch.data?.subtitle || '';
+
+  if (heroCard) {
+    heroCard.style.borderColor = overBudget ? 'var(--blood-bright)' : 'rgba(82, 196, 155, 0.55)';
+    heroCard.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+        <strong style="color:var(--moon-silver); font-size:0.84rem;">⚔️ ${ch.char_name}</strong>
+        <span style="color:var(--lantern-amber); font-weight:700;">${osPool} ОС</span>
+      </div>
+      ${subTxt ? `<div style="font-size:0.7rem; color:var(--text-mist); margin-top:2px;">${subTxt}</div>` : ''}
+      ${overBudget ? `<div style="color:#ff8a90; font-size:0.72rem; margin-top:4px;">⚠️ Не хватает ${Math.abs(rem)} ОС на счёте бойца!</div>` : ''}
+    `;
+  }
+
+  if (remRow) remRow.style.display = 'flex';
+  if (remLbl) remLbl.textContent = `Остаток у ${ch.char_name} (${osPool} ОС):`;
+  remEl.textContent = rem + ' ОС';
+  remEl.style.color = overBudget ? '#ff6b72' : '#8cd4c0';
+  if (submitBtn) submitBtn.disabled = overBudget;
 }
 
 function copyCartList() {
-  if (!shopCart.length) return alert('Сначала добавь предметы в список!');
-  const total = shopCart.reduce((acc, c) => acc + c.price * c.qty, 0);
-  let header = 'Закуп со склада Интенданта:';
-  let footer = `Итого: ${total} ОС`;
-  if (cartMode === 'rookie') {
-    header = 'Стартовый закуп новобранца (бюджет 120 ОС):';
-    footer = `Итого: ${total} ОС (Остаток от 120 ОС: ${120 - total} ОС)`;
-  } else {
-    header = 'Закуп ветерана со склада Интенданта:';
-    const rawBudget = (document.getElementById('cartVeteranBudget')?.value || '').trim();
-    if (rawBudget !== '' && !isNaN(Number(rawBudget))) {
-      const budget = Math.max(0, Number(rawBudget));
-      footer = `Итого: ${total} ОС (Остаток от ${budget} ОС: ${budget - total} ОС)`;
-    }
-  }
-  navigator.clipboard.writeText(header + '\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${c.price * c.qty} ОС`).join('\n') + '\n' + footer);
+  if (!shopCart.length) return alert('Сначала добавь предметы в корзину!');
+  const ch = getSelectedWarehouseChar();
+  if (!ch) return alert('Сначала выбери активного бойца из Кабинета!');
+  const total = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
+  const osPool = getHeroOsBalance(ch);
+  const rem = Math.round((osPool - total) * 100) / 100;
+  const header = `Закуп со склада Интенданта • Боец: ${ch.char_name} (баланс: ${osPool} ОС):`;
+  const footer = `Итого: ${total} ОС (Остаток после списания: ${rem} ОС)`;
+  navigator.clipboard.writeText(header + '\n' + shopCart.map(c => `• ${c.name} (x${c.qty}) — ${Math.round(c.price * c.qty * 100) / 100} ОС`).join('\n') + '\n' + footer);
   alert('Список закупа скопирован в буфер!');
 }
 
@@ -6998,19 +7005,26 @@ function initAll() {
     pcNotes = Array.isArray(notes) ? notes : [];
   }
 
+  window.onWarehouseCharSelectChange = function(val) {
+    if (val) pcSelectedCharId = val;
+    if (typeof renderCart === 'function') renderCart();
+  };
+
   function syncWarehouseCharSelect() {
     const sel = document.getElementById('cartOrderCharSelect');
     const st = document.getElementById('cartOrderStatus');
     if (!sel) return;
     if (!pcUser) {
       sel.innerHTML = '<option value="">Войди в Кабинет (кнопка сверху)</option>';
-      if (st) st.innerHTML = 'Чтобы отправить заказ на склад, сначала войди в <a href="javascript:void(0)" onclick="openCabinetModal()" style="color:var(--lantern-amber); text-decoration:underline;">Личный кабинет</a>.';
+      if (st) st.innerHTML = 'Чтобы оформить закуп от лица бойца, войди в <a href="javascript:void(0)" onclick="openCabinetModal()" style="color:var(--lantern-amber); text-decoration:underline;">Личный кабинет</a>.';
+      if (typeof renderCart === 'function') renderCart();
       return;
     }
     const myChars = isGmMode ? pcCharacters : pcCharacters.filter(c => c.user_id === pcUser.id);
     if (!myChars.length) {
-      sel.innerHTML = '<option value="">Нет персонажей в Кабинете</option>';
+      sel.innerHTML = '<option value="">Нет активных бойцов в Кабинете</option>';
       if (st) st.textContent = 'Создай бойца во вкладке «📝 Создание Персонажа» и сохрани в Кабинет.';
+      if (typeof renderCart === 'function') renderCart();
       return;
     }
     const prev = sel.value;
@@ -7020,7 +7034,10 @@ function initAll() {
     }).join('');
     if (prev && myChars.some(c => String(c.id) === String(prev))) sel.value = prev;
     else if (pcSelectedCharId && myChars.some(c => String(c.id) === String(pcSelectedCharId))) sel.value = pcSelectedCharId;
-    if (st) st.textContent = 'Заказ уйдёт Мастеру на одобрение. После подтверждения стафф появится в боевом листе.';
+    else sel.value = myChars[0].id;
+    pcSelectedCharId = sel.value;
+    if (st) st.textContent = 'Закуп привязан к выбранному бойцу и уйдёт Мастеру на одобрение.';
+    if (typeof renderCart === 'function') renderCart();
   }
 
   window.submitWarehouseOrder = async function() {
@@ -7036,11 +7053,11 @@ function initAll() {
     if (!ch) { alert('Выбери персонажа из списка!'); return; }
 
     const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
-    const curOs = Number(ch.data?.osWallet ?? 0);
-    if (cartMode === 'rookie' && totalCost > 120) {
-      if (!confirm(`Сумма закупа (${totalCost} ОС) превышает 120 ОС новобранца! Всё равно отправить заявку Мастеру?`)) return;
-    } else if (cartMode !== 'rookie' && totalCost > curOs) {
-      if (!confirm(`У бойца ${ch.char_name} сейчас ${curOs} ОС, а заказ на ${totalCost} ОС. Отправить заявку Мастеру на согласование?`)) return;
+    const curOs = getHeroOsBalance(ch);
+    if (totalCost > curOs) {
+      alert(`❌ Недостаточно ОС! У бойца «${ch.char_name}» сейчас ${curOs} ОС, а закуп на ${totalCost} ОС.`);
+      renderCart();
+      return;
     }
 
     const d = Object.assign({}, ch.data || {});
