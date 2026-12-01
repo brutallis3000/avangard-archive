@@ -2322,7 +2322,8 @@
           "medicine"
         ],
         "inspiration": false,
-        "initiativeBonus": 0
+        "initiativeBonus": 0,
+        "isFallen": false
       }
     },
     {
