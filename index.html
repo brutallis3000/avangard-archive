@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=18').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=19').catch(() => {});
     });
   }
 </script>
@@ -1210,15 +1210,27 @@
 
           <!-- ШАГ 5 -->
           <div class="cg-card cg-step-pane" id="cgStep5">
-            <h3>Шаг 5 из 7 • 3 языка, Навыки и 3 бонусных владения</h3>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🗣️ Доступные языки (выбери ровно 3 языка) *</label>
-              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 3</span>
+            <h3>Шаг 5 из 7 • Языки, Навыки, Инструменты и 3 бонусных владения</h3>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+              <label class="gm-label" style="margin:0;">🗣️ Языки (Континенталь по умолчанию + выбери ровно 2 языка) *</label>
+              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 2 (+ Континенталь)</span>
+            </div>
+            <div style="padding:7px 10px; border-radius:8px; background:rgba(53,122,104,0.16); border:1px solid var(--status-fact); font-size:0.8rem; color:#c8ede2; margin-bottom:6px;">
+              ✅ <b>Континенталь (Общий)</b> — автовыбран по умолчанию (известен всем на Аратее и Мардите).
             </div>
             <div class="dnd5e-check-list" id="cgLangsList" style="max-height:145px;"></div>
 
-            <label class="gm-label">🎯 Навыки, которыми владеет персонаж (отметь хотя бы 1) *</label>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <label class="gm-label" style="margin:0;">🎯 Навыки, которыми владеет персонаж (отметь хотя бы 1) *</label>
+              <span id="cgSkillCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
+            </div>
             <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:155px;"></div>
+
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
+              <label class="gm-label" style="margin:0;">🛠️ Владение инструментами (по желанию — флажками)</label>
+              <span id="cgToolCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
+            </div>
+            <div class="dnd5e-check-list" id="cgToolsList" style="max-height:165px;"></div>
 
             <label class="gm-label">✨ 3 бонусных владения (навыки, инструменты или языки сверх базы) *</label>
             <input type="text" id="cgBonusProfs" class="gm-input" placeholder="Например: Инструменты кузнеца, Воровские инструменты, Выживание" oninput="updateChargenPreview()">
@@ -5971,10 +5983,18 @@ function initAll() {
     if (typeof window.onCgFeatChange === 'function') window.onCgFeatChange();
   }
 
+  const CG_BASE_LANGUAGE = 'Континенталь (Общий)';
   const CG_LANGUAGES = [
-    'Континенталь (Общий)', 'Эльфийский', 'Дварфийский', 'Орочий', 'Гномий', 'Полуросличий',
+    'Эльфийский', 'Дварфийский', 'Орочий', 'Гномий', 'Полуросличий',
     'Великаний', 'Драконий', 'Небесный', 'Инфернальный', 'Бездны', 'Сильван (Фейский)',
     'Подземный', 'Первичный'
+  ];
+  const CG_TOOLS = [
+    'Воровские инструменты', 'Набор травника', 'Инструменты алхимика', 'Инструменты кузнеца',
+    'Инструменты кожевника', 'Инструменты плотника', 'Инструменты каменщика', 'Инструменты гончара',
+    'Инструменты стеклодува', 'Инструменты ювелира', 'Инструменты ткача', 'Инструменты пивовара',
+    'Инструменты каллиграфа', 'Инструменты картографа', 'Навигаторские инструменты', 'Набор для маскировки',
+    'Набор для фальсификации', 'Набор отравителя', 'Игровой набор', 'Музыкальный инструмент'
   ];
 
   const CG_ABS = [
@@ -6118,7 +6138,7 @@ function initAll() {
       const skills = document.querySelectorAll('.cg-skill-chk:checked').length;
       const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
       const missing = [];
-      if (langs < 3) missing.push(`выбери 3 языка (сейчас ${langs}/3)`);
+      if (langs < 2) missing.push(`выбери 2 языка помимо Континенталя (сейчас ${langs}/2)`);
       if (skills < 1) missing.push('отметь хотя бы 1 навык');
       if (bonusProfs.length < 3) missing.push('укажи 3 бонусных владения');
       if (missing.length) return { ok: false, msg: 'Для продолжения: ' + missing.join('; ') + '.' };
@@ -6205,13 +6225,13 @@ function initAll() {
 
   window.onCgLangToggle = function(chk) {
     const checked = Array.from(document.querySelectorAll('.cg-lang-chk:checked'));
-    if (checked.length > 3) {
+    if (checked.length > 2) {
       chk.checked = false;
-      alert('Можно выбрать не более 3 языков!');
+      alert('Можно выбрать не более 2 дополнительных языков (Континенталь уже известен по умолчанию)!');
       return;
     }
     const cntEl = document.getElementById('cgLangCounter');
-    if (cntEl) cntEl.textContent = `Выбрано: ${checked.length} / 3`;
+    if (cntEl) cntEl.textContent = `Выбрано: ${checked.length} / 2 (+ Континенталь)`;
     window.updateChargenPreview();
   };
 
@@ -6466,8 +6486,10 @@ function initAll() {
     const feat = isCustomFeat ? (featCustom || 'Не указана') : featSelectVal;
     const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
     const notes = (document.getElementById('cgNotes')?.value || '').trim();
-    const langs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
+    const extraLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
+    const langs = [CG_BASE_LANGUAGE, ...extraLangs.filter(l => l !== CG_BASE_LANGUAGE)];
     const skills = Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value);
+    const tools = Array.from(document.querySelectorAll('.cg-tool-chk:checked')).map(el => el.value);
 
     const totals = {}, mods = {};
     CG_ABS.forEach(a => {
@@ -6517,7 +6539,7 @@ function initAll() {
     return {
       name, rawName, portrait: cgPortraitData, race, cls, subclass,
       mcEnabled, mcCls, mcSplit, mcSubclass, mcCheck, classLabel,
-      bg, feat, featCheck, langs, bonusProfs, notes, skills, totals, mods,
+      bg, feat, featCheck, langs, extraLangs, tools, bonusProfs, notes, skills, totals, mods,
       hpLvl3: effectiveHp3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs
     };
   }
@@ -6580,7 +6602,7 @@ function initAll() {
         skillsExp: [],
         traumas: '',
         equipment: `Стартовый закуп (${b.spentOs}/120 ОС, ост. ${b.remainingOs} ОС): ${gearSummary}`,
-        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\n3 бонусных владения: ${b.bonusProfs}`
+        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\nИнструменты: ${b.tools && b.tools.length ? b.tools.join(', ') : 'Нет'}\n3 бонусных владения: ${b.bonusProfs}`
       }
     };
   }
@@ -6634,7 +6656,12 @@ function initAll() {
 
     const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || 'Не выбраны';
-    const langNames = b.langs.length ? b.langs.join(', ') : 'Не выбраны (0/3)';
+    const toolNames = (b.tools && b.tools.length) ? b.tools.join(', ') : 'Не выбраны';
+    const langNames = b.langs.join(', ');
+    const skCntEl = document.getElementById('cgSkillCounter');
+    if (skCntEl) skCntEl.textContent = `Выбрано: ${b.skills.length}`;
+    const tlCntEl = document.getElementById('cgToolCounter');
+    if (tlCntEl) tlCntEl.textContent = `Выбрано: ${(b.tools || []).length}`;
     const gearText = b.gear.length
       ? b.gear.map(c => `${c.name} ×${c.qty}`).join(', ') + ` (${b.spentOs}/120 ОС)`
       : 'Не выбрано (0/120 ОС)';
@@ -6647,6 +6674,7 @@ function initAll() {
         <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
         <li><b>Языки (3):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
+        <li><b>Инструменты:</b> ${toolNames}</li>
         <li><b>3 бонусных владения:</b> ${b.bonusProfs || 'Не указаны'}</li>
         <li><b>Стартовый закуп:</b> ${gearText}</li>
       `;
@@ -7146,9 +7174,9 @@ function initAll() {
     window.onCgFeatChange();
     document.getElementById('cgBonusProfs').value = '';
     document.getElementById('cgNotes').value = '';
-    document.querySelectorAll('.cg-skill-chk, .cg-lang-chk').forEach(el => { el.checked = false; });
+    document.querySelectorAll('.cg-skill-chk, .cg-lang-chk, .cg-tool-chk').forEach(el => { el.checked = false; });
     const cntEl = document.getElementById('cgLangCounter');
-    if (cntEl) cntEl.textContent = 'Выбрано: 0 / 3';
+    if (cntEl) cntEl.textContent = 'Выбрано: 0 / 2 (+ Континенталь)';
     const mcTgl = document.getElementById('cgMulticlassToggle');
     if (mcTgl) mcTgl.checked = false;
     const mcFld = document.getElementById('cgMulticlassFields');
@@ -7167,7 +7195,8 @@ function initAll() {
     const featSel = document.getElementById('cgFeat');
     const langWrap = document.getElementById('cgLangsList');
     const skWrap = document.getElementById('cgSkillsList');
-    if (!raceSel || !clsSel || !bgSel || !featSel || !langWrap || !skWrap) return;
+    const tlWrap = document.getElementById('cgToolsList');
+    if (!raceSel || !clsSel || !bgSel || !featSel || !langWrap || !skWrap || !tlWrap) return;
 
     raceSel.innerHTML = CG_RACES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
     clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
@@ -7175,6 +7204,7 @@ function initAll() {
     featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
     langWrap.innerHTML = CG_LANGUAGES.map(l => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-lang-chk" value="${l}" onchange="onCgLangToggle(this)"><span>${l}</span></label>`).join('');
     skWrap.innerHTML = CG_SKILLS.map(s => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-skill-chk" value="${s.id}" onchange="updateChargenPreview()"><span>${s.name} <small style="color:var(--text-mist);">(${s.ab.toUpperCase()})</small></span></label>`).join('');
+    tlWrap.innerHTML = CG_TOOLS.map(t => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-tool-chk" value="${t}" onchange="updateChargenPreview()"><span>${t}</span></label>`).join('');
 
     window.onCgRaceChange();
     window.onCgClassChange();
