@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.7').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.8').catch(() => {});
     });
   }
 </script>
@@ -863,7 +863,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.7 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.8 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -5843,6 +5843,7 @@ function initAll() {
     return true;
   };
 
+  window.isCabinetCharFallenForPlayer = isCabinetCharFallenForPlayer;
   function isCabinetCharFallenForPlayer(ch, d) {
     if (isGmMode) return false;
     const data = d || (ch && ch.data) || {};
@@ -8471,7 +8472,7 @@ function getXpProgressInfo(d) {
       setPcBanner('err', 'Нельзя редактировать карточку другого игрока (только просмотр).');
       return;
     }
-    if (!isGmMode && isCabinetCharFallenForPlayer(ch, d)) {
+    if (!isGmMode && (typeof window.isCabinetCharFallenForPlayer === 'function' && window.isCabinetCharFallenForPlayer(ch, d))) {
       setPcBanner('err', '🕯️ Персонаж пал и переведён в Стену Памяти — изменять карточку может только Мастер.');
       return;
     }
@@ -8851,7 +8852,7 @@ function getXpProgressInfo(d) {
                   <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;">⚔️ Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
                   ${(() => {
-                    const isFallLock = isCabinetCharFallenForPlayer(activeChar, d);
+                    const isFallLock = (typeof window.isCabinetCharFallenForPlayer === 'function') ? window.isCabinetCharFallenForPlayer(activeChar, d) : false;
                     if (isFallLock) {
                       return `<span class="badge badge-rumor" style="margin:0; border-color:var(--blood-bright); color:#ff9ea4;">🕯️ Пал • Только просмотр (правит ГМ)</span>`;
                     }
@@ -8975,7 +8976,7 @@ function getXpProgressInfo(d) {
         </div>
       </div>
     `;
-    if (activeChar && isCabinetCharFallenForPlayer(activeChar, d)) {
+    if (activeChar && (typeof window.isCabinetCharFallenForPlayer === 'function' && window.isCabinetCharFallenForPlayer(activeChar, d))) {
       setTimeout(() => {
         const cardRoot = document.getElementById('pcRoot');
         if (!cardRoot) return;
@@ -9486,7 +9487,8 @@ function getCurrentRpIdentity() {
     return { type: 'gm_custom', id: 'custom_' + name, name, role, avatar };
   }
   const cId = document.getElementById('rpHeroSelect')?.value || '';
-  const ch = rpMyChars.find(x => String(x.id) === String(cId));
+  const charsArr = Array.isArray(window.rpMyChars) ? window.rpMyChars : (typeof rpMyChars !== 'undefined' && Array.isArray(rpMyChars) ? rpMyChars : []);
+  const ch = charsArr.find(x => String(x.id) === String(cId));
   if (ch) {
     const d = ch.data || {};
     return { type: 'hero', id: String(ch.id), name: ch.char_name, role: d.subtitle || 'Боец Авангарда', avatar: d.portrait || '' };
