@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=11').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
     });
   }
 </script>
@@ -774,6 +774,41 @@
     }
   }
 
+
+  /* === RP CHAT (TAVERN & MARSHALS) === */
+  .rp-layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .rp-layout { grid-template-columns: 1fr; } }
+  .rp-sidebar { background: var(--bg-card); backdrop-filter: blur(8px); border: 1px solid var(--border-moon); border-radius: 16px; padding: 16px; position: sticky; top: 120px; box-shadow: 0 12px 34px rgba(0,0,0,0.8); }
+  @media (max-width: 960px) { .rp-sidebar { position: static; } }
+  .rp-channel-btn { width: 100%; text-align: left; justify-content: space-between; margin-bottom: 6px; padding: 9px 12px; font-size: 0.78rem; }
+  .rp-channel-btn.active { background: rgba(226, 164, 90, 0.2); border-color: var(--lantern-amber); color: #ffe0a8; box-shadow: 0 0 14px rgba(226, 164, 90, 0.25); }
+  .rp-chat-box { background: linear-gradient(180deg, rgba(10, 14, 22, 0.9) 0%, rgba(5, 7, 11, 0.95) 100%); backdrop-filter: blur(8px); border: 1px solid var(--border-moon); border-radius: 16px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 14px 40px rgba(0,0,0,0.88); }
+  .rp-chat-head { padding: 14px 18px; background: rgba(14, 20, 32, 0.95); border-bottom: 1px solid var(--border-iron); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; }
+  .rp-pinned-bar { padding: 10px 16px; background: linear-gradient(90deg, rgba(226, 164, 90, 0.16) 0%, rgba(36, 24, 10, 0.85) 100%); border-bottom: 1px solid rgba(226, 164, 90, 0.5); font-size: 0.82rem; color: #ffe0a8; display: none; }
+  .rp-feed { height: 540px; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; scroll-behavior: smooth; }
+  @media (max-width: 720px) { .rp-feed { height: 440px; padding: 12px; } }
+  .rp-msg { display: flex; gap: 12px; align-items: flex-start; background: rgba(13, 19, 30, 0.86); border: 1px solid var(--border-iron); border-radius: 12px; padding: 12px 14px; transition: border-color 0.16s; }
+  .rp-msg:hover { border-color: var(--border-moon); }
+  .rp-msg.is-npc { border-left: 3px solid var(--lantern-amber); background: linear-gradient(90deg, rgba(42, 29, 13, 0.42) 0%, rgba(12, 17, 27, 0.9) 100%); }
+  .rp-msg.is-roll { border-left: 3px solid #52c49b; background: rgba(14, 42, 34, 0.35); }
+  .rp-msg.is-pinned { border-color: var(--lantern-amber); box-shadow: 0 0 16px rgba(226, 164, 90, 0.18); }
+  .rp-ava { width: 48px; height: 58px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1f2b40, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.35rem; color: var(--moon-silver); }
+  .rp-msg.is-npc .rp-ava { border-color: var(--lantern-amber); }
+  .rp-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .rp-msg-body { flex: 1; min-width: 0; }
+  .rp-msg-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
+  .rp-sender { font-family: 'Cinzel', serif; font-size: 0.94rem; font-weight: 700; color: var(--moon-silver); }
+  .rp-msg.is-npc .rp-sender { color: #ffe0a8; }
+  .rp-role-tag { font-size: 0.7rem; color: var(--lantern-amber); background: rgba(226, 164, 90, 0.12); border: 1px solid rgba(226, 164, 90, 0.35); padding: 1px 7px; border-radius: 999px; }
+  .rp-time { font-size: 0.68rem; color: var(--text-mist); }
+  .rp-text { font-size: 0.9rem; line-height: 1.52; color: #e8eff7; white-space: pre-wrap; word-break: break-word; }
+  .rp-text em.rp-emote { color: #b8cde3; font-style: italic; font-family: 'Cormorant Garamond', serif; font-size: 1.04rem; }
+  .rp-msg-ctrls { display: flex; gap: 5px; margin-top: 6px; opacity: 0.78; }
+  .rp-msg:hover .rp-msg-ctrls { opacity: 1; }
+  .rp-composer { padding: 14px 16px; background: rgba(8, 12, 19, 0.96); border-top: 1px solid var(--border-iron); }
+  .rp-composer-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
+  .rp-sender-preview { display: flex; gap: 10px; align-items: center; padding: 9px 11px; background: rgba(6, 9, 14, 0.9); border: 1px solid var(--border-iron); border-radius: 10px; margin-bottom: 10px; }
+
 </style>
 </head>
 <body>
@@ -826,6 +861,7 @@
     <button class="nav-tab active" data-tab="map">🗺️ Карта Мардиты</button>
     <button class="nav-tab" data-tab="buildings">🏰 Постройки (<span id="buildingsCount">13</span>)</button>
     <button class="nav-tab" data-tab="downtime">⏳ Межсессионка</button>
+    <button class="nav-tab" data-tab="rpchat">🍺 РП-Чат</button>
     <button class="nav-tab" data-tab="warehouse">🎒 Склад Интенданта</button>
     <button class="nav-tab" data-tab="chargen">📝 Создание Персонажа</button>
     <button class="nav-tab" data-tab="rules">⚖️ Правила и Механики</button>
@@ -1462,6 +1498,82 @@
       <button class="btn btn-gm gm-only" style="margin-left:auto;" onclick="openSecretEditor('')">➕ Добавить тайну / улику</button>
     </div>
     <div class="cards-grid" id="secretsGrid"></div>
+  </section>
+
+  <section id="tab-rpchat" class="section">
+    <div class="lore-hero" style="padding:18px 22px; margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">🍺 Ролевой Чат Авангарда • Таверна и Штаб</h2>
+          <p class="lore-font" style="color:#c5ced9; margin:0;">Отыгрыш между вылазками в реальном времени. Действия выделяй звёздочками <code>*оглядывает зал таверны*</code>, речь пиши через тире <code>— За павших!</code></p>
+        </div>
+        <span id="rpRealtimeBadge" class="badge badge-fact">🟢 Realtime подключён</span>
+      </div>
+    </div>
+
+    <div class="rp-layout">
+      <aside class="rp-sidebar">
+        <div style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">📍 Локации / Каналы</div>
+        <button type="button" class="btn rp-channel-btn active" data-ch="tavern" onclick="switchRpChannel('tavern', this)"><span>🍺 Таверна «Багровое озеро»</span><span>➔</span></button>
+        <button type="button" class="btn rp-channel-btn" data-ch="command" onclick="switchRpChannel('command', this)"><span>🏛️ Штаб Маршалов</span><span>➔</span></button>
+        <button type="button" class="btn rp-channel-btn" data-ch="infirmary" onclick="switchRpChannel('infirmary', this)"><span>🏥 Лазарет и Кузня</span><span>➔</span></button>
+        <button type="button" class="btn rp-channel-btn" data-ch="camp" onclick="switchRpChannel('camp', this)"><span>🔥 Полевой привал (Вылазка)</span><span>➔</span></button>
+
+        <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-iron);">
+          <div style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">🎭 От чьего имени писать</div>
+
+          <div id="rpRoleModeTabs" class="gm-only" style="display:flex; gap:6px; margin-bottom:8px; width:100%;">
+            <button type="button" class="btn active" id="btnRpRoleHero" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setRpSenderMode('hero')">⚔️ Боец</button>
+            <button type="button" class="btn" id="btnRpRoleNpc" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setRpSenderMode('npc')">👑 НПС / Бог</button>
+            <button type="button" class="btn" id="btnRpRoleCustom" style="flex:1; justify-content:center; padding:5px 8px; font-size:0.7rem;" onclick="setRpSenderMode('gm_custom')">🎭 Свой НПС</button>
+          </div>
+
+          <div id="rpHeroSelectWrap">
+            <select id="rpHeroSelect" class="gm-input" style="margin:0 0 8px 0; font-size:0.82rem;" onchange="onRpSenderChange()"></select>
+          </div>
+
+          <div id="rpNpcSelectWrap" style="display:none;">
+            <input type="text" id="rpNpcFilterInp" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.78rem;" placeholder="Быстрый поиск НПС / Бога..." oninput="populateRpNpcOptions()">
+            <select id="rpNpcSelect" class="gm-input" style="margin:0 0 8px 0; font-size:0.82rem;" onchange="onRpSenderChange()"></select>
+          </div>
+
+          <div id="rpCustomNpcWrap" style="display:none;">
+            <input type="text" id="rpCustomName" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Имя НПС (напр. Трактирщик Бром)" oninput="onRpSenderChange()">
+            <input type="text" id="rpCustomRole" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Должность / описание" oninput="onRpSenderChange()">
+            <input type="text" id="rpCustomAvatar" class="gm-input" style="margin:0 0 8px 0; padding:6px 9px; font-size:0.78rem;" placeholder="URL аватарки (необязательно)" oninput="onRpSenderChange()">
+          </div>
+
+          <div class="rp-sender-preview" id="rpSenderPreview"></div>
+          <div id="rpAuthHint" style="font-size:0.76rem; color:var(--text-mist); line-height:1.4;"></div>
+        </div>
+      </aside>
+
+      <div class="rp-chat-box">
+        <div class="rp-chat-head">
+          <div>
+            <strong id="rpChannelTitle" style="font-family:'Cinzel',serif; font-size:1.05rem; color:var(--moon-silver);">🍺 Таверна «Багровое озеро»</strong>
+            <div id="rpChannelSub" style="font-size:0.75rem; color:var(--text-mist);">Общий зал Цитадели • Слухи, тосты за павших и сборы на миссии</div>
+          </div>
+          <button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="loadRpMessages(true)">🔄 Обновить</button>
+        </div>
+
+        <div id="rpPinnedBar" class="rp-pinned-bar"></div>
+        <div id="rpFeed" class="rp-feed"></div>
+
+        <div class="rp-composer">
+          <div class="rp-composer-tools">
+            <button type="button" class="btn" style="padding:4px 9px; font-size:0.72rem;" onclick="insertRpEmote()" title="Обернуть выделенное или вставить *действие*">✨ *Действие*</button>
+            <button type="button" class="btn" style="padding:4px 9px; font-size:0.72rem;" onclick="rollRpDiceInChat('1d20', 'Проверка (1к20)')">🎲 1к20 в чат</button>
+            <button type="button" class="btn" style="padding:4px 9px; font-size:0.72rem;" onclick="rollRpDiceInChat('1d100', 'Бросок 1к100')">🎯 1к100</button>
+            <span style="font-size:0.72rem; color:var(--text-mist); margin-left:auto;">Enter — отправить • Shift+Enter — новая строка</span>
+          </div>
+          <div style="display:flex; gap:8px; align-items:flex-end;">
+            <textarea id="rpMsgInput" class="gm-input" style="margin:0; height:64px; resize:vertical; flex:1;" placeholder="Напиши реплику или *действие персонажа*..." onkeydown="if(event.key==='Enter' && !event.shiftKey){ event.preventDefault(); sendRpMessage(); }"></textarea>
+            <button type="button" class="btn btn-publish" id="rpSendBtn" style="height:64px; padding:0 18px;" onclick="sendRpMessage()">📨 Отправить</button>
+          </div>
+        </div>
+      </div>
+    </div>
   </section>
 </main>
 
@@ -2140,6 +2252,7 @@ function refreshAllViewsForRole() {
   if (typeof renderChronicle === 'function') renderChronicle(currentChronicleFilter);
   if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); }
 }
 
 function syncMasterAccessFromSession(session, shouldRefreshViews = true) {
@@ -2490,6 +2603,7 @@ function switchTab(tabId) {
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabId));
   syncWideMapClass();
+  if (tabId === 'rpchat') { syncRpSendersList(); loadRpMessages(true); }
 }
 document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
@@ -7970,6 +8084,7 @@ function getXpProgressInfo(d) {
 
   initAll();
   syncServerDbOnBoot();
+  initRpChatSubsystem();
 
   (async function bindSessionGmOnBoot() {
     for (let i = 0; i < 40; i++) {
@@ -7998,6 +8113,374 @@ function hideAvangardSplash() {
   el.classList.add('hide');
   setTimeout(() => { el.remove(); }, 650);
 }
+
+/* ====== RP CHAT ENGINE (SUPABASE REALTIME) ====== */
+const RP_CHANNELS = {
+  tavern: { title: '🍺 Таверна «Багровое озеро»', sub: 'Общий зал Цитадели • Слухи, тосты за павших и сборы на миссии' },
+  command: { title: '🏛️ Штаб Маршалов', sub: 'Командный пункт • Доклады, приказы и брифинги Второй Экспедиции' },
+  infirmary: { title: '🏥 Лазарет и Кузня', sub: 'Осмотры у Галена и Миллера, лаборатория Октавии, заказы у Келгара' },
+  camp: { title: '🔥 Полевой привал (Вылазка)', sub: 'Разговоры у костра на марше и в опасных землях Мардиты' }
+};
+
+let rpCurrentChannel = 'tavern';
+let rpSenderMode = 'hero'; // 'hero' | 'npc' | 'gm_custom'
+let rpMessagesCache = [];
+let rpRealtimeSub = null;
+let rpMyChars = [];
+
+function escRp(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function formatRpText(raw) {
+  const safe = escRp(raw);
+  // Highlight *actions* in italic
+  return safe.replace(/\*([^*\n]+)\*/g, '<em class="rp-emote">*$1*</em>');
+}
+
+function setRpSenderMode(mode) {
+  if (!isGmMode && mode !== 'hero') mode = 'hero';
+  rpSenderMode = mode;
+  document.getElementById('btnRpRoleHero')?.classList.toggle('active', mode === 'hero');
+  document.getElementById('btnRpRoleNpc')?.classList.toggle('active', mode === 'npc');
+  document.getElementById('btnRpRoleCustom')?.classList.toggle('active', mode === 'gm_custom');
+
+  const hWrap = document.getElementById('rpHeroSelectWrap');
+  const nWrap = document.getElementById('rpNpcSelectWrap');
+  const cWrap = document.getElementById('rpCustomNpcWrap');
+  if (hWrap) hWrap.style.display = mode === 'hero' ? '' : 'none';
+  if (nWrap) nWrap.style.display = mode === 'npc' ? '' : 'none';
+  if (cWrap) cWrap.style.display = mode === 'gm_custom' ? '' : 'none';
+  onRpSenderChange();
+}
+
+function populateRpNpcOptions() {
+  const sel = document.getElementById('rpNpcSelect');
+  if (!sel) return;
+  const q = (document.getElementById('rpNpcFilterInp')?.value || '').trim().toLowerCase();
+  const prevVal = sel.value;
+
+  const npcs = (db.npcs || []).filter(n => !q || (n.name || '').toLowerCase().includes(q) || (n.role || '').toLowerCase().includes(q));
+  const gods = (db.pantheon || []).filter(g => !q || (g.name || '').toLowerCase().includes(q) || (g.domain || '').toLowerCase().includes(q));
+
+  let html = '';
+  if (npcs.length) {
+    html += '<optgroup label="👥 НПС и Маршалы">' + npcs.map(n =>
+      `<option value="npc:${escRp(n.id)}">${escRp(n.name)} — ${escRp((n.role || '').slice(0, 38))}</option>`
+    ).join('') + '</optgroup>';
+  }
+  if (gods.length) {
+    html += '<optgroup label="☀️ Боги и Сущности">' + gods.map(g =>
+      `<option value="god:${escRp(g.id)}">${escRp(g.name)}</option>`
+    ).join('') + '</optgroup>';
+  }
+  if (!html) html = '<option value="">Ничего не найдено</option>';
+  sel.innerHTML = html;
+  if (prevVal && Array.from(sel.options).some(o => o.value === prevVal)) sel.value = prevVal;
+  onRpSenderChange();
+}
+
+async function syncRpSendersList() {
+  const client = getRootSupabaseClient();
+  const sel = document.getElementById('rpHeroSelect');
+  const hint = document.getElementById('rpAuthHint');
+  if (!sel) return;
+
+  if (!client) {
+    sel.innerHTML = '<option value="">Подключение к Supabase...</option>';
+    return;
+  }
+
+  const { data: { session } } = await client.auth.getSession();
+  const user = session && session.user ? session.user : null;
+
+  if (!user) {
+    rpMyChars = [];
+    sel.innerHTML = '<option value="">Сначала войди в Кабинет</option>';
+    if (hint) hint.innerHTML = '⚠️ Чтобы писать в РП-чат от имени бойца, <a href="#" onclick="openCabinetModal(); return false;" style="color:var(--lantern-amber); text-decoration:underline;">войди в Личный кабинет</a>.';
+    onRpSenderChange();
+    return;
+  }
+
+  const { data: chars } = await client
+    .from('player_characters')
+    .select('*')
+    .eq('user_id', user.id)
+    .order('updated_at', { ascending: false });
+
+  rpMyChars = Array.isArray(chars) ? chars : [];
+  if (rpMyChars.length) {
+    sel.innerHTML = rpMyChars.map(c => {
+      const sub = (c.data && c.data.subtitle) ? ` (${c.data.subtitle})` : '';
+      return `<option value="${escRp(c.id)}">⚔️ ${escRp(c.char_name)}${escRp(sub)}</option>`;
+    }).join('');
+    if (hint) hint.innerHTML = isGmMode
+      ? '👑 Режим Мастера активен: можешь переключаться между бойцами, любыми НПС/Богами из базы и кастомными персонажами.'
+      : '✓ Выбери бойца из своего Кабинета и пиши в сцену.';
+  } else {
+    sel.innerHTML = '<option value="">Нет персонажей в Кабинете</option>';
+    if (hint) hint.innerHTML = isGmMode
+      ? '👑 У тебя нет своих бойцов в Кабинете — переключись выше на вкладку <b>«👑 НПС / Бог»</b>.'
+      : '⚠️ В Кабинете пока нет бойцов. Создай персонажа во вкладке «Создание Персонажа» и сохрани в Кабинет!';
+  }
+
+  if (isGmMode && !rpMyChars.length && rpSenderMode === 'hero') {
+    setRpSenderMode('npc');
+  } else {
+    onRpSenderChange();
+  }
+}
+
+function getCurrentRpIdentity() {
+  if (rpSenderMode === 'npc' && isGmMode) {
+    const val = document.getElementById('rpNpcSelect')?.value || '';
+    const [kind, id] = val.split(':');
+    if (kind === 'npc') {
+      const n = (db.npcs || []).find(x => x.id === id);
+      if (n) return { type: 'npc', id: n.id, name: n.name, role: n.role || 'НПС Мардиты', avatar: n.img || '' };
+    } else if (kind === 'god') {
+      const g = (db.pantheon || []).find(x => x.id === id);
+      if (g) return { type: 'npc', id: g.id, name: g.name, role: g.statusTag || 'Божество', avatar: g.img || '' };
+    }
+    return { type: 'npc', id: 'gm_narrator', name: 'Мастер (Рассказчик)', role: 'Хроники Мардиты', avatar: '' };
+  }
+  if (rpSenderMode === 'gm_custom' && isGmMode) {
+    const name = (document.getElementById('rpCustomName')?.value || '').trim() || 'Незнакомец';
+    const role = (document.getElementById('rpCustomRole')?.value || '').trim() || 'Житель Цитадели';
+    const avatar = (document.getElementById('rpCustomAvatar')?.value || '').trim();
+    return { type: 'gm_custom', id: 'custom_' + name, name, role, avatar };
+  }
+  const cId = document.getElementById('rpHeroSelect')?.value || '';
+  const ch = rpMyChars.find(x => String(x.id) === String(cId));
+  if (ch) {
+    const d = ch.data || {};
+    return { type: 'hero', id: String(ch.id), name: ch.char_name, role: d.subtitle || 'Боец Авангарда', avatar: d.portrait || '' };
+  }
+  return null;
+}
+
+function onRpSenderChange() {
+  const prev = document.getElementById('rpSenderPreview');
+  if (!prev) return;
+  const iden = getCurrentRpIdentity();
+  if (!iden) {
+    prev.innerHTML = `<div class="rp-ava" style="width:40px; height:48px;">❓</div><div style="font-size:0.8rem; color:var(--text-mist);">Персонаж не выбран</div>`;
+    return;
+  }
+  const ico = iden.type === 'hero' ? '⚔️' : '👑';
+  prev.innerHTML = `
+    <div class="rp-ava" style="width:40px; height:48px;">${iden.avatar ? `<img src="${escRp(iden.avatar)}" alt="">` : ico}</div>
+    <div style="min-width:0;">
+      <div style="font-family:'Cinzel',serif; font-size:0.86rem; font-weight:700; color:var(--moon-silver); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escRp(iden.name)}</div>
+      <div style="font-size:0.72rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escRp(iden.role)}</div>
+    </div>`;
+}
+
+function switchRpChannel(ch, btnEl) {
+  rpCurrentChannel = ch;
+  document.querySelectorAll('.rp-channel-btn').forEach(b => b.classList.toggle('active', b === btnEl));
+  const info = RP_CHANNELS[ch] || RP_CHANNELS.tavern;
+  const tEl = document.getElementById('rpChannelTitle');
+  const sEl = document.getElementById('rpChannelSub');
+  if (tEl) tEl.textContent = info.title;
+  if (sEl) sEl.textContent = info.sub;
+  loadRpMessages(true);
+}
+
+async function loadRpMessages(scrollBottom = false) {
+  const client = getRootSupabaseClient();
+  const feed = document.getElementById('rpFeed');
+  if (!client || !feed) return;
+
+  const { data, error } = await client
+    .from('rp_messages')
+    .select('*')
+    .eq('channel', rpCurrentChannel)
+    .order('created_at', { ascending: true })
+    .limit(120);
+
+  if (error) {
+    feed.innerHTML = `<div style="padding:16px; color:#ff9ea4; font-size:0.84rem;">⚠️ Не удалось загрузить сообщения: ${escRp(error.message)}</div>`;
+    return;
+  }
+  rpMessagesCache = Array.isArray(data) ? data : [];
+  renderRpFeed(scrollBottom);
+}
+
+function renderRpFeed(scrollBottom = false) {
+  const feed = document.getElementById('rpFeed');
+  const pinBar = document.getElementById('rpPinnedBar');
+  if (!feed) return;
+
+  const pinned = rpMessagesCache.filter(m => m.is_pinned);
+  if (pinBar) {
+    if (pinned.length) {
+      const lastPin = pinned[pinned.length - 1];
+      pinBar.style.display = 'block';
+      pinBar.innerHTML = `📌 <b>Закреплено (${escRp(lastPin.sender_name)}):</b> ${escRp(lastPin.content.slice(0, 180))}${lastPin.content.length > 180 ? '…' : ''}`;
+    } else {
+      pinBar.style.display = 'none';
+    }
+  }
+
+  if (!rpMessagesCache.length) {
+    feed.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-mist); font-size:0.88rem;">В этой локации пока тихо. Начни сцену первым!</div>`;
+    return;
+  }
+
+  feed.innerHTML = rpMessagesCache.map(m => {
+    const isNpc = m.sender_type === 'npc' || m.sender_type === 'gm_custom';
+    const isRoll = String(m.content || '').startsWith('🎲 ');
+    const dt = m.created_at ? new Date(m.created_at) : new Date();
+    const timeStr = dt.toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    const ico = isNpc ? '👑' : '⚔️';
+    const canDel = isGmMode || (currentAuthEmail && m.user_id && window.__rpCurrentUserId === m.user_id);
+
+    return `
+      <div class="rp-msg ${isNpc ? 'is-npc' : ''} ${isRoll ? 'is-roll' : ''} ${m.is_pinned ? 'is-pinned' : ''}">
+        <div class="rp-ava">${m.sender_avatar ? `<img src="${escRp(m.sender_avatar)}" alt="">` : ico}</div>
+        <div class="rp-msg-body">
+          <div class="rp-msg-top">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="rp-sender">${escRp(m.sender_name)}</span>
+              ${m.sender_role ? `<span class="rp-role-tag">${escRp(m.sender_role)}</span>` : ''}
+            </div>
+            <span class="rp-time">${escRp(timeStr)}</span>
+          </div>
+          <div class="rp-text">${formatRpText(m.content)}</div>
+          ${(isGmMode || canDel) ? `
+            <div class="rp-msg-ctrls">
+              ${isGmMode ? `<button type="button" class="btn" style="padding:2px 7px; min-height:22px; font-size:0.66rem;" onclick="togglePinRpMessage('${escRp(m.id)}', ${!m.is_pinned})">${m.is_pinned ? '📌 Открепить' : '📌 Закрепить'}</button>` : ''}
+              ${canDel ? `<button type="button" class="btn btn-blood" style="padding:2px 7px; min-height:22px; font-size:0.66rem;" onclick="deleteRpMessage('${escRp(m.id)}')">🗑️</button>` : ''}
+            </div>` : ''}
+        </div>
+      </div>`;
+  }).join('');
+
+  if (scrollBottom) {
+    feed.scrollTop = feed.scrollHeight;
+  }
+}
+
+async function sendRpMessage(overrideText = null) {
+  const client = getRootSupabaseClient();
+  if (!client) return alert('Supabase ещё подключается...');
+  const { data: { session } } = await client.auth.getSession();
+  const user = session && session.user ? session.user : null;
+  if (!user) {
+    openCabinetModal();
+    return alert('Войди в Личный кабинет, чтобы писать в РП-чат!');
+  }
+  window.__rpCurrentUserId = user.id;
+
+  const iden = getCurrentRpIdentity();
+  if (!iden) {
+    return alert('Сначала выбери или создай персонажа в Личном кабинете!');
+  }
+
+  const inp = document.getElementById('rpMsgInput');
+  const text = (overrideText !== null ? overrideText : (inp?.value || '')).trim();
+  if (!text) return;
+
+  const btn = document.getElementById('rpSendBtn');
+  if (btn) btn.disabled = true;
+
+  const payload = {
+    user_id: user.id,
+    channel: rpCurrentChannel,
+    sender_type: iden.type,
+    sender_id: iden.id,
+    sender_name: iden.name,
+    sender_role: iden.role,
+    sender_avatar: iden.avatar || '',
+    content: text
+  };
+
+  const { error } = await client.from('rp_messages').insert(payload);
+  if (btn) btn.disabled = false;
+  if (error) {
+    return alert('Ошибка отправки сообщения: ' + error.message);
+  }
+  if (overrideText === null && inp) inp.value = '';
+  if (!rpRealtimeSub) await loadRpMessages(true);
+}
+
+async function deleteRpMessage(msgId) {
+  if (!confirm('Удалить это сообщение из РП-чата?')) return;
+  const client = getRootSupabaseClient();
+  if (!client) return;
+  const { error } = await client.from('rp_messages').delete().eq('id', msgId);
+  if (error) alert('Ошибка удаления: ' + error.message);
+  else await loadRpMessages(false);
+}
+
+async function togglePinRpMessage(msgId, nextState) {
+  if (!isGmMode) return;
+  const client = getRootSupabaseClient();
+  if (!client) return;
+  const { error } = await client.from('rp_messages').update({ is_pinned: nextState }).eq('id', msgId);
+  if (error) alert('Ошибка закрепления: ' + error.message);
+  else await loadRpMessages(false);
+}
+
+function insertRpEmote() {
+  const inp = document.getElementById('rpMsgInput');
+  if (!inp) return;
+  const start = inp.selectionStart || 0;
+  const end = inp.selectionEnd || 0;
+  const val = inp.value;
+  const sel = val.slice(start, end);
+  if (sel) {
+    inp.value = val.slice(0, start) + `*${sel}*` + val.slice(end);
+    inp.focus();
+  } else {
+    inp.value = val.slice(0, start) + '*оглядывает зал*' + val.slice(end);
+    inp.focus();
+    inp.setSelectionRange(start + 1, start + 16);
+  }
+}
+
+function rollRpDiceInChat(formula, label) {
+  const m = formula.match(/^(\d+)d(\d+)$/i);
+  if (!m) return;
+  const cnt = parseInt(m[1], 10), sides = parseInt(m[2], 10);
+  const rolls = Array.from({ length: cnt }, () => Math.floor(Math.random() * sides) + 1);
+  const sum = rolls.reduce((a, b) => a + b, 0);
+  sendRpMessage(`🎲 ${label}: [${rolls.join(', ')}] = ${sum}`);
+}
+
+function initRpChatSubsystem() {
+  populateRpNpcOptions();
+  syncRpSendersList();
+  const client = getRootSupabaseClient();
+  if (!client) return;
+
+  client.auth.getSession().then(({ data: { session } }) => {
+    if (session && session.user) window.__rpCurrentUserId = session.user.id;
+  });
+
+  if (!rpRealtimeSub && typeof client.channel === 'function') {
+    rpRealtimeSub = client
+      .channel('public:rp_messages')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'rp_messages' }, (payload) => {
+        const rec = payload.new || payload.old;
+        if (rec && rec.channel && rec.channel !== rpCurrentChannel) return;
+        loadRpMessages(payload.eventType === 'INSERT');
+      })
+      .subscribe((status) => {
+        const badge = document.getElementById('rpRealtimeBadge');
+        if (!badge) return;
+        if (status === 'SUBSCRIBED') {
+          badge.className = 'badge badge-fact';
+          badge.textContent = '🟢 Realtime подключён';
+        } else {
+          badge.className = 'badge badge-theory';
+          badge.textContent = '🟡 Ожидание Realtime';
+        }
+      });
+  }
+}
+
 window.addEventListener('DOMContentLoaded', () => {
   setTimeout(hideAvangardSplash, 1300);
 });
