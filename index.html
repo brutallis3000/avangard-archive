@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=17').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=18').catch(() => {});
     });
   }
 </script>
@@ -5870,14 +5870,106 @@ function initAll() {
     { id: 'soldier', name: 'Солдат / Наёмник', hint: 'Участие в миссиях «Оборона» и «Штурм» и боевых контрактах. Награда: 3 000 опыта.' }
   ];
 
-  const CG_FEATS = [
-    'Боевой заклинатель (PHB)', 'Бдительный (PHB)', 'Везунчик (PHB)', 'Вдохновляющий лидер (PHB)',
-    'Крепкий (PHB)', 'Мастер большого оружия (PHB)', 'Мастер древкового оружия (PHB)',
-    'Мастер щитов (PHB)', 'Меткий стрелок (PHB)', 'Подвижный (PHB)', 'Посвящённый в магию (PHB)',
-    'Стойкий (PHB)', 'Страж (PHB)', 'Эксперт в арбалетах (PHB)', 'Эльфийская точность (XGE)',
-    'Прикосновение фей (TCE)', 'Прикосновение теней (TCE)', 'Телекинетик (TCE)', 'Телепат (TCE)',
-    'Боевой адепт (PHB)', 'Убийца магов (PHB)', 'Эксперт в навыках (TCE)', 'Свой вариант (указать справа)'
+  const CG_FEAT_DEFS = [
+    { name: 'Боевой заклинатель (PHB)', reqSpellcasting: true, races: null, classes: null },
+    { name: 'Бдительный (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Везунчик (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Вдохновляющий лидер (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Крепкий (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Мастер большого оружия (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Мастер древкового оружия (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Мастер щитов (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Меткий стрелок (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Подвижный (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Посвящённый в магию (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Стойкий (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Страж (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Эксперт в арбалетах (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Эльфийская точность (XGE)', reqSpellcasting: false, races: ['elf_high', 'elf_wood', 'elf_drow', 'half_elf'], classes: null },
+    { name: 'Прикосновение фей (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Прикосновение теней (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Телекинетик (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Телепат (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Боевой адепт (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Убийца магов (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Эксперт в навыках (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Свой вариант (указать справа)', reqSpellcasting: false, races: null, classes: null }
   ];
+  const CG_FEATS = CG_FEAT_DEFS.map(f => f.name);
+
+  function doesClassGrantSpellcasting(clsId, subclassName) {
+    if (!clsId) return false;
+    if (['bard', 'wizard', 'druid', 'cleric', 'warlock', 'paladin', 'ranger', 'sorcerer'].includes(clsId)) {
+      return true;
+    }
+    const sub = String(subclassName || '').toLowerCase();
+    if (clsId === 'fighter' && sub.includes('мистический рыцарь')) return true;
+    if (clsId === 'rogue' && sub.includes('мистический ловкач')) return true;
+    return false;
+  }
+
+  function evaluateFeatEligibility(featName, buildCtx) {
+    const clean = String(featName || '').trim();
+    if (!clean || clean.includes('Свой вариант')) {
+      return { ok: true, reason: '' };
+    }
+    const def = CG_FEAT_DEFS.find(f => f.name === clean);
+    if (!def) {
+      return { ok: true, reason: '' };
+    }
+    const reasons = [];
+    if (Array.isArray(def.races) && def.races.length) {
+      const raceId = buildCtx.race && buildCtx.race.id;
+      if (!def.races.includes(raceId)) {
+        reasons.push('требуется раса эльфа или полуэльфа');
+      }
+    }
+    if (def.reqSpellcasting) {
+      const hasPrimary = doesClassGrantSpellcasting(buildCtx.cls && buildCtx.cls.id, buildCtx.subclass);
+      const hasMc = buildCtx.mcCls && doesClassGrantSpellcasting(buildCtx.mcCls.id, buildCtx.mcSubclass);
+      if (!hasPrimary && !hasMc) {
+        reasons.push('требуется способность отбрасывать заклинания (у выбранного класса её нет)');
+      }
+    }
+    if (reasons.length) {
+      return {
+        ok: false,
+        reason: `❌ Черта «${clean}» недоступна: ${reasons.join('; ')}. Выбери другую черту на Шаге 4!`
+      };
+    }
+    return { ok: true, reason: '' };
+  }
+
+  function refreshCgFeatOptions() {
+    const featSel = document.getElementById('cgFeat');
+    if (!featSel) return;
+    const prevVal = featSel.value;
+    const race = CG_RACES.find(r => r.id === document.getElementById('cgRace')?.value) || CG_RACES[0];
+    const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
+    const subclass = document.getElementById('cgSubclass')?.value || cls.subclasses[0];
+    const mcEnabled = !!document.getElementById('cgMulticlassToggle')?.checked;
+    const mcRawId = document.getElementById('cgMcClass')?.value || '';
+    const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcRawId && c.id !== cls.id) || null) : null;
+    const mcSubclass = mcCls && ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id)
+      ? (document.getElementById('cgMcSubclass')?.value || mcCls.subclasses[0])
+      : '';
+    const ctx = { race, cls, subclass, mcCls, mcSubclass };
+
+    featSel.innerHTML = CG_FEAT_DEFS.map(f => {
+      const check = evaluateFeatEligibility(f.name, ctx);
+      const tag = !check.ok ? ' [недоступно для расы/класса]' : '';
+      return `<option value="${f.name}" ${!check.ok ? 'disabled style="color:#8a96a8;"' : ''}>${f.name}${tag}</option>`;
+    }).join('');
+
+    const prevCheck = evaluateFeatEligibility(prevVal, ctx);
+    if (prevVal && prevCheck.ok && CG_FEAT_DEFS.some(f => f.name === prevVal)) {
+      featSel.value = prevVal;
+    } else {
+      const firstValid = CG_FEAT_DEFS.find(f => !f.name.includes('Свой вариант') && evaluateFeatEligibility(f.name, ctx).ok);
+      featSel.value = firstValid ? firstValid.name : CG_FEAT_DEFS[0].name;
+    }
+    if (typeof window.onCgFeatChange === 'function') window.onCgFeatChange();
+  }
 
   const CG_LANGUAGES = [
     'Континенталь (Общий)', 'Эльфийский', 'Дварфийский', 'Орочий', 'Гномий', 'Полуросличий',
@@ -6014,6 +6106,10 @@ function initAll() {
       const custom = (document.getElementById('cgFeatCustom')?.value || '').trim();
       if (feat.includes('Свой вариант') && custom.length < 2) {
         return { ok: false, msg: 'Укажи название своей черты в поле справа (или выбери готовую из списка).' };
+      }
+      const b = getCurrentCgBuild();
+      if (b.featCheck && !b.featCheck.ok) {
+        return { ok: false, msg: b.featCheck.reason };
       }
       return { ok: true, msg: '' };
     }
@@ -6156,6 +6252,7 @@ function initAll() {
     if (delta > 0 && nextSpent > 27) return;
     cgBase[key] = next;
     renderPbGrid();
+    refreshCgFeatOptions();
     window.updateChargenPreview();
   };
 
@@ -6217,6 +6314,7 @@ function initAll() {
       subWrap.style.display = hasEarlySub ? '' : 'none';
       subSel.innerHTML = mcCls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
     }
+    refreshCgFeatOptions();
     window.updateChargenPreview();
   };
 
@@ -6230,6 +6328,7 @@ function initAll() {
     if (document.getElementById('cgMulticlassToggle')?.checked) {
       populateCgMcClassOptions(cls.id);
     }
+    refreshCgFeatOptions();
     window.updateChargenPreview();
   };
 
@@ -6413,10 +6512,12 @@ function initAll() {
     const spentOs = getCgCartSpent();
     const remainingOs = roundOs(CG_BUDGET_LIMIT - spentOs);
 
+    const featCheck = evaluateFeatEligibility(feat, { race, cls, subclass, mcCls, mcSubclass });
+
     return {
       name, rawName, portrait: cgPortraitData, race, cls, subclass,
       mcEnabled, mcCls, mcSplit, mcSubclass, mcCheck, classLabel,
-      bg, feat, langs, bonusProfs, notes, skills, totals, mods,
+      bg, feat, featCheck, langs, bonusProfs, notes, skills, totals, mods,
       hpLvl3: effectiveHp3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs
     };
   }
