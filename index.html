@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.9').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.10').catch(() => {});
     });
   }
 </script>
@@ -863,7 +863,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.9 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.10 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -2534,6 +2534,16 @@ function updatePublishButtonBadge() {
   btn.textContent = hasUnsavedGitHubChanges ? '🚀 Опубликовать (есть правки!)' : '🚀 Опубликовать на сайт';
 }
 
+
+function safeImgSrc(raw) {
+  const s = String(raw || '').trim();
+  if (!s) return '';
+  if (s.startsWith('data:image/') || s.startsWith('blob:') || s.startsWith('http://') || s.startsWith('https://') || s.startsWith('./') || s.startsWith('/')) {
+    return s.replace(/"/g, '&quot;');
+  }
+  return '';
+}
+
 function applyGmUI() {
   if (document.body) {
     document.body.classList.toggle('is-gm', isGmMode);
@@ -3404,8 +3414,9 @@ function openEntityModal(id) {
   const imgSrc = item.img || '';
   const rich = getMergedDetails(item);
 
-  const portraitHtml = imgSrc
-    ? `<img src="${imgSrc}" alt="${displayName}">`
+  const safeP = safeImgSrc(imgSrc);
+  const portraitHtml = safeP
+    ? `<img src="${safeP}" alt="${displayName}">`
     : `<div class="portrait-placeholder"><div class="big-ico">${fallbackIcon}</div><div style="font-size:0.76rem;">Изображение не загружено</div></div>`;
 
   let quoteHtml = rich.quote
@@ -4292,7 +4303,8 @@ function renderBuildings(filter = currentBuildingsFilter) {
   if (!grid) return;
   grid.innerHTML = listAll.filter(b => filter === 'all' || b.status === filter).map(b => {
     const isUnbuilt = b.status === 'unbuilt';
-    const thumb = b.img ? `<img src="${b.img}" alt="${b.name}">` : (b.icon || '🏰');
+    const sImg = safeImgSrc(b.img);
+    const thumb = sImg ? `<img src="${sImg}" alt="${b.name}">` : (b.icon || '🏰');
     return `
       <div class="entity-card clickable ${isUnbuilt ? 'unbuilt' : ''}" onclick="openEntityModal('${b.id}')">
         <div>
@@ -4314,7 +4326,8 @@ function renderPantheon(filter = currentPantheonFilter) {
   if (!grid) return;
   grid.innerHTML = (db.pantheon || []).filter(g => filter === 'all' || g.group === filter).map(g => {
     const isFallen = g.group === 'fallen_god';
-    const thumb = g.img ? `<img src="${g.img}" alt="${g.name}">` : (isFallen ? '🕯️' : '☀️');
+    const sImg = safeImgSrc(g.img);
+    const thumb = sImg ? `<img src="${sImg}" alt="${g.name}">` : (isFallen ? '🕯️' : '☀️');
     return `
       <div class="entity-card clickable ${isFallen ? 'fallen' : ''}" onclick="openEntityModal('${g.id}')">
         <div>
@@ -4357,7 +4370,8 @@ function renderHeroes(filter = currentHeroesFilter) {
   }).map(h => {
     const isFallen = h.status === 'fallen';
     const isHidden = isHeroHiddenForPlayer(h);
-    const thumb = h.img ? `<img src="${h.img}" alt="${h.name}">` : (isFallen ? '🕯️' : '⚔️');
+    const sImg = safeImgSrc(h.img);
+    const thumb = sImg ? `<img src="${sImg}" alt="${h.name}">` : (isFallen ? '🕯️' : '⚔️');
     const hiddenStyle = isHidden ? 'opacity:0.55; border-style:dashed;' : '';
     const hiddenBadge = isHidden
       ? `<div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:6px;" onclick="event.stopPropagation()">
@@ -4428,7 +4442,8 @@ function renderNpcs(filter = currentNpcsFilter) {
     const st = getNpcLifeStatus(n);
     const isDead = st === 'dead';
     const isMissing = st === 'missing';
-    const thumb = n.img ? `<img src="${n.img}" alt="${n.name}">` : (isDead ? '💀' : (isMissing ? '🕯️' : '👤'));
+    const sImg = safeImgSrc(n.img);
+    const thumb = sImg ? `<img src="${sImg}" alt="${n.name}">` : (isDead ? '💀' : (isMissing ? '🕯️' : '👤'));
     return `
       <div class="entity-card clickable ${isDead ? 'fallen' : ''} ${isMissing ? 'missing' : ''}" onclick="openEntityModal('${n.id}')">
         <div>
@@ -6401,7 +6416,8 @@ function initAll() {
     const thumb = document.getElementById('cgPortraitThumb');
     const prev = document.getElementById('cgPrevPortrait');
     const clearBtn = document.getElementById('cgPortraitClearBtn');
-    const inner = cgPortraitData ? `<img src="${cgPortraitData}" alt="Портрет">` : '⚔️';
+    const sPort = safeImgSrc(cgPortraitData);
+    const inner = sPort ? `<img src="${sPort}" alt="Портрет">` : '⚔️';
     if (thumb) thumb.innerHTML = inner;
     if (prev) prev.innerHTML = inner;
     if (clearBtn) clearBtn.style.display = cgPortraitData ? '' : 'none';
@@ -7176,7 +7192,7 @@ function initAll() {
         <!-- HEADER -->
         <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; border-bottom:2.5px solid #8f1d24; padding-bottom:10px; margin-bottom:14px;">
           <div style="display:flex; align-items:center; gap:12px; min-width:0;">
-            ${data.portrait ? `<div style="width:68px; height:84px; flex-shrink:0; border:2px solid #8f1d24; border-radius:4px; overflow:hidden; background:#ece6da;"><img src="${escapePdfHtml(data.portrait)}" ${data.portrait.startsWith('http') ? 'crossorigin="anonymous"' : ''} alt="Портрет" style="width:100%; height:100%; object-fit:cover; display:block;"></div>` : ''}
+            ${data.portrait ? `<div style="width:68px; height:84px; flex-shrink:0; border:2px solid #8f1d24; border-radius:4px; overflow:hidden; background:#ece6da;">${safeImgSrc(data.portrait) ? `<img src="${safeImgSrc(data.portrait)}" ${String(data.portrait).startsWith('http') ? 'crossorigin="anonymous"' : ''} alt="Портрет" style="width:100%; height:100%; object-fit:cover; display:block;">` : ''}</div>` : ''}
             <div>
               <div style="font-family:'Cinzel',serif; font-size:10px; letter-spacing:0.16em; color:#8f1d24; text-transform:uppercase; font-weight:700;">Авангард • Вторая Экспедиция (Мардита) • Лист D&amp;D 5e</div>
               <div style="font-family:'Cinzel',serif; font-size:24px; font-weight:900; color:#141923; margin-top:2px;">${escapePdfHtml(data.name)}</div>
@@ -9508,7 +9524,7 @@ function onRpSenderChange() {
   }
   const ico = iden.type === 'hero' ? '⚔️' : '👑';
   prev.innerHTML = `
-    <div class="rp-ava" style="width:40px; height:48px;">${iden.avatar ? `<img src="${escRp(iden.avatar)}" alt="">` : ico}</div>
+    <div class="rp-ava" style="width:40px; height:48px;">${safeImgSrc(iden.avatar) ? `<img src="${safeImgSrc(iden.avatar)}" alt="">` : ico}</div>
     <div style="min-width:0;">
       <div style="font-family:'Cinzel',serif; font-size:0.86rem; font-weight:700; color:var(--moon-silver); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escRp(iden.name)}</div>
       <div style="font-size:0.72rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escRp(iden.role)}</div>
@@ -9581,7 +9597,7 @@ function renderRpFeed(scrollBottom = false) {
 
     return `
       <div class="rp-msg ${isNpc ? 'is-npc' : ''} ${isRoll ? 'is-roll' : ''} ${m.is_pinned ? 'is-pinned' : ''}">
-        <div class="rp-ava">${m.sender_avatar ? `<img src="${escRp(m.sender_avatar)}" alt="">` : ico}</div>
+        <div class="rp-ava">${safeImgSrc(m.sender_avatar) ? `<img src="${safeImgSrc(m.sender_avatar)}" alt="">` : ico}</div>
         <div class="rp-msg-body">
           <div class="rp-msg-top">
             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
