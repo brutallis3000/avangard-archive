@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.3').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.4').catch(() => {});
     });
   }
 </script>
@@ -401,6 +401,10 @@
   .web-node-sub { font-size: 0.62rem; color: var(--text-mist); background: rgba(5, 7, 11, 0.85); padding: 1px 5px; margin-top: 2px; max-width: 128px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .web-legend { position: absolute; bottom: 10px; left: 12px; right: 12px; z-index: 6; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 0.72rem; color: var(--text-mist); pointer-events: none; }
   .web-legend span { background: rgba(6, 9, 14, 0.86); border: 1px solid rgba(87, 115, 150, 0.3); padding: 3px 8px; }
+  .atlas-web-wrap.gm-draw-mode { border-color: var(--lantern-amber); box-shadow: 0 0 24px rgba(226, 164, 90, 0.25); }
+  .web-node.draw-source .web-node-ring { border-color: #52c49b !important; box-shadow: 0 0 22px rgba(82, 196, 155, 0.85) !important; }
+  .web-node.draw-target:hover .web-node-ring { border-color: var(--lantern-amber) !important; box-shadow: 0 0 22px rgba(226, 164, 90, 0.9) !important; }
+  .web-node.draw-linked .web-node-ring { border-color: #f5cf96; }
   .city-hub-grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; }
 
   .missions-week-banner { margin: 0 auto 14px auto; padding: 11px 20px; background: radial-gradient(circle at 50% 50%, rgba(226, 164, 90, 0.22) 0%, rgba(16, 12, 8, 0.94) 85%); border: 1px solid var(--lantern-amber); box-shadow: 0 0 24px rgba(226, 164, 90, 0.28), inset 0 0 14px rgba(226, 164, 90, 0.12); text-align: center; cursor: pointer; transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease; }
@@ -843,7 +847,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.3 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.4 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -5240,8 +5244,7 @@ function initAll() {
       const iconFallback = ent.icon || (isDead ? '💀' : (cat === 'hero' ? '⚔️' : (cat === 'god' ? '☀️' : (cat === 'bld' ? '🏰' : (cat === 'loc' ? '🧭' : '👤')))));
       const inner = ent.img ? `<img src="${ent.img}" alt="${ent.name}">` : iconFallback;
       const subLabel = cat === 'loc' ? 'Соседний регион' : (cat === 'bld' ? 'Объект' : (ent.role || ent.statusTag || ''));
-      const clickAction = cat === 'loc' ? `openLocationHub('${ent.id}')` : `openFromHub('${ent.id}', '${loc.id}')`;
-      return `<div class="web-node ${isDead ? 'dead-node' : ''} ${isRoute ? 'route-node' : ''}" data-node-id="${ent.id}" style="left:${x}%; top:${y}%;" onmouseenter="highlightWebNode('${ent.id}')" onmouseleave="clearWebHighlight()" onclick="${clickAction}"><div class="web-node-ring">${inner}</div><div class="web-node-title">${ent.name || ent.title}</div>${subLabel ? `<div class="web-node-sub">${subLabel}</div>` : ''}</div>`;
+      return `<div class="web-node ${isDead ? 'dead-node' : ''} ${isRoute ? 'route-node' : ''}" data-node-id="${ent.id}" data-node-cat="${cat}" style="left:${x}%; top:${y}%;" onmouseenter="highlightWebNode('${ent.id}')" onmouseleave="clearWebHighlight()" onclick="handleWebNodeClick('${ent.id}', '${loc.id}', '${cat}')"><div class="web-node-ring">${inner}</div><div class="web-node-title">${ent.name || ent.title}</div>${subLabel ? `<div class="web-node-sub">${subLabel}</div>` : ''}</div>`;
     }).join('');
 
     const badgeMap = { fact: '<span class="badge badge-fact">🟢 Факт</span>', theory: '<span class="badge badge-theory">🟡 Версия</span>', rumor: '<span class="badge badge-rumor">🟣 Слух</span>' };
@@ -5265,11 +5268,29 @@ function initAll() {
         </div>
         <p class="lore-font" style="font-size:1.16rem; color:var(--text-pale); margin-bottom:10px;">${loc.summary || ''}</p>
         <div class="dossier-block" style="margin-bottom:16px;">
-          <h4>🕸️ Паутина связей локации, НПС и объектов</h4>
-          <div class="atlas-web-wrap">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <h4 style="margin:0; border:none; padding:0;">🕸️ Паутина связей локации, НПС и объектов</h4>
+            <div class="gm-only" id="webGmDrawBar" style="gap:6px; flex-wrap:wrap; align-items:center;">
+              <button type="button" class="btn btn-gm ${window.__webGmDrawMode ? 'gm-active' : ''}" id="btnToggleWebDraw" onclick="toggleWebGmDrawMode('${loc.id}')">✏️ Рисовать связи</button>
+              <select id="webGmAddTargetType" class="dt-select" style="max-width:140px;" onchange="populateWebGmTargetSelect()">
+                <option value="hero">⚔️ Бойцы</option>
+                <option value="loc">🗺️ Местности</option>
+                <option value="npc">👥 НПС</option>
+                <option value="god">☀️ Боги</option>
+                <option value="bld">🏰 Постройки</option>
+              </select>
+              <select id="webGmAddTargetSelect" class="dt-select" style="max-width:210px;"></select>
+              <button type="button" class="btn btn-publish" style="padding:4px 10px; font-size:0.72rem;" onclick="addWebGmLinkFromSelect('${loc.id}')">➕ Привязать</button>
+            </div>
+          </div>
+          <div id="webGmDrawHint" style="display:${(isGmMode && window.__webGmDrawMode) ? 'flex' : 'none'}; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding:8px 12px; margin-bottom:8px; border-radius:9px; background:rgba(226,164,90,0.14); border:1px solid var(--lantern-amber); font-size:0.78rem; color:#ffe0a8;">
+            <span id="webGmDrawSourceLabel">🎯 Режим рисования нитей: выбери первый узел (исток), затем второй (цель) — связь прошьётся в обе стороны (в обычном режиме клик по связи между узлами удаляет нить для ГМ).</span>
+            <button type="button" class="btn" style="padding:3px 8px; font-size:0.7rem;" onclick="clearWebDrawSource()">Сбросить узел</button>
+          </div>
+          <div class="atlas-web-wrap ${window.__webGmDrawMode ? 'gm-draw-mode' : ''}" id="atlasWebWrap">
             <div class="atlas-web-inner" style="width:100%; height:100%; position:relative;">
-              <svg class="atlas-web-svg">${svgLinesHtml}</svg>
-              <div class="web-node center-node" data-node-id="${loc.id}" style="left:50%; top:50%;" onmouseenter="highlightWebNode('${loc.id}')" onmouseleave="clearWebHighlight()">
+              <svg class="atlas-web-svg" id="atlasWebSvg">${svgLinesHtml}</svg>
+              <div class="web-node center-node" data-node-id="${loc.id}" style="left:50%; top:50%;" onmouseenter="highlightWebNode('${loc.id}')" onmouseleave="clearWebHighlight()" onclick="handleWebNodeClick('${loc.id}', '${loc.id}', 'loc')">
                 <div class="web-node-ring">${loc.img ? `<img src="${loc.img}" alt="${loc.name}">` : (loc.icon || '🏰')}</div>
                 <div class="web-node-title">${loc.name}</div>
               </div>
@@ -5299,6 +5320,161 @@ function initAll() {
     });
   };
   window.clearWebHighlight = function() { document.querySelectorAll('.web-line, .web-node').forEach(el => el.classList.remove('highlighted', 'dimmed')); };
+
+  window.__webGmDrawMode = false;
+  window.__webDrawSourceId = null;
+
+  function ensureMutualLinkPair(idA, idB) {
+    if (!idA || !idB || String(idA) === String(idB) || typeof db === 'undefined') return false;
+    const entA = (typeof findEntityById === 'function') ? findEntityById(idA) : null;
+    const entB = (typeof findEntityById === 'function') ? findEntityById(idB) : null;
+    const objA = entA && entA.item ? entA.item : entA;
+    const objB = entB && entB.item ? entB.item : entB;
+    if (!objA || !objB) return false;
+    if (!Array.isArray(objA.links)) objA.links = [];
+    if (!Array.isArray(objB.links)) objB.links = [];
+    let changed = false;
+    if (!objA.links.map(String).includes(String(idB))) {
+      objA.links.push(String(idB));
+      changed = true;
+    }
+    if (!objB.links.map(String).includes(String(idA))) {
+      objB.links.push(String(idA));
+      changed = true;
+    }
+    return changed;
+  }
+
+  function removeMutualLinkPair(idA, idB) {
+    if (!idA || !idB || typeof db === 'undefined') return false;
+    const entA = (typeof findEntityById === 'function') ? findEntityById(idA) : null;
+    const entB = (typeof findEntityById === 'function') ? findEntityById(idB) : null;
+    const objA = entA && entA.item ? entA.item : entA;
+    const objB = entB && entB.item ? entB.item : entB;
+    let changed = false;
+    if (objA && Array.isArray(objA.links)) {
+      const nextA = objA.links.filter(x => String(x) !== String(idB));
+      if (nextA.length !== objA.links.length) { objA.links = nextA; changed = true; }
+    }
+    if (objB && Array.isArray(objB.links)) {
+      const nextB = objB.links.filter(x => String(x) !== String(idA));
+      if (nextB.length !== objB.links.length) { objB.links = nextB; changed = true; }
+    }
+    return changed;
+  }
+
+  window.toggleWebGmDrawMode = function(hubLocId) {
+    if (!isGmMode) return;
+    window.__webGmDrawMode = !window.__webGmDrawMode;
+    window.__webDrawSourceId = null;
+    if (hubLocId && typeof window.openLocationHub === 'function') {
+      window.openLocationHub(hubLocId);
+    }
+  };
+
+  window.clearWebDrawSource = function() {
+    window.__webDrawSourceId = null;
+    document.querySelectorAll('.web-node').forEach(n => n.classList.remove('draw-source'));
+    const lbl = document.getElementById('webGmDrawSourceLabel');
+    if (lbl) lbl.textContent = '🎯 Режим рисования нитей: выбери первый узел (исток), затем второй (цель) — связь прошьётся в обе стороны.';
+  };
+
+  window.populateWebGmTargetSelect = function() {
+    const typeSel = document.getElementById('webGmAddTargetType');
+    const targetSel = document.getElementById('webGmAddTargetSelect');
+    if (!typeSel || !targetSel || typeof db === 'undefined') return;
+    const t = typeSel.value;
+    let pool = [];
+    if (t === 'hero') pool = Array.isArray(db.heroes) ? db.heroes : [];
+    else if (t === 'loc') pool = Array.isArray(db.locations) ? db.locations : [];
+    else if (t === 'npc') pool = Array.isArray(db.npcs) ? db.npcs : [];
+    else if (t === 'god') pool = Array.isArray(db.pantheon) ? db.pantheon : [];
+    else if (t === 'bld') pool = Array.isArray(db.buildings) ? db.buildings : [];
+
+    targetSel.innerHTML = pool
+      .filter(it => it && it.id)
+      .map(it => `<option value="${String(it.id).replace(/"/g, '&quot;')}">${String(it.name || it.title || it.id).replace(/</g, '&lt;')}</option>`)
+      .join('');
+  };
+
+  window.addWebGmLinkFromSelect = function(hubLocId) {
+    if (!isGmMode || !hubLocId) return;
+    const targetId = document.getElementById('webGmAddTargetSelect')?.value;
+    if (!targetId) return;
+    const sourceId = window.__webDrawSourceId || hubLocId;
+    if (String(sourceId) === String(targetId)) {
+      alert('Выбери второй узел, отличный от исходного.');
+      return;
+    }
+    ensureMutualLinkPair(sourceId, targetId);
+    if (typeof saveDB === 'function') saveDB();
+    if (typeof refreshCards === 'function') refreshCards();
+    if (typeof window.openLocationHub === 'function') window.openLocationHub(hubLocId);
+  };
+
+  window.handleWebNodeClick = function(nodeId, hubLocId, cat) {
+    if (isGmMode && window.__webGmDrawMode) {
+      if (!window.__webDrawSourceId) {
+        window.__webDrawSourceId = nodeId;
+        document.querySelectorAll('.web-node').forEach(n => {
+          n.classList.toggle('draw-source', n.dataset.nodeId === nodeId);
+        });
+        const info = (typeof findEntityById === 'function') ? findEntityById(nodeId) : null;
+        const nm = info && info.item ? (info.item.name || info.item.title || nodeId) : nodeId;
+        const lbl = document.getElementById('webGmDrawSourceLabel');
+        if (lbl) lbl.textContent = `✅ Источник выбран: «${nm}». Теперь кликни на второй узел (боец, местность, НПС или постройка), чтобы провести связь!`;
+        return;
+      }
+      if (String(window.__webDrawSourceId) === String(nodeId)) {
+        window.clearWebDrawSource();
+        return;
+      }
+      const idA = window.__webDrawSourceId;
+      const idB = nodeId;
+      window.__webDrawSourceId = null;
+      ensureMutualLinkPair(idA, idB);
+      if (typeof saveDB === 'function') saveDB();
+      if (typeof refreshCards === 'function') refreshCards();
+      if (typeof window.openLocationHub === 'function') window.openLocationHub(hubLocId);
+      return;
+    }
+    if (cat === 'loc') {
+      if (typeof window.openLocationHub === 'function') window.openLocationHub(nodeId);
+    } else if (typeof window.openFromHub === 'function') {
+      window.openFromHub(nodeId, hubLocId);
+    }
+  };
+
+  // Populate target selector right after openLocationHub renders
+  const __origOpenLocationHub = window.openLocationHub;
+  window.openLocationHub = function(locId) {
+    __origOpenLocationHub(locId);
+    if (isGmMode) {
+      setTimeout(() => {
+        if (typeof window.populateWebGmTargetSelect === 'function') window.populateWebGmTargetSelect();
+        const svgEl = document.getElementById('atlasWebSvg');
+        if (svgEl) {
+          svgEl.style.pointerEvents = 'auto';
+          svgEl.querySelectorAll('.web-line').forEach(line => {
+            line.style.cursor = 'pointer';
+            line.addEventListener('click', (ev) => {
+              ev.stopPropagation();
+              if (!isGmMode) return;
+              const f = line.dataset.from;
+              const t = line.dataset.to;
+              if (!f || !t) return;
+              if (confirm('Удалить эту связь между узлами?')) {
+                removeMutualLinkPair(f, t);
+                if (typeof saveDB === 'function') saveDB();
+                if (typeof refreshCards === 'function') refreshCards();
+                window.openLocationHub(locId);
+              }
+            });
+          });
+        }
+      }, 0);
+    }
+  };
 
   window.uploadLocationBanner = function(e, id) {
     if (!isGmMode) return;
