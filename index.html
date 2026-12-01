@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=16').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=17').catch(() => {});
     });
   }
 </script>
@@ -1115,7 +1115,7 @@
             <h3>Шаг 2 из 7 • Класс и Подкласс (3-й уровень)</h3>
             <div class="cg-grid-2">
               <div>
-                <label class="gm-label">Класс (12 разрешённых)</label>
+                <label class="gm-label">Основной класс (12 разрешённых)</label>
                 <select id="cgClass" class="gm-input" onchange="onCgClassChange()"></select>
               </div>
               <div>
@@ -1123,8 +1123,36 @@
                 <select id="cgSubclass" class="gm-input" onchange="updateChargenPreview()"></select>
               </div>
             </div>
+
+            <div style="margin:12px 0; padding:12px; border-radius:10px; background:rgba(6,9,14,0.88); border:1px solid var(--border-iron);">
+              <label class="dnd5e-check-lbl" style="margin-bottom:8px;">
+                <input type="checkbox" id="cgMulticlassToggle" onchange="onCgMulticlassToggle()">
+                <span><b>🔀 Включить мультикласс на старте (3-й уровень)</b> — по правилам Книги Игрока: требуется <b>13+</b> по ключевой характеристике текущего и второго класса</span>
+              </label>
+              <div id="cgMulticlassFields" style="display:none; margin-top:8px;">
+                <div class="cg-grid-2">
+                  <div>
+                    <label class="gm-label">Второй класс</label>
+                    <select id="cgMcClass" class="gm-input" style="margin-bottom:6px;" onchange="onCgMcClassChange()"></select>
+                  </div>
+                  <div>
+                    <label class="gm-label">Распределение 3 уровней</label>
+                    <select id="cgMcSplit" class="gm-input" style="margin-bottom:6px;" onchange="updateChargenPreview()">
+                      <option value="2/1">2 ур. основной / 1 ур. второй</option>
+                      <option value="1/2">1 ур. основной / 2 ур. второй</option>
+                    </select>
+                  </div>
+                </div>
+                <div id="cgMcSubWrap" style="display:none; margin-bottom:6px;">
+                  <label class="gm-label">Подкласс второго класса (если открывается на 1–2 ур.)</label>
+                  <select id="cgMcSubclass" class="gm-input" style="margin-bottom:6px;" onchange="updateChargenPreview()"></select>
+                </div>
+                <div id="cgMcReqStatus" style="font-size:0.78rem; color:var(--text-mist); line-height:1.4;"></div>
+              </div>
+            </div>
+
             <div style="font-size:0.8rem; color:var(--text-mist); line-height:1.45;">
-              В Авангарде старт сразу с <b>3-го уровня</b> — все подклассы уже открыты. Кость хитов и владения спасбросками считаются автоматически.
+              В Авангарде старт сразу с <b>3-го уровня</b>. Кость хитов и владения спасбросками считаются автоматически.
             </div>
             <div id="cgWarn2" class="cg-step-warn"></div>
             <div class="cg-step-nav">
@@ -5750,6 +5778,70 @@ function initAll() {
     { id: 'dragonborn', name: 'Драконорожденный', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0 }
   ];
 
+  const CG_AB_LABELS = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МДР', cha: 'ХАР' };
+  const CG_MC_REQS = {
+    bard:      [['cha']],
+    barbarian: [['str']],
+    fighter:   [['str'], ['dex']],
+    wizard:    [['int']],
+    druid:     [['wis']],
+    cleric:    [['wis']],
+    warlock:   [['cha']],
+    monk:      [['dex'], ['wis']],
+    paladin:   [['str', 'cha']],
+    ranger:    [['dex', 'wis']],
+    sorcerer:  [['cha']],
+    rogue:     [['dex']]
+  };
+
+  function formatMcReqsText(clsId) {
+    const groups = CG_MC_REQS[clsId] || [];
+    if (!groups.length) return '13+';
+    return groups.map(g => g.map(k => `${CG_AB_LABELS[k] || k} 13+`).join(' и ')).join(' или ');
+  }
+
+  function checkSingleMcReq(clsId, totals) {
+    const groups = CG_MC_REQS[clsId] || [];
+    if (!groups.length) return { ok: true, missing: [] };
+    for (const g of groups) {
+      if (!g.some(k => (Number(totals[k]) || 0) < 13)) return { ok: true, missing: [] };
+    }
+    let bestMissing = [];
+    let bestDeficit = Infinity;
+    for (const g of groups) {
+      const unmet = g.filter(k => (Number(totals[k]) || 0) < 13);
+      const deficit = unmet.reduce((s, k) => s + (13 - (Number(totals[k]) || 0)), 0);
+      if (deficit < bestDeficit) { bestDeficit = deficit; bestMissing = unmet; }
+    }
+    return { ok: false, missing: bestMissing };
+  }
+
+  function evaluateMulticlassEligibility(primaryId, mcEnabled, mcId, totals) {
+    if (!mcEnabled) {
+      return { enabled: false, ok: true, msg: '', missingList: [] };
+    }
+    if (!mcId || mcId === primaryId) {
+      return { enabled: true, ok: false, msg: 'Выбери второй класс, отличный от основного.', missingList: [] };
+    }
+    const r1 = checkSingleMcReq(primaryId, totals);
+    const r2 = checkSingleMcReq(mcId, totals);
+    const missingList = [];
+    if (!r1.ok) missingList.push(`основной класс (${r1.missing.map(k => CG_AB_LABELS[k] + ' ≥ 13').join(', ')})`);
+    if (!r2.ok) missingList.push(`второй класс (${r2.missing.map(k => CG_AB_LABELS[k] + ' ≥ 13').join(', ')})`);
+    if (missingList.length) {
+      return {
+        enabled: true, ok: false,
+        msg: `❌ Не выполнены требования мультикласса (нужно 13+): не хватает для ${missingList.join(' и ')}. Подними характеристики на Шаге 3!`,
+        missingList
+      };
+    }
+    return {
+      enabled: true, ok: true,
+      msg: `✅ Требования мультикласса выполнены (${formatMcReqsText(primaryId)} и ${formatMcReqsText(mcId)}).`,
+      missingList: []
+    };
+  }
+
   const CG_CLASSES = [
     { id: 'bard', name: 'Бард', hd: 8, saves: ['dex','cha'], subclasses: ['Коллегия доблести','Коллегия знаний','Коллегия мечей','Коллегия очарования','Коллегия шёпотов'] },
     { id: 'barbarian', name: 'Варвар', hd: 12, saves: ['str','con'], subclasses: ['Путь берсерка','Путь тотемного воина','Путь буревестника','Путь предка-хранителя','Путь фанатика','Путь дикой магии','Путь зверя'] },
@@ -5895,7 +5987,11 @@ function initAll() {
     if (stepNum === 2) {
       const cls = document.getElementById('cgClass')?.value;
       const sub = document.getElementById('cgSubclass')?.value;
-      if (!cls || !sub) return { ok: false, msg: 'Выбери класс и подкласс персонажа.' };
+      if (!cls || !sub) return { ok: false, msg: 'Выбери основной класс и подкласс персонажа.' };
+      if (document.getElementById('cgMulticlassToggle')?.checked) {
+        const mcCls = document.getElementById('cgMcClass')?.value || '';
+        if (!mcCls || mcCls === cls) return { ok: false, msg: 'Для мультикласса выбери второй класс, отличный от основного.' };
+      }
       return { ok: true, msg: '' };
     }
     if (stepNum === 3) {
@@ -5903,6 +5999,14 @@ function initAll() {
       const rem = 27 - spent;
       if (rem > 0) return { ok: false, msg: `Распредели все 27 очков Point-Buy (осталось распределить: ${rem}).` };
       if (rem < 0) return { ok: false, msg: `Превышен лимит Point-Buy на ${Math.abs(rem)} очк.` };
+      if (document.getElementById('cgMulticlassToggle')?.checked) {
+        const primaryId = document.getElementById('cgClass')?.value || '';
+        const mcId = document.getElementById('cgMcClass')?.value || '';
+        const totals = {};
+        CG_ABS.forEach(a => { totals[a.key] = (cgBase[a.key] || 8) + (cgBonus[a.key] || 0); });
+        const mcCheck = evaluateMulticlassEligibility(primaryId, true, mcId, totals);
+        if (!mcCheck.ok) return { ok: false, msg: mcCheck.msg };
+      }
       return { ok: true, msg: '' };
     }
     if (stepNum === 4) {
@@ -6081,12 +6185,50 @@ function initAll() {
     window.updateChargenPreview();
   };
 
+  function populateCgMcClassOptions(primaryId) {
+    const sel = document.getElementById('cgMcClass');
+    if (!sel) return;
+    const prev = sel.value;
+    const opts = CG_CLASSES.filter(c => c.id !== primaryId);
+    sel.innerHTML = opts.map(c => `<option value="${c.id}">${c.name} (к${c.hd} • ${formatMcReqsText(c.id)})</option>`).join('');
+    if (prev && opts.some(c => c.id === prev)) sel.value = prev;
+    else if (opts.length) sel.value = opts[0].id;
+    onCgMcClassChange();
+  }
+
+  window.onCgMulticlassToggle = function() {
+    const enabled = !!document.getElementById('cgMulticlassToggle')?.checked;
+    const fields = document.getElementById('cgMulticlassFields');
+    if (fields) fields.style.display = enabled ? '' : 'none';
+    if (enabled) {
+      const primaryId = document.getElementById('cgClass')?.value || CG_CLASSES[0].id;
+      populateCgMcClassOptions(primaryId);
+    }
+    window.updateChargenPreview();
+  };
+
+  window.onCgMcClassChange = function() {
+    const mcId = document.getElementById('cgMcClass')?.value || '';
+    const mcCls = CG_CLASSES.find(c => c.id === mcId);
+    const subWrap = document.getElementById('cgMcSubWrap');
+    const subSel = document.getElementById('cgMcSubclass');
+    if (mcCls && subWrap && subSel) {
+      const hasEarlySub = ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id);
+      subWrap.style.display = hasEarlySub ? '' : 'none';
+      subSel.innerHTML = mcCls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
+    }
+    window.updateChargenPreview();
+  };
+
   window.onCgClassChange = function() {
     const clsId = document.getElementById('cgClass')?.value;
     const cls = CG_CLASSES.find(c => c.id === clsId) || CG_CLASSES[0];
     const subSel = document.getElementById('cgSubclass');
     if (subSel) {
       subSel.innerHTML = cls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
+    }
+    if (document.getElementById('cgMulticlassToggle')?.checked) {
+      populateCgMcClassOptions(cls.id);
     }
     window.updateChargenPreview();
   };
@@ -6239,10 +6381,44 @@ function initAll() {
     const avgPerLvl = Math.floor(cls.hd / 2) + 1;
     const hpLvl3 = Math.max(3, (cls.hd + mods.con + extraHpPerLvl) + 2 * (avgPerLvl + mods.con + extraHpPerLvl));
 
+    const mcEnabled = !!document.getElementById('cgMulticlassToggle')?.checked;
+    const mcRawId = document.getElementById('cgMcClass')?.value || '';
+    const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcRawId && c.id !== cls.id) || null) : null;
+    const mcSplit = mcCls ? (document.getElementById('cgMcSplit')?.value || '2/1') : '3/0';
+    const mcSubclass = mcCls && ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id)
+      ? (document.getElementById('cgMcSubclass')?.value || mcCls.subclasses[0])
+      : '';
+    const mcCheck = evaluateMulticlassEligibility(cls.id, mcEnabled, mcCls ? mcCls.id : '', totals);
+
+    let effectiveHp3 = hpLvl3;
+    if (mcCls) {
+      const [pLvStr, sLvStr] = mcSplit.split('/');
+      const pLv = Math.max(1, Math.min(2, parseInt(pLvStr, 10) || 2));
+      const sLv = 3 - pLv;
+      const pAvg = Math.floor(cls.hd / 2) + 1;
+      const sAvg = Math.floor(mcCls.hd / 2) + 1;
+      const pExtra = (race.hpPerLvl || 0) + (cls.id === 'sorcerer' && subclass.includes('драконьей') ? 1 : 0);
+      const sExtra = (race.hpPerLvl || 0) + (mcCls.id === 'sorcerer' && mcSubclass.includes('драконьей') ? 1 : 0);
+      effectiveHp3 = Math.max(3,
+        (cls.hd + mods.con + pExtra) +
+        (pLv - 1) * (pAvg + mods.con + pExtra) +
+        sLv * (sAvg + mods.con + sExtra)
+      );
+    }
+
+    const classLabel = mcCls
+      ? `${cls.name} (${mcSplit.split('/')[0]} ур., ${subclass}) / ${mcCls.name} (${mcSplit.split('/')[1]} ур.${mcSubclass ? ', ' + mcSubclass : ''})`
+      : `${cls.name} (${subclass})`;
+
     const spentOs = getCgCartSpent();
     const remainingOs = roundOs(CG_BUDGET_LIMIT - spentOs);
 
-    return { name, rawName, portrait: cgPortraitData, race, cls, subclass, bg, feat, langs, bonusProfs, notes, skills, totals, mods, hpLvl3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs };
+    return {
+      name, rawName, portrait: cgPortraitData, race, cls, subclass,
+      mcEnabled, mcCls, mcSplit, mcSubclass, mcCheck, classLabel,
+      bg, feat, langs, bonusProfs, notes, skills, totals, mods,
+      hpLvl3: effectiveHp3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs
+    };
   }
 
   function buildChargenJsonObject() {
@@ -6259,6 +6435,13 @@ function initAll() {
       race: b.race.name,
       class: b.cls.name,
       subclass: b.subclass,
+      multiclass: b.mcCls ? {
+        enabled: true,
+        secondaryClass: b.mcCls.name,
+        secondarySubclass: b.mcSubclass || null,
+        levelSplit: b.mcSplit,
+        requirementsMet: b.mcCheck.ok
+      } : null,
       level: 3,
       proficiencyBonus: 2,
       background: b.bg.name,
@@ -6282,7 +6465,7 @@ function initAll() {
       },
       notes: b.notes,
       dnd5eSheet: {
-        classSpec: `${b.cls.name} — ${b.subclass} (${b.race.name})`,
+        classSpec: `${b.classLabel} (${b.race.name})`,
         level: 3,
         ac: 10 + b.mods.dex,
         hpCurrent: b.hpLvl3,
@@ -6324,7 +6507,12 @@ function initAll() {
     const spdEl = document.getElementById('cgPrevSpeed');
     const budEl = document.getElementById('cgPrevBudget');
     if (nameEl) nameEl.textContent = b.name;
-    if (subEl) subEl.textContent = `${b.race.name} • ${b.cls.name} (${b.subclass})`;
+    if (subEl) subEl.textContent = `${b.race.name} • ${b.classLabel}`;
+    const mcReqEl = document.getElementById('cgMcReqStatus');
+    if (mcReqEl && b.mcEnabled) {
+      mcReqEl.style.color = b.mcCheck.ok ? '#8cd4c0' : '#ff9ea4';
+      mcReqEl.textContent = b.mcCheck.msg;
+    }
     if (hpEl) hpEl.textContent = b.hpLvl3;
     if (initEl) initEl.textContent = fmtMod(b.mods.dex);
     if (spdEl) spdEl.textContent = b.race.speed + ' фт.';
@@ -6860,6 +7048,10 @@ function initAll() {
     document.querySelectorAll('.cg-skill-chk, .cg-lang-chk').forEach(el => { el.checked = false; });
     const cntEl = document.getElementById('cgLangCounter');
     if (cntEl) cntEl.textContent = 'Выбрано: 0 / 3';
+    const mcTgl = document.getElementById('cgMulticlassToggle');
+    if (mcTgl) mcTgl.checked = false;
+    const mcFld = document.getElementById('cgMulticlassFields');
+    if (mcFld) mcFld.style.display = 'none';
     cgCart = [];
     renderCgCartUI();
     window.resetCgAbilities();
