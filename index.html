@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=12').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=13').catch(() => {});
     });
   }
 </script>
@@ -2252,7 +2252,7 @@ function refreshAllViewsForRole() {
   if (typeof renderChronicle === 'function') renderChronicle(currentChronicleFilter);
   if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
-  if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); }
+  try { if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); } } catch (_) {}
 }
 
 function syncMasterAccessFromSession(session, shouldRefreshViews = true) {
@@ -8115,18 +8115,18 @@ function hideAvangardSplash() {
 }
 
 /* ====== RP CHAT ENGINE (SUPABASE REALTIME) ====== */
-const RP_CHANNELS = {
+var RP_CHANNELS = {
   tavern: { title: '🍺 Таверна «Багровое озеро»', sub: 'Общий зал Цитадели • Слухи, тосты за павших и сборы на миссии' },
   command: { title: '🏛️ Штаб Маршалов', sub: 'Командный пункт • Доклады, приказы и брифинги Второй Экспедиции' },
   infirmary: { title: '🏥 Лазарет и Кузня', sub: 'Осмотры у Галена и Миллера, лаборатория Октавии, заказы у Келгара' },
   camp: { title: '🔥 Полевой привал (Вылазка)', sub: 'Разговоры у костра на марше и в опасных землях Мардиты' }
 };
 
-let rpCurrentChannel = 'tavern';
-let rpSenderMode = 'hero'; // 'hero' | 'npc' | 'gm_custom'
-let rpMessagesCache = [];
-let rpRealtimeSub = null;
-let rpMyChars = [];
+var rpCurrentChannel = 'tavern';
+var rpSenderMode = 'hero'; // 'hero' | 'npc' | 'gm_custom'
+var rpMessagesCache = [];
+var rpRealtimeSub = null;
+var rpMyChars = [];
 
 function escRp(s) {
   return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -8224,6 +8224,8 @@ async function syncRpSendersList() {
       : '⚠️ В Кабинете пока нет бойцов. Создай персонажа во вкладке «Создание Персонажа» и сохрани в Кабинет!';
   }
 
+  if (!rpSenderMode) rpSenderMode = 'hero';
+  if (!rpCurrentChannel) rpCurrentChannel = 'tavern';
   if (isGmMode && !rpMyChars.length && rpSenderMode === 'hero') {
     setRpSenderMode('npc');
   } else {
