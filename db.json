@@ -1788,7 +1788,8 @@
       "links": [
         "npc_garn",
         "hero_rozan",
-        "loc_dawnfort"
+        "loc_dawnfort",
+        "hero_richard"
       ]
     },
     {
@@ -2743,7 +2744,9 @@
         "hero_benedict",
         "hero_ierahim",
         "npc_jeyra",
-        "npc_forest_sister"
+        "npc_forest_sister",
+        "loc_three_pines",
+        "npc_garn"
       ],
       "quote": "Сегодня на том берегу самым благородным сердцем обладал не рыцарь в сияющих латах, а тот, кого многие назвали бы чудовищем. За тролля Игмунда!",
       "details": [
@@ -2823,7 +2826,8 @@
       "links": [
         "loc_three_pines",
         "hero_juan",
-        "npc_forest_sister"
+        "npc_forest_sister",
+        "npc_garn"
       ]
     },
     {
@@ -3736,7 +3740,9 @@
       "desc": "Добродушный полуорк-громила, возглавивший заставу после гибели капитана Маркуса Тольтера. Надёжный союзник бойцов Цитадели.",
       "links": [
         "loc_three_pines",
-        "loc_dawnfort"
+        "loc_dawnfort",
+        "hero_richard",
+        "hero_rozan"
       ],
       "quote": "",
       "details": [
