@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=23').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24').catch(() => {});
     });
   }
 </script>
@@ -834,7 +834,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v23.0 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.0 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -1284,7 +1284,32 @@
           <div class="cg-card cg-step-pane" id="cgStep7">
             <h3>Шаг 7 из 7 • Биография и Выгрузка Анкеты</h3>
             <label class="gm-label">Краткая биография / внешность / концепт (необязательно)</label>
-            <textarea id="cgNotes" style="height:110px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
+            <textarea id="cgNotes" style="height:105px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
+
+            <div style="margin:12px 0 14px 0; padding:12px 14px; border-radius:12px; background:rgba(6,10,16,0.92); border:1px solid var(--border-moon);">
+              <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                <span style="font-family:'Cinzel',serif; font-size:0.84rem; font-weight:700; color:var(--lantern-amber);">🕸️ Связи и Нити Судьбы (родственники, НПС, места)</span>
+                <span id="cgLinksCountBadge" class="badge badge-fact" style="margin:0;">Выбрано: 1</span>
+              </div>
+              <div style="font-size:0.78rem; color:var(--text-mist); margin-bottom:8px; line-height:1.4;">
+                Отметь родню/союзников среди бойцов и павших, знакомых НПС, локации где бывал или богов/постройки. При согласовании Мастером они попадут в досье и <b>Паутину связей</b> карты!
+              </div>
+              <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="cgLinksCatBar">
+                <button type="button" class="btn btn-sm btn-amber active" data-lcat="heroes" onclick="setCgLinkCat('heroes', this)">⚔️ Бойцы и Павшие</button>
+                <button type="button" class="btn btn-sm" data-lcat="npcs" onclick="setCgLinkCat('npcs', this)">👥 НПС</button>
+                <button type="button" class="btn btn-sm" data-lcat="locations" onclick="setCgLinkCat('locations', this)">🗺️ Локации</button>
+                <button type="button" class="btn btn-sm" data-lcat="pantheon" onclick="setCgLinkCat('pantheon', this)">☀️ Боги</button>
+                <button type="button" class="btn btn-sm" data-lcat="buildings" onclick="setCgLinkCat('buildings', this)">🏰 Постройки</button>
+              </div>
+              <input type="text" id="cgLinksSearch" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.8rem;" placeholder="Поиск по имени или месту (напр. Келгар, Краггард, Варго)..." oninput="renderCgLinksPicker()">
+              <div id="cgLinksPickerList" style="max-height:175px; overflow-y:auto; border:1px solid var(--border-iron); border-radius:9px; background:rgba(4,6,10,0.92);"></div>
+              <div style="margin-top:8px;">
+                <div style="font-size:0.7rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">Активные связи персонажа:</div>
+                <div id="cgSelectedLinksChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
+                <label class="gm-label" style="margin:6px 0 3px 0; font-size:0.7rem;">Краткие пометки о связях (необязательно — попадут в описание)</label>
+                <input type="text" id="cgLinkNotesInp" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="Например: Келгар — старший брат; Краггард — бежал во время Бури" oninput="updateChargenPreview()">
+              </div>
+            </div>
             <div style="padding:12px 14px; background:rgba(53, 122, 104, 0.16); border:1px solid var(--status-fact); font-size:0.84rem; line-height:1.48; color:#c8ede2; margin-bottom:12px;">
               ✅ Персонаж полностью собран! Можешь скачать готовый <b>лист персонажа в PDF</b>, скопировать анкету текстом для Telegram или выгрузить файл <b>.JSON</b>.
             </div>
@@ -7131,6 +7156,9 @@ function initAll() {
       return true;
     });
     const newId = 'hero_' + Date.now();
+    const finalLinks = Array.isArray(heroPayload.links) && heroPayload.links.length
+      ? Array.from(new Set(heroPayload.links.map(String)))
+      : ['loc_citadel'];
     const newHero = {
       id: newId,
       cabinetCharId: heroPayload.cabinetCharId || '',
@@ -7139,27 +7167,153 @@ function initAll() {
       status: 'alive',
       img: heroPayload.img || '',
       desc: heroPayload.desc,
-      links: ['loc_citadel'],
+      links: finalLinks,
       dnd5e: heroPayload.dnd5e
     };
     db.heroes.unshift(newHero);
+    if (typeof window.syncMutualLinksInDb === 'function') {
+      window.syncMutualLinksInDb(newId, finalLinks);
+    }
     saveDB();
     renderHeroes(currentHeroesFilter);
     if (typeof onApproved === 'function') onApproved(newId);
     return true;
   };
 
-  window.addChargenToHeroes = function() {
+  
+window.__cgSelectedLinkIds = new Set(['loc_citadel']);
+window.__cgActiveLinkCat = 'heroes';
+
+window.setCgLinkCat = function(cat, btnEl) {
+  window.__cgActiveLinkCat = cat || 'heroes';
+  document.querySelectorAll('#cgLinksCatBar .btn').forEach(b => {
+    const on = b === btnEl;
+    b.classList.toggle('active', on);
+    b.classList.toggle('btn-amber', on);
+  });
+  window.renderCgLinksPicker();
+};
+
+window.toggleCgLinkId = function(id) {
+  if (!id) return;
+  if (window.__cgSelectedLinkIds.has(id)) {
+    window.__cgSelectedLinkIds.delete(id);
+  } else {
+    window.__cgSelectedLinkIds.add(id);
+  }
+  window.renderCgLinksPicker();
+  window.renderCgSelectedLinksChips();
+  if (typeof updateChargenPreview === 'function') updateChargenPreview();
+};
+
+window.renderCgSelectedLinksChips = function() {
+  const wrap = document.getElementById('cgSelectedLinksChips');
+  const badge = document.getElementById('cgLinksCountBadge');
+  const ids = Array.from(window.__cgSelectedLinkIds || []);
+  if (badge) badge.textContent = `Выбрано: ${ids.length}`;
+  if (!wrap) return;
+  if (!ids.length) {
+    wrap.innerHTML = `<span style="font-size:0.76rem; color:var(--text-mist);">Связей пока нет — выбери выше (рекомендуется оставить хотя бы Цитадель или родное место).</span>`;
+    return;
+  }
+  wrap.innerHTML = ids.map(id => {
+    const info = (typeof findEntityById === 'function') ? findEntityById(id) : null;
+    const title = info && info.item ? (info.item.name || info.item.title || id) : id;
+    return `<span class="tag-link" style="border-color:var(--lantern-amber); color:#ffe0a8;" onclick="toggleCgLinkId('${String(id).replace(/'/g, '')}')" title="Клик — убрать связь">${String(title).replace(/</g, '&lt;')} ✕</span>`;
+  }).join('');
+};
+
+window.renderCgLinksPicker = function() {
+  const listEl = document.getElementById('cgLinksPickerList');
+  if (!listEl || typeof db === 'undefined') return;
+  const cat = window.__cgActiveLinkCat || 'heroes';
+  const q = (document.getElementById('cgLinksSearch')?.value || '').trim().toLowerCase();
+
+  let items = [];
+  if (cat === 'heroes') items = Array.isArray(db.heroes) ? db.heroes : [];
+  else if (cat === 'npcs') items = Array.isArray(db.npcs) ? db.npcs : [];
+  else if (cat === 'locations') items = Array.isArray(db.locations) ? db.locations : [];
+  else if (cat === 'pantheon') items = Array.isArray(db.pantheon) ? db.pantheon : [];
+  else if (cat === 'buildings') items = Array.isArray(db.buildings) ? db.buildings : [];
+
+  const filtered = items.filter(it => {
+    if (!it || !it.id) return false;
+    if (!q) return true;
+    const nm = String(it.name || it.title || '').toLowerCase();
+    const sub = String(it.role || it.type || it.domain || it.rank || '').toLowerCase();
+    return nm.includes(q) || sub.includes(q);
+  });
+
+  if (!filtered.length) {
+    listEl.innerHTML = `<div style="padding:12px; text-align:center; font-size:0.78rem; color:var(--text-mist);">Ничего не найдено.</div>`;
+    return;
+  }
+
+  listEl.innerHTML = filtered.slice(0, 60).map(it => {
+    const checked = window.__cgSelectedLinkIds.has(it.id);
+    const title = String(it.name || it.title || it.id).replace(/</g, '&lt;');
+    const sub = String(it.role || it.type || it.domain || it.rank || '').replace(/</g, '&lt;');
+    return `
+      <label class="dnd5e-check-lbl" style="padding:7px 10px; border-bottom:1px solid rgba(31,43,61,0.5); justify-content:space-between; gap:8px;">
+        <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+          <input type="checkbox" ${checked ? 'checked' : ''} onchange="toggleCgLinkId('${String(it.id).replace(/'/g, '')}')">
+          <span style="min-width:0;">
+            <b style="color:${checked ? '#ffe0a8' : 'var(--moon-silver)'}; font-size:0.82rem;">${title}</b>
+            ${sub ? `<div style="font-size:0.68rem; color:var(--text-mist); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:290px;">${sub}</div>` : ''}
+          </span>
+        </span>
+        <span style="font-size:0.68rem; color:${checked ? '#8cd4c0' : 'var(--text-mist)'}; flex-shrink:0;">${checked ? '✓ Связан' : '+ Связать'}</span>
+      </label>`;
+  }).join('');
+};
+
+window.getChargenSelectedLinks = function() {
+  const arr = Array.from(window.__cgSelectedLinkIds || []);
+  return arr.length ? arr : ['loc_citadel'];
+};
+
+window.syncMutualLinksInDb = function(heroId, targetLinkIds) {
+  if (!heroId || !Array.isArray(targetLinkIds) || typeof db === 'undefined') return;
+  const collections = ['heroes', 'npcs', 'locations', 'pantheon', 'buildings'];
+  const targetSet = new Set(targetLinkIds.map(String));
+  collections.forEach(col => {
+    if (!Array.isArray(db[col])) return;
+    db[col].forEach(entity => {
+      if (!entity || !entity.id || String(entity.id) === String(heroId)) return;
+      if (!Array.isArray(entity.links)) entity.links = [];
+      const hasLink = entity.links.map(String).includes(String(heroId));
+      if (targetSet.has(String(entity.id)) && !hasLink) {
+        entity.links.push(heroId);
+      }
+    });
+  });
+};
+
+// Initialize links picker on load
+window.addEventListener('load', () => {
+  setTimeout(() => {
+    if (typeof window.renderCgLinksPicker === 'function') {
+      window.renderCgLinksPicker();
+      window.renderCgSelectedLinksChips();
+    }
+  }, 150);
+});
+
+window.addChargenToHeroes = function() {
     if (!isGmMode) return;
     if (!ensureAllStepsValidForExport()) return;
     const b = getCurrentCgBuild();
     const obj = buildChargenJsonObject();
     if (!confirm(`Согласовать и добавить бойца «${b.name}» во вкладку «Бойцы и Павшие» с готовым листом D&D 5e и стартовым снаряжением?`)) return;
+    const cgLinks = (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'];
+    const cgLinkNotes = (document.getElementById('cgLinkNotesInp')?.value || '').trim();
+    const baseDesc = b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`;
     window.approveAndAddHeroToArchive({
       name: b.name,
       role: `${b.cls.name} (${b.subclass}) • ${b.race.name}`,
       img: b.portrait || '',
-      desc: b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`,
+      desc: cgLinkNotes ? (baseDesc + '\n\n🕸️ Связи: ' + cgLinkNotes) : baseDesc,
+      links: cgLinks,
       dnd5e: obj.dnd5eSheet
     });
   };
@@ -7171,6 +7325,10 @@ function initAll() {
     window.onCgFeatChange();
     document.getElementById('cgBonusProfs').value = '';
     document.getElementById('cgNotes').value = '';
+    if (document.getElementById('cgLinkNotesInp')) document.getElementById('cgLinkNotesInp').value = '';
+    window.__cgSelectedLinkIds = new Set(['loc_citadel']);
+    if (typeof window.renderCgLinksPicker === 'function') window.renderCgLinksPicker();
+    if (typeof window.renderCgSelectedLinksChips === 'function') window.renderCgSelectedLinksChips();
     document.querySelectorAll('.cg-skill-chk, .cg-lang-chk, .cg-tool-chk').forEach(el => { el.checked = false; });
     const cntEl = document.getElementById('cgLangCounter');
     if (cntEl) cntEl.textContent = 'Выбрано: 0 / 2 (+ Континенталь)';
@@ -7570,6 +7728,8 @@ function initAll() {
       })),
       features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\n3 бонусных владения: ${b.bonusProfs}`,
       notes: b.notes || '',
+      links: (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'],
+      linkNotes: (document.getElementById('cgLinkNotesInp')?.value || '').trim(),
       approvalStatus: 'pending',
       rawExport: jsonObj
     };
@@ -8417,12 +8577,16 @@ function getXpProgressInfo(d) {
 
     let createdHeroId = '';
     if (typeof window.approveAndAddHeroToArchive === 'function') {
+      const chosenLinks = Array.isArray(d.links) && d.links.length ? d.links : ['loc_citadel'];
+      const baseGmDesc = d.notes || d.features || 'Новобранец Второй Экспедиции (согласован в Личном кабинете).';
+      const fullGmDesc = d.linkNotes ? (baseGmDesc + '\n\n🕸️ Связи: ' + d.linkNotes) : baseGmDesc;
       const ok = window.approveAndAddHeroToArchive({
         cabinetCharId: charId,
         name: ch.char_name,
         role: d.subtitle || 'Боец Авангарда • 3 ур.',
         img: d.portrait || '',
-        desc: d.notes || d.features || 'Новобранец Второй Экспедиции (согласован в Личном кабинете).',
+        desc: fullGmDesc,
+        links: chosenLinks,
         dnd5e: sheetPayload
       }, (newId) => { createdHeroId = newId; });
       if (!ok) return;
