@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=21').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=23').catch(() => {});
     });
   }
 </script>
@@ -834,7 +834,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда</h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v23.0 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -7559,6 +7559,15 @@ function initAll() {
       bonusProfs: b.bonusProfs,
       equipment: gearSummary,
       gearItems: b.gear,
+      inventory: b.gear.map((c, i) => ({
+        id: 'inv_start_' + Date.now() + '_' + i,
+        shopId: c.id || '',
+        name: c.name,
+        qty: Math.max(1, Number(c.qty) || 1),
+        desc: c.desc || '',
+        equipped: ['weapons'].includes(c.cat || ''),
+        meta: (typeof window.classifyShopItemForSheet === 'function') ? window.classifyShopItemForSheet(c) : { kind: 'gear' }
+      })),
       features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\n3 бонусных владения: ${b.bonusProfs}`,
       notes: b.notes || '',
       approvalStatus: 'pending',
@@ -7651,6 +7660,63 @@ function getXpProgressInfo(d) {
     setPcBanner('ok', `✨ Опыт «${ch.char_name}» обновлён: ${nextXp.toLocaleString('ru-RU')} XP (Уровень ${newLvl}).`);
   };
 
+    function syncCabinetEquipmentToInventory(d, equipText) {
+    if (!d || typeof d !== 'object') return;
+    if (!Array.isArray(d.inventory)) d.inventory = [];
+    const raw = String(equipText || '').trim();
+    if (!raw) return;
+
+    // Parse comma/newline separated items (skipping summary lines like "📦 Склад (...):" unless they contain items)
+    const tokens = [];
+    raw.split(/\n+/).forEach(line => {
+      let cleanLine = line.trim();
+      if (!cleanLine) return;
+      cleanLine = cleanLine.replace(/^📦\s*Склад\s*\([^)]*\)\s*:\s*/i, '');
+      cleanLine = cleanLine.replace(/^Стартовый закуп\s*\([^)]*\)\s*:\s*/i, '');
+      cleanLine.split(',').forEach(part => {
+        const p = part.trim();
+        if (p) tokens.push(p);
+      });
+    });
+
+    tokens.forEach((tok, idx) => {
+      // Parse "Name ×2 (50 ОС)" or "Name (×2)" or "Name"
+      let qty = 1;
+      let name = tok;
+      const mQty1 = name.match(/[×xXхХ]\s*(\d+)/);
+      if (mQty1) {
+        qty = Math.max(1, parseInt(mQty1[1], 10) || 1);
+      }
+      name = name
+        .replace(/\(\s*[×xXхХ]\s*\d+\s*\)/g, '')
+        .replace(/[×xXхХ]\s*\d+/g, '')
+        .replace(/\(\s*[\d.,]+\s*ОС\s*\)/gi, '')
+        .replace(/\s+/g, ' ')
+        .trim();
+      if (!name || name.length < 2) return;
+
+      const norm = name.toLowerCase();
+      const exists = d.inventory.some(ex => String(ex.name || '').trim().toLowerCase() === norm);
+      if (!exists) {
+        const shopMatch = (typeof db !== 'undefined' && Array.isArray(db.shopItems))
+          ? db.shopItems.find(s => String(s.name || '').trim().toLowerCase() === norm)
+          : null;
+        const meta = (typeof window.classifyShopItemForSheet === 'function')
+          ? window.classifyShopItemForSheet(shopMatch || { id: '', name, cat: '' })
+          : { kind: 'gear' };
+        d.inventory.push({
+          id: 'inv_cab_' + Date.now() + '_' + idx,
+          shopId: shopMatch ? shopMatch.id : '',
+          name: shopMatch ? shopMatch.name : name,
+          qty,
+          desc: shopMatch ? (shopMatch.desc || '') : '',
+          equipped: false,
+          meta
+        });
+      }
+    });
+  }
+
   window.savePcTrackerState = async function(charId) {
     const client = getClient();
     if (!client || !pcUser) return;
@@ -7670,8 +7736,15 @@ function getXpProgressInfo(d) {
         }
       }
     }
+    const isOwnChar = String(ch.user_id || '') === String(pcUser.id || '');
+    if (!isGmMode && !isOwnChar) {
+      setPcBanner('err', 'Нельзя редактировать карточку другого игрока (только просмотр).');
+      return;
+    }
+
     d.traumas = (document.getElementById('pcInpTraumas')?.value || '').trim();
     d.equipment = (document.getElementById('pcInpEquip')?.value || '').trim();
+    syncCabinetEquipmentToInventory(d, d.equipment);
     const isPub = !!document.getElementById('pcChkPublic')?.checked;
     const newCharName = (document.getElementById('pcInpCharName')?.value || ch.char_name).trim() || ch.char_name;
 
@@ -7696,10 +7769,21 @@ function getXpProgressInfo(d) {
       .update({ char_name: newCharName, is_public: isPub, data: d, updated_at: new Date().toISOString() })
       .eq('id', charId);
     if (!isGmMode) trQuery = trQuery.eq('user_id', pcUser.id);
-    const { error } = await trQuery;
+    const { data: savedRows, error } = await trQuery.select();
     if (error) { setPcBanner('err', 'Ошибка сохранения: ' + error.message); return; }
+    if (!Array.isArray(savedRows) || savedRows.length === 0) {
+      setPcBanner('err', '⚠️ Supabase не обновил запись (проверь RLS-политику UPDATE для почты Мастера mddudin@mail.ru).');
+      return;
+    }
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
+      if (ovMap[String(charId)]) {
+        ovMap[String(charId)].data = d;
+        localStorage.setItem('avangard_gm_approved_overrides', JSON.stringify(ovMap));
+      }
+    } catch (_) {}
     await loadPlayerData();
-    setPcBanner('ok', 'Состояние персонажа, ОС и снаряжение сохранены!' + revokedNotice);
+    setPcBanner('ok', 'Состояние персонажа, ОС и инвентарь сохранены в облако!' + revokedNotice);
   };
 
   window.deletePcCharacter = async function(charId) {
@@ -8013,8 +8097,10 @@ function getXpProgressInfo(d) {
                     : ''}
                   <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;">⚔️ Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
-                  <button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="savePcTrackerState('${activeChar.id}')">💾 Сохранить</button>
-                  <button type="button" class="btn btn-blood" style="padding:5px 10px; font-size:0.72rem;" onclick="deletePcCharacter('${activeChar.id}')">🗑️</button>
+                  ${(isGmMode || String(activeChar.user_id || '') === String(pcUser.id || ''))
+                    ? `<button type="button" class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="savePcTrackerState('${activeChar.id}')">💾 Сохранить</button>
+                       <button type="button" class="btn btn-blood" style="padding:5px 10px; font-size:0.72rem;" onclick="deletePcCharacter('${activeChar.id}')">🗑️</button>`
+                    : `<span class="badge badge-rumor" style="margin:0;">👁️ Только просмотр</span>`}
                 </div>
               </div>
 
@@ -8248,6 +8334,11 @@ function getXpProgressInfo(d) {
     if (error) {
       setPcBanner('err', 'Ошибка одобрения заказа в Supabase: ' + error.message);
       alert('Ошибка одобрения заказа: ' + error.message);
+      return;
+    }
+    if (!Array.isArray(ordRows) || ordRows.length === 0) {
+      setPcBanner('err', '⚠️ Supabase заблокировал запись заказа в чужую карточку (выполни SQL-политику gm_all_player_characters для mddudin@mail.ru).');
+      alert('⚠️ Supabase не обновил карточку игрока! Выполни SQL для mddudin@mail.ru в Supabase SQL Editor, иначе вещи не сохранятся у игрока.');
       return;
     }
 

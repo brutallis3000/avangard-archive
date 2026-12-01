@@ -479,7 +479,7 @@
         <div class="char-ava" id="topAva">⚔️</div>
         <div class="char-name-block">
           <h1 id="topCharName">Загрузка бойца...</h1>
-          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита</div>
+          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v23.0 • 01.12.2026</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -1021,13 +1021,21 @@ function getXpProgressInfo(d) {
 const calcPb = (lvl) => Math.ceil(Math.max(1, Math.min(20, Number(lvl) || 3)) / 4) + 1;
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+let __autoSaveTimer = null;
 function markDirty() {
   isDirty = true;
   const p = document.getElementById('saveStatePill');
   if (p) { p.className = 'save-pill dirty'; p.textContent = '● Не сохр.'; }
   if (activeRecord && activeRecord.id === '__local_demo__') {
     localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
+    return;
   }
+  clearTimeout(__autoSaveTimer);
+  __autoSaveTimer = setTimeout(() => {
+    if (isDirty && activeRecord && activeRecord.id !== '__local_demo__') {
+      saveSheetToCloud().catch(() => {});
+    }
+  }, 900);
 }
 
 function markSaved() {
@@ -1238,10 +1246,15 @@ async function saveSheetToCloud() {
     .update({ data: activeRecord.data, updated_at: new Date().toISOString() })
     .eq('id', activeRecord.id);
   if (!isGmMode) q = q.eq('user_id', user.id);
-  const { error } = await q;
+  const { data: updRows, error } = await q.select();
   if (error) {
     if (p) { p.className = 'save-pill'; p.textContent = '❌ Ошибка'; }
     alert('Ошибка сохранения в Supabase: ' + error.message);
+    return;
+  }
+  if (!Array.isArray(updRows) || updRows.length === 0) {
+    if (p) { p.className = 'save-pill'; p.textContent = '⚠️ Нет прав'; }
+    alert('⚠️ Supabase не сохранил изменения (проверь RLS-политику UPDATE в Supabase).');
     return;
   }
   markSaved();
@@ -3930,6 +3943,40 @@ function ensureInventoryData(d) {
         });
       });
     }
+  }
+  // Also sync any items added in Cabinet text equipment field that aren't in d.inventory yet
+  const rawEq = String(d.equipment || '').trim();
+  if (rawEq) {
+    rawEq.split(/\n+/).forEach(line => {
+      let cleanLine = line.trim()
+        .replace(/^📦\s*Склад\s*\([^)]*\)\s*:\s*/i, '')
+        .replace(/^Стартовый закуп\s*\([^)]*\)\s*:\s*/i, '');
+      cleanLine.split(',').forEach((part, idx) => {
+        let p = part.trim();
+        if (!p) return;
+        let qty = 1;
+        const mQty = p.match(/[×xXхХ]\s*(\d+)/);
+        if (mQty) qty = Math.max(1, parseInt(mQty[1], 10) || 1);
+        const nm = p.replace(/\(\s*[×xXхХ]\s*\d+\s*\)/g, '')
+          .replace(/[×xXхХ]\s*\d+/g, '')
+          .replace(/\(\s*[\d.,]+\s*ОС\s*\)/gi, '')
+          .replace(/\s+/g, ' ').trim();
+        if (!nm || nm.length < 2) return;
+        const norm = nm.toLowerCase();
+        if (!d.inventory.some(ex => String(ex.name || '').trim().toLowerCase() === norm)) {
+          const meta = inferInventoryMeta('', nm);
+          d.inventory.push({
+            id: 'inv_eq_' + idx + '_' + norm.slice(0, 12),
+            shopId: '',
+            name: nm,
+            qty,
+            desc: '',
+            equipped: false,
+            meta
+          });
+        }
+      });
+    });
   }
 }
 
