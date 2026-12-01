@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=19').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=20').catch(() => {});
     });
   }
 </script>
@@ -8619,13 +8619,21 @@ function onRpSenderChange() {
 }
 
 function switchRpChannel(ch, btnEl) {
-  rpCurrentChannel = ch;
-  document.querySelectorAll('.rp-channel-btn').forEach(b => b.classList.toggle('active', b === btnEl));
-  const info = RP_CHANNELS[ch] || RP_CHANNELS.tavern;
+  const validCh = (RP_CHANNELS && RP_CHANNELS[ch]) ? ch : 'tavern';
+  rpCurrentChannel = validCh;
+  document.querySelectorAll('.rp-channel-btn').forEach(b => {
+    const isMatch = btnEl ? (b === btnEl) : (b.dataset.ch === validCh);
+    b.classList.toggle('active', isMatch);
+  });
+  const info = RP_CHANNELS[validCh] || RP_CHANNELS.tavern;
   const tEl = document.getElementById('rpChannelTitle');
   const sEl = document.getElementById('rpChannelSub');
   if (tEl) tEl.textContent = info.title;
   if (sEl) sEl.textContent = info.sub;
+  const feed = document.getElementById('rpFeed');
+  if (feed) {
+    feed.innerHTML = `<div style="text-align:center; padding:28px 16px; color:var(--text-mist); font-size:0.86rem;">⏳ Загрузка комнаты «${escRp(info.title)}»...</div>`;
+  }
   loadRpMessages(true);
 }
 
@@ -8653,8 +8661,10 @@ function renderRpFeed(scrollBottom = false) {
   const feed = document.getElementById('rpFeed');
   const pinBar = document.getElementById('rpPinnedBar');
   if (!feed) return;
+  const activeCh = rpCurrentChannel || 'tavern';
+  const filteredMsgs = (Array.isArray(rpMessagesCache) ? rpMessagesCache : []).filter(m => !m.channel || m.channel === activeCh);
 
-  const pinned = rpMessagesCache.filter(m => m.is_pinned);
+  const pinned = filteredMsgs.filter(m => m.is_pinned);
   if (pinBar) {
     if (pinned.length) {
       const lastPin = pinned[pinned.length - 1];
@@ -8665,12 +8675,12 @@ function renderRpFeed(scrollBottom = false) {
     }
   }
 
-  if (!rpMessagesCache.length) {
+  if (!filteredMsgs.length) {
     feed.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-mist); font-size:0.88rem;">В этой локации пока тихо. Начни сцену первым!</div>`;
     return;
   }
 
-  feed.innerHTML = rpMessagesCache.map(m => {
+  feed.innerHTML = filteredMsgs.map(m => {
     const isNpc = m.sender_type === 'npc' || m.sender_type === 'gm_custom';
     const isRoll = String(m.content || '').startsWith('🎲 ');
     const dt = m.created_at ? new Date(m.created_at) : new Date();
