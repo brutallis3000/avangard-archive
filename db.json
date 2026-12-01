@@ -1564,7 +1564,8 @@
         "npc_krigel",
         "hero_kelgar",
         "hero_lucius",
-        "hero_1796079809403"
+        "hero_1796079809403",
+        "hero_1796113532997"
       ]
     },
     {
@@ -2184,6 +2185,52 @@
   ],
   "heroes": [
     {
+      "id": "hero_1796113532997",
+      "cabinetCharId": "5788b3f7-92bc-448e-9ad6-f3873c69361b",
+      "name": "Острида",
+      "role": "Полуорк • Паладин (Клятва Мести) • 4 ур. 3 / волшебник 1",
+      "status": "alive",
+      "img": "",
+      "desc": "я есть закон\n\n🕸️ Связи: Милфаил бро",
+      "links": [
+        "loc_citadel",
+        "hero_1796075395692",
+        "hero_1796079809403"
+      ],
+      "dnd5e": {
+        "ac": 10,
+        "hpMax": 28,
+        "level": 3,
+        "speed": 30,
+        "traumas": "",
+        "features": "Предыстория: Охотник — «Великая охота»\nЧерта: Мастер древкового оружия (PHB)\nЯзыки: Континенталь (Общий), Орочий, Небесный\n3 бонусных владения: природа",
+        "abilities": {
+          "cha": 15,
+          "con": 14,
+          "dex": 10,
+          "int": 8,
+          "str": 17,
+          "wis": 10
+        },
+        "classSpec": "Паладин — Клятва Мести (Полуорк)",
+        "equipment": "Стартовый закуп (95/120 ОС, ост. 25 ОС): Кольчуга ×1 (75 ОС), Алебарда ×1 (20 ОС)",
+        "hpCurrent": 28,
+        "savesProf": [
+          "wis",
+          "cha"
+        ],
+        "skillsExp": [],
+        "skillsProf": [
+          "athletics",
+          "intimidation",
+          "perception",
+          "survival"
+        ],
+        "inspiration": false,
+        "initiativeBonus": 0
+      }
+    },
+    {
       "id": "hero_1796079809403",
       "cabinetCharId": "01c7c37f-3bd5-4e34-9db4-ffd4bbc7f9e3",
       "name": "Милфаил",
@@ -2195,7 +2242,8 @@
         "loc_citadel",
         "npc_ulriel",
         "npc_heidi",
-        "npc_charles"
+        "npc_charles",
+        "hero_1796113532997"
       ],
       "dnd5e": {
         "ac": 12,
@@ -2241,7 +2289,8 @@
       "img": "",
       "desc": "Предыстория: Оккультист — «Подчинение Узлов»\nЧерта: Боевой заклинатель (PHB)\nЯзыки: Континенталь (Общий), Орочий, Полуросличий\n3 бонусных владения: uytuyi9",
       "links": [
-        "loc_citadel"
+        "loc_citadel",
+        "hero_1796113532997"
       ],
       "dnd5e": {
         "ac": 12,
