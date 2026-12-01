@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.1').catch(() => {});
     });
   }
 </script>
@@ -834,7 +834,7 @@
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.0 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.1 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -7662,6 +7662,8 @@ window.addChargenToHeroes = function() {
   window.selectPcCharacter = function(id) {
     const found = pcCharacters.find(c => String(c.id) === String(id));
     pcSelectedCharId = found ? found.id : id;
+    window.__pcDraftLinksCharId = null;
+    window.__pcDraftLinkIds = null;
     pcEditingNoteId = null;
     renderCabinet();
   };
@@ -7877,6 +7879,147 @@ function getXpProgressInfo(d) {
     });
   }
 
+
+  window.__pcDraftLinksCharId = null;
+  window.__pcDraftLinkIds = null;
+  window.__pcActiveLinkCat = 'heroes';
+
+  function ensureCabinetLinksDraft(activeChar, d) {
+    if (!activeChar || !d) return [];
+    const cid = String(activeChar.id);
+    if (window.__pcDraftLinksCharId !== cid || !Array.isArray(window.__pcDraftLinkIds)) {
+      window.__pcDraftLinksCharId = cid;
+      const baseLinks = Array.isArray(d.links) && d.links.length
+        ? Array.from(new Set(d.links.map(String)))
+        : ['loc_citadel'];
+      window.__pcDraftLinkIds = baseLinks;
+    }
+    return window.__pcDraftLinkIds;
+  }
+
+  window.setPcLinkCat = function(cat, btnEl) {
+    window.__pcActiveLinkCat = cat || 'heroes';
+    document.querySelectorAll('#pcLinksCatBar .btn').forEach(b => {
+      const on = b === btnEl;
+      b.classList.toggle('active', on);
+      b.classList.toggle('btn-amber', on);
+    });
+    window.renderPcLinksPicker();
+  };
+
+  window.togglePcLinkId = function(charId, targetId) {
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const d = Object.assign({}, ch.data || {});
+    const arr = ensureCabinetLinksDraft(ch, d);
+    const idx = arr.map(String).indexOf(String(targetId));
+    if (idx !== -1) arr.splice(idx, 1);
+    else arr.push(String(targetId));
+    window.__pcDraftLinkIds = Array.from(new Set(arr));
+    window.renderPcLinksPicker();
+    window.renderPcSelectedLinksChips(ch);
+  };
+
+  window.renderPcSelectedLinksChips = function(activeChar) {
+    const wrap = document.getElementById('pcSelectedLinksChips');
+    const badge = document.getElementById('pcLinksCountBadge');
+    if (!activeChar) return;
+    const d = activeChar.data || {};
+    const ids = ensureCabinetLinksDraft(activeChar, d);
+    if (badge) badge.textContent = `Связей: ${ids.length}`;
+    if (!wrap) return;
+    if (!ids.length) {
+      wrap.innerHTML = `<span style="font-size:0.76rem; color:var(--text-mist);">Связей пока нет — выбери родню, НПС или локации ниже.</span>`;
+      return;
+    }
+    wrap.innerHTML = ids.map(id => {
+      const info = (typeof findEntityById === 'function') ? findEntityById(id) : null;
+      const title = info && info.item ? (info.item.name || info.item.title || id) : id;
+      return `<span class="tag-link" style="border-color:var(--lantern-amber); color:#ffe0a8;" onclick="togglePcLinkId('${String(activeChar.id).replace(/'/g, '')}', '${String(id).replace(/'/g, '')}')" title="Клик — убрать связь">${esc(title)} ✕</span>`;
+    }).join('');
+  };
+
+  window.renderPcLinksPicker = function() {
+    const listEl = document.getElementById('pcLinksPickerList');
+    if (!listEl || typeof db === 'undefined') return;
+    const activeChar = pcCharacters.find(c => String(c.id) === String(pcSelectedCharId)) || pcCharacters[0] || null;
+    if (!activeChar) return;
+    const d = activeChar.data || {};
+    const selectedSet = new Set(ensureCabinetLinksDraft(activeChar, d).map(String));
+    const cat = window.__pcActiveLinkCat || 'heroes';
+    const q = (document.getElementById('pcLinksSearch')?.value || '').trim().toLowerCase();
+
+    let items = [];
+    if (cat === 'heroes') items = Array.isArray(db.heroes) ? db.heroes : [];
+    else if (cat === 'npcs') items = Array.isArray(db.npcs) ? db.npcs : [];
+    else if (cat === 'locations') items = Array.isArray(db.locations) ? db.locations : [];
+    else if (cat === 'pantheon') items = Array.isArray(db.pantheon) ? db.pantheon : [];
+    else if (cat === 'buildings') items = Array.isArray(db.buildings) ? db.buildings : [];
+
+    const filtered = items.filter(it => {
+      if (!it || !it.id) return false;
+      if (d.linkedHeroId && String(it.id) === String(d.linkedHeroId)) return false;
+      if (!q) return true;
+      const nm = String(it.name || it.title || '').toLowerCase();
+      const sub = String(it.role || it.type || it.domain || it.rank || '').toLowerCase();
+      return nm.includes(q) || sub.includes(q);
+    });
+
+    if (!filtered.length) {
+      listEl.innerHTML = `<div style="padding:12px; text-align:center; font-size:0.78rem; color:var(--text-mist);">Ничего не найдено.</div>`;
+      return;
+    }
+
+    listEl.innerHTML = filtered.slice(0, 60).map(it => {
+      const checked = selectedSet.has(String(it.id));
+      const title = esc(it.name || it.title || it.id);
+      const sub = esc(it.role || it.type || it.domain || it.rank || '');
+      return `
+        <label class="dnd5e-check-lbl" style="padding:7px 10px; border-bottom:1px solid rgba(31,43,61,0.5); justify-content:space-between; gap:8px;">
+          <span style="display:flex; align-items:center; gap:8px; min-width:0;">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePcLinkId('${String(activeChar.id).replace(/'/g, '')}', '${String(it.id).replace(/'/g, '')}')">
+            <span style="min-width:0;">
+              <b style="color:${checked ? '#ffe0a8' : 'var(--moon-silver)'}; font-size:0.82rem;">${title}</b>
+              ${sub ? `<div style="font-size:0.68rem; color:var(--text-mist); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:290px;">${sub}</div>` : ''}
+            </span>
+          </span>
+          <span style="font-size:0.68rem; color:${checked ? '#8cd4c0' : 'var(--text-mist)'}; flex-shrink:0;">${checked ? '✓ Связан' : '+ Связать'}</span>
+        </label>`;
+    }).join('');
+  };
+
+  function applyCabinetLinksToArchiveHero(ch, d, newLinks, newLinkNotes) {
+    if (!ch || !d || typeof db === 'undefined' || !Array.isArray(db.heroes)) return;
+    const heroMatch = db.heroes.find(h =>
+      (d.linkedHeroId && String(h.id) === String(d.linkedHeroId)) ||
+      (String(h.cabinetCharId || '') === String(ch.id))
+    );
+    if (!heroMatch) return;
+    const mergedLinks = Array.from(new Set((newLinks || ['loc_citadel']).map(String)));
+    heroMatch.links = mergedLinks;
+    if (typeof window.syncMutualLinksInDb === 'function') {
+      window.syncMutualLinksInDb(heroMatch.id, mergedLinks);
+    }
+    if (newLinkNotes) {
+      const curDesc = String(heroMatch.desc || '');
+      if (curDesc.includes('
+
+🕸️ Связи:')) {
+        heroMatch.desc = curDesc.replace(/
+
+🕸️ Связи:[\s\S]*$/, '
+
+🕸️ Связи: ' + newLinkNotes);
+      } else {
+        heroMatch.desc = curDesc + '
+
+🕸️ Связи: ' + newLinkNotes;
+      }
+    }
+    saveDB();
+    if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+  }
+
   window.savePcTrackerState = async function(charId) {
     const client = getClient();
     if (!client || !pcUser) return;
@@ -7905,6 +8048,13 @@ function getXpProgressInfo(d) {
     d.traumas = (document.getElementById('pcInpTraumas')?.value || '').trim();
     d.equipment = (document.getElementById('pcInpEquip')?.value || '').trim();
     syncCabinetEquipmentToInventory(d, d.equipment);
+    const draftLinks = ensureCabinetLinksDraft(ch, d);
+    d.links = Array.from(new Set(draftLinks.map(String)));
+    const newLinkNotes = (document.getElementById('pcInpLinkNotes')?.value ?? d.linkNotes ?? '').trim();
+    d.linkNotes = newLinkNotes;
+    if (isGmMode || d.approvalStatus === 'approved') {
+      applyCabinetLinksToArchiveHero(ch, d, d.links, newLinkNotes);
+    }
     const isPub = !!document.getElementById('pcChkPublic')?.checked;
     const newCharName = (document.getElementById('pcInpCharName')?.value || ch.char_name).trim() || ch.char_name;
 
@@ -8326,6 +8476,26 @@ function getXpProgressInfo(d) {
                 </div>
               ` : ''}
 
+              <div style="margin:10px 0 12px 0; padding:12px; border-radius:12px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron);">
+                <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+                  <span style="font-family:'Cinzel',serif; font-size:0.82rem; font-weight:700; color:var(--lantern-amber);">🕸️ Связи персонажа (родня, НПС, локации, боги)</span>
+                  <span id="pcLinksCountBadge" class="badge badge-fact" style="margin:0;">Связей: ${(Array.isArray(d.links) && d.links.length) ? d.links.length : 1}</span>
+                </div>
+                <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="pcLinksCatBar">
+                  <button type="button" class="btn btn-sm btn-amber active" data-lcat="heroes" onclick="setPcLinkCat('heroes', this)">⚔️ Бойцы и Павшие</button>
+                  <button type="button" class="btn btn-sm" data-lcat="npcs" onclick="setPcLinkCat('npcs', this)">👥 НПС</button>
+                  <button type="button" class="btn btn-sm" data-lcat="locations" onclick="setPcLinkCat('locations', this)">🗺️ Локации</button>
+                  <button type="button" class="btn btn-sm" data-lcat="pantheon" onclick="setPcLinkCat('pantheon', this)">☀️ Боги</button>
+                  <button type="button" class="btn btn-sm" data-lcat="buildings" onclick="setPcLinkCat('buildings', this)">🏰 Постройки</button>
+                </div>
+                <input type="text" id="pcLinksSearch" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.78rem;" placeholder="Поиск связи (напр. Келгар, Краггард, Варго)..." oninput="renderPcLinksPicker()">
+                <div id="pcLinksPickerList" style="max-height:155px; overflow-y:auto; border:1px solid var(--border-iron); border-radius:9px; background:rgba(4,6,10,0.92);"></div>
+                <div style="margin-top:8px;">
+                  <div id="pcSelectedLinksChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:6px;"></div>
+                  <input type="text" id="pcInpLinkNotes" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.78rem;" placeholder="Пометка о связях (например: кузен, был в Краггарде)..." value="${esc(d.linkNotes || '')}">
+                </div>
+              </div>
+
               <label class="gm-label">Снаряжение и инвентарь</label>
               <textarea id="pcInpEquip" style="height:75px;">${esc(d.equipment || '')}</textarea>
 
@@ -8355,6 +8525,13 @@ function getXpProgressInfo(d) {
         </div>
       </div>
     `;
+    if (activeChar && typeof window.renderPcLinksPicker === 'function') {
+      ensureCabinetLinksDraft(activeChar, d);
+      setTimeout(() => {
+        window.renderPcLinksPicker();
+        window.renderPcSelectedLinksChips(activeChar);
+      }, 0);
+    }
   }
 
 
