@@ -646,7 +646,7 @@
       <div id="statsEditBanner" class="edit-mode-banner" style="display:none;">
         <span>✏️ <b>Режим редактирования открыт:</b> можно менять статы, уровень и базовую скорость.</span>
         <div style="display:flex; gap:5px; flex-wrap:wrap;">
-          ${isGmMode ? `<button type="button" class="btn btn-sm" onclick="editQuickStat('level')">Уровень ✏️</button>` : ''}
+          <button type="button" id="btnEditLevelForced" class="btn btn-sm" style="display:none;" onclick="editQuickStat('level')">Уровень ✏️</button>
           <button type="button" class="btn btn-sm" onclick="editBaseSpeedForced()">Баз. скорость ✏️</button>
           <button type="button" class="btn btn-sm btn-amber" onclick="toggleStatsEditMode()">🔒 Зафиксировать</button>
         </div>
@@ -1523,6 +1523,8 @@ function renderAll() {
   const editBtn = document.getElementById('btnToggleStatsEdit');
   if (lockBadge) lockBadge.textContent = statsEditMode ? '(✏️ Правка)' : '(🔒 Фикс.)';
   if (editBanner) editBanner.style.display = statsEditMode ? 'flex' : 'none';
+  const lvlEditBtn = document.getElementById('btnEditLevelForced');
+  if (lvlEditBtn) lvlEditBtn.style.display = isGmMode ? '' : 'none';
   if (editBtn) {
     editBtn.classList.toggle('btn-amber', statsEditMode);
     editBtn.classList.toggle('active', statsEditMode);
