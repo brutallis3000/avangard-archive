@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=20').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=21').catch(() => {});
     });
   }
 </script>
@@ -1547,11 +1547,8 @@
 
     <div class="rp-layout">
       <aside class="rp-sidebar">
-        <div style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">📍 Локации / Каналы</div>
-        <button type="button" class="btn rp-channel-btn active" data-ch="tavern" onclick="switchRpChannel('tavern', this)"><span>🍺 Таверна «Багровое озеро»</span><span>➔</span></button>
-        <button type="button" class="btn rp-channel-btn" data-ch="command" onclick="switchRpChannel('command', this)"><span>🏛️ Штаб Маршалов</span><span>➔</span></button>
-        <button type="button" class="btn rp-channel-btn" data-ch="infirmary" onclick="switchRpChannel('infirmary', this)"><span>🏥 Лазарет и Кузня</span><span>➔</span></button>
-        <button type="button" class="btn rp-channel-btn" data-ch="camp" onclick="switchRpChannel('camp', this)"><span>🔥 Полевой привал (Вылазка)</span><span>➔</span></button>
+        <div style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">🍺 Локация отыгрыша</div>
+        <button type="button" class="btn rp-channel-btn active" data-ch="tavern" onclick="switchRpChannel('tavern', this)"><span>🍺 Таверна «Багровое озеро»</span><span>✓</span></button>
 
         <div style="margin-top:14px; padding-top:12px; border-top:1px solid var(--border-iron);">
           <div style="font-family:'Cinzel',serif; font-size:0.82rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.08em; margin-bottom:8px;">🎭 От чьего имени писать</div>
@@ -8456,10 +8453,7 @@ function hideAvangardSplash() {
 
 /* ====== RP CHAT ENGINE (SUPABASE REALTIME) ====== */
 var RP_CHANNELS = {
-  tavern: { title: '🍺 Таверна «Багровое озеро»', sub: 'Общий зал Цитадели • Слухи, тосты за павших и сборы на миссии' },
-  command: { title: '🏛️ Штаб Маршалов', sub: 'Командный пункт • Доклады, приказы и брифинги Второй Экспедиции' },
-  infirmary: { title: '🏥 Лазарет и Кузня', sub: 'Осмотры у Галена и Миллера, лаборатория Октавии, заказы у Келгара' },
-  camp: { title: '🔥 Полевой привал (Вылазка)', sub: 'Разговоры у костра на марше и в опасных землях Мардиты' }
+  tavern: { title: '🍺 Таверна «Багровое озеро»', sub: 'Общий зал Цитадели • Слухи, тосты за павших и сборы на миссии' }
 };
 
 var rpCurrentChannel = 'tavern';
@@ -8619,21 +8613,15 @@ function onRpSenderChange() {
 }
 
 function switchRpChannel(ch, btnEl) {
-  const validCh = (RP_CHANNELS && RP_CHANNELS[ch]) ? ch : 'tavern';
-  rpCurrentChannel = validCh;
+  rpCurrentChannel = 'tavern';
   document.querySelectorAll('.rp-channel-btn').forEach(b => {
-    const isMatch = btnEl ? (b === btnEl) : (b.dataset.ch === validCh);
-    b.classList.toggle('active', isMatch);
+    b.classList.toggle('active', b.dataset.ch === 'tavern' || b === btnEl);
   });
-  const info = RP_CHANNELS[validCh] || RP_CHANNELS.tavern;
+  const info = RP_CHANNELS.tavern;
   const tEl = document.getElementById('rpChannelTitle');
   const sEl = document.getElementById('rpChannelSub');
   if (tEl) tEl.textContent = info.title;
   if (sEl) sEl.textContent = info.sub;
-  const feed = document.getElementById('rpFeed');
-  if (feed) {
-    feed.innerHTML = `<div style="text-align:center; padding:28px 16px; color:var(--text-mist); font-size:0.86rem;">⏳ Загрузка комнаты «${escRp(info.title)}»...</div>`;
-  }
   loadRpMessages(true);
 }
 
