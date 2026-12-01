@@ -1,4 +1,4 @@
-const CACHE_NAME = 'avangard-pwa-v24.10';
+const CACHE_NAME = 'avangard-pwa-v24.4';
 const SHELL_ASSETS = [
   './',
   './index.html',
