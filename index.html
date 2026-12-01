@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.5').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=24.6').catch(() => {});
     });
   }
 </script>
@@ -818,12 +818,31 @@
 <body>
 <div class="avangard-splash" id="avangardSplash" onclick="hideAvangardSplash()"></div>
 <script>
-if (typeof window.hideAvangardSplash !== 'function') {
-  window.hideAvangardSplash = function() {
-    const el = document.getElementById('avangardSplash');
-    if (el) el.classList.add('hide');
-  };
-}
+(function() {
+  function dismissSplashNow() {
+    var el = document.getElementById('avangardSplash');
+    if (!el) return;
+    el.classList.add('hide');
+    el.style.opacity = '0';
+    el.style.visibility = 'hidden';
+    el.style.pointerEvents = 'none';
+    setTimeout(function() {
+      if (el && el.parentNode) el.parentNode.removeChild(el);
+    }, 350);
+  }
+  window.hideAvangardSplash = dismissSplashNow;
+  if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    setTimeout(dismissSplashNow, 150);
+  } else {
+    document.addEventListener('DOMContentLoaded', function() {
+      setTimeout(dismissSplashNow, 250);
+    }, { once: true });
+  }
+  window.addEventListener('load', function() {
+    setTimeout(dismissSplashNow, 150);
+  }, { once: true });
+  setTimeout(dismissSplashNow, 1200);
+})();
 </script>
 
 
@@ -847,7 +866,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.5 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.6 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -9309,9 +9328,12 @@ function getXpProgressInfo(d) {
 
 function hideAvangardSplash() {
   const el = document.getElementById('avangardSplash');
-  if (!el || el.classList.contains('hide')) return;
+  if (!el) return;
   el.classList.add('hide');
-  setTimeout(() => { el.remove(); }, 650);
+  el.style.opacity = '0';
+  el.style.visibility = 'hidden';
+  el.style.pointerEvents = 'none';
+  setTimeout(() => { if (el && el.parentNode) el.parentNode.remove(); }, 350);
 }
 
 /* ====== RP CHAT ENGINE (SUPABASE REALTIME) ====== */
