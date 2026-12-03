@@ -774,6 +774,7 @@
       <button type="button" class="btn btn-sm btn-amber active" data-fst="base" onclick="switchFeatSubtab('base')">📜 Умения и Классы</button>
       <button type="button" class="btn btn-sm" data-fst="specials" onclick="switchFeatSubtab('specials')">🔥 Воззвания / Мета / Приёмы</button>
       <button type="button" class="btn btn-sm" data-fst="forms" onclick="switchFeatSubtab('forms')">🐺 Облики и Спутники</button>
+      <button type="button" class="btn btn-sm" data-fst="bestiary" onclick="switchFeatSubtab('bestiary')">🐉 Бестиарий</button>
     </div>
 
     <!-- SUBTAB 1: BASE & MULTICLASS -->
@@ -848,6 +849,16 @@
         </div>
         <div id="wildShapePanel"></div>
       </div>
+      <!-- SUBTAB 4: BESTIARY -->
+    <div id="fst-bestiary" class="subtab-pane">
+      <div class="card">
+        <div class="card-head">
+          <h2>🐉 Бестиарий и Существа</h2>
+          <button type="button" class="btn btn-sm btn-heal" onclick="openBestiaryEditorModal(-1)">+ Создать существо</button>
+        </div>
+        <div id="bestiaryList"></div>
+      </div>
+    </div>
 
       <div class="card">
         <div class="card-head">
