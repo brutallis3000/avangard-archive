@@ -823,10 +823,11 @@ if (typeof window.hideAvangardSplash !== 'function') {
     const el = document.getElementById('avangardSplash');
     if (el) el.classList.add('hide');
   };
+  
+  // Автоматически скрываем заставку через 1000 миллисекунд (1 секунду)
+  setTimeout(window.hideAvangardSplash, 1000);
 }
 </script>
-
-
 
 <div class="gothic-backdrop"></div>
 <div class="mist-layer"></div>
