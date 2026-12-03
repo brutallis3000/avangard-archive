@@ -849,16 +849,6 @@
         </div>
         <div id="wildShapePanel"></div>
       </div>
-      <!-- SUBTAB 4: BESTIARY -->
-    <div id="fst-bestiary" class="subtab-pane">
-      <div class="card">
-        <div class="card-head">
-          <h2>🐉 Бестиарий и Существа</h2>
-          <button type="button" class="btn btn-sm btn-heal" onclick="openBestiaryEditorModal(-1)">+ Создать существо</button>
-        </div>
-        <div id="bestiaryList"></div>
-      </div>
-    </div>
 
       <div class="card">
         <div class="card-head">
@@ -869,6 +859,17 @@
           </div>
         </div>
         <div id="companionsList"></div>
+      </div>
+    </div>
+
+    <!-- SUBTAB 4: BESTIARY -->
+    <div id="fst-bestiary" class="subtab-pane">
+      <div class="card">
+        <div class="card-head">
+          <h2>🐉 Бестиарий и Существа</h2>
+          <button type="button" class="btn btn-sm btn-heal" onclick="openBestiaryEditorModal(-1)">+ Создать существо</button>
+        </div>
+        <div id="bestiaryList"></div>
       </div>
     </div>
   </section>
@@ -1128,7 +1129,6 @@ function ensureSheetData(rec) {
   if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
   ensureSpellData(d);
   ensureAdvancedData(d);
-  if (!Array.isArray(d.bestiary)) d.bestiary = [];
   ensureDerivedStates(d);
   ensureInventoryData(d);
   return d;
@@ -2943,6 +2943,7 @@ function ensureAdvancedData(d) {
   }
   if (typeof d.wildShape === 'undefined') d.wildShape = null;
   if (!Array.isArray(d.companions)) d.companions = [];
+  if (!Array.isArray(d.bestiary)) d.bestiary = [];
   if (!Array.isArray(d.classes)) d.classes = [];
 }
 
@@ -3266,6 +3267,7 @@ function deleteCompanion(idx) {
   activeRecord.data.companions.splice(idx, 1);
   markDirty(); renderAll();
 }
+
 function openBestiaryEditorModal(idx = -1) {
   const b = idx >= 0 ? activeRecord.data.bestiary[idx] : { name:'', type:'', ac:10, hpMax:10, hpCur:10, speed:30, atk:0, dmg:'', notes:'' };
   openModal(`
@@ -3325,6 +3327,7 @@ function deleteBestiary(idx) {
   activeRecord.data.bestiary.splice(idx, 1);
   markDirty(); renderAdvancedMechanics();
 }
+
 function renderCompanionCardHtml(c, idx, compact = false) {
   return `
     <div class="comp-card">
@@ -3349,39 +3352,7 @@ function renderCompanionCardHtml(c, idx, compact = false) {
       </div>
     </div>`;
 }
-// Bestiary
-  const bestList = document.getElementById('bestiaryList');
-  if (bestList) {
-    if (d.bestiary && d.bestiary.length) {
-      bestList.innerHTML = d.bestiary.map((b, i) => `
-        <div class="comp-card" style="border-left-color:var(--lantern-amber);">
-          <div class="res-top">
-            <div>
-              <strong style="font-family:'Cinzel',serif; color:var(--moon-silver);">🐉 ${esc(b.name)}</strong>
-              ${b.type ? `<span class="qbadge" style="margin-left:5px;">${esc(b.type)}</span>` : ''}
-              <span class="qbadge" style="margin-left:4px;">КД ${b.ac}</span>
-              <span class="qbadge amber" style="margin-left:4px;">❤️ ${b.hpCur}/${b.hpMax}</span>
-              <span class="qbadge" style="margin-left:4px;">${b.speed || 30} фт.</span>
-            </div>
-            <div style="display:flex; gap:4px; align-items:center;">
-              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -5)">−5</button>
-              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -1)">−1</button>
-              <button type="button" class="btn btn-sm btn-heal" onclick="stepBestiaryHp(${i}, 1)">+1</button>
-              <button type="button" class="btn btn-sm" onclick="openBestiaryEditorModal(${i})">✏️</button>
-              <button type="button" class="btn btn-sm btn-blood" onclick="deleteBestiary(${i})">🗑️</button>
-            </div>
-          </div>
-          ${b.notes ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; white-space:pre-line;">${esc(b.notes)}</div>` : ''}
-          <div class="weapon-actions" style="margin-top:8px;">
-            <button type="button" class="btn btn-sm btn-amber" onclick="rollD20Check(${Number(b.atk)||0}, '🐉 Атака: ${esc(b.name)}')">🎯 Атака ${fmtMod(Number(b.atk)||0)}</button>
-            ${b.dmg ? `<button type="button" class="btn btn-sm btn-blood" onclick="rollFormula('${esc(b.dmg)}', '💥 Урон: ${esc(b.name)}')">💥 Урон ${esc(b.dmg)}</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-    } else {
-      bestList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Бестиарий пуст. Добавляй сюда профили врагов, НПС или призванных существ.</p>`;
-    }
-  }
+
 function renderWildShapeBlockHtml(ws) {
   const pct = Math.max(0, Math.min(100, Math.round((ws.hpCur / Math.max(1, ws.hpMax)) * 100)));
   const atks = (ws.attacks || []).map((a, i) => `
@@ -3517,6 +3488,40 @@ function renderAdvancedMechanics() {
   } else {
     if (cmpList) cmpList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Спутников пока нет. Можно призвать Дрейка Следопыта, Фамильяра (Сова/Паук), Зверя TCE, Волка или добавить своего.</p>`;
     if (cmpCombatCard) cmpCombatCard.style.display = 'none';
+  }
+
+  // Bestiary
+  const bestList = document.getElementById('bestiaryList');
+  if (bestList) {
+    if (d.bestiary && d.bestiary.length) {
+      bestList.innerHTML = d.bestiary.map((b, i) => `
+        <div class="comp-card" style="border-left-color:var(--lantern-amber);">
+          <div class="res-top">
+            <div>
+              <strong style="font-family:'Cinzel',serif; color:var(--moon-silver);">🐉 ${esc(b.name)}</strong>
+              ${b.type ? `<span class="qbadge" style="margin-left:5px;">${esc(b.type)}</span>` : ''}
+              <span class="qbadge" style="margin-left:4px;">КД ${b.ac}</span>
+              <span class="qbadge amber" style="margin-left:4px;">❤️ ${b.hpCur}/${b.hpMax}</span>
+              <span class="qbadge" style="margin-left:4px;">${b.speed || 30} фт.</span>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -5)">−5</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -1)">−1</button>
+              <button type="button" class="btn btn-sm btn-heal" onclick="stepBestiaryHp(${i}, 1)">+1</button>
+              <button type="button" class="btn btn-sm" onclick="openBestiaryEditorModal(${i})">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="deleteBestiary(${i})">🗑️</button>
+            </div>
+          </div>
+          ${b.notes ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; white-space:pre-line;">${esc(b.notes)}</div>` : ''}
+          <div class="weapon-actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-amber" onclick="rollD20Check(${Number(b.atk)||0}, '🐉 Атака: ${esc(b.name)}')">🎯 Атака ${fmtMod(Number(b.atk)||0)}</button>
+            ${b.dmg ? `<button type="button" class="btn btn-sm btn-blood" onclick="rollFormula('${esc(b.dmg)}', '💥 Урон: ${esc(b.name)}')">💥 Урон ${esc(b.dmg)}</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      bestList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Бестиарий пуст. Добавляй сюда профили врагов, НПС или призванных существ.</p>`;
+    }
   }
 }
 
