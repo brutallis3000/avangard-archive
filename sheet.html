@@ -1128,6 +1128,7 @@ function ensureSheetData(rec) {
   if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
   ensureSpellData(d);
   ensureAdvancedData(d);
+  if (!Array.isArray(d.bestiary)) d.bestiary = [];
   ensureDerivedStates(d);
   ensureInventoryData(d);
   return d;
@@ -3265,7 +3266,65 @@ function deleteCompanion(idx) {
   activeRecord.data.companions.splice(idx, 1);
   markDirty(); renderAll();
 }
+function openBestiaryEditorModal(idx = -1) {
+  const b = idx >= 0 ? activeRecord.data.bestiary[idx] : { name:'', type:'', ac:10, hpMax:10, hpCur:10, speed:30, atk:0, dmg:'', notes:'' };
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Править существо' : '🐉 Новое существо'}</h3>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div><label class="lbl">Название</label><input type="text" id="mBestName" class="inp" value="${esc(b.name)}" placeholder="Например: Гоблин"></div>
+      <div><label class="lbl">Тип / Теги</label><input type="text" id="mBestType" class="inp" value="${esc(b.type)}" placeholder="Например: Зверь, ПО 1/4"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:6px;">
+      <div><label class="lbl">КД</label><input type="number" id="mBestAc" class="inp" value="${b.ac || 10}"></div>
+      <div><label class="lbl">Макс. ОЗ</label><input type="number" id="mBestHp" class="inp" value="${b.hpMax || 10}"></div>
+      <div><label class="lbl">Скорость</label><input type="number" id="mBestSpd" class="inp" value="${b.speed || 30}"></div>
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+      <div><label class="lbl">Бонус атаки</label><input type="number" id="mBestAtk" class="inp" value="${b.atk || 0}"></div>
+      <div><label class="lbl">Урон (кубы)</label><input type="text" id="mBestDmg" class="inp" value="${esc(b.dmg || '')}" placeholder="1d6+2"></div>
+    </div>
+    <label class="lbl" style="margin-top:6px;">Особенности и действия</label>
+    <textarea id="mBestNotes" class="inp" style="height:90px;" placeholder="Мультиатака, особенности, иммунитеты...">${esc(b.notes || '')}</textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveBestiaryModal(${idx})">💾 Сохранить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
 
+function saveBestiaryModal(idx) {
+  const name = (document.getElementById('mBestName')?.value || '').trim();
+  if (!name) return alert('Укажи название существа!');
+  const hpMax = Math.max(1, parseInt(document.getElementById('mBestHp')?.value || '10', 10) || 10);
+  const obj = {
+    id: idx >= 0 ? activeRecord.data.bestiary[idx].id : ('bst_' + Date.now()),
+    name,
+    type: (document.getElementById('mBestType')?.value || '').trim(),
+    ac: parseInt(document.getElementById('mBestAc')?.value || '10', 10) || 10,
+    hpMax,
+    hpCur: idx >= 0 ? Math.min(hpMax, activeRecord.data.bestiary[idx].hpCur) : hpMax,
+    speed: parseInt(document.getElementById('mBestSpd')?.value || '30', 10) || 30,
+    atk: parseInt(document.getElementById('mBestAtk')?.value || '0', 10) || 0,
+    dmg: (document.getElementById('mBestDmg')?.value || '').trim(),
+    notes: (document.getElementById('mBestNotes')?.value || '').trim()
+  };
+  if (idx >= 0) activeRecord.data.bestiary[idx] = obj;
+  else activeRecord.data.bestiary.push(obj);
+  markDirty(); renderAdvancedMechanics(); closeModal();
+}
+
+function stepBestiaryHp(idx, delta) {
+  const b = activeRecord.data.bestiary[idx];
+  if (!b) return;
+  b.hpCur = Math.max(0, Math.min(b.hpMax, b.hpCur + delta));
+  markDirty(); renderAdvancedMechanics();
+}
+
+function deleteBestiary(idx) {
+  if (!confirm('Удалить существо из бестиария?')) return;
+  activeRecord.data.bestiary.splice(idx, 1);
+  markDirty(); renderAdvancedMechanics();
+}
 function renderCompanionCardHtml(c, idx, compact = false) {
   return `
     <div class="comp-card">
@@ -3290,7 +3349,39 @@ function renderCompanionCardHtml(c, idx, compact = false) {
       </div>
     </div>`;
 }
-
+// Bestiary
+  const bestList = document.getElementById('bestiaryList');
+  if (bestList) {
+    if (d.bestiary && d.bestiary.length) {
+      bestList.innerHTML = d.bestiary.map((b, i) => `
+        <div class="comp-card" style="border-left-color:var(--lantern-amber);">
+          <div class="res-top">
+            <div>
+              <strong style="font-family:'Cinzel',serif; color:var(--moon-silver);">🐉 ${esc(b.name)}</strong>
+              ${b.type ? `<span class="qbadge" style="margin-left:5px;">${esc(b.type)}</span>` : ''}
+              <span class="qbadge" style="margin-left:4px;">КД ${b.ac}</span>
+              <span class="qbadge amber" style="margin-left:4px;">❤️ ${b.hpCur}/${b.hpMax}</span>
+              <span class="qbadge" style="margin-left:4px;">${b.speed || 30} фт.</span>
+            </div>
+            <div style="display:flex; gap:4px; align-items:center;">
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -5)">−5</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="stepBestiaryHp(${i}, -1)">−1</button>
+              <button type="button" class="btn btn-sm btn-heal" onclick="stepBestiaryHp(${i}, 1)">+1</button>
+              <button type="button" class="btn btn-sm" onclick="openBestiaryEditorModal(${i})">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="deleteBestiary(${i})">🗑️</button>
+            </div>
+          </div>
+          ${b.notes ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; white-space:pre-line;">${esc(b.notes)}</div>` : ''}
+          <div class="weapon-actions" style="margin-top:8px;">
+            <button type="button" class="btn btn-sm btn-amber" onclick="rollD20Check(${Number(b.atk)||0}, '🐉 Атака: ${esc(b.name)}')">🎯 Атака ${fmtMod(Number(b.atk)||0)}</button>
+            ${b.dmg ? `<button type="button" class="btn btn-sm btn-blood" onclick="rollFormula('${esc(b.dmg)}', '💥 Урон: ${esc(b.name)}')">💥 Урон ${esc(b.dmg)}</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    } else {
+      bestList.innerHTML = `<p style="font-size:0.8rem; color:var(--text-mist);">Бестиарий пуст. Добавляй сюда профили врагов, НПС или призванных существ.</p>`;
+    }
+  }
 function renderWildShapeBlockHtml(ws) {
   const pct = Math.max(0, Math.min(100, Math.round((ws.hpCur / Math.max(1, ws.hpMax)) * 100)));
   const atks = (ws.attacks || []).map((a, i) => `
