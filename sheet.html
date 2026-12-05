@@ -744,6 +744,7 @@ function addFeatFromAutoCatalog(featName) {
         <button type="button" class="btn btn-sm btn-amber" onclick="openAddConditionModal()">+ Добавить состояние</button>
       </div>
       <div id="conditionsList" class="cond-chips"></div>
+      <div id="activeConditionsDesc" style="font-size:0.76rem; color:#ffb3b8; margin-bottom:12px; line-height:1.45; display:none; flex-direction:column; gap:6px; background:rgba(64,16,22,0.25); padding:8px 12px; border-radius:8px; border:1px solid rgba(207,43,54,0.3);"></div>
       <div style="font-size:0.74rem; color:var(--text-mist); display:flex; justify-content:space-between; align-items:center;">
         <span>Уровень истощения: <strong id="exhLabel" style="color:var(--lantern-amber);">0 ур.</strong></span>
         <span id="exhEffectText" style="font-size:0.72rem; color:#ff9ea4;">Нет эффектов</span>
@@ -1187,6 +1188,25 @@ const STD_CONDITIONS = [
   'Оглушённый', 'Окаменевший', 'Опутанный', 'Ослеплённый', 'Отравленный',
   'Очарованный', 'Парализованный', 'Сбитый с ног', 'Схваченный', 'В Ярости', 'Проклят (Мардита)'
 ];
+
+const CONDITION_DESCRIPTIONS = {
+  'Бессознательный': 'Недееспособен, падает ничком, роняет всё. Атаки по вам с преимуществом, любые попадания с 5 фт. — крит.',
+  'Испуганный': 'Помеха на проверки и атаки, пока видите источник страха. Нельзя добровольно к нему приблизиться.',
+  'Истощённый': 'Эффекты зависят от уровня (см. шкалу истощения ниже).',
+  'Невидимый': 'Нельзя увидеть без магии. Атаки по вам с помехой, ваши атаки с преимуществом.',
+  'Недееспособный': 'Не можете совершать действия и реакции.',
+  'Оглушённый': 'Не слышите, автоматически проваливаете проверки слуха.',
+  'Окаменевший': 'Превращён в камень. Недееспособен, не двигается. Сопротивление всему урону, иммунитет к яду/болезням.',
+  'Опутанный': 'Скорость 0. Атаки по вам с преимуществом, ваши атаки и спасброски Ловкости с помехой.',
+  'Ослеплённый': 'Ничего не видите (автопровал проверок зрения). Атаки по вам с преим., ваши атаки с помехой.',
+  'Отравленный': 'Помеха на броски атаки и проверки характеристик.',
+  'Очарованный': 'Не можете атаковать очаровавшего. Очаровавший имеет преимущество на социальные проверки с вами.',
+  'Парализованный': 'Недееспособен, скорость 0. Автопровал спасбросков СИЛ/ЛОВ. Атаки по вам с преим. (с 5 фт. — крит).',
+  'Сбитый с ног': 'Движение только ползком (или встать за половину скорости). Помеха на свои атаки. Атаки по вам с 5 фт. с преим., остальные — с помехой.',
+  'Схваченный': 'Скорость 0. Заканчивается, если схвативший недееспособен или цель отброшена.',
+  'В Ярости': 'Преимущество на проверки/спасброски Силы. Доп. урон в ближнем бою. Сопротивление дробящему, колющему, рубящему.',
+  'Проклят (Мардита)': 'Специфическое проклятие Мардиты. Эффекты определяет Мастер.'
+};
 
 const EXHAUSTION_EFFECTS = [
   'Нет эффектов',
@@ -1665,9 +1685,22 @@ function renderAll() {
 
   // Conditions
   const cWrap = document.getElementById('conditionsList');
-  cWrap.innerHTML = d.conditions.length
-    ? d.conditions.map((c, idx) => `<span class="cond-chip">${esc(c)} <button type="button" onclick="removeCondition(${idx})">✕</button></span>`).join('')
-    : `<span style="font-size:0.78rem; color:#8cd4c0;">✓ Нет активных состояний</span>`;
+  const cDescWrap = document.getElementById('activeConditionsDesc');
+  if (d.conditions.length) {
+    cWrap.innerHTML = d.conditions.map((c, idx) => `<span class="cond-chip">${esc(c)} <button type="button" onclick="removeCondition(${idx})">✕</button></span>`).join('');
+    if (cDescWrap) {
+      cDescWrap.style.display = 'flex';
+      const descs = d.conditions.map(c => {
+        const dText = CONDITION_DESCRIPTIONS[c];
+        return dText ? `<div><b style="color:#ff9ea4;">${esc(c)}:</b> <span style="color:#eef3f8;">${esc(dText)}</span></div>` : '';
+      }).filter(Boolean);
+      cDescWrap.innerHTML = descs.length ? descs.join('') : '';
+      cDescWrap.style.display = descs.length ? 'flex' : 'none';
+    }
+  } else {
+    cWrap.innerHTML = `<span style="font-size:0.78rem; color:#8cd4c0;">✓ Нет активных состояний</span>`;
+    if (cDescWrap) cDescWrap.style.display = 'none';
+  }
 
   // Exhaustion
   document.getElementById('exhLabel').textContent = d.exhaustion + ' ур.';
@@ -2038,12 +2071,14 @@ function setExhaustion(lvl) {
 
 function openAddConditionModal() {
   const cur = new Set(activeRecord.data.conditions);
-  const btns = STD_CONDITIONS.map(c =>
-    `<button type="button" class="btn btn-sm ${cur.has(c) ? 'btn-blood' : ''}" onclick="toggleCondition('${esc(c)}')">${cur.has(c) ? '✓ ' : '+ '}${esc(c)}</button>`
-  ).join('');
+  const btns = STD_CONDITIONS.map(c => {
+    const desc = CONDITION_DESCRIPTIONS[c] || '';
+    return `<button type="button" class="btn btn-sm ${cur.has(c) ? 'btn-blood' : ''}" onclick="toggleCondition('${esc(c)}')" title="${esc(desc)}">${cur.has(c) ? '✓ ' : '+ '}${esc(c)}</button>`;
+  }).join('');
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:10px;">🌀 Добавить / убрать состояние</h3>
-    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px;">${btns}</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${btns}</div>
+    <p style="font-size:0.72rem; color:var(--text-mist); margin-bottom:14px;">💡 Наведи курсор на кнопку, чтобы увидеть сводку правил по состоянию.</p>
     <label class="lbl">Своё состояние (например: Психополе Ясновзорых)</label>
     <div style="display:flex; gap:6px;">
       <input type="text" id="customCondInp" class="inp" placeholder="Название состояния...">
