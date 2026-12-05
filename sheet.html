@@ -6029,7 +6029,68 @@ function editBaseSpeedForced() {
 }
 
 function openAsiFeatModal() {
-  const opts = ABILITIES.map(a => `<option value="${a.key}">${a.name} (${a.short}) — сейчас ${activeRecord.data.abilities[a.key]}</option>`).join('');
+  const d = activeRecord.data;
+  const opts = ABILITIES.map(a => `<option value="${a.key}">${a.name} (${a.short}) — сейчас ${d.abilities[a.key]}</option>`).join('');
+  
+  const entries = [];
+  if (Array.isArray(d.classes) && d.classes.length) {
+    d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
+  } else {
+    const sub = String(d.subtitle || '').toLowerCase();
+    const parts = sub.split('/');
+    if (parts.length > 1) {
+      parts.forEach(p => {
+        const m = p.match(/(\d+)\s*ур\./);
+        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
+      });
+    } else {
+      entries.push({ name: sub, lvl: Number(d.level) || 1 });
+    }
+  }
+  
+  let validClasses = [];
+  let validRaces = [];
+  const subText = String(d.subtitle || '').toLowerCase();
+  
+  ['варвар', 'бард', 'жрец', 'волшебник', 'воин', 'паладин', 'следопыт', 'чародей', 'друид', 'колдун'].forEach(cName => {
+    const found = entries.find(e => e.name.includes(cName));
+    if (found) validClasses.push({ c: cName, lvl: found.lvl });
+    else if (subText.includes(cName)) validClasses.push({ c: cName, lvl: d.level || 1 });
+  });
+  
+  if (subText.includes('полуорк')) validRaces.push('полуорк');
+  if (subText.includes('эльф') || subText.includes('дроу')) validRaces.push('эльф');
+  if (subText.includes('дварф')) validRaces.push('дварф');
+  validRaces.push('раса');
+
+  const getSubclass = (cls) => {
+    if (subText.includes('фанатик')) return 'путь фанатика';
+    if (subText.includes('доблест')) return 'коллегия доблести';
+    if (subText.includes('жизн')) return 'домен жизни';
+    if (subText.includes('кузн')) return 'домен кузни';
+    if (subText.includes('мистический рыцарь')) return 'мистический рыцарь';
+    if (subText.includes('мести')) return 'клятва мести';
+    return '';
+  };
+  
+  window.__tempEligibleFeats = FEATURES_5E_CATALOG.filter(f => {
+    if (f.class_req === 'Черта') return true; 
+    if (validRaces.includes(f.class_req.toLowerCase())) return true;
+    const clsData = validClasses.find(c => c.c === f.class_req.toLowerCase());
+    if (clsData && clsData.lvl >= f.level) {
+      if (f.subclass) {
+        return getSubclass(clsData.c) === f.subclass.toLowerCase();
+      }
+      return true;
+    }
+    return false;
+  });
+  
+  const featOpts = window.__tempEligibleFeats.map(f => {
+     let tag = f.class_req === 'Черта' ? '[Черта]' : (f.subclass ? `[${f.subclass}]` : `[${f.class_req}]`);
+     return `<option value="${esc(f.name)}">${esc(f.name)} ${tag}</option>`;
+  }).join('');
+
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">✨ Повышение статов (ASI) или Новая черта</h3>
     <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Честное развитие персонажа на 4, 8, 12, 16, 19 уровнях (PHB / XGE / TCE). Применяется сразу и записывается в умения.</p>
@@ -6051,8 +6112,16 @@ function openAsiFeatModal() {
       <select id="asiStat2" class="inp">${opts}</select>
     </div>
     <div id="asiFeatWrap" style="display:none;">
-      <label class="lbl">Название черты (PHB / XGE / TCE)</label>
-      <input type="text" id="asiFeatName" class="inp" placeholder="Например: Боевой заклинатель / Стойкий / Меткий стрелок">
+      <label class="lbl">Выбор черты (доступные классу)</label>
+      <select id="asiFeatSelect" class="inp" style="margin-bottom:8px;" onchange="onAsiCatalogSelect(this.value)">
+        <option value="">-- Выбери умение или черту --</option>
+        ${featOpts}
+        <option value="custom">✏️ Свой вариант (ввести вручную)</option>
+      </select>
+      <div id="asiCustomFeatWrap" style="display:none;">
+        <label class="lbl">Название черты (Своё)</label>
+        <input type="text" id="asiFeatName" class="inp" placeholder="Например: Боевой заклинатель">
+      </div>
       <label class="lbl">Эффект черты</label>
       <textarea id="asiFeatDesc" class="inp" style="height:75px;" placeholder="Кратко что даёт черта..."></textarea>
     </div>
@@ -6062,6 +6131,22 @@ function openAsiFeatModal() {
       <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
     </div>
   `);
+}
+
+function onAsiCatalogSelect(val) {
+   const wrap = document.getElementById('asiCustomFeatWrap');
+   if (val === 'custom') {
+      wrap.style.display = 'block';
+      document.getElementById('asiFeatDesc').value = '';
+   } else {
+      wrap.style.display = 'none';
+      const f = (window.__tempEligibleFeats || []).find(x => x.name === val);
+      if (f) {
+         document.getElementById('asiFeatDesc').value = f.desc;
+      } else {
+         document.getElementById('asiFeatDesc').value = '';
+      }
+   }
 }
 
 function onAsiModeChange(mode) {
@@ -6084,13 +6169,34 @@ function applyAsiFeat() {
     d.abilities[s2] = Math.min(20, (Number(d.abilities[s2]) || 10) + 1);
     showToast('✨ ASI применён', `+1 к ${ABILITIES.find(a=>a.key===s1)?.short} и ${ABILITIES.find(a=>a.key===s2)?.short}`, '+1/+1');
   } else {
-    const fname = (document.getElementById('asiFeatName')?.value || '').trim();
+    const selVal = document.getElementById('asiFeatSelect')?.value;
+    let fname = '';
+    if (selVal && selVal !== 'custom') {
+        fname = selVal;
+    } else {
+        fname = (document.getElementById('asiFeatName')?.value || '').trim();
+    }
     const fdesc = (document.getElementById('asiFeatDesc')?.value || '').trim();
-    if (!fname) return alert('Укажи название черты!');
+    
+    if (!fname) return alert('Укажи черту из списка или впиши название!');
     if (mode === 'feat_plus1' && s1) {
       d.abilities[s1] = Math.min(20, (Number(d.abilities[s1]) || 10) + 1);
     }
-    d.customFeatures.push({ name: 'Черта: ' + fname, desc: fdesc || 'Получена при повышении уровня.' });
+    
+    // Add tag to name if it's from catalog
+    let fullName = fname;
+    if (selVal && selVal !== 'custom') {
+       const f = (window.__tempEligibleFeats || []).find(x => x.name === fname);
+       if (f) {
+          if (f.level) fullName += ` [ур. ${f.level}]`;
+          if (f.class_req && f.class_req !== 'Черта' && f.class_req !== 'Раса') fullName += ` [${f.class_req}]`;
+       }
+    } else {
+       fullName = 'Черта: ' + fname;
+    }
+    
+    if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
+    d.customFeatures.push({ name: fullName, desc: fdesc || 'Получена при повышении уровня.' });
     showToast('✨ Новая черта', fname, '✓');
   }
   markDirty(); renderAll(); closeModal();
