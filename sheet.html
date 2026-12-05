@@ -495,6 +495,32 @@
   .inv-item-name { font-family: 'Cinzel', serif; font-size: 0.92rem; font-weight: 700; color: var(--moon-silver); }
   .inv-item-actions { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 8px; align-items: center; }
 
+  /* FEATURES GROUPS AND SLIDERS */
+  .feat-group-head {
+    font-family: 'Cinzel', serif; font-size: 0.8rem; font-weight: 700; color: #8cd4c0;
+    text-transform: uppercase; padding: 4px 0; border-bottom: 1px solid rgba(76,196,147,0.3);
+    margin: 16px 0 10px 0; letter-spacing: 0.05em;
+  }
+  .feat-slider-wrap {
+    display: flex; align-items: center; gap: 10px; margin-top: 12px;
+    background: rgba(4, 7, 12, 0.4); padding: 8px 12px; border-radius: 8px;
+    border: 1px solid var(--border-iron);
+  }
+  .feat-slider {
+    flex: 1; accent-color: var(--lantern-amber); height: 5px; cursor: pointer;
+    background: rgba(22, 31, 47, 0.9); border-radius: 5px;
+    -webkit-appearance: none; appearance: none; outline: none;
+  }
+  .feat-slider::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: var(--lantern-amber); cursor: pointer;
+  }
+  .feat-uses-lbl {
+    font-size: 0.8rem; color: var(--text-mist); font-family: 'Cinzel', serif; font-weight: 700;
+    width: 70px; text-align: right; line-height: 1.2;
+  }
+
 </style>
 </head>
 <body>
@@ -1139,6 +1165,22 @@ function toggleFeatureCollapse(idx) {
   window.__featCollapsed = window.__featCollapsed || {};
   window.__featCollapsed[idx] = !window.__featCollapsed[idx];
   renderAdvancedMechanics();
+}
+
+function stepFeatureUses(idx, delta) {
+  const f = activeRecord.data.customFeatures[idx];
+  if (!f) return;
+  const max = Number(f.maxUses) || 0;
+  f.curUses = Math.max(0, Math.min(max, (Number(f.curUses) || 0) + delta));
+  markDirty(); renderAdvancedMechanics();
+}
+
+function setFeatureUses(idx, val) {
+  const f = activeRecord.data.customFeatures[idx];
+  if (!f) return;
+  const max = Number(f.maxUses) || 0;
+  f.curUses = Math.max(0, Math.min(max, parseInt(val, 10) || 0));
+  markDirty(); renderAdvancedMechanics();
 }
 
 function addFeatFromAutoCatalog(featName) {
@@ -2017,44 +2059,86 @@ function renderAll() {
 
   const fWrap = document.getElementById('featuresList');
   window.__featCollapsed = window.__featCollapsed || {};
-  
-  const customCardsHtml = d.customFeatures.length
-    ? d.customFeatures.map((f, idx) => {
-        const isCol = !!window.__featCollapsed[idx];
-        
-        // Попытка вытащить теги из названия (например "Ярость [Варвар] [1 ур.]")
-        let cleanName = f.name;
-        let badges = '';
-        if (cleanName.includes('[')) {
-           const match = cleanName.match(/\[(.*?)\]/g);
-           if (match) {
-             match.forEach(m => {
-               badges += `<span class="qbadge" style="font-family:'Inter',sans-serif; font-size:0.6rem; padding:1px 6px; letter-spacing:0.04em;">${esc(m.replace(/[\[\]]/g, '').toUpperCase())}</span> `;
-               cleanName = cleanName.replace(m, '');
-             });
-           }
-        }
-        cleanName = cleanName.trim();
 
-        return `
-        <div class="note-sec-card" style="margin-bottom:8px; border-radius:10px !important;">
-          <div class="note-sec-head" style="padding:8px 12px; background:rgba(18,25,39,0.4); border-bottom:${isCol ? 'none' : '1px solid rgba(38,53,74,0.4)'}; cursor:pointer;" onclick="toggleFeatureCollapse(${idx})">
-            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-              <strong style="font-family:'Cinzel',serif; font-size:0.92rem; color:var(--lantern-amber); text-transform:uppercase;">⚡ ${esc(cleanName)}</strong>
-              ${badges}
+  let groupsHtml = '';
+  if (d.customFeatures && d.customFeatures.length) {
+      const gMap = { race: [], cls: [], sub: [], other: [] };
+      const raceKeys = ['полуорк', 'эльф', 'дварф', 'человек', 'полурослик', 'тифлинг', 'драконорожд', 'раса'];
+      const subKeys = ['путь', 'домен', 'коллегия', 'клятва', 'мистическ', 'круг', 'договор'];
+      const clsKeys = ['варвар', 'бард', 'жрец', 'волшебник', 'воин', 'паладин', 'следопыт', 'чародей', 'друид', 'колдун'];
+
+      d.customFeatures.forEach((f, idx) => {
+          let tags = [];
+          if (f.name.includes('[')) {
+             const m = f.name.match(/\[(.*?)\]/g);
+             if (m) m.forEach(x => tags.push(x.replace(/[\[\]]/g, '').toLowerCase()));
+          }
+          
+          let tgt = 'other';
+          if (tags.some(t => raceKeys.some(r => t.includes(r)))) tgt = 'race';
+          else if (tags.some(t => subKeys.some(s => t.includes(s)))) tgt = 'sub';
+          else if (tags.some(t => clsKeys.some(c => t === c || t.includes(c)))) tgt = 'cls';
+          
+          gMap[tgt].push({ f, idx });
+      });
+
+      const renderList = (arr) => arr.map(({f, idx}) => {
+          const isCol = !!window.__featCollapsed[idx];
+          let cleanName = f.name;
+          let badges = '';
+          if (cleanName.includes('[')) {
+             const match = cleanName.match(/\[(.*?)\]/g);
+             if (match) {
+               match.forEach(m => {
+                 badges += `<span class="qbadge" style="font-family:'Inter',sans-serif; font-size:0.6rem; padding:1px 6px; letter-spacing:0.04em;">${esc(m.replace(/[\[\]]/g, '').toUpperCase())}</span> `;
+                 cleanName = cleanName.replace(m, '');
+               });
+             }
+          }
+          cleanName = cleanName.trim();
+
+          let sliderHtml = '';
+          const maxU = Number(f.maxUses) || 0;
+          if (maxU > 0) {
+              const curU = f.curUses !== undefined ? Number(f.curUses) : maxU;
+              if (f.curUses === undefined) f.curUses = curU; // backfill default
+              const restLbl = f.rest === 'short' ? 'Кор. отдых' : 'Дл. отдых';
+              sliderHtml = `
+                <div class="feat-slider-wrap" onclick="event.stopPropagation()">
+                  <button type="button" class="btn btn-sm btn-blood" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, -1)">−</button>
+                  <input type="range" class="feat-slider" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)">
+                  <button type="button" class="btn btn-sm btn-heal" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, 1)">+</button>
+                  <div class="feat-uses-lbl">${curU} / ${maxU}<br><span style="font-size:0.55rem; font-family:'Inter',sans-serif; color:var(--text-mist); font-weight:500;">${restLbl}</span></div>
+                </div>
+              `;
+          }
+
+          return `
+          <div class="note-sec-card" style="margin-bottom:8px; border-radius:10px !important;">
+            <div class="note-sec-head" style="padding:8px 12px; background:rgba(18,25,39,0.4); border-bottom:${(isCol && !sliderHtml) ? 'none' : '1px solid rgba(38,53,74,0.4)'}; cursor:pointer;" onclick="toggleFeatureCollapse(${idx})">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-family:'Cinzel',serif; font-size:0.92rem; color:var(--lantern-amber); text-transform:uppercase;">⚡ ${esc(cleanName)}</strong>
+                ${badges}
+              </div>
+              <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px; color:var(--text-mist);" onclick="toggleFeatureCollapse(${idx})">${isCol ? '▾' : '▴'}</button>
+                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px;" onclick="openFeatureModal(${idx})">✏️</button>
+              </div>
             </div>
-            <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
-              <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px; color:var(--text-mist);" onclick="toggleFeatureCollapse(${idx})">${isCol ? '▾' : '▴'}</button>
-              <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px;" onclick="openFeatureModal(${idx})">✏️</button>
+            <div class="note-sec-body" style="padding:10px 12px; display:${isCol ? 'none' : 'block'}; font-size:0.82rem; color:#dce5f0; white-space:pre-line; line-height:1.45;">
+              ${esc(f.desc)}
+              ${sliderHtml}
             </div>
-          </div>
-          <div class="note-sec-body" style="padding:10px 12px; display:${isCol ? 'none' : 'block'}; font-size:0.82rem; color:#dce5f0; white-space:pre-line; line-height:1.45;">
-            ${esc(f.desc)}
-          </div>
-        </div>`;
-      }).join('')
-    : (fortCardHtml ? '' : `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
-  fWrap.innerHTML = fortCardHtml + customCardsHtml;
+          </div>`;
+      }).join('');
+
+      if (gMap.race.length) groupsHtml += `<div class="feat-group-head">👤 Расовые бонусы</div>` + renderList(gMap.race);
+      if (gMap.cls.length) groupsHtml += `<div class="feat-group-head">⚔️ Классы: Бонусы</div>` + renderList(gMap.cls);
+      if (gMap.sub.length) groupsHtml += `<div class="feat-group-head">🛡️ Бонусы подкласса</div>` + renderList(gMap.sub);
+      if (gMap.other.length) groupsHtml += `<div class="feat-group-head">✨ Черты и прочие бонусы</div>` + renderList(gMap.other);
+  }
+
+  fWrap.innerHTML = fortCardHtml + (groupsHtml || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
 
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
@@ -2430,12 +2514,22 @@ function setSkillSort(mode) {
 
 /* ====== FEATURES ====== */
 function openFeatureModal(idx = -1) {
-  const f = idx >= 0 ? activeRecord.data.customFeatures[idx] : { name: '', desc: '' };
+  const f = idx >= 0 ? activeRecord.data.customFeatures[idx] : { name: '', desc: '', maxUses: 0, rest: 'long' };
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Править умение' : '✨ Добавить умение / черту'}</h3>
-    <label class="lbl">Название умения</label>
-    <input type="text" id="mFeatName" class="inp" value="${esc(f.name)}" placeholder="Например: Безрассудная атака">
-    <label class="lbl">Описание</label>
+    <label class="lbl">Название умения (используй [теги] для авто-группировки)</label>
+    <input type="text" id="mFeatName" class="inp" value="${esc(f.name)}" placeholder="Например: Безрассудная атака [Варвар] [ур. 2]">
+    
+    <label class="lbl">Максимум зарядов (0 = пассивное)</label>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <input type="number" id="mFeatUses" class="inp" min="0" max="99" value="${Number(f.maxUses) || 0}">
+      <select id="mFeatRest" class="inp">
+        <option value="long" ${f.rest !== 'short' ? 'selected' : ''}>Длинный отдых</option>
+        <option value="short" ${f.rest === 'short' ? 'selected' : ''}>Короткий отдых</option>
+      </select>
+    </div>
+
+    <label class="lbl">Описание эффекта</label>
     <textarea id="mFeatDesc" class="inp" style="height:110px;">${esc(f.desc)}</textarea>
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
       <button type="button" class="btn btn-amber" onclick="saveFeatureModal(${idx})">💾 Сохранить</button>
@@ -2448,8 +2542,15 @@ function saveFeatureModal(idx) {
   const name = (document.getElementById('mFeatName')?.value || '').trim();
   if (!name) return alert('Укажи название умения!');
   const desc = (document.getElementById('mFeatDesc')?.value || '').trim();
-  if (idx >= 0) activeRecord.data.customFeatures[idx] = { name, desc };
-  else activeRecord.data.customFeatures.push({ name, desc });
+  const maxUses = Math.max(0, parseInt(document.getElementById('mFeatUses')?.value || '0', 10) || 0);
+  const rest = document.getElementById('mFeatRest')?.value || 'long';
+  
+  if (idx >= 0) {
+    const old = activeRecord.data.customFeatures[idx];
+    activeRecord.data.customFeatures[idx] = { ...old, name, desc, maxUses, rest, curUses: Math.min(Number(old.curUses)||0, maxUses) };
+  } else {
+    activeRecord.data.customFeatures.push({ name, desc, maxUses, rest, curUses: maxUses });
+  }
   markDirty(); renderAll(); closeModal();
 }
 
@@ -2480,6 +2581,10 @@ function doShortRest() {
   (activeRecord.data.resources || []).forEach(r => {
     if (r.rest === 'short') { r.cur = r.max; r.active = false; }
   });
+  (activeRecord.data.customFeatures || []).forEach(f => {
+    if (f.maxUses > 0 && f.rest === 'short') f.curUses = f.maxUses;
+  
+  });
   if (activeRecord.data.pactSlots && activeRecord.data.pactSlots.max > 0) {
     activeRecord.data.pactSlots.cur = activeRecord.data.pactSlots.max;
   }
@@ -2499,6 +2604,7 @@ function doLongRest() {
   if (d.exhaustion > 0) d.exhaustion -= 1;
   (d.resources || []).forEach(r => { r.cur = r.max; r.active = false; });
   restoreAllSpellSlots(d);
+  (d.customFeatures || []).forEach(f => { if (f.maxUses > 0) f.curUses = f.maxUses; });
   if (d.sorcPoints && d.sorcPoints.max > 0) d.sorcPoints.cur = d.sorcPoints.max;
   if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
   if (d.wildShape) d.wildShape = null;
