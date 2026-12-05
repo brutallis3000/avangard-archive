@@ -3431,54 +3431,202 @@ function switchFeatSubtab(name) {
   });
 }
 
+
 /* --- MULTICLASS --- */
+const CLASSES_5E = {
+  'Варвар': { req: { str: 13 }, reqStr: 'СИЛ 13', sub: ['Путь берсерка', 'Путь тотемного воина', 'Путь фанатика', 'Путь предков', 'Путь бури', 'Путь дикой магии', 'Путь зверя'] },
+  'Бард': { req: { cha: 13 }, reqStr: 'ХАР 13', sub: ['Коллегия знаний', 'Коллегия доблести', 'Коллегия мечей', 'Коллегия очарования', 'Коллегия шепотов', 'Коллегия красноречия', 'Коллегия творения', 'Коллегия духов'] },
+  'Жрец': { req: { wis: 13 }, reqStr: 'МУД 13', sub: ['Домен знания', 'Домен жизни', 'Домен света', 'Домен природы', 'Домен бури', 'Домен обмана', 'Домен войны', 'Домен кузни', 'Домен могилы', 'Домен порядка', 'Домен мира', 'Домен сумерек'] },
+  'Друид': { req: { wis: 13 }, reqStr: 'МУД 13', sub: ['Круг земли', 'Круг луны', 'Круг снов', 'Круг пастыря', 'Круг спор', 'Круг звезд', 'Круг лесного пожара'] },
+  'Воин': { req: { str: 13, dex: 13, logic: 'or' }, reqStr: 'СИЛ 13 или ЛОВ 13', sub: ['Чемпион', 'Мастер боевых искусств', 'Мистический рыцарь', 'Мистический лучник', 'Кавалерист', 'Самурай', 'Рыцарь эха', 'Пси-воин', 'Рунный рыцарь'] },
+  'Изобретатель': { req: { int: 13 }, reqStr: 'ИНТ 13', sub: ['Алхимик', 'Артиллерист', 'Бронник', 'Кузнец битвы'] },
+  'Монах': { req: { dex: 13, wis: 13 }, reqStr: 'ЛОВ 13 и МУД 13', sub: ['Путь открытой ладони', 'Путь тени', 'Путь четырех стихий', 'Путь долгой смерти', 'Путь солнечной души', 'Путь пьяного мастера', 'Путь кэнсэя', 'Путь астрального я', 'Путь милосердия'] },
+  'Паладин': { req: { str: 13, cha: 13 }, reqStr: 'СИЛ 13 и ХАР 13', sub: ['Клятва преданности', 'Клятва древних', 'Клятва мести', 'Клятва короны', 'Клятва покорения', 'Клятва искупления', 'Клятва славы', 'Клятва смотрящих'] },
+  'Плут': { req: { dex: 13 }, reqStr: 'ЛОВ 13', sub: ['Вор', 'Убийца', 'Мистический ловкач', 'Скаут', 'Головорез', 'Сыщик', 'Фантом', 'Клинок душ'] },
+  'Следопыт': { req: { dex: 13, wis: 13 }, reqStr: 'ЛОВ 13 и МУД 13', sub: ['Охотник', 'Повелитель зверей', 'Сумрачный охотник', 'Странствующий в горизонте', 'Убийца монстров', 'Странник фей', 'Хранитель роя', 'Наездник на дрейке'] },
+  'Чародей': { req: { cha: 13 }, reqStr: 'ХАР 13', sub: ['Наследие драконьей крови', 'Дикая магия', 'Божественная душа', 'Магия теней', 'Штормовое чародейство', 'Заводная душа', 'Аберрантный разум'] },
+  'Колдун': { req: { cha: 13 }, reqStr: 'ХАР 13', sub: ['Архифея', 'Исчадие', 'Великий Древний', 'Бессмертный', 'Небожитель', 'Ведьмовской клинок', 'Глубоководный', 'Джинн', 'Нежить'] },
+  'Волшебник': { req: { int: 13 }, reqStr: 'ИНТ 13', sub: ['Школа ограждения', 'Школа вызова', 'Школа прорицания', 'Школа очарования', 'Школа воплощения', 'Школа иллюзии', 'Школа некромантии', 'Школа преобразования', 'Магия клинков', 'Гравитургия', 'Хронургия', 'Орден писцов'] },
+  'Кровавый охотник': { req: { str: 13, dex: 13, int: 13, logic: 'str_or_dex_and_int' }, reqStr: '(СИЛ 13 или ЛОВ 13) и ИНТ 13', sub: ['Орден призрака', 'Орден мутанта', 'Орден ликана', 'Орден оскверненной души'] }
+};
+
+function canMulticlass(clsName, abs) {
+  const req = CLASSES_5E[clsName]?.req;
+  if (!req) return true;
+  
+  const hasStr = (Number(abs.str) || 10) >= 13;
+  const hasDex = (Number(abs.dex) || 10) >= 13;
+  const hasInt = (Number(abs.int) || 10) >= 13;
+  const hasWis = (Number(abs.wis) || 10) >= 13;
+  const hasCha = (Number(abs.cha) || 10) >= 13;
+
+  if (req.logic === 'or') return hasStr || hasDex;
+  if (req.logic === 'str_or_dex_and_int') return (hasStr || hasDex) && hasInt;
+  
+  if (req.str && !hasStr) return false;
+  if (req.dex && !hasDex) return false;
+  if (req.int && !hasInt) return false;
+  if (req.wis && !hasWis) return false;
+  if (req.cha && !hasCha) return false;
+  
+  return true;
+}
+
+function parseClassString(str) {
+  let cls = str.trim();
+  let sub = '';
+  const match = str.match(/^(.*?)\s*\((.*?)\)$/);
+  if (match) {
+    cls = match[1].trim();
+    sub = match[2].trim();
+  }
+  return { cls, sub };
+}
+
+let currentMcRows = [];
+
 function openMulticlassModal() {
   const d = activeRecord.data;
   ensureAdvancedData(d);
-  const rows = d.classes.length ? d.classes : [{ name: d.subtitle || 'Класс', level: d.level || 3 }];
-  const renderRows = rows.map((c, i) => `
-    <div style="display:grid; grid-template-columns:1fr 70px 36px; gap:6px; margin-bottom:6px; align-items:center;" class="mc-edit-row">
-      <input type="text" class="inp mc-name" value="${esc(c.name)}" placeholder="Например: Паладин (Клятва Мести)">
-      <input type="number" class="inp mc-lvl" min="1" max="20" value="${Number(c.level) || 1}" style="text-align:center;">
-      <button type="button" class="btn btn-sm btn-blood" onclick="this.parentElement.remove()">✕</button>
-    </div>`).join('');
+  
+  currentMcRows = [];
+  const sourceRows = d.classes.length ? d.classes : [{ name: d.subtitle || 'Варвар', level: d.level || 3 }];
+  
+  sourceRows.forEach(r => {
+    let nm = String(r.name || '');
+    if (nm.includes('•')) {
+      const parts = nm.split('•').map(p => p.trim());
+      nm = parts[1] || parts[0]; 
+    }
+    let parsed = parseClassString(nm);
+    let cls = parsed.cls;
+    let sub = parsed.sub;
+    
+    let matchedCls = Object.keys(CLASSES_5E).find(k => k.toLowerCase() === cls.toLowerCase());
+    if (matchedCls) {
+      cls = matchedCls;
+    }
+    currentMcRows.push({ cls: cls, sub: sub, level: Number(r.level) || 1 });
+  });
 
-  openModal(`
+  renderMcModalContent();
+}
+
+function renderMcModalContent() {
+  const abs = activeRecord.data.abilities || {};
+  const rowsHtml = currentMcRows.map((r, i) => {
+    
+    const classOpts = Object.keys(CLASSES_5E).map(cName => {
+      const isAllowed = canMulticlass(cName, abs);
+      const reqStr = CLASSES_5E[cName].reqStr;
+      const isSelected = r.cls.toLowerCase() === cName.toLowerCase();
+      const disabled = !isAllowed && !isSelected ? 'disabled' : '';
+      const lbl = isAllowed ? cName : `${cName} (Нужна ${reqStr})`;
+      return `<option value="${cName}" ${isSelected ? 'selected' : ''} ${disabled}>${lbl}</option>`;
+    }).join('');
+    
+    let finalClassOpts = classOpts;
+    if (!Object.keys(CLASSES_5E).find(k => k.toLowerCase() === r.cls.toLowerCase()) && r.cls) {
+      finalClassOpts += `<option value="${esc(r.cls)}" selected>${esc(r.cls)} (Свой класс)</option>`;
+    }
+    
+    let subOpts = `<option value="">-- Без подкласса --</option>`;
+    const knownCls = Object.keys(CLASSES_5E).find(k => k.toLowerCase() === r.cls.toLowerCase());
+    if (knownCls && CLASSES_5E[knownCls].sub) {
+      subOpts += CLASSES_5E[knownCls].sub.map(s => {
+        return `<option value="${s}" ${r.sub.toLowerCase() === s.toLowerCase() ? 'selected' : ''}>${s}</option>`;
+      }).join('');
+    }
+    if (r.sub && knownCls && !CLASSES_5E[knownCls].sub.find(s => s.toLowerCase() === r.sub.toLowerCase())) {
+        subOpts += `<option value="${esc(r.sub)}" selected>${esc(r.sub)} (Свой подкласс)</option>`;
+    } else if (r.sub && !knownCls) {
+        subOpts += `<option value="${esc(r.sub)}" selected>${esc(r.sub)} (Свой подкласс)</option>`;
+    }
+
+    return `
+      <div style="display:grid; grid-template-columns:1.5fr 2fr 60px 36px; gap:6px; margin-bottom:8px; align-items:center;" class="mc-edit-row" data-idx="${i}">
+        <select class="inp mc-cls-sel" onchange="mcClassChanged(${i}, this.value)" style="font-size:0.75rem; padding:6px;">
+          ${finalClassOpts}
+        </select>
+        <select class="inp mc-sub-sel" onchange="mcSubChanged(${i}, this.value)" style="font-size:0.75rem; padding:6px;">
+          ${subOpts}
+        </select>
+        <input type="number" class="inp mc-lvl-inp" min="1" max="20" value="${r.level}" style="text-align:center; font-size:0.8rem; padding:6px;" onchange="mcLvlChanged(${i}, this.value)">
+        <button type="button" class="btn btn-sm btn-blood" style="height:100%;" onclick="mcRemoveRow(${i})">✕</button>
+      </div>`;
+  }).join('');
+
+  const modalHtml = `
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">⚔️ Классы и Мультикласс</h3>
-    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Укажи классы и уровни (например: Паладин 2 + Колдун 1). Общий уровень и БМ пересчитаются автоматически.</p>
-    <div id="mcRowsWrap">${renderRows}</div>
-    <button type="button" class="btn btn-sm" style="margin-bottom:12px;" onclick="addMcRow()">+ Добавить класс (Мультикласс)</button>
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Выбирай классы и подклассы из базы 5e. Недоступные для мультикласса варианты заблокированы по твоим характеристикам.</p>
+    <div id="mcRowsWrap">${rowsHtml}</div>
+    <button type="button" class="btn btn-sm" style="margin-bottom:12px;" onclick="mcAddRow()">+ Добавить класс (Мультикласс)</button>
     <div style="display:flex; gap:8px; justify-content:flex-end;">
       <button type="button" class="btn btn-amber" onclick="saveMulticlass()">💾 Сохранить</button>
       <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
     </div>
-  `);
+  `;
+  
+  const mCard = document.getElementById('modalCard');
+  if (document.getElementById('modalBg').classList.contains('open') && mCard.innerHTML.includes('mcRowsWrap')) {
+    mCard.innerHTML = modalHtml;
+  } else {
+    openModal(modalHtml);
+  }
 }
 
-function addMcRow() {
-  const wrap = document.getElementById('mcRowsWrap');
-  if (!wrap) return;
-  const div = document.createElement('div');
-  div.className = 'mc-edit-row';
-  div.style.cssText = 'display:grid; grid-template-columns:1fr 70px 36px; gap:6px; margin-bottom:6px; align-items:center;';
-  div.innerHTML = `<input type="text" class="inp mc-name" placeholder="Второй класс (напр. Колдун)"><input type="number" class="inp mc-lvl" min="1" max="20" value="1" style="text-align:center;"><button type="button" class="btn btn-sm btn-blood" onclick="this.parentElement.remove()">✕</button>`;
-  wrap.appendChild(div);
+function mcClassChanged(idx, val) {
+  currentMcRows[idx].cls = val;
+  currentMcRows[idx].sub = '';
+  renderMcModalContent();
+}
+
+function mcSubChanged(idx, val) {
+  currentMcRows[idx].sub = val;
+}
+
+function mcLvlChanged(idx, val) {
+  currentMcRows[idx].level = Math.max(1, Math.min(20, parseInt(val, 10) || 1));
+}
+
+function mcAddRow() {
+  const abs = activeRecord.data.abilities || {};
+  let defClass = 'Варвар';
+  if (!canMulticlass('Варвар', abs)) {
+     defClass = Object.keys(CLASSES_5E).find(k => canMulticlass(k, abs)) || 'Варвар';
+  }
+  currentMcRows.push({ cls: defClass, sub: '', level: 1 });
+  renderMcModalContent();
+}
+
+function mcRemoveRow(idx) {
+  currentMcRows.splice(idx, 1);
+  renderMcModalContent();
 }
 
 function saveMulticlass() {
-  const rows = Array.from(document.querySelectorAll('#mcRowsWrap .mc-edit-row'));
-  const parsed = [];
+  if (!currentMcRows.length) return alert('Добавь хотя бы один класс!');
   let sumLvl = 0;
-  rows.forEach(r => {
-    const nm = (r.querySelector('.mc-name')?.value || '').trim();
-    const lv = Math.max(1, Math.min(20, parseInt(r.querySelector('.mc-lvl')?.value || '1', 10) || 1));
-    if (nm) { parsed.push({ name: nm, level: lv }); sumLvl += lv; }
+  const parsed = [];
+  
+  currentMcRows.forEach(r => {
+    let name = r.cls;
+    if (r.sub) name += ` (${r.sub})`;
+    parsed.push({ name: name, level: r.level });
+    sumLvl += r.level;
   });
-  if (!parsed.length) return alert('Добавь хотя бы один класс!');
+  
   const d = activeRecord.data;
   d.classes = parsed;
   d.level = Math.min(20, sumLvl);
-  d.subtitle = parsed.map(c => `${c.name} ${c.level}`).join(' / ');
+  // Rebuild subtitle preserving race if it exists
+  let racePrefix = '';
+  const subText = String(d.subtitle || '');
+  if (subText.includes('•')) {
+     racePrefix = subText.split('•')[0].trim() + ' • ';
+  }
+  d.subtitle = racePrefix + parsed.map(c => `${c.name} • ${c.level} ур.`).join(' / ');
+  
   markDirty(); renderAll(); closeModal();
 }
 
