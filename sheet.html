@@ -631,7 +631,7 @@
       <div class="card-head">
         <h2>❤️ Здоровье и Спасброски от смерти</h2>
         <div style="display:flex; gap:6px; align-items:center;">
-          <button type="button" class="btn btn-sm" onclick="editQuickStat('hpMax')">Макс. ОЗ: <span id="lblHpMax">24</span> ✏️</button>
+          <button type="button" class="btn btn-sm" onclick="openHpConfigModal()">Макс. ОЗ: <span id="lblHpMax">24</span> ⚙️</button>
           <button type="button" class="btn btn-sm" style="border-color:var(--temp-blue); color:#9cd0ff;" onclick="addTempHpPrompt()">+ Врем. ХП</button>
         </div>
       </div>
@@ -1759,6 +1759,7 @@ function renderAll() {
   if (!activeRecord) return;
   const d = ensureSheetData(activeRecord);
   autoSyncFeatures(d);
+  recalcMaxHp(d);
   const pb = calcPb(d.level);
   const dexMod = calcMod(d.abilities.dex);
 
@@ -5236,7 +5237,167 @@ function renderAdvancedMechanics() {
 }
 
 
+
+/* ====== HP AUTO-CALC ====== */
+const CLASS_HD = {
+  'варвар': 12, 'воин': 10, 'паладин': 10, 'следопыт': 10, 'кровавый охотник': 10,
+  'бард': 8, 'жрец': 8, 'друид': 8, 'монах': 8, 'плут': 8, 'колдун': 8, 'изобретатель': 8,
+  'волшебник': 6, 'чародей': 6
+};
+
+function getHitDie(clsStr) {
+  const s = String(clsStr).toLowerCase();
+  for (let k in CLASS_HD) {
+    if (s.includes(k)) return CLASS_HD[k];
+  }
+  return 8; // fallback
+}
+
+function computeHpCalc(d) {
+  const conMod = calcMod(d.abilities.con);
+  let total = 0;
+  let parts = [];
+  
+  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
+  if (!parsedClasses.length) {
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
+    if (p.length > 1) {
+      p.forEach(x => {
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
+      });
+    } else {
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
+    }
+  }
+
+  let isFirst = true;
+  let draconicLvl = 0;
+  let totalLvl = 0;
+
+  parsedClasses.forEach(c => {
+    const hd = getHitDie(c.name);
+    const avg = Math.floor(hd / 2) + 1;
+    const lvl = Number(c.level) || 1;
+    totalLvl += lvl;
+    
+    if (c.name.toLowerCase().includes('драконьей крови')) draconicLvl += lvl;
+
+    const shortName = c.name.split(' ')[0].replace(/[^а-яёa-z]/gi, '');
+    if (isFirst) {
+      total += hd + conMod;
+      parts.push(`1 ур. ${shortName} (${hd} + ${conMod} ТЕЛ)`);
+      if (lvl > 1) {
+        const rLvl = lvl - 1;
+        total += (avg + conMod) * rLvl;
+        parts.push(`${rLvl} ур. ${shortName} (${avg} + ${conMod})×${rLvl}`);
+      }
+      isFirst = false;
+    } else {
+      total += (avg + conMod) * lvl;
+      parts.push(`${lvl} ур. ${shortName} (${avg} + ${conMod})×${lvl}`);
+    }
+  });
+
+  const featText = [
+    d.feat || '',
+    d.features || '',
+    ...(Array.isArray(d.customFeatures) ? d.customFeatures.map(f => (f.name || '') + ' ' + (f.desc || '')) : [])
+  ].join(' ').toLowerCase();
+
+  if (featText.includes('стойкий') || featText.includes('tough')) {
+    const b = totalLvl * 2;
+    total += b;
+    parts.push(`Стойкий (+${b})`);
+  }
+  if ((d.subtitle || '').toLowerCase().includes('холмовой дварф') || (d.subtitle || '').toLowerCase().includes('дварф холмов')) {
+    total += totalLvl;
+    parts.push(`Дварф холмов (+${totalLvl})`);
+  }
+  if (draconicLvl > 0) {
+    total += draconicLvl;
+    parts.push(`Драконья кровь (+${draconicLvl})`);
+  }
+  
+  const manualBonus = Number(d.hpManualBonus) || 0;
+  if (manualBonus !== 0) {
+    total += manualBonus;
+    parts.push(`Кастом (${manualBonus > 0 ? '+'+manualBonus : manualBonus})`);
+  }
+
+  return { total: Math.max(1, total), parts };
+}
+
+function recalcMaxHp(d) {
+  if (d.hpMode !== 'manual') {
+    d.hpMax = computeHpCalc(d).total;
+    if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax;
+  }
+}
+
+function openHpConfigModal() {
+  const d = activeRecord.data;
+  const calc = computeHpCalc(d);
+  
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">❤️ Настройка Макс. Хитов</h3>
+    
+    <div style="margin-bottom:10px;">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="radio" name="hpMode" value="auto" ${d.hpMode !== 'manual' ? 'checked' : ''} onchange="toggleHpMode('auto')">
+        <span style="color:var(--moon-silver); font-weight:600;">Авторасчёт (Среднее ХП при лвлапе)</span>
+      </label>
+    </div>
+    <div id="hpAutoParams" style="margin-bottom:12px; padding:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-moon); border-radius:8px; display:${d.hpMode !== 'manual' ? 'block' : 'none'};">
+      <div style="font-family:'Cinzel',serif; font-size:1.35rem; font-weight:900; color:var(--lantern-amber); text-align:center; margin-bottom:4px;">${calc.total} ОЗ</div>
+      <div style="font-size:0.78rem; color:#b8f5de; line-height:1.45; text-align:center;">${calc.parts.join(' <span style="color:var(--text-mist);">+</span> ')}</div>
+      <div style="margin-top:10px; display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <label class="lbl" style="margin:0;">Доп. бонус (предмет/бафф)</label>
+        <input type="number" id="hpManualBonus" class="inp" style="width:70px; text-align:center; padding:4px;" value="${Number(d.hpManualBonus)||0}" onchange="updateHpBonus(this.value)">
+      </div>
+    </div>
+    
+    <div style="margin-bottom:10px; margin-top:16px;">
+      <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+        <input type="radio" name="hpMode" value="manual" ${d.hpMode === 'manual' ? 'checked' : ''} onchange="toggleHpMode('manual')">
+        <span style="color:var(--moon-silver); font-weight:600;">Вручную / Броски костей</span>
+      </label>
+    </div>
+    <div id="hpManualParams" style="margin-bottom:12px; padding:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-moon); border-radius:8px; display:${d.hpMode === 'manual' ? 'block' : 'none'};">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+        <label class="lbl" style="margin:0;">Своё значение Макс. ХП</label>
+        <input type="number" id="hpManualVal" class="inp" style="width:70px; text-align:center; padding:4px;" value="${d.hpMax}" onchange="updateManualHp(this.value)">
+      </div>
+    </div>
+    
+    <div style="margin-top:16px; text-align:right;">
+      <button type="button" class="btn btn-amber" onclick="closeModal()">Готово</button>
+    </div>
+  `);
+}
+
+function toggleHpMode(mode) {
+  activeRecord.data.hpMode = mode;
+  markDirty(); renderAll();
+  openHpConfigModal();
+}
+
+function updateHpBonus(val) {
+  activeRecord.data.hpManualBonus = parseInt(val, 10) || 0;
+  markDirty(); renderAll();
+  openHpConfigModal();
+}
+
+function updateManualHp(val) {
+  const v = Math.max(1, parseInt(val, 10) || 1);
+  activeRecord.data.hpMax = v;
+  if (activeRecord.data.hpCurrent > v) activeRecord.data.hpCurrent = v;
+  markDirty(); renderAll();
+}
+
 /* ====== STRICT AUTO-CALC AC, SPEED & LOCKED STATS ====== */
+
 let statsEditMode = false;
 
 const ARMOR_CATALOG = [
