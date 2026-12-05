@@ -2198,6 +2198,140 @@ function renderAll() {
 
 /* ====== INTERACTIONS ====== */
 
+/* ====== LEVEL UP ====== */
+function openLevelUpModal() {
+  const d = activeRecord.data;
+  const curLvl = d.level || 1;
+  if (curLvl >= 20) return alert('Достигнут максимальный 20-й уровень!');
+  
+  const abs = d.abilities || {};
+  
+  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
+  if (!parsedClasses.length) {
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
+    if (p.length > 1) {
+      p.forEach(x => {
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
+      });
+    } else {
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
+    }
+  }
+  
+  let existingOpts = parsedClasses.map((c, i) => {
+     let cName = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+     return `<button type="button" class="btn btn-heal" style="width:100%; justify-content:space-between; margin-bottom:6px;" onclick="applyLevelUp(${i}, null)">
+       <span>⬆️ Развивать: ${esc(cName)}</span>
+       <span style="font-family:'Cinzel',serif; font-weight:700;">➔ Ур. ${(Number(c.level) || 1) + 1}</span>
+     </button>`;
+  }).join('');
+  
+  const classOpts = Object.keys(CLASSES_5E).map(cName => {
+    const isAllowed = canMulticlass(cName, abs);
+    const reqStr = CLASSES_5E[cName].reqStr;
+    const alreadyHas = parsedClasses.some(pc => pc.name.toLowerCase().includes(cName.toLowerCase()));
+    if (alreadyHas) return ''; 
+    const disabled = !isAllowed ? 'disabled' : '';
+    const lbl = isAllowed ? cName : `${cName} (Нужна ${reqStr})`;
+    return `<option value="${cName}" ${disabled}>${lbl}</option>`;
+  }).join('');
+  
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">⬆️ Повышение уровня (${curLvl} ➔ ${curLvl + 1})</h3>
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">Выбери класс для развития. Максимальные хиты, ячейки заклинаний и классовые умения добавятся <b>автоматически!</b></p>
+    
+    <div style="margin-bottom:14px;">
+       <div class="lbl">Основной класс</div>
+       ${existingOpts}
+    </div>
+    
+    <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35);">
+       <div class="lbl">Взять новый класс (Мультикласс)</div>
+       <div style="display:flex; gap:6px;">
+         <select id="lvlUpNewClass" class="inp" style="flex:1;">
+            <option value="">-- Выбери новый класс --</option>
+            ${classOpts}
+         </select>
+         <button type="button" class="btn btn-amber" onclick="applyLevelUp(-1, document.getElementById('lvlUpNewClass').value)">Мультикласс</button>
+       </div>
+    </div>
+    
+    <div style="margin-top:16px; text-align:right;">
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function applyLevelUp(classIdx, newClassName) {
+  const d = activeRecord.data;
+  
+  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
+  if (!parsedClasses.length) {
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
+    if (p.length > 1) {
+      p.forEach(x => {
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
+      });
+    } else {
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
+    }
+  }
+  
+  if (classIdx >= 0) {
+    parsedClasses[classIdx].level = (Number(parsedClasses[classIdx].level) || 1) + 1;
+  } else {
+    if (!newClassName) return alert('Выбери класс для мультиклассирования!');
+    parsedClasses.push({ name: newClassName, level: 1 });
+  }
+  
+  d.classes = parsedClasses;
+  let sumLvl = 0;
+  d.classes.forEach(c => sumLvl += c.level);
+  d.level = sumLvl;
+  
+  let racePrefix = '';
+  const subText = String(d.subtitle || '');
+  if (subText.includes('•')) {
+     racePrefix = subText.split('•')[0].trim() + ' • ';
+  }
+  d.subtitle = racePrefix + d.classes.map(c => {
+      let cap = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+      return `${cap} • ${c.level} ур.`;
+  }).join(' / ');
+  
+  if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = sumLvl;
+  
+  // Calculate HP delta to heal the character by the amount max HP increases
+  const oldHpMax = d.hpMax || 0;
+  
+  // These functions re-calculate max HP, features, and slots based on the new classes array and level
+  recalcMaxHp(d); 
+  autoSyncFeatures(d);
+  if (typeof autoCalcSpellSlots === 'function') autoCalcSpellSlots(d);
+  
+  const newHpMax = d.hpMax || 0;
+  if (newHpMax > oldHpMax) {
+      d.hpCurrent += (newHpMax - oldHpMax);
+  }
+  
+  markDirty(); renderAll(); closeModal();
+  showToast('⬆️ Уровень повышен!', `Добро пожаловать на ${sumLvl} уровень!`, '✓');
+  
+  let justLeveledClass = classIdx >= 0 ? parsedClasses[classIdx] : parsedClasses[parsedClasses.length - 1];
+  if ([4, 8, 12, 16, 19].includes(justLeveledClass.level)) {
+     setTimeout(() => {
+        if(confirm(`Класс «${justLeveledClass.name}» достиг ${justLeveledClass.level} уровня!\nПо правилам D&D тебе полагается Повышение характеристик (ASI) или новая Черта.\n\nХочешь выбрать их прямо сейчас?`)) {
+           openAsiFeatModal();
+        }
+     }, 600);
+  }
+}
+
+
 function editCurrentHpPrompt() {
   const d = activeRecord.data;
   const raw = prompt(`Текущие ХП (Максимум ${d.hpMax}):`, String(d.hpCurrent || 0));
