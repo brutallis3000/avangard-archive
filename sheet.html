@@ -711,6 +711,7 @@
         <h2>🎲 Характеристики <span id="statsLockBadge" style="font-size:0.72rem; color:var(--text-mist); font-weight:500;">(🔒 Фикс.)</span></h2>
         <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
           <span style="font-size:0.74rem; color:var(--text-mist);">БМ: <strong id="stProfBonus" style="color:var(--lantern-amber);">+2</strong> • Ур. <strong id="stLevelVal" style="color:var(--moon-silver);">3</strong></span>
+          <button type="button" class="btn btn-sm btn-heal" onclick="openLevelUpModal()" title="Вручную повысить уровень персонажа">⬆️ Лвлап</button>
           <button type="button" class="btn btn-sm btn-heal" onclick="openAsiFeatModal()" title="Повышение характеристик (ASI) или новая черта">+ Черта / ASI</button>
           <button type="button" class="btn btn-sm" id="btnToggleStatsEdit" onclick="toggleStatsEditMode()" title="Принудительное редактирование характеристик, уровня и базовой скорости">✏️ Ред.</button>
         </div>
@@ -1788,9 +1789,15 @@ function renderAll() {
   }
   if (topXpBarEl) topXpBarEl.style.width = xpInfo.pct + '%';
   if (topXpGmEl) {
-    topXpGmEl.innerHTML = isGmMode
+    let xpActionHtml = isGmMode
       ? `<button type="button" class="btn btn-sm btn-amber" style="padding:1px 7px; min-height:20px; font-size:0.65rem;" onclick="gmEditSheetXp()">👑 Изменить XP</button>`
-      : `<span>🔒 Только ГМ</span>`;
+      : ``;
+    if (xpInfo.canLevelUp && d.level < 20) {
+      xpActionHtml = `<button type="button" class="btn btn-sm btn-heal" style="padding:1px 7px; min-height:20px; font-size:0.65rem; box-shadow:0 0 8px rgba(76,196,147,0.6);" onclick="openLevelUpModal()">⬆️ Повысить уровень!</button> ` + xpActionHtml;
+    } else if (!isGmMode) {
+      xpActionHtml = `<span style="color:var(--text-mist); font-size:0.65rem;">🔒 Только ГМ</span>`;
+    }
+    topXpGmEl.innerHTML = xpActionHtml;
   }
 
   const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
