@@ -276,7 +276,36 @@
     border-top: 1px solid var(--border-moon);
     padding: 6px 8px calc(6px + env(safe-area-inset-bottom)) 8px;
   }
-  .dock-inner { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .dock-inner { max-width: 1020px; margin: 0 auto; display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  /* NOTES TAB STYLES */
+  .note-sec-card {
+    background: rgba(11, 16, 25, 0.92); border: 1px solid var(--border-iron); border-radius: 14px !important;
+    margin-bottom: 12px; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.65);
+  }
+  .note-sec-head {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 10px 14px; background: rgba(18, 25, 39, 0.85); border-bottom: 1px solid rgba(38, 53, 74, 0.7);
+    cursor: pointer; user-select: none;
+  }
+  .note-sec-title { font-family: 'Cinzel', serif; font-size: 0.88rem; font-weight: 700; color: var(--moon-silver); display: flex; align-items: center; gap: 8px; }
+  .note-sec-body { padding: 12px 14px; }
+  .note-sec-card.collapsed .note-sec-body { display: none; }
+  .note-sec-card.collapsed .note-sec-head { border-bottom: none; }
+  .note-contact-row {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    padding: 10px 12px; border-radius: 10px; background: rgba(6, 10, 17, 0.9);
+    border: 1px solid var(--border-iron); margin-bottom: 8px;
+  }
+  .note-contact-row.enemy { border-left: 3px solid var(--blood-bright); }
+  .note-contact-row.ally { border-left: 3px solid #4cc493; }
+  .note-contact-row.citadel { border-left: 3px solid var(--lantern-amber); }
+  .note-contact-row.neutral { border-left: 3px solid var(--border-moon); }
+  .note-add-dashed {
+    width: 100%; padding: 9px; border: 1px dashed rgba(226, 164, 90, 0.45); border-radius: 10px;
+    background: rgba(226, 164, 90, 0.05); color: #ffe0a8; font-family: 'Cinzel', serif; font-size: 0.76rem;
+    font-weight: 700; cursor: pointer; transition: all 0.16s; text-align: center;
+  }
+  .note-add-dashed:hover { background: rgba(226, 164, 90, 0.14); border-color: var(--lantern-amber); }
   .dock-btn {
     background: transparent; border: 1px solid transparent; border-radius: 6px;
     color: var(--text-mist); padding: 7px 4px; cursor: pointer;
@@ -919,6 +948,54 @@
       <textarea id="bagEquipArea" class="inp" style="height:140px; line-height:1.5;" placeholder="Дополнительный список снаряжения, трофеев и расходников..." oninput="onEquipChange(this.value)"></textarea>
     </div>
   </section>
+
+  <!-- TAB 5: NOTES, ALLIES & HOSTILE NPCS -->
+  <section id="pane-notes" class="tab-pane">
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
+      <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--lantern-amber);">📓 Записи и Досье Экспедиции</div>
+      <button type="button" class="btn btn-sm btn-amber" onclick="addCustomNoteSectionPrompt()">📁 + Новая секция</button>
+    </div>
+
+    <!-- SECTION 1: PARTY / ALLY PLAYERS -->
+    <div class="note-sec-card" id="noteSecParty">
+      <div class="note-sec-head" onclick="toggleNoteSecCollapse('party')">
+        <div class="note-sec-title"><span>👥</span> <span>Игроки и Союзники по отряду</span> <span class="qbadge" id="notePartyCnt">0</span></div>
+        <div style="display:flex; gap:6px; align-items:center;" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-sm btn-heal" onclick="openAddAllyPlayerModal()">+ Добавить игрока</button>
+          <button type="button" class="btn btn-sm" onclick="toggleNoteSecCollapse('party')" id="caretParty">▴</button>
+        </div>
+      </div>
+      <div class="note-sec-body">
+        <div style="font-size:0.76rem; color:var(--text-mist); margin-bottom:10px;">Список игроков за столом — раса, класс, имя и личные заметки. Пригодится для трекера инициативы и связей в отряде.</div>
+        <div id="notePartyList"></div>
+        <button type="button" class="note-add-dashed" onclick="openAddAllyPlayerModal()">+ Добавить игрока из Архива или вручную</button>
+      </div>
+    </div>
+
+    <!-- SECTION 2: CHARACTERS & NPCS (HOSTILE / ALLIES / CITADEL) -->
+    <div class="note-sec-card" id="noteSecNpcs">
+      <div class="note-sec-head" onclick="toggleNoteSecCollapse('npcs')">
+        <div class="note-sec-title"><span>🎭</span> <span>Персонажи &amp; НПС (Враги / Союзники)</span> <span class="qbadge amber" id="noteNpcsCnt">0</span></div>
+        <div style="display:flex; gap:6px; align-items:center;" onclick="event.stopPropagation()">
+          <button type="button" class="btn btn-sm btn-blood" onclick="openAddArchiveNpcModal('enemy')">⚔️ Враги Мардиты</button>
+          <button type="button" class="btn btn-sm btn-amber" onclick="openAddArchiveNpcModal('all')">📚 Из базы НПС</button>
+          <button type="button" class="btn btn-sm" onclick="openAddCustomNpcModal(-1)">+ Свой</button>
+          <button type="button" class="btn btn-sm" onclick="toggleNoteSecCollapse('npcs')" id="caretNpcs">▴</button>
+        </div>
+      </div>
+      <div class="note-sec-body">
+        <div style="font-size:0.76rem; color:var(--text-mist); margin-bottom:10px;">Враждебные НПС (Рыцари Ясного Взора, люди Барона Вольфгарда), маршалы Цитадели, важные лица Мардиты и твои личные заметки о них.</div>
+        <div id="noteNpcsList"></div>
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:6px;">
+          <button type="button" class="note-add-dashed" style="border-color:rgba(207,43,54,0.6); color:#ffb3b8;" onclick="openAddArchiveNpcModal('enemy')">⚔️ + Выбрать из враждебных НПС</button>
+          <button type="button" class="note-add-dashed" onclick="openAddArchiveNpcModal('all')">🤝 + Выбрать союзника / НПС из Архива</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- DYNAMIC TEXT NOTE SECTIONS (Заметки, Квесты, НПС, + любые свои) -->
+    <div id="noteSectionsDynamicWrap"></div>
+  </section>
 </main>
 
 <!-- ROLL TOAST -->
@@ -938,6 +1015,7 @@
     <button type="button" class="dock-btn" data-pane="spells" onclick="switchPane('spells')"><span class="ico">🔮</span>Магия</button>
     <button type="button" class="dock-btn" data-pane="features" onclick="switchPane('features')"><span class="ico">✨</span>Умения</button>
     <button type="button" class="dock-btn" data-pane="bag" onclick="switchPane('bag')"><span class="ico">🎒</span>Сумка</button>
+    <button type="button" class="dock-btn" data-pane="notes" onclick="switchPane('notes')"><span class="ico">📓</span>Заметки</button>
   </div>
 </nav>
 
@@ -1134,6 +1212,7 @@ function ensureSheetData(rec) {
   ensureAdvancedData(d);
   ensureDerivedStates(d);
   ensureInventoryData(d);
+  ensureNotesData(d);
   return d;
 }
 
@@ -1703,6 +1782,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
+  renderNotesTab();
 }
 
 /* ====== INTERACTIONS ====== */
@@ -5418,6 +5498,477 @@ function renderInventory() {
         ${actionBtn ? `<div class="inv-item-actions">${actionBtn}</div>` : ''}
       </div>`;
   }).join('');
+}
+
+
+/* ====== NOTES, ALLY PLAYERS & HOSTILE NPCS ENGINE ====== */
+let ARCHIVE_NPCS_CATALOG = [{"id": "npc_jeyra", "name": "Леди Джейра Фрайлет Рассветная", "group": "citadel", "role": "Младшая богиня жизни (Статус: СБЕЖАЛА 25.11)", "desc": "Покинула Цитадель 25.11.2026 после истощения сил и введения платы «жизнь за жизнь»."}, {"id": "npc_elmar", "name": "Эльмар Гартман", "group": "citadel", "role": "Маршал Цитадели (Глава Второй Экспедиции)", "desc": "Командующий Второй Экспедицией, удерживающий Цитадель от внутреннего раскола."}, {"id": "npc_ulriel", "name": "Ульриэль Андрагаст", "group": "citadel", "role": "Маршал Охоты", "desc": "Охотник на чудовищ и Маршал Охоты."}, {"id": "npc_heidi", "name": "Хольтер Хэйди", "group": "citadel", "role": "Маршал Разведки", "desc": "Следопыт-волшебник и архивариус разведданных Цитадели."}, {"id": "npc_charles", "name": "Шарль де Морис-Тал", "group": "citadel", "role": "Маршал Дипломатии", "desc": "Авантюрист средних лет, третий сын графа Морис-Тал, прихрамывающий с детства после травмы колена. Возглавил дипломатическое направление во Второй Экспедиции, когда после Бури потребовалось заново связываться с колониями и поселениями; умеет договариваться, дав"}, {"id": "npc_krisvar", "name": "Крисвар Койл", "group": "citadel", "role": "Первый Разведчик Цитадели", "desc": "Легендарный следопыт, переживший Бурю и ходящий в разведку первым."}, {"id": "npc_mendar", "name": "Октавия Мендар", "group": "citadel", "role": "Глава исследовательского крыла Цитадели", "desc": "Учёная, изучающая чудовищ, аномалии и создающая бомбы с противогазами."}, {"id": "npc_aristan", "name": "Аристан Вергер", "group": "citadel", "role": "Хронист Цитадели", "desc": "Историк Аратеи, фиксирующий летопись колонизации Мардиты."}, {"id": "npc_vargo", "name": "Мелаль Варго", "group": "citadel", "role": "Интендант и Казначей Цитадели", "desc": "Распорядитель склада ОС, припасов и снаряжения Второй Экспедиции."}, {"id": "npc_roppert", "name": "Ропперт Строитель", "group": "citadel", "role": "Главный Строитель («Опять работа?»)", "desc": "Главный инженер построек и укреплений Цитадели."}, {"id": "npc_miller", "name": "Доктор Фулько Миллер", "group": "citadel", "role": "Врач и Психотерапевт Цитадели", "desc": "Лекарь, помогающий бойцам справляться с ментальными травмами и безумием."}, {"id": "npc_edel", "name": "Эдель", "group": "citadel", "role": "Разведчица Цитадели", "desc": "Разведчица, спасённая из Кричащих болот."}, {"id": "npc_miran", "name": "Миран Эстель", "group": "citadel", "role": "Спасённый юноша из Краггарда", "desc": "Единственный выживший после ритуала в Краггарде; живёт в Цитадели."}, {"id": "npc_alex_hil", "name": "Алекс Хиль", "group": "citadel", "role": "И.о. командующего «Мантикорой-Северный»", "desc": "Возглавил оборону северного аванпоста и эвакуировал гарнизон."}, {"id": "npc_zahariy", "name": "Захарий", "group": "citadel", "role": "Пиротехник Цитадели", "desc": "Создатель экспериментальных «Бомб Захарии»."}, {"id": "npc_krigel", "name": "Кригель-Своргель", "group": "citadel", "role": "Крысолюд из канализации Цитадели", "desc": "Хитрый крысолюд-проводник, помогший отряду за циркуль, капкан и блестяшки. Мечтает включить крысиную богиню в пантеон Цитадели."}, {"id": "npc_rat_king", "name": "Король Крыс", "group": "citadel", "role": "Хтоническая тварь стоков Цитадели", "desc": "Гигантский повелитель крысиных стай, обитающий в глубоких коллекторах под Цитаделью."}, {"id": "npc_bretol", "name": "Рейхас Бретоль", "group": "citadel", "role": "Проповедник анклава культа Леди Джейры", "desc": "Религиозный лидер подпольного «города-внутри-города» в Цитадели, саботировавшего вакцинацию. Разгромлен в операции «Туман Войны»."}, {"id": "npc_kargand", "name": "Карганд", "group": "citadel", "role": "Бывший капитан стражи Цитадели (Перебежчик)", "desc": "Бывший офицер городской стражи Цитадели, перешедший на сторону культа-антиваксеров Рейхаса Бретоля."}, {"id": "npc_svirel", "name": "Бард Свирель", "group": "citadel", "role": "Агитатор анклава культа Джейры (Скрылась)", "desc": "Бард и подстрекатель мятежного анклава; единственная из троих лидеров, кому удалось сбежать при штурме."}, {"id": "npc_beatrice", "name": "💀 Беатрис Лайкон", "group": "citadel", "role": "СТАТУС: МЕРТВА (Повешена культистами в «Тумане Войны»)", "desc": "Переговорщица Цитадели, захваченная анклавом Рейхаса Бретоля и повешенная культистами до окончания штурма."}, {"id": "npc_manuel", "name": "Мануэль", "group": "citadel", "role": "Переговорщик Цитадели", "desc": "Один из троих парламентёров Цитадели, вызволенных из плена мятежников в ходе операции «Туман Войны»."}, {"id": "npc_thomas", "name": "💀 Томас", "group": "citadel", "role": "СТАТУС: МЁРТВ (Погиб в «Тумане Войны»)", "desc": "Переговорщик Цитадели, погибший от руки Ричарда Своллоу в ходе штурма анклава Рейхаса Бретоля."}, {"id": "npc_clearview", "name": "Орден Рыцарей Ясного Взора (9 из 12 живы)", "group": "enemy", "role": "СТАТУС: 7 ИЗ 12 НА СВОБОДЕ • 5 УНИЧТОЖЕНЫ", "desc": "Осквернённые рыцари Первой Экспедиции под началом сэра Мэритана Ясного. Трое пали (Альдор, Дорбан, Гродель), девять продолжают охоту за Леди Джейрой."}, {"id": "npc_meritan", "name": "Сэр Мэритан Ясный", "group": "enemy", "role": "СТАТУС: ЖИВ / ОПАСЕН • Предводитель Ордена", "desc": "Темновласый воин с двуручным мечом, тактик с колоссальной выносливостью и лидер Рыцарей Ясного Взора."}, {"id": "npc_aldor", "name": "💀 Сэр Альдор Стремительный", "group": "enemy", "role": "СТАТУС: МЁРТВ (Уничтожен в Мантикоре-Северный)", "desc": "Воин с телепортацией в тяжёлых латах и конструктор брони ордена. Уничтожен при освобождении «Мантикоры-Северный»."}, {"id": "npc_dorban", "name": "💀 Сэр Дорбан Громкий", "group": "enemy", "role": "СТАТУС: МЁРТВ (Пал у реки Гремучей)", "desc": "Голиаф-жрец, правая рука Мэритана. Пал в бою у реки Гремучей."}, {"id": "npc_grodel", "name": "💀 Сэр Гродель Терзающий", "group": "enemy", "role": "СТАТУС: МЁРТВ (Добит у реки Гремучей)", "desc": "Дварф-варвар, обратившийся в альфа-волка и добитый у реки Гремучей."}, {"id": "npc_trizar", "name": "Сэр Тризар Книжник", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Полуэльф-чародей", "desc": "Мастер клинка и колдовства, искажающий восприятие пространства."}, {"id": "npc_rumal", "name": "Сэр Румаль Танцор", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Дуэлянт и поэт", "desc": "Проворный полуэльф с парой коротких клинков, мастер блефа и автор сонетов Леди Джейре."}, {"id": "npc_orvel", "name": "Сэр Орвел Терпеливый", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Стрелок-снайпер", "desc": "Дальнобойный стрелок, ослабляющий врагов и исполняющий баллады Румаля."}, {"id": "npc_stragnir", "name": "Сэр Страгнир Пожинающий", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Жнец с косой", "desc": "Проворный боец с экзотической длинной боевой косой."}, {"id": "npc_kargan", "name": "Сэр Карган Стойкий", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Голиаф-бастион", "desc": "Гигантский голиаф с булавой, которого невозможно сбить с ног; выносил поверженных братьев."}, {"id": "npc_bernard", "name": "Сэр Бернард Выжигающий", "group": "enemy", "role": "СТАТУС: ЖИВ / НА СВОБОДЕ • Мечник-пиромант", "desc": "Рыжеволосый мечник с огненной магией и независимым нравом."}, {"id": "npc_baron", "name": "Барон Вольфгард", "group": "enemy", "role": "Узурпатор Краггарда (Экс-Маршал Охоты 1-й Экспедиции)", "desc": "Обложил данью Восточный тракт; по архивам — пропавший Маршал Охоты Первой Экспедиции."}, {"id": "npc_azalar", "name": "Азалар Штайн", "group": "enemy", "role": "Личный маг Барона", "desc": "Советник Барона, ответственный за массовое порабощение жителей Краггарда."}, {"id": "npc_verdiktor", "name": "Вердиктор", "group": "enemy", "role": "Ладрон", "desc": "Сущность в потусторонних доспехах, подчиняющая разумы смертных."}, {"id": "npc_zanzar", "name": "Занзар «Кувалда» Залл", "group": "enemy", "role": "Телохранитель Барона", "desc": "Огромный вежливый драконорожденный с тяжёлым молотом и непроницаемым лицом."}, {"id": "npc_atlin", "name": "Атлин «Жало» Меллинвер", "group": "enemy", "role": "Правая рука Барона Вольфгарда", "desc": "Суровая полуэльфийка, бывший Первый Разведчик Первой Экспедиции."}, {"id": "npc_vel_zeibob", "name": "Вель Зеибоб", "group": "enemy", "role": "Виновник трагедии в Долвике", "desc": "Подтолкнул авантюристов к проведению тёмного ритуала в Долвике, из-за которого произошёл прорыв и мутировала бабуля Рунгерд."}, {"id": "npc_ludwig_volkmar", "name": "Людвиг Фолькмар", "group": "order", "role": "Грандмастер Ордена Очищения Пламени Кегадора", "desc": "Старец в инвалидной коляске с пронзительным взглядом; суровый, но принципиальный и справедливый глава Ордена, наставник Бена и Хуберта."}, {"id": "npc_ben", "name": "Бен (Рыцарь Без Имени)", "group": "order", "role": "Паладин Ордена Кегадора", "desc": "Обменян на Келгара; принёс клятву не убивать и не калечить бойцов Цитадели."}, {"id": "npc_hill", "name": "Магистр Виллиам Хилл", "group": "order", "role": "Правая рука Грандмастера Ордена", "desc": "Молодой паладин из малоизвестного рода, отличившийся в боях с туземцами; позже сложил полномочия из-за разногласий с методами сторон."}, {"id": "npc_hubert", "name": "Инквизитор Хуберт Дайхарт", "group": "order", "role": "Левая рука Грандмастера", "desc": "Жёсткий комендант лагеря Ордена близ Мерид Поинта и руководитель допросов."}, {"id": "npc_crane", "name": "Капитан Северин Крейн", "group": "local", "role": "Комендант Форта Рассветный (Культ Ютара)", "desc": "Захватил власть в Форте Рассветный, казнив прежнего главу Иствека, отверг Кегадора и обратил гарнизон в искажённый культ Ютара."}, {"id": "npc_ellara", "name": "Эллара Восс", "group": "local", "role": "Мятежная волшебница и экс-капитан Форта Рассветный", "desc": "Штатная волшебница Форта Рассветный, поднявшая мятеж против Северина Крейна, обвинив его в связи с Тварями, и давшая показания в Цитадели."}, {"id": "npc_garn", "name": "💀 Лейтенант Гарн Огурн", "group": "local", "role": "Командир Заставы Трёх Сосен", "desc": "Добродушный полуорк-громила, возглавивший заставу после гибели капитана Маркуса Тольтера. Надёжный союзник бойцов Цитадели."}, {"id": "npc_marcus", "name": "Комендант Маркус", "group": "local", "role": "Военный комендант Мерид Поинта", "desc": "Бывший военный, держащий дисциплину и городскую стражу Мерид Поинта в жёстком порядке. Договороспособен."}, {"id": "npc_margretta", "name": "Леди Маргретта Марино", "group": "local", "role": "Торговая глава Мерид Поинта", "desc": "Мозг и лицо торгового порта Мерид Поинт, контролирующая финансы и сделки города."}, {"id": "npc_ksandro", "name": "Посол Ксандро", "group": "local", "role": "Посол в Мерид Поинте", "desc": "Осторожный и неоднозначный посол в портовом городе, плетущий собственные сети и связывавшийся с целями вокруг «объекта S»."}, {"id": "npc_feodorix", "name": "Феодорикс Несущий Свет", "group": "local", "role": "Представитель Туземцев", "desc": "Помог отряду в бухте Мерид Поинта сорвать отплытие корабля Ордена."}, {"id": "npc_torbram", "name": "Мэр Торбрам Камнеклад", "group": "local", "role": "Мэр Долвика", "desc": "Осторожный градоначальник Долвика, подписавший меморандум о поставках руды в Цитадель до оккупации города Орденом."}, {"id": "npc_rungerd", "name": "Бабуля Рунгерд", "group": "local", "role": "Травница из Долвика (Мутировала)", "desc": "Пожилая травница Долвика и хозяйка умного чёрного кота; мутировала из-за тёмного ритуала Веля Зеибоба и была уничтожена рыцарями Ордена."}, {"id": "npc_olaf", "name": "Олаф", "group": "local", "role": "Молодой шахтёр из Долвика", "desc": "Молодой шахтёр из Долвика, искренне восхищавшийся бабулей Рунгерд и помогавший ей."}, {"id": "npc_amidhel", "name": "Амидэль", "group": "local", "role": "Травница в Гремучей (Культистка)", "desc": "Талантливая эльфийка-травница в районе Гремучей, связанная с культом Шибайлы."}, {"id": "npc_valtres", "name": "Вальтрес", "group": "local", "role": "Спасённый бард из Подгорной", "desc": "Бард из Подгорной, которого забрали в отряд Ордена вместе с разведчиком Рейнхартом Краузе и которого эвакуировали бойцы Авангарда."}, {"id": "npc_hanna", "name": "Ханна", "group": "local", "role": "Жрица Леди Джейры из Подгорной (Погибла)", "desc": "Жрица Леди Джейры из Подгорной, помогавшая жителям и путникам; погибла, отправившись спасать богиню."}, {"id": "npc_cicada", "name": "Госпожа Цикада", "group": "local", "role": "Похищенная фея Северного леса", "desc": "Могущественная фея Северного леса, передавшая ветвь Белого Древа для очищения храма и взятая в заложники своей осквернённой сестрой."}, {"id": "npc_flytrap", "name": "Принцесса Мухоловка", "group": "local", "role": "Новый матриарх фей Северного леса", "desc": "Возглавила народ фей после похищения Госпожи Цикады и открыла для Цитадели наём скарабеев и воинов-шелкопрядов."}, {"id": "npc_igmung", "name": "Игмунд (Пал героем)", "group": "local", "role": "Тролль — владелец моста в Гремучей", "desc": "Тролль, сражавшийся плечом к плечу с Авангардом у реки Гремучей против Дорбана и Гроделя и спасший отряд ценой собственной жизни."}, {"id": "npc_forest_sister", "name": "Лесная сестра", "group": "local", "role": "Сущность леса (Связь с Искажением Звёздного Света)", "desc": "Бледная сущность без зрачков, встречавшаяся на охоте за Розаном Железным Клыком; враждебна имени Ютара и способна накладывать путеводную метку."}, {"id": "npc_terman", "name": "💀 Сэр Терман Карающий", "group": "enemy", "role": "СТАТУС: МЕРТВ • Рыцарь Ясного Взора", "desc": "Один из осквернённых Рыцарей Ясного Взора Первой Экспедиции, действующий на стороне ордена в охоте за Леди Джейрой.\nУбит на аванпосту Мантикора Северный"}, {"id": "npc_kilan", "name": "💀 Сэр Килан Настигающий", "group": "enemy", "role": "СТАТУС: МЕРТВ • Рыцарь Ясного Взора", "desc": "Один из двенадцати осквернённых Рыцарей Ясного Взора, остающихся на свободе после гибели Альдора, Дорбана и Гроделя.\nУбит на аванпосту Мантикора Северный"}];
+let ARCHIVE_HEROES_CATALOG = [{"id": "hero_1796113532997", "name": "Острида", "role": "Полуорк • Паладин (Клятва Мести) • 4 ур. 3 / волшебник 1", "status": "alive", "desc": "я есть закон\n\n🕸️ Связи: Милфаил бро"}, {"id": "hero_1796079809403", "name": "Милфаил", "role": "Полуорк • Варвар (Путь фанатика) • 3 ур.", "status": "alive", "desc": "Предыстория: Охотник — «Великая охота»\nЧерта: Мастер большого оружия (PHB)\nЯзыки: Континенталь (Общий), Орочий, Драконий\n3 бонусных владения: енгшгш"}, {"id": "hero_1796075395692", "name": "Макс", "role": "Человек (обычный) • Бард (Коллегия доблести) • 3 ур.", "status": "alive", "desc": "Предыстория: Оккультист — «Подчинение Узлов»\nЧерта: Боевой заклинатель (PHB)\nЯзыки: Континенталь (Общий), Орочий, Полуросличий\n3 бонусных владения: uytuyi9"}, {"id": "hero_kelgar", "name": "Келгар Бранд", "role": "Жрец Домена Кузни • Дварф", "status": "alive", "desc": "Главный кузнец и инициатор постройки Мастерской. Побывал в плену у Ордена после Долвика и вернулся по обмену на рыцаря Бена."}, {"id": "hero_lucius", "name": "Люциус Люминель", "role": "Жрец • Высший эльф", "status": "alive", "desc": "Ветеран Кричащих болот и Гремучей реки, меценат строек, вырвавший позвоночник сэру Дорбану Громкому."}, {"id": "hero_aiden", "name": "Эйден Рекс", "role": "Волшебник Прорицания", "status": "alive", "desc": "Составитель копии книги заклинаний в таверне и хронист павших товарищей."}, {"id": "hero_river", "name": "Ривер Марксон / Рейнфолл", "role": "Паладин / Жрец Домена Бури", "status": "alive", "desc": "Уничтожил останки сэра Альдора, пережил некротическую кому после храма Цикады, инициатор Церкви Нового Начала."}, {"id": "hero_memoria", "name": "Мемория Лайтвуд", "role": "Паладин Клятвы Мести (Проклятая)", "status": "alive", "desc": "Названная сестра павшей Люцериэль, сдерживающая тёмное проклятие. Супруга Валентина Лайтвуда."}, {"id": "hero_valentin", "name": "Валентин Лайтвуд", "role": "Воин Мистический Рыцарь", "status": "alive", "desc": "Хранитель родовых рун, щит отряда у реки Гремучей и супруг Мемории."}, {"id": "hero_benedict", "name": "Бенедикт Своллоу", "role": "Чародей / Колдун • Пал 15.11.2026", "status": "fallen", "desc": "Брат Ричарда Своллоу, владелец проклятого молота сэра Дорбана. Пал в бою с Искадзиллой."}, {"id": "hero_pustelga", "name": "Альтаис «Пустельга» Ксенон", "role": "Бард Коллегии Очарования • Дроу", "status": "alive", "desc": "Бард-дроу, связанная клятвой с таинственным божеством; вне закона на землях Ордена."}, {"id": "hero_finn", "name": "Финн Сильвер", "role": "Чародей Теневой Магии", "status": "alive", "desc": "Чародей теней и ювелир, прошедший Кричащие болота и Кисар."}, {"id": "hero_galen", "name": "Гален Дженнер", "role": "Жрец Домена Жизни • Дварф (В отставке)", "status": "alive", "desc": "Медик Цитадели, введший проверки на псионическую заразу; ныне в отставке."}, {"id": "hero_ierahim", "name": "Иерахим Терн", "role": "Паладин Клятвы Славы • Аасимар", "status": "alive", "desc": "Приносил тело Ричарда в Сад Леди Джейры, но отказался отдать свою жизнь в обмен на воскрешение."}, {"id": "hero_ada", "name": "Ада Фейбл", "role": "Следопыт Наездник на Дрейке • Полуэльфийка", "status": "alive", "desc": "Писательница и следопыт, проводящая отряд по опасным тропам к Форту Рассветный."}, {"id": "hero_elenvar", "name": "Эленвар «Пепельный Ястреб»", "role": "Друид Круга Дикого Огня", "status": "alive", "desc": "Искатель с янтарными глазами, нашедший свитки ритуалов Мест Силы."}, {"id": "hero_thorn", "name": "Торн", "role": "Чародей Теневой Магии", "status": "alive", "desc": "Чародей, преследуемый Тенью с шести лет; оставил в оружейной огромный рыцарский меч."}, {"id": "hero_juan", "name": "Хуан Гарсия", "role": "Авантюрист", "status": "fallen", "desc": "Инициатор сбора на Ставку Разведки, охотник на Розана.\nПогиб, спасая жизнь Эленвару в битве против Мэритана Ясного на аванпосту Мантикора Северный"}, {"id": "hero_mortimer", "name": "Мортимер Крауч", "role": "Колдун Ведьмовского Клинка", "status": "alive", "desc": "Участник вылазок в Краггард и против Лесной сестры."}, {"id": "hero_jean", "name": "Жан-Пьер «Молоточек»", "role": "Волшебник (Архимаг ВГМ)", "status": "alive", "desc": "Основатель Великой Гильдии Магов (ВГМ) в таверне «Багровое озеро»."}, {"id": "hero_nikki", "name": "Ники Гринлиф", "role": "Друид Круга Луны", "status": "alive", "desc": "Друид, ищущая пропавшую сестру из Первой Экспедиции."}, {"id": "hero_nyx", "name": "Нюкта", "role": "Жрица Домена Упокоения", "status": "alive", "desc": "Жрица смерти, упокаивающая неупокоенные души Мардиты."}, {"id": "hero_elvar", "name": "Элвар Вас'Сар", "role": "Монах (Найден в капсуле кванвит!)", "status": "alive", "desc": "Считался погибшим в Кисаре, но был освобождён живым из капсулы подземного улья кванвит."}, {"id": "hero_eorin", "name": "Эорин", "role": "Следопыт Охотник • Пала 21.11.2026", "status": "fallen", "desc": "Погибла в Форте Рассветный, спасая мирных жителей."}, {"id": "hero_tiria", "name": "Тирия", "role": "Монах Пути Кенсэя • Пала 15.11.2026", "status": "fallen", "desc": "Погибла в бою с Рыцарями Ясного Взора."}, {"id": "hero_marie", "name": "Мари «Швея»", "role": "Колдунья Исчадия • Пала 15.11.2026", "status": "fallen", "desc": "Погибла в схватке с Искадзиллой."}, {"id": "hero_richard", "name": "Ричард Своллоу", "role": "Оккультист • Пал 03.11.2026", "status": "fallen", "desc": "Пал при штурме анклава культа Джейры в Цитадели."}, {"id": "hero_zoran", "name": "Зоран Зелёная Кровь", "role": "Авантюрист • Пал 24.10.2026", "status": "fallen", "desc": "Погиб в миссии «Предатель?» в районе Долвика."}, {"id": "hero_kselorin", "name": "Кселорин", "role": "Колдун / Воин • Пал 10.10.2026", "status": "fallen", "desc": "Погиб в схватке с кегадоровцами."}, {"id": "hero_kaskar", "name": "Каскар Багровый", "role": "Паладин Клятвы Мести • Пал 03.10.2026", "status": "fallen", "desc": "Пал в Улье Некрофей."}, {"id": "hero_ragnar", "name": "Рагнар Каменный След", "role": "Воин Рыцарь Эха • Пал 03.10.2026", "status": "fallen", "desc": "Пал в Улье Некрофей."}, {"id": "hero_luceriel", "name": "Люцериэль «Пламя Небес»", "role": "Паладин • Пала 03.10.2026", "status": "fallen", "desc": "Наставница Мемории, павшая в Улье Некрофей."}, {"id": "hero_rozan", "name": "Розан Железный Клык", "role": "Варвар • Пал 27.09.2026 (Осквернён)", "status": "fallen", "desc": "Пал и воскрес как Искажённый; упокоен в кислоте."}, {"id": "hero_ingvar", "name": "Ингвар Улгорд", "role": "Друид Круга Земли • Пал 11.09.2026", "status": "fallen", "desc": "Погиб при срыве ритуала Шибайлы."}];
+
+// Подгружаем свежий db.json при старте, чтобы новые НПС и герои из Архива всегда были актуальны
+fetch('./db.json?nc=' + Date.now())
+  .then(r => r.ok ? r.json() : null)
+  .then(dbData => {
+    if (!dbData) return;
+    if (Array.isArray(dbData.npcs) && dbData.npcs.length) {
+      ARCHIVE_NPCS_CATALOG = dbData.npcs.map(n => ({
+        id: n.id || '', name: n.name || '', group: n.group || 'local', role: n.role || '', desc: String(n.desc || '').slice(0, 280)
+      }));
+    }
+    if (Array.isArray(dbData.heroes) && dbData.heroes.length) {
+      ARCHIVE_HEROES_CATALOG = dbData.heroes.map(h => ({
+        id: h.id || '', name: h.name || '', role: h.role || '', status: h.status || 'alive', desc: String(h.desc || '').slice(0, 240)
+      }));
+    }
+  })
+  .catch(() => {});
+
+let noteCollapsedState = { party: false, npcs: false };
+
+function ensureNotesData(d) {
+  if (!d.notesData || typeof d.notesData !== 'object') {
+    d.notesData = {
+      partyAllies: [],
+      trackedNpcs: [],
+      sections: [
+        { id: 'nsec_notes', title: 'Заметки', text: '', collapsed: false },
+        { id: 'nsec_quests', title: 'Квесты и Зацепки', text: '', collapsed: false },
+        { id: 'nsec_npcs', title: 'НПС и Фракции', text: '', collapsed: false }
+      ]
+    };
+  }
+  if (!Array.isArray(d.notesData.partyAllies)) d.notesData.partyAllies = [];
+  if (!Array.isArray(d.notesData.trackedNpcs)) d.notesData.trackedNpcs = [];
+  if (!Array.isArray(d.notesData.sections) || !d.notesData.sections.length) {
+    d.notesData.sections = [
+      { id: 'nsec_notes', title: 'Заметки', text: '', collapsed: false },
+      { id: 'nsec_quests', title: 'Квесты и Зацепки', text: '', collapsed: false },
+      { id: 'nsec_npcs', title: 'НПС и Фракции', text: '', collapsed: false }
+    ];
+  }
+}
+
+function toggleNoteSecCollapse(key) {
+  noteCollapsedState[key] = !noteCollapsedState[key];
+  const card = document.getElementById(key === 'party' ? 'noteSecParty' : 'noteSecNpcs');
+  const caret = document.getElementById(key === 'party' ? 'caretParty' : 'caretNpcs');
+  if (card) card.classList.toggle('collapsed', !!noteCollapsedState[key]);
+  if (caret) caret.textContent = noteCollapsedState[key] ? '▾' : '▴';
+}
+
+function toggleDynamicNoteCollapse(idx) {
+  const sec = activeRecord.data.notesData.sections[idx];
+  if (!sec) return;
+  sec.collapsed = !sec.collapsed;
+  markDirty();
+  renderNotesTab();
+}
+
+function addCustomNoteSectionPrompt() {
+  const title = prompt('Название новой секции заметок (например: Улики, Лор Мардиты, Долги, Тайны):', 'Новая секция');
+  if (!title || !title.trim()) return;
+  ensureNotesData(activeRecord.data);
+  activeRecord.data.notesData.sections.push({
+    id: 'nsec_' + Date.now(),
+    title: title.trim(),
+    text: '',
+    collapsed: false
+  });
+  markDirty();
+  renderNotesTab();
+  showToast('📓 Новая секция', title.trim(), '✓');
+}
+
+function moveNoteSection(idx, dir) {
+  const arr = activeRecord.data.notesData.sections;
+  const target = idx + dir;
+  if (target < 0 || target >= arr.length) return;
+  const tmp = arr[idx];
+  arr[idx] = arr[target];
+  arr[target] = tmp;
+  markDirty();
+  renderNotesTab();
+}
+
+function renameNoteSection(idx) {
+  const sec = activeRecord.data.notesData.sections[idx];
+  if (!sec) return;
+  const next = prompt('Новое название секции:', sec.title);
+  if (next === null || !next.trim()) return;
+  sec.title = next.trim();
+  markDirty();
+  renderNotesTab();
+}
+
+function deleteNoteSection(idx) {
+  const sec = activeRecord.data.notesData.sections[idx];
+  if (!sec) return;
+  if (!confirm(`Удалить секцию «${sec.title}» и весь её текст?`)) return;
+  activeRecord.data.notesData.sections.splice(idx, 1);
+  markDirty();
+  renderNotesTab();
+}
+
+function onNoteSectionTextChange(idx, val) {
+  const sec = activeRecord.data.notesData.sections[idx];
+  if (!sec) return;
+  sec.text = val;
+  markDirty();
+}
+
+/* --- PARTY / ALLY PLAYERS --- */
+function openAddAllyPlayerModal() {
+  const d = activeRecord.data;
+  ensureNotesData(d);
+  // Собираем список героев из Архива + из загруженных кабинетов Supabase
+  const combined = [...ARCHIVE_HEROES_CATALOG];
+  (allChars || []).forEach(c => {
+    if (c.id === activeRecord.id) return;
+    if (!combined.some(h => h.name.toLowerCase() === String(c.char_name || '').toLowerCase())) {
+      combined.unshift({
+        id: 'cab_' + c.id,
+        name: c.char_name || 'Боец',
+        role: c.data?.subtitle || ('Ур. ' + (c.data?.level || 3)),
+        status: 'alive',
+        desc: c.data?.background || ''
+      });
+    }
+  });
+
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:6px;">👥 Добавить союзника-игрока в отряд</h3>
+    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Выбери бойца из реестра Второй Экспедиции или впиши своего сопартийца вручную:</p>
+    <input type="text" id="allyHeroSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск по имени или классу (напр. Милфаил, Келгар, Бард)..." oninput="renderAllyHeroCatalogList()">
+    <div id="allyHeroCatalogList" style="max-height:40vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.9); margin-bottom:10px;"></div>
+
+    <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35);">
+      <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); margin-bottom:6px;">✍️ Или добавить игрока вручную</div>
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px; margin-bottom:6px;">
+        <input type="text" id="customAllyName" class="inp" placeholder="Имя персонажа">
+        <input type="text" id="customAllyRole" class="inp" placeholder="Раса, класс и уровень">
+      </div>
+      <input type="text" id="customAllyNote" class="inp" placeholder="Заметка (роль в бою, инициатива, отношение)..." style="margin-bottom:8px;">
+      <div style="display:flex; justify-content:space-between; align-items:center;">
+        <button type="button" class="btn btn-sm btn-heal" onclick="addCustomAllyPlayer()">+ Добавить вручную</button>
+        <button type="button" class="btn btn-sm" onclick="closeModal()">Готово</button>
+      </div>
+    </div>
+  `);
+  window.__tempAllyCatalog = combined;
+  renderAllyHeroCatalogList();
+}
+
+function renderAllyHeroCatalogList() {
+  const q = (document.getElementById('allyHeroSearch')?.value || '').trim().toLowerCase();
+  const list = (window.__tempAllyCatalog || ARCHIVE_HEROES_CATALOG).filter(h =>
+    !q || h.name.toLowerCase().includes(q) || (h.role || '').toLowerCase().includes(q)
+  );
+  const have = new Set((activeRecord.data.notesData.partyAllies || []).map(a => a.name.toLowerCase()));
+  const el = document.getElementById('allyHeroCatalogList');
+  if (!el) return;
+  el.innerHTML = list.length
+    ? list.map((h, i) => {
+        const realIdx = (window.__tempAllyCatalog || ARCHIVE_HEROES_CATALOG).indexOf(h);
+        const added = have.has(h.name.toLowerCase());
+        return `
+          <div class="cat-item">
+            <div style="min-width:0;">
+              <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">🛡️ ${esc(h.name)} ${h.status === 'fallen' ? '<span style="color:#ff9ea4; font-size:0.68rem;">(Пал)</span>' : ''}</div>
+              <div style="font-size:0.72rem; color:var(--lantern-amber);">${esc(h.role)}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${added ? 'btn-heal' : 'btn-amber'}" onclick="pickAllyHeroFromCatalog(${realIdx})">${added ? '✓ В отряде' : '+ В отряд'}</button>
+          </div>`;
+      }).join('')
+    : '<div style="padding:12px; text-align:center; color:var(--text-mist); font-size:0.8rem;">Героев по запросу не найдено.</div>';
+}
+
+function pickAllyHeroFromCatalog(idx) {
+  const h = (window.__tempAllyCatalog || ARCHIVE_HEROES_CATALOG)[idx];
+  if (!h) return;
+  const arr = activeRecord.data.notesData.partyAllies;
+  if (arr.some(a => a.name.toLowerCase() === h.name.toLowerCase())) return;
+  arr.push({
+    id: 'ally_' + Date.now() + '_' + idx,
+    name: h.name,
+    role: h.role || '',
+    note: h.desc || ''
+  });
+  markDirty();
+  renderNotesTab();
+  renderAllyHeroCatalogList();
+  showToast('👥 Союзник добавлен', h.name, '✓');
+}
+
+function addCustomAllyPlayer() {
+  const name = (document.getElementById('customAllyName')?.value || '').trim();
+  if (!name) return alert('Введи имя игрока!');
+  const role = (document.getElementById('customAllyRole')?.value || '').trim();
+  const note = (document.getElementById('customAllyNote')?.value || '').trim();
+  activeRecord.data.notesData.partyAllies.push({
+    id: 'ally_' + Date.now(),
+    name,
+    role,
+    note
+  });
+  markDirty();
+  renderNotesTab();
+  closeModal();
+  showToast('👥 Игрок добавлен', name, '✓');
+}
+
+function editAllyPlayerNote(idx) {
+  const a = activeRecord.data.notesData.partyAllies[idx];
+  if (!a) return;
+  const next = prompt(`Заметка об игроке «${a.name}»:`, a.note || '');
+  if (next === null) return;
+  a.note = next.trim();
+  markDirty();
+  renderNotesTab();
+}
+
+function removeAllyPlayer(idx) {
+  activeRecord.data.notesData.partyAllies.splice(idx, 1);
+  markDirty();
+  renderNotesTab();
+}
+
+/* --- HOSTILE & ARCHIVE NPCS --- */
+let currentNpcCatalogFilter = 'enemy';
+
+function openAddArchiveNpcModal(defaultFilter = 'enemy') {
+  currentNpcCatalogFilter = defaultFilter;
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:6px;">🎭 База НПС Мардиты (Враги и Союзники)</h3>
+    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Выбери противника из списка враждебных НПС или союзника из Цитадели, чтобы закрепить его в своём досье (врагов также можно в 1 клик отправить в Боевой Бестиарий).</p>
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="npcCatFilterBar">
+      <button type="button" class="btn btn-sm ${defaultFilter==='enemy'?'btn-blood active':''}" onclick="setNpcCatFilter('enemy')">⚔️ Враждебные НПС</button>
+      <button type="button" class="btn btn-sm ${defaultFilter==='citadel'?'btn-amber active':''}" onclick="setNpcCatFilter('citadel')">🏰 Цитадель</button>
+      <button type="button" class="btn btn-sm ${defaultFilter==='order'?'btn-amber active':''}" onclick="setNpcCatFilter('order')">🔥 Орден Кегадора</button>
+      <button type="button" class="btn btn-sm ${defaultFilter==='local'?'btn-amber active':''}" onclick="setNpcCatFilter('local')">🌲 Местные</button>
+      <button type="button" class="btn btn-sm ${defaultFilter==='all'?'btn-amber active':''}" onclick="setNpcCatFilter('all')">Все (63)</button>
+    </div>
+    <input type="text" id="catNpcSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск (напр. Мэритан, Барон Вольфгард, Тризар, Эльмар)..." oninput="renderArchiveNpcCatalogList()">
+    <div id="catNpcList" style="max-height:50vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.9);"></div>
+    <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center;">
+      <button type="button" class="btn btn-sm" onclick="closeModal(); openAddCustomNpcModal(-1);">+ Создать своего НПС</button>
+      <button type="button" class="btn" onclick="closeModal()">Готово</button>
+    </div>
+  `);
+  renderArchiveNpcCatalogList();
+}
+
+function setNpcCatFilter(f) {
+  currentNpcCatalogFilter = f;
+  renderArchiveNpcCatalogList();
+}
+
+function renderArchiveNpcCatalogList() {
+  const q = (document.getElementById('catNpcSearch')?.value || '').trim().toLowerCase();
+  const have = new Set((activeRecord.data.notesData.trackedNpcs || []).map(n => n.name.toLowerCase()));
+  const filtered = ARCHIVE_NPCS_CATALOG.filter(n => {
+    if (currentNpcCatalogFilter !== 'all' && n.group !== currentNpcCatalogFilter) return false;
+    if (!q) return true;
+    return n.name.toLowerCase().includes(q) || (n.role || '').toLowerCase().includes(q) || (n.desc || '').toLowerCase().includes(q);
+  });
+
+  const groupBadge = {
+    enemy: '<span class="sp-badge" style="border-color:var(--blood-bright); color:#ffb3b8;">⚔️ Враг</span>',
+    citadel: '<span class="sp-badge src">🏰 Цитадель</span>',
+    order: '<span class="sp-badge src">🔥 Орден</span>',
+    local: '<span class="sp-badge">🌲 Мардита</span>'
+  };
+
+  const el = document.getElementById('catNpcList');
+  if (!el) return;
+  el.innerHTML = filtered.length
+    ? filtered.map(n => {
+        const realIdx = ARCHIVE_NPCS_CATALOG.indexOf(n);
+        const added = have.has(n.name.toLowerCase());
+        return `
+          <div class="cat-item">
+            <div style="min-width:0;">
+              <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">${esc(n.name)} ${groupBadge[n.group] || ''}</div>
+              <div style="font-size:0.7rem; color:var(--lantern-amber); margin-top:2px;">${esc(n.role)}</div>
+              <div style="font-size:0.73rem; color:var(--text-mist); margin-top:2px;">${esc(n.desc)}</div>
+            </div>
+            <button type="button" class="btn btn-sm ${added ? 'btn-heal' : (n.group === 'enemy' ? 'btn-blood' : 'btn-amber')}" onclick="pickArchiveNpc(${realIdx})">${added ? '✓ В досье' : '+ Добавить'}</button>
+          </div>`;
+      }).join('')
+    : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.82rem;">НПС по запросу не найдены.</div>';
+}
+
+function pickArchiveNpc(idx) {
+  const n = ARCHIVE_NPCS_CATALOG[idx];
+  if (!n) return;
+  const arr = activeRecord.data.notesData.trackedNpcs;
+  if (arr.some(x => x.name.toLowerCase() === n.name.toLowerCase())) return;
+  const attitude = n.group === 'enemy' ? 'enemy' : (n.group === 'citadel' ? 'citadel' : 'neutral');
+  arr.push({
+    id: 'tnpc_' + Date.now() + '_' + idx,
+    name: n.name,
+    role: n.role || '',
+    attitude,
+    note: n.desc || ''
+  });
+  markDirty();
+  renderNotesTab();
+  renderArchiveNpcCatalogList();
+  showToast(attitude === 'enemy' ? '⚔️ Враг добавлен в досье' : '🎭 НПС добавлен в досье', n.name, '✓');
+}
+
+function openAddCustomNpcModal(idx = -1) {
+  const n = idx >= 0 ? activeRecord.data.notesData.trackedNpcs[idx] : { name:'', role:'', attitude:'enemy', note:'' };
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">${idx >= 0 ? '✏️ Редактировать досье НПС' : '🎭 Новый персонаж / НПС'}</h3>
+    <label class="lbl">Имя / Прозвище</label>
+    <input type="text" id="mNpcName" class="inp" value="${esc(n.name)}" placeholder="Например: Сэр Мэритан Ясный / Культист Ютара">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+      <div>
+        <label class="lbl">Статус / Отношение</label>
+        <select id="mNpcAtt" class="inp">
+          <option value="enemy" ${n.attitude==='enemy'?'selected':''}>⚔️ Враг / Противник</option>
+          <option value="ally" ${n.attitude==='ally'?'selected':''}>🤝 Союзник</option>
+          <option value="citadel" ${n.attitude==='citadel'?'selected':''}>🏰 Цитадель Авангарда</option>
+          <option value="neutral" ${n.attitude==='neutral'?'selected':''}>⚖️ Нейтрал / Неизвестно</option>
+        </select>
+      </div>
+      <div>
+        <label class="lbl">Титул / Роль / Фракция</label>
+        <input type="text" id="mNpcRole" class="inp" value="${esc(n.role)}" placeholder="Рыцарь Ясного Взора">
+      </div>
+    </div>
+    <label class="lbl">Личные заметки (слабости, способности, где встретили)</label>
+    <textarea id="mNpcNote" class="inp" style="height:100px;">${esc(n.note || '')}</textarea>
+    <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
+      <button type="button" class="btn btn-amber" onclick="saveCustomNpcModal(${idx})">💾 Сохранить</button>
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
+    </div>
+  `);
+}
+
+function saveCustomNpcModal(idx) {
+  const name = (document.getElementById('mNpcName')?.value || '').trim();
+  if (!name) return alert('Укажи имя НПС!');
+  const obj = {
+    id: idx >= 0 ? activeRecord.data.notesData.trackedNpcs[idx].id : ('tnpc_' + Date.now()),
+    name,
+    attitude: document.getElementById('mNpcAtt')?.value || 'neutral',
+    role: (document.getElementById('mNpcRole')?.value || '').trim(),
+    note: (document.getElementById('mNpcNote')?.value || '').trim()
+  };
+  if (idx >= 0) activeRecord.data.notesData.trackedNpcs[idx] = obj;
+  else activeRecord.data.notesData.trackedNpcs.push(obj);
+  markDirty();
+  renderNotesTab();
+  closeModal();
+}
+
+function sendTrackedNpcToBestiary(idx) {
+  const n = activeRecord.data.notesData.trackedNpcs[idx];
+  if (!n) return;
+  activeRecord.data.bestiary.push({
+    id: 'bst_npc_' + Date.now(),
+    name: n.name,
+    type: n.role || 'Враждебный НПС',
+    ac: 16,
+    hpMax: 65,
+    hpCur: 65,
+    speed: 30,
+    atk: 6,
+    dmg: '1d8+4',
+    notes: n.note || ''
+  });
+  markDirty();
+  renderAdvancedMechanics();
+  showToast('🐉 Отправлено в Бестиарий', `${n.name} добавлен в боевой трекер Бестиария!`, '⚔️');
+}
+
+function removeTrackedNpc(idx) {
+  if (!confirm('Удалить этого НПС из записей?')) return;
+  activeRecord.data.notesData.trackedNpcs.splice(idx, 1);
+  markDirty();
+  renderNotesTab();
+}
+
+function renderNotesTab() {
+  if (!activeRecord) return;
+  const d = activeRecord.data;
+  ensureNotesData(d);
+  const nd = d.notesData;
+
+  // 1. Party allies
+  const partyCnt = document.getElementById('notePartyCnt');
+  if (partyCnt) partyCnt.textContent = nd.partyAllies.length;
+  const partyEl = document.getElementById('notePartyList');
+  if (partyEl) {
+    partyEl.innerHTML = nd.partyAllies.length
+      ? nd.partyAllies.map((a, idx) => `
+          <div class="note-contact-row ally">
+            <div style="min-width:0; flex:1;">
+              <div style="font-family:'Cinzel',serif; font-size:0.92rem; font-weight:700; color:var(--moon-silver);">🛡️ ${esc(a.name)} <span style="font-size:0.74rem; color:#8cd4c0; font-family:'Inter',sans-serif; font-weight:500;">${a.role ? '• ' + esc(a.role) : ''}</span></div>
+              ${a.note ? `<div style="font-size:0.78rem; color:#dce5f0; margin-top:4px; white-space:pre-line;">${esc(a.note)}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0;">
+              <button type="button" class="btn btn-sm" onclick="editAllyPlayerNote(${idx})" title="Изменить заметку">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="removeAllyPlayer(${idx})" title="Убрать">🗑️</button>
+            </div>
+          </div>`).join('')
+      : '';
+  }
+
+  // 2. Tracked NPCs (Hostile & Allies)
+  const npcsCnt = document.getElementById('noteNpcsCnt');
+  if (npcsCnt) npcsCnt.textContent = nd.trackedNpcs.length;
+  const npcsEl = document.getElementById('noteNpcsList');
+  if (npcsEl) {
+    const attBadge = {
+      enemy: '<span class="sp-badge" style="border-color:var(--blood-bright); color:#ffb3b8;">⚔️ Враг</span>',
+      ally: '<span class="sp-badge ritual">🤝 Союзник</span>',
+      citadel: '<span class="sp-badge src">🏰 Цитадель</span>',
+      neutral: '<span class="sp-badge">⚖️ НПС</span>'
+    };
+    npcsEl.innerHTML = nd.trackedNpcs.length
+      ? nd.trackedNpcs.map((n, idx) => `
+          <div class="note-contact-row ${esc(n.attitude || 'neutral')}">
+            <div style="min-width:0; flex:1;">
+              <div style="font-family:'Cinzel',serif; font-size:0.92rem; font-weight:700; color:var(--moon-silver); display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                <span>${esc(n.name)}</span>
+                ${attBadge[n.attitude] || ''}
+              </div>
+              ${n.role ? `<div style="font-size:0.72rem; color:var(--lantern-amber); margin-top:2px;">${esc(n.role)}</div>` : ''}
+              ${n.note ? `<div style="font-size:0.78rem; color:#cdd9e8; margin-top:5px; line-height:1.42; white-space:pre-line;">${esc(n.note)}</div>` : ''}
+            </div>
+            <div style="display:flex; gap:5px; flex-shrink:0; align-items:center;">
+              ${n.attitude === 'enemy' ? `<button type="button" class="btn btn-sm btn-amber" onclick="sendTrackedNpcToBestiary(${idx})" title="Отправить в боевой трекер Бестиария">🐉 В бой</button>` : ''}
+              <button type="button" class="btn btn-sm" onclick="openAddCustomNpcModal(${idx})">✏️</button>
+              <button type="button" class="btn btn-sm btn-blood" onclick="removeTrackedNpc(${idx})">🗑️</button>
+            </div>
+          </div>`).join('')
+      : '';
+  }
+
+  // 3. Dynamic Note Sections (Заметки, Квесты, НПС...)
+  const dynWrap = document.getElementById('noteSectionsDynamicWrap');
+  if (dynWrap) {
+    dynWrap.innerHTML = nd.sections.map((sec, idx) => `
+      <div class="note-sec-card ${sec.collapsed ? 'collapsed' : ''}">
+        <div class="note-sec-head" onclick="toggleDynamicNoteCollapse(${idx})">
+          <div class="note-sec-title">
+            <span>${sec.collapsed ? '▾' : '▴'}</span>
+            <span>${esc(sec.title)}</span>
+          </div>
+          <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
+            <button type="button" class="btn btn-sm" onclick="renameNoteSection(${idx})" title="Переименовать секцию">✏️</button>
+            <button type="button" class="btn btn-sm" onclick="moveNoteSection(${idx}, -1)" title="Выше">↑</button>
+            <button type="button" class="btn btn-sm" onclick="moveNoteSection(${idx}, 1)" title="Ниже">↓</button>
+            <button type="button" class="btn btn-sm btn-blood" onclick="deleteNoteSection(${idx})" title="Удалить секцию">🗑️</button>
+          </div>
+        </div>
+        <div class="note-sec-body">
+          <textarea class="inp" style="min-height:115px; line-height:1.5; resize:vertical;" placeholder="Текст заметки (${esc(sec.title)})..." oninput="onNoteSectionTextChange(${idx}, this.value)">${esc(sec.text || '')}</textarea>
+        </div>
+      </div>`).join('');
+  }
 }
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
