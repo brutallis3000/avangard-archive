@@ -772,8 +772,8 @@
   <section id="pane-features" class="tab-pane">
     <div class="subtab-bar" id="featSubtabBar">
       <button type="button" class="btn btn-sm btn-amber active" data-fst="base" onclick="switchFeatSubtab('base')">📜 Умения и Классы</button>
-      <button type="button" class="btn btn-sm" data-fst="specials" onclick="switchFeatSubtab('specials')">🔥 Воззвания / Мета / Приёмы</button>
-      <button type="button" class="btn btn-sm" data-fst="forms" onclick="switchFeatSubtab('forms')">🐺 Облики и Спутники</button>
+      <button type="button" class="btn btn-sm" id="btnFstSpecials" data-fst="specials" onclick="switchFeatSubtab('specials')">🔥 Воззвания / Мета / Приёмы</button>
+      <button type="button" class="btn btn-sm" id="btnFstForms" data-fst="forms" onclick="switchFeatSubtab('forms')">🐺 Облики и Спутники</button>
       <button type="button" class="btn btn-sm" data-fst="bestiary" onclick="switchFeatSubtab('bestiary')">🐉 Бестиарий</button>
     </div>
 
@@ -803,7 +803,7 @@
 
     <!-- SUBTAB 2: INVOCATIONS, METAMAGIC, MANEUVERS -->
     <div id="fst-specials" class="subtab-pane">
-      <div class="card">
+      <div class="card" id="cardInvocations">
         <div class="card-head">
           <h2>👁️ Воззвания Колдуна (PHB / XGE / TCE)</h2>
           <button type="button" class="btn btn-sm btn-amber" onclick="openSpecialCatalogModal('invocations')">📚 Добавить воззвание</button>
@@ -811,7 +811,7 @@
         <div id="invocationsList"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardMetamagic">
         <div class="card-head">
           <h2>✨ Метамагия Чародея и Очки Чародейства</h2>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -823,7 +823,7 @@
         <div id="metamagicList"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="cardManeuvers">
         <div class="card-head">
           <h2>⚔️ Приёмы Воина (Кости превосходства)</h2>
           <div style="display:flex; gap:5px; flex-wrap:wrap;">
@@ -839,7 +839,7 @@
 
     <!-- SUBTAB 3: WILD SHAPE & COMPANIONS -->
     <div id="fst-forms" class="subtab-pane">
-      <div class="card">
+      <div class="card" id="cardWildShape">
         <div class="card-head">
           <h2>🐻 Дикий облик Друида (Wild Shape)</h2>
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
@@ -4354,10 +4354,90 @@ function renderWildShapeBlockHtml(ws) {
     </div>`;
 }
 
+
+function getClassMechanicsAccess(d) {
+  const entries = [];
+  if (Array.isArray(d.classes) && d.classes.length) {
+    d.classes.forEach(c => {
+      entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 });
+    });
+  } else {
+    // Парсим из subtitle, если d.classes ещё не заполнен вручную (напр. "Паладин (Клятва Мести) • 4 ур. 3 / волшебник 1" или "Друид • 3 ур.")
+    const sub = String(d.subtitle || '').toLowerCase();
+    const parts = sub.split('/');
+    if (parts.length > 1) {
+      parts.forEach(p => {
+        const m = p.match(/(\d+)\s*ур\./);
+        const lv = m ? parseInt(m[1], 10) : 1;
+        entries.push({ name: p.trim(), lvl: lv });
+      });
+    } else {
+      entries.push({ name: sub, lvl: Number(d.level) || 1 });
+    }
+  }
+
+  let warlockLvl = 0;
+  let druidLvl = 0;
+  let sorcLvl = 0;
+  let fighterLvl = 0;
+  let isBattleMaster = false;
+
+  entries.forEach(e => {
+    if (e.name.includes('колдун')) warlockLvl += e.lvl;
+    if (e.name.includes('друид')) druidLvl += e.lvl;
+    if (e.name.includes('чарод')) sorcLvl += e.lvl;
+    if (e.name.includes('воин')) {
+      fighterLvl += e.lvl;
+      if (e.name.includes('мастер боевых')) isBattleMaster = true;
+    }
+  });
+
+  // Проверяем также текст предыстории/черт на случай "Посвящённый в мистику" (Eldritch Adept), "Метамагический адепт" (Metamagic Adept), "Воинский адепт" (Martial Adept)
+  const featText = [
+    d.feat || '',
+    d.features || '',
+    ...(Array.isArray(d.customFeatures) ? d.customFeatures.map(f => (f.name || '') + ' ' + (f.desc || '')) : [])
+  ].join(' ').toLowerCase();
+
+  const hasInvocations = warlockLvl >= 2 || featText.includes('посвящённый в мистику') || featText.includes('посвященный в мистику') || (Array.isArray(d.invocations) && d.invocations.length > 0);
+  const hasMetamagic = sorcLvl >= 3 || featText.includes('метамагический адепт') || (Array.isArray(d.metamagic) && d.metamagic.length > 0);
+  const hasManeuvers = (fighterLvl >= 3 && isBattleMaster) || (fighterLvl >= 3 && Array.isArray(d.maneuvers) && d.maneuvers.length > 0) || featText.includes('воинский адепт') || (Array.isArray(d.maneuvers) && d.maneuvers.length > 0);
+  const hasWildShape = druidLvl >= 2 || Boolean(d.wildShape);
+
+  return { hasInvocations, hasMetamagic, hasManeuvers, hasWildShape };
+}
+
 function renderAdvancedMechanics() {
   if (!activeRecord) return;
   const d = activeRecord.data;
   ensureAdvancedData(d);
+
+  const access = getClassMechanicsAccess(d);
+  const hasAnySpecial = access.hasInvocations || access.hasMetamagic || access.hasManeuvers;
+
+  const btnSpecials = document.getElementById('btnFstSpecials');
+  if (btnSpecials) {
+    btnSpecials.style.display = hasAnySpecial ? '' : 'none';
+    const parts = [];
+    if (access.hasInvocations) parts.push('Воззвания');
+    if (access.hasMetamagic) parts.push('Метамагия');
+    if (access.hasManeuvers) parts.push('Приёмы');
+    if (parts.length) btnSpecials.textContent = '🔥 ' + parts.join(' / ');
+  }
+
+  const cardInv = document.getElementById('cardInvocations');
+  if (cardInv) cardInv.style.display = access.hasInvocations ? '' : 'none';
+  const cardMeta = document.getElementById('cardMetamagic');
+  if (cardMeta) cardMeta.style.display = access.hasMetamagic ? '' : 'none';
+  const cardMan = document.getElementById('cardManeuvers');
+  if (cardMan) cardMan.style.display = access.hasManeuvers ? '' : 'none';
+
+  const cardWs = document.getElementById('cardWildShape');
+  if (cardWs) cardWs.style.display = access.hasWildShape ? '' : 'none';
+
+  if (featSubtab === 'specials' && !hasAnySpecial) {
+    switchFeatSubtab('base');
+  }
 
   // Multiclass pills
   const mcBox = document.getElementById('multiclassBox');
