@@ -629,8 +629,9 @@
     <!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
-        <h2>❤️ Здоровье и Спасброски от смерти</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <h2>❤️ Здоровье</h2>
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-heal" onclick="editCurrentHpPrompt()" title="Задать текущие ХП вручную">Текущ. ОЗ ✏️</button>
           <button type="button" class="btn btn-sm" onclick="openHpConfigModal()">Макс. ОЗ: <span id="lblHpMax">24</span> ⚙️</button>
           <button type="button" class="btn btn-sm" style="border-color:var(--temp-blue); color:#9cd0ff;" onclick="addTempHpPrompt()">+ Врем. ХП</button>
         </div>
@@ -2196,6 +2197,18 @@ function renderAll() {
 }
 
 /* ====== INTERACTIONS ====== */
+
+function editCurrentHpPrompt() {
+  const d = activeRecord.data;
+  const raw = prompt(`Текущие ХП (Максимум ${d.hpMax}):`, String(d.hpCurrent || 0));
+  if (raw === null) return;
+  const v = parseInt(raw, 10);
+  if (isNaN(v)) return;
+  d.hpCurrent = Math.max(0, Math.min(d.hpMax, v));
+  markDirty();
+  renderAll();
+}
+
 function applyHpDelta(sign) {
   const d = activeRecord.data;
   const val = Math.max(1, parseInt(document.getElementById('hpDeltaInput')?.value || '1', 10) || 1);
