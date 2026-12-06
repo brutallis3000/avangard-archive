@@ -198,7 +198,7 @@
   .entity-card:hover .card-open-hint span:last-child { color: var(--lantern-amber); }
 
   .warehouse-layout { display: grid; grid-template-columns: 1fr 340px; gap: 20px; align-items: start; }
-  @media (max-width: 980px) { .warehouse-layout { grid-template-columns: 1fr; } }
+  @media (max-width: 980px) { .warehouse-layout { display: flex; flex-direction: column-reverse; gap: 16px; } }
   .shop-table { width: 100%; border-collapse: collapse; background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); font-size: 0.88rem; }
   .shop-table th { background: rgba(16, 23, 36, 0.92); color: var(--lantern-amber); font-family: 'Cinzel', serif; text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--border-moon); font-size: 0.78rem; }
   .shop-table td { padding: 10px 14px; border-bottom: 1px solid rgba(31, 43, 61, 0.65); vertical-align: middle; }
@@ -497,7 +497,8 @@
     .pin-icon svg { width: 10px; height: 10px; }
     .pin-label { font-size: 0.42rem; padding: 0px 3px; margin-top: 1px; max-width: 64px; overflow: hidden; text-overflow: ellipsis; letter-spacing: 0.01em; line-height: 1.25; }
     .map-pin.selected .pin-label, .map-pin:active .pin-label { max-width: none; font-size: 0.56rem; padding: 1px 5px; z-index: 40; }
-    .dossier-panel, .cart-panel { position: static; max-height: none; }
+    .dossier-panel { position: static; max-height: none; }
+    .cart-panel { position: sticky; top: calc(54px + env(safe-area-inset-top)); max-height: 50vh; overflow-y: auto; z-index: 110; box-shadow: 0 10px 30px rgba(0,0,0,0.9); margin-bottom:10px; border-radius:14px; background: rgba(10, 14, 22, 0.95); }
     .cards-grid, .lore-grid { grid-template-columns: 1fr; }
     .lore-hero { padding: 16px; }
     .lore-hero h2 { font-size: 1.2rem; }
