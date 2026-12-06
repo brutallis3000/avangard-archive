@@ -2325,6 +2325,7 @@ function refreshAllViewsForRole() {
   if (typeof renderChronicle === 'function') renderChronicle(currentChronicleFilter);
   if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
   try { if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); } } catch (_) {}
 }
@@ -2361,7 +2362,15 @@ else sessionStorage.removeItem('avangard_gm_mode');
 
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
 purgeOldDbStorageKeys('avangard_mardita_db_v30');
+
 let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v30') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+
+// Force patch Pantheon to ensure the latest lore is applied even if DB is cached
+if (db && serverBaseDb && serverBaseDb.pantheon) {
+  db.pantheon = JSON.parse(JSON.stringify(serverBaseDb.pantheon));
+  localStorage.setItem('avangard_mardita_db_v30', JSON.stringify(db));
+}
+
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
   const seenNameCab = new Set();
@@ -3646,6 +3655,7 @@ function refreshCards() {
   renderChronicle(currentChronicleFilter);
   renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
 }
 
@@ -5004,6 +5014,7 @@ function initAll() {
   renderChronicle();
   renderSecrets();
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
 }
 </script>
