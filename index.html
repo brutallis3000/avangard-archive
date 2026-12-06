@@ -1426,58 +1426,61 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
   <section id="tab-rules" class="section">
     <div class="lore-hero">
-      <h2>⚖️ Кодекс Правил и Механик Авангарда</h2>
-      <p class="lore-font" style="color:#c5ced9;">Краткая шпаргалка по уникальным правилам кампании на Мардите: экономика ОС, травмы, безумие, Счётчик Апокалипсиса, воскрешения и теги разведки.</p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin:0;">⚖️ Кодекс Правил и Механик Авангарда</h2>
+        <button type="button" id="gmRulesEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleRulesEdit()">✏️ Редактировать</button>
+      </div>
+      <p class="lore-font" style="color:#c5ced9; margin:0;">Краткая шпаргалка по уникальным правилам кампании на Мардите: экономика ОС, травмы, безумие, Счётчик Апокалипсиса, воскрешения и теги разведки.</p>
     </div>
     <div class="lore-grid">
       <div class="lore-box">
         <h3>🪙 Экономика и Склад Интенданта (ОС)</h3>
-        <ul class="dossier-list">
+        <div id="rule-economy" class="rule-card-body"><ul class="dossier-list">
           <li><b>Курс:</b> 1 Золотая Монета (ЗМ) = <b>1 Очко Снабжения (ОС)</b>.</li>
           <li><b>Старт и награда:</b> новый боец стартует с 3-го уровня и <b>120 ОС</b> (благодаря КП 3-го ранга). После каждой миссии участники гарантированно получают <b>+25 ОС</b> даже при провале.</li>
           <li><b>Продажа и расходники:</b> ненужное снаряжение сдаётся на склад за <b>50% стоимости</b>. Базовые вещи за 0 ОС выдаются один раз при сборе на вылазку.</li>
           <li><b>Улучшения:</b> серебрение оружия в Арсенале — <b>100 ОС</b>; магическое укрепление доспехов на Латном дворе — от <b>100 ОС</b>; изготовление протезов — в Мастерских.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>🩸 Травмы, Безумие и Лазарет</h3>
-        <ul class="dossier-list">
+        <div id="rule-traumas" class="rule-card-body"><ul class="dossier-list">
           <li><b>Физические травмы:</b> после каждой миссии при наличии Лазарета кидается <b>1к6</b> — на <b>«6»</b> травма исцеляется самостоятельно. Для гарантированного лечения используйте Действие Цитадели <b>«Лечение и реабилитация»</b>.</li>
           <li><b>Очки безумия:</b> накапливаются от психополя Рыцарей Ясного Взора, аномалий и провалов проверки Медицины при введении Сыворотки мозгового сока.</li>
           <li><b>Психотерапия и защита:</b> доктор Фулько Миллер снимает безумие в Лазарете; против фиолетового тумана защищает <b>Противогаз</b> (прочность 5), а против психополя Ясновзорых — препарат Октавии Мендар.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>🕯️ Смерть и Правило «Жизнь за жизнь»</h3>
-        <ul class="dossier-list">
+        <div id="rule-death" class="rule-card-body"><ul class="dossier-list">
           <li><b>Статус воскрешений:</b> после исчезновения Леди Джейры (25.11.2026) все божественные воскрешения и чудесные исцеления в Цитадели <b>временно заблокированы</b>.</li>
           <li><b>Цена чудес:</b> перед уходом истощённая богиня требовала равную жертву (<i>«жизнь за жизнь»</i>) за возвращение павшего с того света.</li>
           <li><b>Влияние на остров:</b> каждая гибель бойца Авангарда (включая повторные смерти) повышает <b>Счётчик Апокалипсиса</b>. Само воскрешение счётчик не опускает.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>☄️ Счётчик Апокалипсиса и Фаза «Тирания»</h3>
-        <ul class="dossier-list">
+        <div id="rule-apoc" class="rule-card-body"><ul class="dossier-list">
           <li><b>Усиление:</b> +1 к Классу Доспеха (КЗ) и урону всех противников на миссиях.</li>
           <li><b>Живучесть:</b> +5 временных хитов у всех врагов в начале боя.</li>
           <li><b>Вмешательство:</b> повышенный риск появления Бродячего Чудовища на вылазке и усиленное давление на персонажей с предысторией <i>Проклятый</i>.</li>
           <li><b>Как сбивать:</b> Гарнизон автоматически снижает счётчик на <b>1к6</b> каждую неделю; также помогают зачистка аномалий, победа над боссами и Действие <b>«Подавление Угроз»</b>.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>🔮 Узлы Силы, Метеориты и Теги Разведки</h3>
-        <ul class="dossier-list">
+        <div id="rule-nodes" class="rule-card-body"><ul class="dossier-list">
           <li><b>Узлы и Метеоритные камни:</b> ключевые точки для предыстории <i>Оккультист</i>. Ритуалы дают энергию для усиления магии, но при провале грозят магической катастрофой.</li>
           <li><b>Теги в анонсах:</b> <i>Особый противник</i> (Охотник), <i>Предмет Наследия</i> (Благородный), <i>Открытие</i> (Искатель), <i>Штурм / Оборона</i> (Солдат) — подсказывают, где продвинуть личное задание на <b>3 000 опыта</b>.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>🗺️ Работа с Архивом и Режим Мастера</h3>
-        <ul class="dossier-list">
+        <div id="rule-master" class="rule-card-body"><ul class="dossier-list">
           <li><b>Паутина связей:</b> кликни на любую точку на карте ➔ <i>«Открыть паутину связей»</i>, чтобы увидеть граф связанных НПС, героев, построек и соседних регионов.</li>
           <li><b>Листы D&amp;D 5e:</b> у каждого бойца во вкладке «Бойцы и Павшие» есть вкладка <b>«🛡️ Лист D&amp;D 5e»</b> с характеристиками, навыками, травмами и снаряжением.</li>
           <li><b>Публикация (ГМ):</b> все правки в Режиме Мастера сохраняются локально, а кнопка <b>«🚀 Опубликовать на сайт»</b> одним кликом отправляет обновлённый <code>db.json</code> на GitHub Pages для всех игроков.</li>
-        </ul>
+        </ul></div>
       </div>
     </div>
   </section>
@@ -2322,6 +2325,7 @@ function refreshAllViewsForRole() {
   if (typeof renderChronicle === 'function') renderChronicle(currentChronicleFilter);
   if (typeof renderSecrets === 'function') renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
   try { if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); } } catch (_) {}
 }
 
@@ -3642,6 +3646,7 @@ function refreshCards() {
   renderChronicle(currentChronicleFilter);
   renderSecrets(currentSecretsFilter);
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
 }
 
 const DEFAULT_WAREHOUSE_STOCK = [
@@ -4999,6 +5004,7 @@ function initAll() {
   renderChronicle();
   renderSecrets();
   if (typeof window.renderMissions === 'function') window.renderMissions();
+  if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
 }
 </script>
 
@@ -7125,7 +7131,66 @@ function initAll() {
     win.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>${escapePdfHtml(title)}</title>
       <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
       <style>@page{size:A4;margin:8mm;} body{margin:0;padding:12px;background:#faf7f0;} @media print{body{padding:0;}}</style>
-      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
+      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
+<script>
+let isRulesEditing = false;
+
+function toggleRulesEdit() {
+  if (!isGmMode) return;
+  isRulesEditing = !isRulesEditing;
+  const btn = document.getElementById('gmRulesEditBtn');
+  const bodies = document.querySelectorAll('.rule-card-body');
+  
+  if (isRulesEditing) {
+    btn.innerHTML = '💾 Сохранить';
+    btn.classList.replace('btn-amber', 'btn-heal');
+    bodies.forEach(b => {
+      b.contentEditable = "true";
+      b.style.border = "1px dashed var(--lantern-amber)";
+      b.style.padding = "6px";
+      b.style.borderRadius = "4px";
+      b.style.backgroundColor = "rgba(18,25,39,0.6)";
+    });
+  } else {
+    btn.innerHTML = '✏️ Редактировать';
+    btn.classList.replace('btn-heal', 'btn-amber');
+    bodies.forEach(b => {
+      b.contentEditable = "false";
+      b.style.border = "none";
+      b.style.padding = "0";
+      b.style.backgroundColor = "transparent";
+    });
+    saveRulesToDB();
+  }
+}
+
+function saveRulesToDB() {
+  if (!isGmMode) return;
+  const rulesData = {};
+  document.querySelectorAll('.rule-card-body').forEach(b => {
+    rulesData[b.id] = b.innerHTML.trim();
+  });
+  
+  db.codexRules = rulesData;
+  if (typeof saveDB === 'function') saveDB();
+  
+  if (typeof showToast === 'function') {
+    showToast('💾 Кодекс обновлён', 'Изменения правил успешно сохранены в базу.', '✓');
+  } else {
+    alert('Изменения правил успешно сохранены в базу.');
+  }
+}
+
+function renderRulesFromDB() {
+  if (!db || !db.codexRules) return;
+  Object.keys(db.codexRules).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = db.codexRules[id];
+  });
+}
+</script>
+</body>
+</html>`);
     win.document.close();
   }
 
@@ -9521,5 +9586,64 @@ window.addEventListener('load', () => {
 });
 setTimeout(hideAvangardSplash, 2600);
 </script>
+
+<script>
+let isRulesEditing = false;
+
+function toggleRulesEdit() {
+  if (!isGmMode) return;
+  isRulesEditing = !isRulesEditing;
+  const btn = document.getElementById('gmRulesEditBtn');
+  const bodies = document.querySelectorAll('.rule-card-body');
+  
+  if (isRulesEditing) {
+    btn.innerHTML = '💾 Сохранить';
+    btn.classList.replace('btn-amber', 'btn-heal');
+    bodies.forEach(b => {
+      b.contentEditable = "true";
+      b.style.border = "1px dashed var(--lantern-amber)";
+      b.style.padding = "6px";
+      b.style.borderRadius = "4px";
+      b.style.backgroundColor = "rgba(18,25,39,0.6)";
+    });
+  } else {
+    btn.innerHTML = '✏️ Редактировать';
+    btn.classList.replace('btn-heal', 'btn-amber');
+    bodies.forEach(b => {
+      b.contentEditable = "false";
+      b.style.border = "none";
+      b.style.padding = "0";
+      b.style.backgroundColor = "transparent";
+    });
+    saveRulesToDB();
+  }
+}
+
+function saveRulesToDB() {
+  if (!isGmMode) return;
+  const rulesData = {};
+  document.querySelectorAll('.rule-card-body').forEach(b => {
+    rulesData[b.id] = b.innerHTML.trim();
+  });
+  
+  db.codexRules = rulesData;
+  if (typeof saveDB === 'function') saveDB();
+  
+  if (typeof showToast === 'function') {
+    showToast('💾 Кодекс обновлён', 'Изменения правил успешно сохранены в базу.', '✓');
+  } else {
+    alert('Изменения правил успешно сохранены в базу.');
+  }
+}
+
+function renderRulesFromDB() {
+  if (!db || !db.codexRules) return;
+  Object.keys(db.codexRules).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = db.codexRules[id];
+  });
+}
+</script>
 </body>
+
 </html>
