@@ -1079,29 +1079,19 @@ function openAutoFeaturesCatalog() {
   if (Array.isArray(d.classes) && d.classes.length) {
     d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
   } else {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        entries.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+    const sub = String(d.subtitle || '').toLowerCase();
+    const parts = sub.split('/');
+    if (parts.length > 1) {
+      parts.forEach(p => {
+        const m = p.match(/(\d+)\s*ур\./);
+        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      entries.push({ name: cleanName, level: Number(d.level) || 1 });
+      entries.push({ name: sub, lvl: Number(d.level) || 1 });
     }
-  }\n  
+  }
+  
+  // Gather relevant feature names and subclasses based on parsed text
   let validClasses = [];
   let validSubclasses = [];
   let validRaces = [];
@@ -1362,26 +1352,6 @@ function markSaved() {
 function ensureSheetData(rec) {
   if (!rec.data || typeof rec.data !== 'object') rec.data = {};
   const d = rec.data;
-  // Auto-cleanup duplicated race or level strings
-  if (typeof d.subtitle === 'string') {
-      let sub = d.subtitle;
-      if (/^(.*?)\s*•\s*\1\s*•/i.test(sub)) sub = sub.replace(/^(.*?)\s*•\s*\1\s*•/i, '$1 •');
-      if (/•\s*\d+\s*ур\.\s*•\s*(\d+\s*ур\.)/gi.test(sub)) sub = sub.replace(/•\s*\d+\s*ур\.\s*•\s*(\d+\s*ур\.)/gi, '• $1');
-      if (d.subtitle !== sub) {
-         d.subtitle = sub;
-         isDirty = true; // Force save later
-      }
-  }
-  if (Array.isArray(d.classes)) {
-      d.classes.forEach(c => {
-         if (typeof c.name === 'string') {
-            let old = c.name;
-            c.name = c.name.replace(/^(.*?)\s*•\s*\1\s*•/i, '$1 •').replace(/\s*•\s*\d+\s*ур\./gi, '').replace(/Полуорк\s*•\s*/gi, '').trim();
-            if (old !== c.name) isDirty = true;
-         }
-      });
-  }
-
   if (!d.abilities) d.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!Array.isArray(d.savesProf)) d.savesProf = [];
   if (!Array.isArray(d.skillsProf)) d.skillsProf = [];
@@ -1705,29 +1675,17 @@ function autoSyncFeatures(d) {
   if (Array.isArray(d.classes) && d.classes.length) {
     d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
   } else {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        entries.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+    const sub = String(d.subtitle || '').toLowerCase();
+    const parts = sub.split('/');
+    if (parts.length > 1) {
+      parts.forEach(p => {
+        const m = p.match(/(\d+)\s*ур\./);
+        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      entries.push({ name: cleanName, level: Number(d.level) || 1 });
+      entries.push({ name: sub, lvl: Number(d.level) || 1 });
     }
-  }\n  
+  }
   
   let validClasses = [];
   let validRaces = [];
@@ -2250,29 +2208,17 @@ function openLevelUpModal() {
   
   let parsedClasses = d.classes && d.classes.length ? d.classes : [];
   if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
     if (p.length > 1) {
       p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        parsedClasses.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      parsedClasses.push({ name: cleanName, level: Number(d.level) || 1 });
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
     }
-  }\n    
+  }
   
   let existingOpts = parsedClasses.map((c, i) => {
      let cName = c.name.charAt(0).toUpperCase() + c.name.slice(1);
@@ -2323,29 +2269,17 @@ function applyLevelUp(classIdx, newClassName) {
   
   let parsedClasses = d.classes && d.classes.length ? d.classes : [];
   if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
     if (p.length > 1) {
       p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        parsedClasses.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      parsedClasses.push({ name: cleanName, level: Number(d.level) || 1 });
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
     }
-  }\n    
+  }
   
   if (classIdx >= 0) {
     parsedClasses[classIdx].level = (Number(parsedClasses[classIdx].level) || 1) + 1;
@@ -3079,29 +3013,17 @@ function autoCalcSpellSlots(d) {
 
   let parsedClasses = d.classes && d.classes.length ? d.classes : [];
   if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
+    const sub = String(d.subtitle || '').toLowerCase();
+    const p = sub.split('/');
     if (p.length > 1) {
       p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        parsedClasses.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+        const m = x.match(/(\d+)\s*ур\./);
+        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      parsedClasses.push({ name: cleanName, level: Number(d.level) || 1 });
+      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
     }
-  }\n    
+  }
 
   let isMulticlass = parsedClasses.length > 1;
   let effLvl = 0;
@@ -3867,15 +3789,8 @@ function openMulticlassModal() {
     let nm = String(r.name || '');
     if (nm.includes('•')) {
       const parts = nm.split('•').map(p => p.trim());
-      if (parts.length >= 2 && (nm.toLowerCase().includes('ур.') || nm.toLowerCase().includes('варвар') || nm.toLowerCase().includes('жрец') || nm.toLowerCase().includes('бард') || nm.toLowerCase().includes('паладин'))) {
-          if (parts[1].toLowerCase().includes('ур.')) {
-             nm = parts[1].replace(/\d+\s*ур\./i, '').trim();
-          } else {
-             nm = parts[1];
-          }
-      }
+      nm = parts[1] || parts[0]; 
     }
-    nm = nm.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
     let parsed = parseClassString(nm);
     let cls = parsed.cls;
     let sub = parsed.sub;
@@ -6121,29 +6036,17 @@ function openAsiFeatModal() {
   if (Array.isArray(d.classes) && d.classes.length) {
     d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
   } else {
-    const sub = String(d.subtitle || '');
-    let classPartsText = sub;
-    if (sub.includes('•')) {
-       const splitByBullet = sub.split('•');
-       if (splitByBullet.length >= 2) {
-          splitByBullet.shift(); // remove race
-          classPartsText = splitByBullet.join('•').trim();
-       }
-    }
-    const p = classPartsText.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./i);
-        let cleanName = x.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-        entries.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+    const sub = String(d.subtitle || '').toLowerCase();
+    const parts = sub.split('/');
+    if (parts.length > 1) {
+      parts.forEach(p => {
+        const m = p.match(/(\d+)\s*ур\./);
+        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
       });
     } else {
-      const m = classPartsText.match(/(\d+)\s*ур\./i);
-      let cleanName = classPartsText.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
-      if (!cleanName) cleanName = 'Варвар';
-      entries.push({ name: cleanName, level: Number(d.level) || 1 });
+      entries.push({ name: sub, lvl: Number(d.level) || 1 });
     }
-  }\n  
+  }
   
   let validClasses = [];
   let validRaces = [];
