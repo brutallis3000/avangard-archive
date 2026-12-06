@@ -7131,66 +7131,7 @@ function initAll() {
     win.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>${escapePdfHtml(title)}</title>
       <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
       <style>@page{size:A4;margin:8mm;} body{margin:0;padding:12px;background:#faf7f0;} @media print{body{padding:0;}}</style>
-      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
-<script>
-let isRulesEditing = false;
-
-function toggleRulesEdit() {
-  if (!isGmMode) return;
-  isRulesEditing = !isRulesEditing;
-  const btn = document.getElementById('gmRulesEditBtn');
-  const bodies = document.querySelectorAll('.rule-card-body');
-  
-  if (isRulesEditing) {
-    btn.innerHTML = '💾 Сохранить';
-    btn.classList.replace('btn-amber', 'btn-heal');
-    bodies.forEach(b => {
-      b.contentEditable = "true";
-      b.style.border = "1px dashed var(--lantern-amber)";
-      b.style.padding = "6px";
-      b.style.borderRadius = "4px";
-      b.style.backgroundColor = "rgba(18,25,39,0.6)";
-    });
-  } else {
-    btn.innerHTML = '✏️ Редактировать';
-    btn.classList.replace('btn-heal', 'btn-amber');
-    bodies.forEach(b => {
-      b.contentEditable = "false";
-      b.style.border = "none";
-      b.style.padding = "0";
-      b.style.backgroundColor = "transparent";
-    });
-    saveRulesToDB();
-  }
-}
-
-function saveRulesToDB() {
-  if (!isGmMode) return;
-  const rulesData = {};
-  document.querySelectorAll('.rule-card-body').forEach(b => {
-    rulesData[b.id] = b.innerHTML.trim();
-  });
-  
-  db.codexRules = rulesData;
-  if (typeof saveDB === 'function') saveDB();
-  
-  if (typeof showToast === 'function') {
-    showToast('💾 Кодекс обновлён', 'Изменения правил успешно сохранены в базу.', '✓');
-  } else {
-    alert('Изменения правил успешно сохранены в базу.');
-  }
-}
-
-function renderRulesFromDB() {
-  if (!db || !db.codexRules) return;
-  Object.keys(db.codexRules).forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = db.codexRules[id];
-  });
-}
-</script>
-</body>
-</html>`);
+      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
     win.document.close();
   }
 
