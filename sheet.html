@@ -1349,9 +1349,98 @@ function markSaved() {
   if (p) { p.className = 'save-pill ok'; p.textContent = '✓ Сохранено'; }
 }
 
+
+function sanitizeClassesAndSubtitle(d) {
+  if (!d || typeof d !== 'object') return false;
+  let changed = false;
+  const knownRaces = ['полуорк', 'эльф', 'высший эльф', 'лесной эльф', 'дроу', 'тёмный эльф', 'дварф', 'горный дварф', 'холмовой дварф', 'человек', 'полурослик', 'тифлинг', 'драконорожденный', 'драконорождённый', 'гном', 'полуэльф', 'голиаф', 'аасимар', 'фирболг', 'кенку', 'табакси', 'тритон', 'юань-ти', 'генази'];
+
+  if (typeof d.subtitle === 'string' && d.subtitle.trim()) {
+    let sub = d.subtitle.trim();
+    let parts = sub.split('•').map(s => s.trim()).filter(Boolean);
+    let deduped = [];
+    for (let i = 0; i < parts.length; i++) {
+      if (i > 0 && parts[i].toLowerCase() === parts[i - 1].toLowerCase()) {
+        changed = true;
+        continue;
+      }
+      deduped.push(parts[i]);
+    }
+    sub = deduped.join(' • ');
+    const fixedLvl = sub.replace(/•\s*\d+\s*ур\.\s*•\s*(\d+\s*ур\.)/gi, '• $1');
+    if (fixedLvl !== sub) {
+      sub = fixedLvl;
+      changed = true;
+    }
+    if (d.subtitle !== sub) {
+      d.subtitle = sub;
+      changed = true;
+    }
+  }
+
+  if (Array.isArray(d.classes) && d.classes.length) {
+    d.classes.forEach(c => {
+      if (c && typeof c.name === 'string') {
+        let orig = c.name;
+        let nm = orig.trim();
+        if (nm.includes('•')) {
+          const segs = nm.split('•').map(x => x.trim()).filter(Boolean);
+          while (segs.length > 1 && knownRaces.some(r => segs[0].toLowerCase() === r)) {
+            segs.shift();
+          }
+          nm = segs.join(' • ');
+        }
+        nm = nm.replace(/\s*•\s*\d+\s*ур\./gi, '').replace(/\b\d+\s*ур\./gi, '').trim();
+        if (nm && nm !== orig) {
+          c.name = nm;
+          changed = true;
+        }
+      }
+    });
+  }
+  return changed;
+}
+
+function parseCharacterClasses(d) {
+  sanitizeClassesAndSubtitle(d);
+  if (Array.isArray(d.classes) && d.classes.length) {
+    return d.classes.map(c => ({
+      name: String(c.name || 'Класс').trim(),
+      level: Math.max(1, parseInt(c.level, 10) || 1)
+    }));
+  }
+  const sub = String(d.subtitle || '').trim();
+  const knownRaces = ['полуорк', 'эльф', 'высший эльф', 'лесной эльф', 'дроу', 'тёмный эльф', 'дварф', 'горный дварф', 'холмовой дварф', 'человек', 'полурослик', 'тифлинг', 'драконорожденный', 'драконорождённый', 'гном', 'полуэльф', 'голиаф', 'аасимар', 'фирболг', 'кенку', 'табакси', 'тритон', 'юань-ти', 'генази'];
+  let classPart = sub;
+  if (sub.includes('•')) {
+    const segs = sub.split('•').map(s => s.trim()).filter(Boolean);
+    if (segs.length >= 2 && knownRaces.some(r => segs[0].toLowerCase().includes(r))) {
+      segs.shift();
+      classPart = segs.join(' • ');
+    }
+  }
+  const slashParts = classPart.split('/');
+  const res = [];
+  if (slashParts.length > 1) {
+    slashParts.forEach(part => {
+      const m = part.match(/(\d+)\s*ур\./i);
+      const cleanName = part.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
+      if (cleanName) {
+        res.push({ name: cleanName, level: m ? parseInt(m[1], 10) : 1 });
+      }
+    });
+  } else {
+    const m = classPart.match(/(\d+)\s*ур\./i);
+    const cleanName = classPart.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim() || 'Боец';
+    res.push({ name: cleanName, level: Number(d.level) || (m ? parseInt(m[1], 10) : 1) });
+  }
+  return res;
+}
+
 function ensureSheetData(rec) {
   if (!rec.data || typeof rec.data !== 'object') rec.data = {};
   const d = rec.data;
+  if (sanitizeClassesAndSubtitle(d)) { setTimeout(() => { if (typeof markDirty === "function") markDirty(); }, 50); }
   if (!d.abilities) d.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!Array.isArray(d.savesProf)) d.savesProf = [];
   if (!Array.isArray(d.skillsProf)) d.skillsProf = [];
@@ -2203,61 +2292,48 @@ function openLevelUpModal() {
   const d = activeRecord.data;
   const curLvl = d.level || 1;
   if (curLvl >= 20) return alert('Достигнут максимальный 20-й уровень!');
-  
+
   const abs = d.abilities || {};
-  
-  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
-  if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '').toLowerCase();
-    const p = sub.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./);
-        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
-      });
-    } else {
-      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
-    }
-  }
-  
-  let existingOpts = parsedClasses.map((c, i) => {
-     let cName = c.name.charAt(0).toUpperCase() + c.name.slice(1);
-     return `<button type="button" class="btn btn-heal" style="width:100%; justify-content:space-between; margin-bottom:6px;" onclick="applyLevelUp(${i}, null)">
-       <span>⬆️ Развивать: ${esc(cName)}</span>
-       <span style="font-family:'Cinzel',serif; font-weight:700;">➔ Ур. ${(Number(c.level) || 1) + 1}</span>
-     </button>`;
+  const parsedClasses = parseCharacterClasses(d);
+
+  const existingOpts = parsedClasses.map((c, i) => {
+    const cName = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+    return `<button type="button" class="btn btn-heal" style="width:100%; justify-content:space-between; margin-bottom:6px;" onclick="applyLevelUp(${i}, null)">
+      <span>⬆️ Развивать: ${esc(cName)}</span>
+      <span style="font-family:'Cinzel',serif; font-weight:700;">➔ Ур. ${(Number(c.level) || 1) + 1}</span>
+    </button>`;
   }).join('');
-  
+
   const classOpts = Object.keys(CLASSES_5E).map(cName => {
     const isAllowed = canMulticlass(cName, abs);
     const reqStr = CLASSES_5E[cName].reqStr;
     const alreadyHas = parsedClasses.some(pc => pc.name.toLowerCase().includes(cName.toLowerCase()));
-    if (alreadyHas) return ''; 
+    if (alreadyHas) return '';
     const disabled = !isAllowed ? 'disabled' : '';
     const lbl = isAllowed ? cName : `${cName} (Нужна ${reqStr})`;
     return `<option value="${cName}" ${disabled}>${lbl}</option>`;
   }).join('');
-  
+
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">⬆️ Повышение уровня (${curLvl} ➔ ${curLvl + 1})</h3>
     <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">Выбери класс для развития. Максимальные хиты, ячейки заклинаний и классовые умения добавятся <b>автоматически!</b></p>
-    
+
     <div style="margin-bottom:14px;">
-       <div class="lbl">Основной класс</div>
-       ${existingOpts}
+      <div class="lbl">Основной класс</div>
+      ${existingOpts}
     </div>
-    
+
     <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35);">
-       <div class="lbl">Взять новый класс (Мультикласс)</div>
-       <div style="display:flex; gap:6px;">
-         <select id="lvlUpNewClass" class="inp" style="flex:1;">
-            <option value="">-- Выбери новый класс --</option>
-            ${classOpts}
-         </select>
-         <button type="button" class="btn btn-amber" onclick="applyLevelUp(-1, document.getElementById('lvlUpNewClass').value)">Мультикласс</button>
-       </div>
+      <div class="lbl">Взять новый класс (Мультикласс)</div>
+      <div style="display:flex; gap:6px;">
+        <select id="lvlUpNewClass" class="inp" style="flex:1;">
+          <option value="">-- Выбери новый класс --</option>
+          ${classOpts}
+        </select>
+        <button type="button" class="btn btn-amber" onclick="applyLevelUp(-1, document.getElementById('lvlUpNewClass').value)">Мультикласс</button>
+      </div>
     </div>
-    
+
     <div style="margin-top:16px; text-align:right;">
       <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
     </div>
@@ -2266,71 +2342,58 @@ function openLevelUpModal() {
 
 function applyLevelUp(classIdx, newClassName) {
   const d = activeRecord.data;
-  
-  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
-  if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '').toLowerCase();
-    const p = sub.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./);
-        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
-      });
-    } else {
-      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
-    }
-  }
-  
+  const parsedClasses = parseCharacterClasses(d);
+
   if (classIdx >= 0) {
     parsedClasses[classIdx].level = (Number(parsedClasses[classIdx].level) || 1) + 1;
   } else {
     if (!newClassName) return alert('Выбери класс для мультиклассирования!');
     parsedClasses.push({ name: newClassName, level: 1 });
   }
-  
+
   d.classes = parsedClasses;
   let sumLvl = 0;
-  d.classes.forEach(c => sumLvl += c.level);
-  d.level = sumLvl;
-  
+  d.classes.forEach(c => { sumLvl += c.level; });
+  d.level = Math.min(20, sumLvl);
+
   let racePrefix = '';
-  const subText = String(d.subtitle || '');
+  const subText = String(d.subtitle || '').trim();
+  const knownRaces = ['полуорк', 'эльф', 'высший эльф', 'лесной эльф', 'дроу', 'тёмный эльф', 'дварф', 'горный дварф', 'холмовой дварф', 'человек', 'полурослик', 'тифлинг', 'драконорожденный', 'драконорождённый', 'гном', 'полуэльф', 'голиаф', 'аасимар', 'фирболг', 'кенку', 'табакси', 'тритон', 'юань-ти', 'генази'];
   if (subText.includes('•')) {
-     racePrefix = subText.split('•')[0].trim() + ' • ';
+    const firstSeg = subText.split('•')[0].trim();
+    if (knownRaces.some(r => firstSeg.toLowerCase().includes(r))) {
+      racePrefix = firstSeg + ' • ';
+    }
   }
   d.subtitle = racePrefix + d.classes.map(c => {
-      let cap = c.name.charAt(0).toUpperCase() + c.name.slice(1);
-      return `${cap} • ${c.level} ур.`;
+    const cap = c.name.charAt(0).toUpperCase() + c.name.slice(1);
+    return `${cap} • ${c.level} ур.`;
   }).join(' / ');
-  
-  if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = sumLvl;
-  
-  // Calculate HP delta to heal the character by the amount max HP increases
+
+  if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = d.level;
+
   const oldHpMax = d.hpMax || 0;
-  
-  // These functions re-calculate max HP, features, and slots based on the new classes array and level
-  recalcMaxHp(d); 
+  recalcMaxHp(d);
   autoSyncFeatures(d);
   if (typeof autoCalcSpellSlots === 'function') autoCalcSpellSlots(d);
-  
+
   const newHpMax = d.hpMax || 0;
   if (newHpMax > oldHpMax) {
-      d.hpCurrent += (newHpMax - oldHpMax);
+    d.hpCurrent += (newHpMax - oldHpMax);
   }
-  
+
   markDirty(); renderAll(); closeModal();
-  showToast('⬆️ Уровень повышен!', `Добро пожаловать на ${sumLvl} уровень!`, '✓');
-  
-  let justLeveledClass = classIdx >= 0 ? parsedClasses[classIdx] : parsedClasses[parsedClasses.length - 1];
+  showToast('⬆️ Уровень повышен!', `Добро пожаловать на ${d.level} уровень!`, '✓');
+
+  const justLeveledClass = classIdx >= 0 ? parsedClasses[classIdx] : parsedClasses[parsedClasses.length - 1];
   if ([4, 8, 12, 16, 19].includes(justLeveledClass.level)) {
-     setTimeout(() => {
-        if(confirm(`Класс «${justLeveledClass.name}» достиг ${justLeveledClass.level} уровня!\nПо правилам D&D тебе полагается Повышение характеристик (ASI) или новая Черта.\n\nХочешь выбрать их прямо сейчас?`)) {
-           openAsiFeatModal();
-        }
-     }, 600);
+    setTimeout(() => {
+      if (confirm(`Класс «${justLeveledClass.name}» достиг ${justLeveledClass.level} уровня!\nПо правилам D&D 5e тебе полагается Повышение характеристик (ASI) или новая Черта.\n\nХочешь выбрать их прямо сейчас?`)) {
+        openAsiFeatModal();
+      }
+    }, 500);
   }
 }
-
 
 function editCurrentHpPrompt() {
   const d = activeRecord.data;
@@ -3783,23 +3846,15 @@ function openMulticlassModal() {
   ensureAdvancedData(d);
   
   currentMcRows = [];
-  const sourceRows = d.classes.length ? d.classes : [{ name: d.subtitle || 'Варвар', level: d.level || 3 }];
-  
+  const sourceRows = parseCharacterClasses(d);
   sourceRows.forEach(r => {
-    let nm = String(r.name || '');
-    if (nm.includes('•')) {
-      const parts = nm.split('•').map(p => p.trim());
-      nm = parts[1] || parts[0]; 
-    }
-    let parsed = parseClassString(nm);
+    const nm = String(r.name || '').replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
+    const parsed = parseClassString(nm);
     let cls = parsed.cls;
-    let sub = parsed.sub;
-    
-    let matchedCls = Object.keys(CLASSES_5E).find(k => k.toLowerCase() === cls.toLowerCase());
-    if (matchedCls) {
-      cls = matchedCls;
-    }
-    currentMcRows.push({ cls: cls, sub: sub, level: Number(r.level) || 1 });
+    const sub = parsed.sub;
+    const matchedCls = Object.keys(CLASSES_5E).find(k => k.toLowerCase() === cls.toLowerCase());
+    if (matchedCls) cls = matchedCls;
+    currentMcRows.push({ cls, sub, level: Number(r.level) || 1 });
   });
 
   renderMcModalContent();
@@ -6028,83 +6083,163 @@ function editBaseSpeedForced() {
   markDirty(); renderAll();
 }
 
+const FEATS_5E_CATALOG = [
+  // === КНИГА ИГРОКА (PHB 2014 — все 42 черты) ===
+  { name: "Артистичный (Actor)", src: "PHB", halfStat: ["cha"], req: { cha: 13 }, desc: "Треб.: Харизма 13+. +1 к Харизме. Преимущество на Обман и Выступление при выдаче себя за другого. Вы можете подражать голосу другого существа или звукам, которые слышали не менее 1 минуты." },
+  { name: "Атлетичный (Athlete)", src: "PHB", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Вставание из положения лёжа тратит всего 5 фт. движения. Лазание не тратит дополнительного движения. Прыжок с разбега требует разгона всего в 5 фт." },
+  { name: "Бдительный (Alert)", src: "PHB", req: {}, desc: "+5 к Инициативе. Вас нельзя застигнуть врасплох, пока вы в сознании. Другие существа не получают преимущество на броски атаки по вам из-за того, что вы их не видите." },
+  { name: "Боевой заклинатель (War Caster)", src: "PHB", req: { spell: true }, desc: "Треб.: способность накладывать хотя бы одно заклинание. Преимущество на спасброски Телосложения для поддержания концентрации. Вы можете выполнять соматические компоненты с оружием или щитом в руках, а также сотворить заклинание реакцией вместо провоцированной атаки." },
+  { name: "Везунчик (Lucky)", src: "PHB", req: {}, desc: "Вы получаете 3 очка удачи на длинный отдых. Вы можете потратить 1 очко удачи, чтобы бросить дополнительную к20 при совершении атаки, проверки характеристики, спасброска или когда по вам совершают атаку, и выбрать, какую кость использовать." },
+  { name: "Верховой боец (Mounted Combatant)", src: "PHB", req: {}, desc: "Пока вы верхом и не недееспособны: преимущество на рукопашные атаки по пешим существам меньше вашего скакуна; вы можете перенаправить атаку со скакуна на себя; скакун получает 0 урона при успехе в спасброске Ловкости и половину при провале." },
+  { name: "Внимательный (Observant)", src: "PHB", halfStat: ["int", "wis"], req: {}, desc: "+1 к Интеллекту или Мудрости. Если вы видите рот существа, говорящего на известном вам языке, вы понимаете, что оно говорит (чтение по губам). +5 к пассивным значениям Восприятия и Анализа." },
+  { name: "Воинский адепт (Martial Adept)", src: "PHB", req: {}, desc: "Вы изучаете два боевых приёма из списка архетипа Мастер боевых искусств (СЛ спасброска = 8 + БМ + мод. СИЛ или ЛОВ) и получаете одну кость превосходства к6 (восстанавливается на коротком или длинном отдыхе)." },
+  { name: "Дикий атакующий (Savage Attacker)", src: "PHB", req: {}, desc: "Один раз в ход при попадании рукопашной атакой оружием вы можете перебросить кости урона оружия и выбрать любой из двух результатов." },
+  { name: "Драчун (Tavern Brawler)", src: "PHB", halfStat: ["str", "con"], req: {}, desc: "+1 к Силе или Телосложению. Владение импровизированным оружием. Ваш безоружный удар наносит 1к4 + мод. Силы дробящего урона. Попав по существу безоружным ударом или импровизированным оружием в свой ход, вы можете бонусным действием попытаться схватить цель." },
+  { name: "Задира (Charger)", src: "PHB", req: {}, desc: "Когда вы используете действие Рывок, вы можете бонусным действием совершить одну рукопашную атаку оружием или толкнуть существо. Если вы переместились минимум на 10 фт. по прямой перед этим, вы получаете +5 к урону или толкаете цель на 10 фт." },
+  { name: "Заклинатель-снайпер (Spell Sniper)", src: "PHB", req: { spell: true }, desc: "Треб.: способность накладывать хотя бы одно заклинание. Дистанция ваших заклинаний, требующих броска атаки, удваивается. Ваши дальнобойные атаки заклинаниями игнорируют укрытия на 1/2 и 3/4. Вы выучиваете один заговор с броском атаки." },
+  { name: "Знаток (Skilled)", src: "PHB", req: {}, desc: "Вы получаете владение любой комбинацией из трёх навыков или инструментов на ваш выбор." },
+  { name: "Исследователь подземелий (Dungeon Delver)", src: "PHB", req: {}, desc: "Преимущество на проверки Мудрости (Восприятие) и Интеллекта (Анализ) для поиска потайных дверей, а также на спасброски для избегания или сопротивления ловушкам. Сопротивление урону от ловушек. Поиск ловушек возможен при обычном темпе путешествия." },
+  { name: "Крепкий (Tough)", src: "PHB", req: {}, desc: "Максимум ваших хитов увеличивается на величину, равную вашему удвоенному уровню, и увеличивается на +2 за каждый последующий уровень." },
+  { name: "Крепкий духом (Resilient)", src: "PHB", halfStat: ["str", "dex", "con", "int", "wis", "cha"], req: {}, desc: "Выберите одну характеристику: вы увеличиваете её значение на +1 (не выше 20) и получаете владение спасбросками этой характеристики." },
+  { name: "Лекарь (Healer)", src: "PHB", req: {}, desc: "Когда вы стабилизируете умирающее существо комплектом целителя, оно восстанавливает 1 хит. Действием вы можете потратить одно использование комплекта целителя, чтобы восстановить существу 1к6 + 4 + макс. количество его костей хитов ОЗ (повторно — после короткого или длинного отдыха)." },
+  { name: "Лидер (Inspiring Leader)", src: "PHB", req: { cha: 13 }, desc: "Треб.: Харизма 13+. Вы можете потратить 10 минут, воодушевляя союзников: до шести дружественных существ в пределах 30 фт. получают временные хиты в размере [ваш уровень + модификатор Харизмы] (повторно — после короткого или длинного отдыха)." },
+  { name: "Лингвист (Linguist)", src: "PHB", halfStat: ["int"], req: {}, desc: "+1 к Интеллекту. Вы выучиваете три языка на ваш выбор. Вы умеете создавать письменные шифры (СЛ Интеллекта для расшифровки другими = ваш Интеллект + БМ)." },
+  { name: "Мастер большого оружия (Great Weapon Master)", src: "PHB", req: {}, desc: "В свой ход при критическом попадании рукопашным оружием или снижении хитов существа до 0 вы можете бонусным действием совершить ещё одну атаку. Перед атакой тяжёлым оружием ближнего боя можно принять штраф −5 к броску атаки ради +10 к урону." },
+  { name: "Мастер древкового оружия (Polearm Master)", src: "PHB", req: {}, desc: "При совершении действия Атака только глефой, алебардой, боевым посохом или копьём вы можете бонусным действием атаковать тупым концом (1к4 дробящего урона). Другие существа провоцируют от вас атаку, когда входят в пределы вашей досягаемости." },
+  { name: "Мастер лёгких доспехов (Lightly Armored)", src: "PHB", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Вы получаете владение лёгкими доспехами." },
+  { name: "Мастер средних доспехов (Medium Armor Master)", src: "PHB", req: {}, desc: "Треб.: владение средними доспехами. Ношение средних доспехов не накладывает помеху на проверки Ловкости (Скрытность). Максимальный бонус Ловкости к КД в средних доспехах увеличивается с +2 до +3." },
+  { name: "Мастер тяжёлых доспехов (Heavy Armor Master)", src: "PHB", halfStat: ["str"], req: {}, desc: "Треб.: владение тяжёлыми доспехами. +1 к Силе. Пока вы носите тяжёлый доспех, немагический дробящий, колющий и рубящий урон по вам уменьшается на 3." },
+  { name: "Мастер щитов (Shield Master)", src: "PHB", req: {}, desc: "Если в свой ход вы совершаете действие Атака, бонусным действием можете толкнуть существо в 5 фт. щитом. Вы добавляете бонус КД щита к спасброскам Ловкости от эффектов, нацеленных только на вас. Реакцией при успехе в спас. ЛОВ не получаете урона вместо половины." },
+  { name: "Меткий стрелок (Sharpshooter)", src: "PHB", req: {}, desc: "Стрельба на максимальной дистанции не накладывает помеху на броски атаки дальнобойным оружием. Ваши дальнобойные атаки оружием игнорируют укрытия на 1/2 и 3/4. Перед выстрелом можно принять штраф −5 к броску атаки ради +10 к урону." },
+  { name: "Неутомимый (Durable)", src: "PHB", halfStat: ["con"], req: {}, desc: "+1 к Телосложению. Когда вы бросаете кость хитов для восстановления ОЗ на коротком отдыхе, минимальное значение, которое вы восстанавливаете от броска, равно удвоенному модификатору Телосложения (минимум 2)." },
+  { name: "Оборонительный дуэлянт (Defensive Duelist)", src: "PHB", req: { dex: 13 }, desc: "Треб.: Ловкость 13+. Когда вы держите фехтовальное оружие, которым владеете, и другое существо попадает по вам рукопашной атакой, вы можете реакцией добавить свой бонус мастерства к КД против этой атаки." },
+  { name: "Оружейный мастер (Weapon Master)", src: "PHB", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Вы получаете владение четырьмя видами простого или воинского оружия на ваш выбор." },
+  { name: "Осторожный / Проныра (Skulker)", src: "PHB", req: { dex: 13 }, desc: "Треб.: Ловкость 13+. Вы можете пытаться спрятаться, когда находитесь в слегка заслонённой местности. Промах дальнобойной атакой из скрытности не раскрывает вашу позицию. Тусклый свет не накладывает помеху на проверки Восприятия, полагающиеся на зрение." },
+  { name: "Подвижный (Mobile)", src: "PHB", req: {}, desc: "Ваша скорость увеличивается на 10 футов. Когда вы используете действие Рывок, труднопроходимая местность не требует дополнительного движения в этот ход. Когда вы совершаете рукопашную атаку по существу, оно не может совершать по вам провоцированные атаки до конца вашего хода." },
+  { name: "Посвящённый в магию (Magic Initiate)", src: "PHB", req: {}, desc: "Выберите класс: Бард, Волшебник, Друид, Жрец, Колдун или Чародей. Вы выучиваете два заговора и одно заклинание 1-го круга из списка этого класса (заклинание 1-го круга можно наложить 1 раз за длинный отдых без траты ячейки)." },
+  { name: "Ритуальный заклинатель (Ritual Caster)", src: "PHB", req: { logic: "or", int: 13, wis: 13 }, desc: "Треб.: Интеллект 13+ или Мудрость 13+. Вы получаете ритуальную книгу с двумя ритуальными заклинаниями 1-го круга выбранного класса (Бард, Волшебник, Друид, Жрец, Колдун или Чародей) и можете переписывать в неё найденные ритуалы." },
+  { name: "Стихийный адепт (Elemental Adept)", src: "PHB", req: { spell: true }, desc: "Треб.: способность накладывать хотя бы одно заклинание. Выберите тип урона: кислота, холод, огонь, молния или звук. Ваши заклинания игнорируют сопротивление этому типу урона, а все «1» на костях урона таких заклинаний считаются за «2»." },
+  { name: "Страж (Sentinel)", src: "PHB", req: {}, desc: "Когда вы попадаете по существу провоцированной атакой, его скорость падает до 0 до конца хода. Существа провоцируют от вас атаки даже при использовании действия Отход. Когда существо в 5 фт. от вас атакует союзника, вы можете реакцией совершить по нему рукопашную атаку." },
+  { name: "Тяжелобронированный (Heavily Armored)", src: "PHB", halfStat: ["str"], req: {}, desc: "Треб.: владение средними доспехами. +1 к Силе. Вы получаете владение тяжёлыми доспехами." },
+  { name: "Убийца магов (Mage Slayer)", src: "PHB", req: {}, desc: "Когда существо в 5 фт. от вас накладывает заклинание, вы можете реакцией совершить по нему рукопашную атаку. Когда вы наносите урон существу, концентрирующемуся на заклинании, оно совершает спасбросок концентрации с помехой. Преимущество на спасброски от заклинаний существ в 5 фт." },
+  { name: "Умеренно бронированный (Moderately Armored)", src: "PHB", halfStat: ["str", "dex"], req: {}, desc: "Треб.: владение лёгкими доспехами. +1 к Силе или Ловкости. Вы получаете владение средними доспехами и щитами." },
+  { name: "Фехтовальщик (Dual Wielder)", src: "PHB", req: {}, desc: "+1 к КД, пока вы держите по рукопашному оружию в каждой руке. Вы можете сражаться двумя оружиями, даже если одноручное рукопашное оружие не обладает свойством «лёгкое». Вы можете доставать или убирать два одноручных оружия одновременно." },
+  { name: "Эксперт по арбалетам (Crossbow Expert)", src: "PHB", req: {}, desc: "Вы игнорируете свойство «перезарядка» у арбалетов, которыми владеете. Нахождение в 5 фт. от враждебного существа не накладывает помеху на ваши броски дальнобойной атаки. Когда вы атакуете одноручным оружием, можете бонусным действием выстрелить из заряженного ручного арбалета." },
+
+  // === РУКОВОДСТВО ЗАНАТАРА (XGE) ===
+  { name: "Второе пламя (Flames of Phlegethos)", src: "XGE", halfStat: ["int", "cha"], req: { race: "тифлинг" }, desc: "Треб.: Тифлинг. +1 к Интеллекту или Харизме. При броске урона огнём от заклинания можете перебросить «1». При накладывании заклинания с уроном огнём вас окружает пламя (наносит 1к4 огнём атакующим в 5 фт.)." },
+  { name: "Дварфийская стойкость (Dwarven Fortitude)", src: "XGE", halfStat: ["con"], req: { race: "дварф" }, desc: "Треб.: Дварф. +1 к Телосложению. Когда вы совершаете действие Уклонение в бою, вы можете потратить одну кость хитов, чтобы мгновенно исцелиться (бросок кости + мод. ТЕЛ)." },
+  { name: "Драконий страх (Dragon Fear)", src: "XGE", halfStat: ["str", "con", "cha"], req: { race: "драконорожденный" }, desc: "Треб.: Драконорождённый. +1 к Силе, Телосложению или Харизме. Вместо использования Оружия дыхания вы можете издать грозный рёв: враги в 30 фт. проходят спас. Мудрости (СЛ 8 + БМ + ХАР) или становятся Испуганными на 1 минуту." },
+  { name: "Драконья шкура (Dragon Hide)", src: "XGE", halfStat: ["str", "con", "cha"], req: { race: "драконорожденный" }, desc: "Треб.: Драконорождённый. +1 к Силе, Телосложению или Харизме. Без доспехов ваш КД равен 13 + мод. Ловкости. Вы отращиваете втяжные когти (1к4 + СИЛ рубящего урона)." },
+  { name: "Орочья ярость (Orcish Fury)", src: "XGE", halfStat: ["str", "con"], req: { race: "полуорк" }, desc: "Треб.: Полуорк. +1 к Силе или Телосложению. Один раз за короткий или длинный отдых при попадании атакой оружием можете добавить ещё одну кость урона оружия. При срабатывании Непоколебимой стойкости можете реакцией совершить одну атаку оружием." },
+  { name: "Погибель нежити (Revenant Blade)", src: "XGE", halfStat: ["str", "dex"], req: { race: "эльф" }, desc: "Треб.: Эльф или Полуэльф. +1 к Силе или Ловкости. Двухклинковый скимитар получает свойство «фехтовальное» и даёт +1 к КД, пока вы держите его двумя руками." },
+  { name: "Телепортация фей (Fey Teleportation)", src: "XGE", halfStat: ["int", "cha"], req: { race: "высший эльф" }, desc: "Треб.: Высший эльф. +1 к Интеллекту или Харизме. Вы знаете язык Сильван и выучиваете заклинание Туманный шаг (можете наложить его 1 раз за короткий или длинный отдых без ячейки)." },
+  { name: "Чудотворец гномов (Fade Away)", src: "XGE", halfStat: ["dex", "int"], req: { race: "гном" }, desc: "Треб.: Гном. +1 к Ловкости или Интеллекту. Получив урон, вы можете реакцией стать невидимым до конца своего следующего хода (1 раз за короткий или длинный отдых)." },
+  { name: "Щедрость полуросликов (Bountiful Luck)", src: "XGE", req: { race: "полурослик" }, desc: "Треб.: Полурослик. Когда союзник в 30 фт. выбрасывает «1» на к20 при атаке, проверке или спасброске, вы можете реакцией позволить ему перебросить кость." },
+  { name: "Эльфийская точность (Elven Accuracy)", src: "XGE", halfStat: ["dex", "int", "wis", "cha"], req: { race: "эльф" }, desc: "Треб.: Эльф или Полуэльф. +1 к Ловкости, Интеллекту, Мудрости или Харизме. Когда у вас есть преимущество на бросок атаки с использованием одной из этих характеристик, вы можете перебросить одну из костей к20 (фактически бросая 3к20)." },
+
+  // === КОТЁЛ ТАШИ (TCE) ===
+  { name: "Боевой стиль (Fighting Initiate)", src: "TCE", req: {}, desc: "Треб.: владение хотя бы одним воинским оружием. Вы изучаете один Боевой стиль из списка класса Воин (Оборона, Дуэлянт, Стрельба, Сражение двумя оружиями и др.)." },
+  { name: "Задира-стрелок (Gunner)", src: "TCE", halfStat: ["dex"], req: {}, desc: "+1 к Ловкости. Владение огнестрельным оружием, игнорирование свойства «перезарядка», отсутствие помехи при дальнобойных атаках в упор (5 фт.)." },
+  { name: "Искусный (Skill Expert)", src: "TCE", halfStat: ["str", "dex", "con", "int", "wis", "cha"], req: {}, desc: "+1 к любой характеристике. Вы получаете владение одним навыком на выбор и компетентность (удвоенный БМ) в одном навыке, которым владеете." },
+  { name: "Касание теней (Shadow Touched)", src: "TCE", halfStat: ["int", "wis", "cha"], req: {}, desc: "+1 к Интеллекту, Мудрости или Харизме. Вы выучиваете заклинание Невидимость и одно заклинание 1-го круга школы Иллюзии или Некромантии (каждое можно наложить 1 раз за длинный отдых без ячейки)." },
+  { name: "Касание феи (Fey Touched)", src: "TCE", halfStat: ["int", "wis", "cha"], req: {}, desc: "+1 к Интеллекту, Мудрости или Харизме. Вы выучиваете заклинание Туманный шаг и одно заклинание 1-го круга школы Прорицания или Очарования (каждое можно наложить 1 раз за длинный отдых без ячейки)." },
+  { name: "Метамагический адепт (Metamagic Adept)", src: "TCE", req: { spell: true }, desc: "Треб.: способность накладывать хотя бы одно заклинание. Вы изучаете 2 варианта Метамагии чародея и получаете 2 очка чародейства (восстанавливаются на длинном отдыхе)." },
+  { name: "Отравитель (Poisoner)", src: "TCE", req: {}, desc: "Ваши атаки игнорируют сопротивление урону ядом. Вы можете нанести яд на оружие бонусным действием, владеете инструментами отравляльщика и варите сильные яды (СЛ 14, 2к8 ядом + Отравленный)." },
+  { name: "Повар (Chef)", src: "TCE", halfStat: ["con", "wis"], req: {}, desc: "+1 к Телосложению или Мудрости. На коротком отдыхе союзники, съевшие вашу еду, восстанавливают доп. 1к8 ОЗ. За 1 час готовите угощения (кол-во = БМ), дающие временные ОЗ = БМ." },
+  { name: "Посвящённый в мистику (Eldritch Adept)", src: "TCE", req: { spell: true }, desc: "Треб.: способность накладывать хотя бы одно заклинание. Вы изучаете одно Таинственное воззвание колдуна (без требований уровня/договора, если вы не колдун)." },
+  { name: "Сокрушитель (Crusher)", src: "TCE", halfStat: ["str", "con"], req: {}, desc: "+1 к Силе или Телосложению. Раз в ход при нанесении дробящего урона можете сдвинуть цель на 5 фт. При критическом попадании дробящим уроном все атаки по цели идут с преимуществом до начала вашего следующего хода." },
+  { name: "Телекинетик (Telekinetic)", src: "TCE", halfStat: ["int", "wis", "cha"], req: {}, desc: "+1 к Интеллекту, Мудрости или Харизме. Вы выучиваете заговор Волшебная рука (невидимая, без компонентов). Бонусным действием можете телекинетически толкнуть/притянуть существо в 30 фт. на 5 фт. (спас. Силы СЛ 8 + БМ + мод.)." },
+  { name: "Телепат (Telepathic)", src: "TCE", halfStat: ["int", "wis", "cha"], req: {}, desc: "+1 к Интеллекту, Мудрости или Харизме. Вы можете телепатически общаться с любым видимым существом в 60 фт. Вы выучиваете заклинание Обнаружение мыслей (1 раз за длинный отдых без ячейки)." },
+  { name: "Убийца / Пронзатель (Piercer)", src: "TCE", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Раз в ход при нанесении колющего урона можете перебросить одну кость урона. При критическом попадании колющим уроном бросаете одну дополнительную кость урона." },
+  { name: "Членовредитель (Slasher)", src: "TCE", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Раз в ход при нанесении рубящего урона снижаете скорость цели на 10 фт. до начала вашего след. хода. При критическом попадании рубящим уроном цель получает помеху на броски атаки до начала вашего след. хода." }
+];
+
+let asiFeatSourceFilter = 'PHB';
+
+function checkFeatReq(f, d) {
+  const req = f.req || {};
+  const abs = d.abilities || {};
+  const isSpellcaster = hasMagicAccess(d);
+  const subText = String(d.subtitle || '').toLowerCase();
+
+  if (req.race) {
+    const r = req.race.toLowerCase();
+    if (r === 'эльф') {
+      if (!subText.includes('эльф') && !subText.includes('дроу')) return { ok: false, reason: 'Только для эльфов/полуэльфов' };
+    } else if (r === 'высший эльф') {
+      if (!subText.includes('высший эльф') && !subText.includes('эльф')) return { ok: false, reason: 'Только для высших эльфов' };
+    } else if (r === 'драконорожденный') {
+      if (!subText.includes('драконорожд')) return { ok: false, reason: 'Только для драконорождённых' };
+    } else {
+      if (!subText.includes(r)) return { ok: false, reason: 'Только: ' + req.race };
+    }
+  }
+  if (req.spell && !isSpellcaster) {
+    return { ok: false, reason: 'Нужно колдовство' };
+  }
+  const statLabels = { str:'СИЛ', dex:'ЛОВ', con:'ТЕЛ', int:'ИНТ', wis:'МУД', cha:'ХАР' };
+  if (req.logic === 'or') {
+    const keys = Object.keys(statLabels).filter(k => req[k]);
+    const pass = keys.some(k => (Number(abs[k]) || 10) >= req[k]);
+    if (!pass) {
+      return { ok: false, reason: 'Нужна ' + keys.map(k => `${statLabels[k]} ${req[k]}`).join(' или ') };
+    }
+  } else {
+    for (const k of Object.keys(statLabels)) {
+      if (req[k] && (Number(abs[k]) || 10) < req[k]) {
+        return { ok: false, reason: `Нужна ${statLabels[k]} ${req[k]}` };
+      }
+    }
+  }
+  return { ok: true, reason: '' };
+}
+
+function buildFeatDropdownOptionsHtml() {
+  const d = activeRecord.data;
+  const list = FEATS_5E_CATALOG
+    .filter(f => asiFeatSourceFilter === 'ALL' || f.src === 'PHB')
+    .sort((a, b) => a.name.localeCompare(b.name, 'ru'));
+
+  return list.map(f => {
+    const chk = checkFeatReq(f, d);
+    const srcTag = `[${f.src}]`;
+    const label = chk.ok ? `${f.name} ${srcTag}` : `${f.name} ${srcTag} (${chk.reason})`;
+    return `<option value="${esc(f.name)}" ${chk.ok ? '' : 'disabled'}>${esc(label)}</option>`;
+  }).join('');
+}
+
+function onAsiFeatSourceFilterChange(val) {
+  asiFeatSourceFilter = val;
+  const sel = document.getElementById('asiFeatSelect');
+  if (!sel) return;
+  const prev = sel.value;
+  sel.innerHTML = `<option value="">-- Выбери черту (${val === 'PHB' ? 'Книга Игрока PHB' : 'Все книги 5e'}) --</option>` +
+    buildFeatDropdownOptionsHtml() +
+    `<option value="custom">✏️ Свой вариант (ввести вручную)</option>`;
+  if (prev) sel.value = prev;
+  onAsiCatalogSelect(sel.value);
+}
+
 function openAsiFeatModal() {
   const d = activeRecord.data;
   const opts = ABILITIES.map(a => `<option value="${a.key}">${a.name} (${a.short}) — сейчас ${d.abilities[a.key]}</option>`).join('');
-  
-  const entries = [];
-  if (Array.isArray(d.classes) && d.classes.length) {
-    d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
-  } else {
-    const sub = String(d.subtitle || '').toLowerCase();
-    const parts = sub.split('/');
-    if (parts.length > 1) {
-      parts.forEach(p => {
-        const m = p.match(/(\d+)\s*ур\./);
-        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
-      });
-    } else {
-      entries.push({ name: sub, lvl: Number(d.level) || 1 });
-    }
-  }
-  
-  let validClasses = [];
-  let validRaces = [];
-  const subText = String(d.subtitle || '').toLowerCase();
-  
-  ['варвар', 'бард', 'жрец', 'волшебник', 'воин', 'паладин', 'следопыт', 'чародей', 'друид', 'колдун'].forEach(cName => {
-    const found = entries.find(e => e.name.includes(cName));
-    if (found) validClasses.push({ c: cName, lvl: found.lvl });
-    else if (subText.includes(cName)) validClasses.push({ c: cName, lvl: d.level || 1 });
-  });
-  
-  if (subText.includes('полуорк')) validRaces.push('полуорк');
-  if (subText.includes('эльф') || subText.includes('дроу')) validRaces.push('эльф');
-  if (subText.includes('дварф')) validRaces.push('дварф');
-  validRaces.push('раса');
-
-  const getSubclass = (cls) => {
-    if (subText.includes('фанатик')) return 'путь фанатика';
-    if (subText.includes('доблест')) return 'коллегия доблести';
-    if (subText.includes('жизн')) return 'домен жизни';
-    if (subText.includes('кузн')) return 'домен кузни';
-    if (subText.includes('мистический рыцарь')) return 'мистический рыцарь';
-    if (subText.includes('мести')) return 'клятва мести';
-    return '';
-  };
-  
-  window.__tempEligibleFeats = FEATURES_5E_CATALOG.filter(f => {
-    if (f.class_req === 'Черта') return true; 
-    if (validRaces.includes(f.class_req.toLowerCase())) return true;
-    const clsData = validClasses.find(c => c.c === f.class_req.toLowerCase());
-    if (clsData && clsData.lvl >= f.level) {
-      if (f.subclass) {
-        return getSubclass(clsData.c) === f.subclass.toLowerCase();
-      }
-      return true;
-    }
-    return false;
-  });
-  
-  const featOpts = window.__tempEligibleFeats.map(f => {
-     let tag = f.class_req === 'Черта' ? '[Черта]' : (f.subclass ? `[${f.subclass}]` : `[${f.class_req}]`);
-     return `<option value="${esc(f.name)}">${esc(f.name)} ${tag}</option>`;
-  }).join('');
+  asiFeatSourceFilter = 'PHB';
 
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">✨ Повышение статов (ASI) или Новая черта</h3>
-    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Честное развитие персонажа на 4, 8, 12, 16, 19 уровнях (PHB / XGE / TCE). Применяется сразу и записывается в умения.</p>
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">Честное развитие персонажа на 4, 8, 12, 16, 19 уровнях по правилам D&amp;D 5e (Книга Игрока PHB / XGE / TCE).</p>
 
     <label class="lbl">Тип улучшения</label>
     <select id="asiModeSel" class="inp" onchange="onAsiModeChange(this.value)">
       <option value="plus2">ASI: +2 к одной характеристике</option>
       <option value="plus1_1">ASI: +1 к двум характеристикам</option>
+      <option value="feat_only">Новая черта (из Книги Игрока / 5e)</option>
       <option value="feat_plus1">Полу-черта: Черта + 1 к характеристике</option>
-      <option value="feat_only">Новая черта (без стата)</option>
     </select>
 
     <div id="asiStat1Wrap">
-      <label class="lbl">Характеристика #1</label>
+      <label class="lbl" id="asiStat1Lbl">Характеристика #1</label>
       <select id="asiStat1" class="inp">${opts}</select>
     </div>
     <div id="asiStat2Wrap" style="display:none;">
@@ -6112,18 +6247,25 @@ function openAsiFeatModal() {
       <select id="asiStat2" class="inp">${opts}</select>
     </div>
     <div id="asiFeatWrap" style="display:none;">
-      <label class="lbl">Выбор черты (доступные классу)</label>
+      <label class="lbl">Источник черт</label>
+      <select id="asiFeatSrcSel" class="inp" style="margin-bottom:8px;" onchange="onAsiFeatSourceFilterChange(this.value)">
+        <option value="PHB" selected>📖 Только Книга Игрока (PHB — 40 черт)</option>
+        <option value="ALL">📚 Все официальные черты 5e (PHB + XGE + TCE)</option>
+      </select>
+
+      <label class="lbl">Выбор черты 5e</label>
       <select id="asiFeatSelect" class="inp" style="margin-bottom:8px;" onchange="onAsiCatalogSelect(this.value)">
-        <option value="">-- Выбери умение или черту --</option>
-        ${featOpts}
+        <option value="">-- Выбери черту (Книга Игрока PHB) --</option>
+        ${buildFeatDropdownOptionsHtml()}
         <option value="custom">✏️ Свой вариант (ввести вручную)</option>
       </select>
+      <div id="asiHalfFeatHint" style="display:none; font-size:0.76rem; color:#8cd4c0; background:rgba(18,66,48,0.35); border:1px solid rgba(76,196,147,0.45); border-radius:8px; padding:7px 10px; margin-bottom:8px;"></div>
       <div id="asiCustomFeatWrap" style="display:none;">
         <label class="lbl">Название черты (Своё)</label>
-        <input type="text" id="asiFeatName" class="inp" placeholder="Например: Боевой заклинатель">
+        <input type="text" id="asiFeatName" class="inp" placeholder="Например: Агент Порядка">
       </div>
       <label class="lbl">Эффект черты</label>
-      <textarea id="asiFeatDesc" class="inp" style="height:75px;" placeholder="Кратко что даёт черта..."></textarea>
+      <textarea id="asiFeatDesc" class="inp" style="height:95px;" placeholder="Описание выбранной черты появится автоматически..."></textarea>
     </div>
 
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
@@ -6134,25 +6276,72 @@ function openAsiFeatModal() {
 }
 
 function onAsiCatalogSelect(val) {
-   const wrap = document.getElementById('asiCustomFeatWrap');
-   if (val === 'custom') {
-      wrap.style.display = 'block';
-      document.getElementById('asiFeatDesc').value = '';
-   } else {
-      wrap.style.display = 'none';
-      const f = (window.__tempEligibleFeats || []).find(x => x.name === val);
-      if (f) {
-         document.getElementById('asiFeatDesc').value = f.desc;
-      } else {
-         document.getElementById('asiFeatDesc').value = '';
-      }
-   }
+  const wrap = document.getElementById('asiCustomFeatWrap');
+  const hint = document.getElementById('asiHalfFeatHint');
+  const descEl = document.getElementById('asiFeatDesc');
+  if (!wrap || !descEl) return;
+
+  if (val === 'custom') {
+    wrap.style.display = 'block';
+    descEl.value = '';
+    if (hint) hint.style.display = 'none';
+    return;
+  }
+  wrap.style.display = 'none';
+  const f = FEATS_5E_CATALOG.find(x => x.name === val);
+  if (!f) {
+    descEl.value = '';
+    if (hint) hint.style.display = 'none';
+    return;
+  }
+  descEl.value = f.desc;
+
+  if (Array.isArray(f.halfStat) && f.halfStat.length) {
+    const modeSel = document.getElementById('asiModeSel');
+    if (modeSel && modeSel.value === 'feat_only') {
+      modeSel.value = 'feat_plus1';
+      onAsiModeChange('feat_plus1');
+    }
+    const d = activeRecord.data;
+    const s1 = document.getElementById('asiStat1');
+    if (s1) {
+      s1.innerHTML = ABILITIES
+        .filter(a => f.halfStat.includes(a.key))
+        .map(a => `<option value="${a.key}">${a.name} (${a.short}) — сейчас ${d.abilities[a.key]} ➔ ${Math.min(20, (Number(d.abilities[a.key])||10)+1)}</option>`)
+        .join('');
+    }
+    if (hint) {
+      const names = ABILITIES.filter(a => f.halfStat.includes(a.key)).map(a => a.name).join(' / ');
+      hint.style.display = 'block';
+      hint.innerHTML = `✨ Эта черта даёт <b>+1 к характеристике</b> (${esc(names)}). Выбери её выше!`;
+    }
+  } else {
+    const modeSel = document.getElementById('asiModeSel');
+    if (modeSel && modeSel.value === 'feat_plus1') {
+      modeSel.value = 'feat_only';
+      onAsiModeChange('feat_only');
+    }
+    if (hint) hint.style.display = 'none';
+  }
 }
 
 function onAsiModeChange(mode) {
-  document.getElementById('asiStat1Wrap').style.display = (mode === 'feat_only') ? 'none' : 'block';
-  document.getElementById('asiStat2Wrap').style.display = (mode === 'plus1_1') ? 'block' : 'none';
-  document.getElementById('asiFeatWrap').style.display = (mode === 'feat_plus1' || mode === 'feat_only') ? 'block' : 'none';
+  const s1Wrap = document.getElementById('asiStat1Wrap');
+  const s2Wrap = document.getElementById('asiStat2Wrap');
+  const fWrap = document.getElementById('asiFeatWrap');
+  const s1Lbl = document.getElementById('asiStat1Lbl');
+  if (s1Wrap) s1Wrap.style.display = (mode === 'feat_only') ? 'none' : 'block';
+  if (s2Wrap) s2Wrap.style.display = (mode === 'plus1_1') ? 'block' : 'none';
+  if (fWrap) fWrap.style.display = (mode === 'feat_plus1' || mode === 'feat_only') ? 'block' : 'none';
+  if (s1Lbl) s1Lbl.textContent = (mode === 'feat_plus1') ? 'Бонус +1 от черты к характеристике:' : 'Характеристика #1';
+
+  if (mode === 'plus2' || mode === 'plus1_1') {
+    const d = activeRecord.data;
+    const s1 = document.getElementById('asiStat1');
+    if (s1) {
+      s1.innerHTML = ABILITIES.map(a => `<option value="${a.key}">${a.name} (${a.short}) — сейчас ${d.abilities[a.key]}</option>`).join('');
+    }
+  }
 }
 
 function applyAsiFeat() {
@@ -6163,45 +6352,38 @@ function applyAsiFeat() {
 
   if (mode === 'plus2' && s1) {
     d.abilities[s1] = Math.min(20, (Number(d.abilities[s1]) || 10) + 2);
-    showToast('✨ ASI применён', `+2 к ${ABILITIES.find(a=>a.key===s1)?.name}`, '+2');
+    showToast('✨ ASI применён', `+2 к ${ABILITIES.find(a => a.key === s1)?.name}`, '+2');
   } else if (mode === 'plus1_1' && s1 && s2) {
     d.abilities[s1] = Math.min(20, (Number(d.abilities[s1]) || 10) + 1);
     d.abilities[s2] = Math.min(20, (Number(d.abilities[s2]) || 10) + 1);
-    showToast('✨ ASI применён', `+1 к ${ABILITIES.find(a=>a.key===s1)?.short} и ${ABILITIES.find(a=>a.key===s2)?.short}`, '+1/+1');
+    showToast('✨ ASI применён', `+1 к ${ABILITIES.find(a => a.key === s1)?.short} и ${ABILITIES.find(a => a.key === s2)?.short}`, '+1/+1');
   } else {
     const selVal = document.getElementById('asiFeatSelect')?.value;
     let fname = '';
+    let srcTag = '';
     if (selVal && selVal !== 'custom') {
-        fname = selVal;
+      fname = selVal;
+      const found = FEATS_5E_CATALOG.find(x => x.name === selVal);
+      if (found && found.src) srcTag = ` [${found.src}]`;
     } else {
-        fname = (document.getElementById('asiFeatName')?.value || '').trim();
+      fname = (document.getElementById('asiFeatName')?.value || '').trim();
     }
     const fdesc = (document.getElementById('asiFeatDesc')?.value || '').trim();
-    
-    if (!fname) return alert('Укажи черту из списка или впиши название!');
+
+    if (!fname) return alert('Выбери черту из списка или впиши название!');
     if (mode === 'feat_plus1' && s1) {
       d.abilities[s1] = Math.min(20, (Number(d.abilities[s1]) || 10) + 1);
     }
-    
-    // Add tag to name if it's from catalog
-    let fullName = fname;
-    if (selVal && selVal !== 'custom') {
-       const f = (window.__tempEligibleFeats || []).find(x => x.name === fname);
-       if (f) {
-          if (f.level) fullName += ` [ур. ${f.level}]`;
-          if (f.class_req && f.class_req !== 'Черта' && f.class_req !== 'Раса') fullName += ` [${f.class_req}]`;
-       }
-    } else {
-       fullName = 'Черта: ' + fname;
-    }
-    
+
+    const cleanShort = fname.replace(/\s*\([A-Za-z\s]+\)$/, '').trim();
+    const fullName = `Черта: ${cleanShort}${srcTag}`;
+
     if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
     d.customFeatures.push({ name: fullName, desc: fdesc || 'Получена при повышении уровня.' });
-    showToast('✨ Новая черта', fname, '✓');
+    showToast('✨ Новая черта', cleanShort, '✓');
   }
   markDirty(); renderAll(); closeModal();
 }
-
 
 /* ====== WAREHOUSE-SYNCED INVENTORY, EQUIP & USE ====== */
 function inferInventoryMeta(id, name) {
