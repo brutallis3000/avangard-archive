@@ -1,5 +1,5 @@
 {
-  "apocalypseScore": 469,
+  "apocalypseScore": 405,
   "shopItems": [
     {
       "id": "wpn_dagger",
@@ -2206,12 +2206,12 @@
         "traumas": "",
         "features": "Предыстория: Охотник — «Великая охота»\nЧерта: Мастер древкового оружия (PHB)\nЯзыки: Континенталь (Общий), Орочий, Небесный\n3 бонусных владения: природа",
         "abilities": {
-          "cha": 15,
-          "con": 14,
-          "dex": 10,
-          "int": 8,
           "str": 17,
-          "wis": 10
+          "dex": 10,
+          "con": 14,
+          "int": 8,
+          "wis": 10,
+          "cha": 15
         },
         "classSpec": "Паладин — Клятва Мести (Полуорк)",
         "equipment": "Стартовый закуп (95/120 ОС, ост. 25 ОС): Кольчуга ×1 (75 ОС), Алебарда ×1 (20 ОС)",
@@ -2228,7 +2228,11 @@
           "survival"
         ],
         "inspiration": false,
-        "initiativeBonus": 0
+        "initiativeBonus": 0,
+        "armorFortified": false,
+        "armorFortTier": "",
+        "fortMaxCharges": 0,
+        "fortCharges": 0
       }
     },
     {
