@@ -600,48 +600,216 @@
   }
 
 
+  
   /* === GRIMOIRE BONUSES STYLES === */
-  .bonuses-group { border-radius: 12px; border: 1px solid rgba(71, 85, 105, 0.45); background: linear-gradient(180deg, rgba(12, 18, 30, 0.55), rgba(10, 15, 26, 0.35)); margin-bottom: 14px; overflow: hidden; }
-  .bonuses-group-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.86), rgba(15, 23, 42, 0.7)); border-bottom: 1px solid rgba(71, 85, 105, 0.42); cursor: pointer; user-select: none; transition: background 0.2s; }
-  .bonuses-group-head:hover { background: linear-gradient(180deg, rgba(22, 30, 46, 0.92), rgba(17, 25, 39, 0.76)); }
-  .bonuses-group-title { font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 700; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.05em; }
-  .bonuses-group-count { color: #94a3b8; font-weight: 500; text-transform: none; }
-  .bonuses-group-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  .bonuses-group { 
+    border-radius: 12px; 
+    border: 1px solid rgba(71, 85, 105, 0.45); 
+    background: linear-gradient(180deg, rgba(12, 18, 30, 0.55), rgba(10, 15, 26, 0.35)); 
+    margin-bottom: 14px; 
+    overflow: hidden; 
+  }
+  .bonuses-group-head { 
+    display: flex; 
+    justify-content: space-between; 
+    align-items: center; 
+    padding: 10px 14px; 
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.86), rgba(15, 23, 42, 0.7)); 
+    border-bottom: 1px solid rgba(71, 85, 105, 0.42); 
+    cursor: pointer; 
+    user-select: none; 
+    transition: background 0.2s; 
+  }
+  .bonuses-group-head:hover { 
+    background: linear-gradient(180deg, rgba(22, 30, 46, 0.92), rgba(17, 25, 39, 0.76)); 
+  }
+  .bonuses-group-title { 
+    font-family: 'Inter', sans-serif; 
+    font-size: 0.75rem; 
+    font-weight: 800; 
+    color: #e2e8f0; 
+    text-transform: uppercase; 
+    letter-spacing: 0.05em; 
+  }
+  .bonuses-group-count { 
+    color: #94a3b8; 
+    font-weight: 400; 
+    text-transform: none; 
+  }
+  .bonuses-group-body { 
+    padding: 12px; 
+    display: flex; 
+    flex-direction: column; 
+    gap: 8px; 
+  }
   
-  .bonus-card { position: relative; border-radius: 10px; padding: 12px 14px 12px 16px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.84), rgba(15, 23, 42, 0.72)); border: 1px solid rgba(71, 85, 105, 0.46); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.17); transition: all 0.15s ease; overflow: hidden; }
-  .bonus-card:hover { transform: translateY(-1px); border-color: rgba(148, 163, 184, 0.45); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); }
-  .bonus-card .accent-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px 0 0 4px; }
-  .bonus-card.race .accent-bar { background: #16a34a; }
-  .bonus-card.class .accent-bar { background: #f59e0b; }
-  .bonus-card.sub .accent-bar { background: #f97316; }
-  .bonus-card.other .accent-bar { background: #8b5cf6; }
+  .bonus-card { 
+    position: relative; 
+    border-radius: 8px; 
+    padding: 10px; 
+    background: linear-gradient(180deg, rgba(17, 24, 39, 0.84), rgba(15, 23, 42, 0.72)); 
+    border: 1px solid rgba(71, 85, 105, 0.46); 
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.17); 
+    transition: all 0.15s ease; 
+    overflow: hidden; 
+  }
+  .bonus-card:hover { 
+    transform: translateY(-1px); 
+    border-color: rgba(148, 163, 184, 0.45); 
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.22); 
+  }
+  .bonus-card .accent-bar { 
+    position: absolute; 
+    left: 0; 
+    top: 0; 
+    bottom: 0; 
+    width: 3px; 
+    border-radius: 3px 0 0 3px; 
+  }
   
-  .bonus-card.race { border-color: rgba(22, 163, 74, 0.3); }
-  .bonus-card.class { border-color: rgba(245, 158, 11, 0.3); }
-  .bonus-card.sub { border-color: rgba(249, 115, 22, 0.3); }
-  .bonus-card.other { border-color: rgba(139, 92, 246, 0.3); }
+  /* Colors for different categories based on Grimoire */
+  .bonus-card.race .accent-bar { background: #16a34a; } /* Green */
+  .bonus-card.race { border-color: rgba(22, 163, 74, 0.3); background: rgba(17, 24, 39, 0.9); }
+  
+  .bonus-card.class .accent-bar { background: #f59e0b; } /* Amber */
+  .bonus-card.class { border-color: rgba(245, 158, 11, 0.3); background: rgba(17, 24, 39, 0.9); }
+  
+  .bonus-card.sub .accent-bar { background: #f97316; } /* Orange */
+  .bonus-card.sub { border-color: rgba(249, 115, 22, 0.3); background: rgba(17, 24, 39, 0.9); }
+  
+  .bonus-card.other .accent-bar { background: #8b5cf6; } /* Violet */
+  .bonus-card.other { border-color: rgba(139, 92, 246, 0.3); background: rgba(17, 24, 39, 0.9); }
 
-  .bonus-title { font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 700; color: #fcd34d; margin-bottom: 8px; padding-right: 80px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,0.22); }
-  .bonus-lvl-badge { padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(180, 83, 9, 0.7); background: rgba(69, 26, 3, 0.4); font-size: 0.65rem; color: #fde68a; font-weight: 600; text-transform: none; }
+  .bonus-title-row {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin-bottom: 6px;
+    padding-right: 60px; /* Space for controls */
+  }
   
-  .bonus-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+  .bonus-icon {
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+  
+  .bonus-title { 
+    font-family: 'Inter', sans-serif; 
+    font-size: 0.8rem; 
+    font-weight: 800; 
+    color: #fcd34d; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+    flex-wrap: wrap; 
+    text-transform: uppercase; 
+  }
+  
+  .bonus-lvl-badge { 
+    padding: 2px 6px; 
+    border-radius: 4px; 
+    border: 1px solid rgba(180, 83, 9, 0.7); 
+    background: rgba(69, 26, 3, 0.4); 
+    font-size: 0.65rem; 
+    color: #fde68a; 
+    font-weight: 600; 
+    text-transform: none; 
+  }
+  
+  .bonus-class-badge {
+    padding: 2px 8px;
+    border-radius: 999px;
+    border: 1px solid rgba(245, 158, 11, 0.5);
+    background: rgba(0, 0, 0, 0.15);
+    font-size: 0.65rem;
+    color: #f59e0b;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  
+  .bonus-controls { 
+    position: absolute; 
+    top: 8px; 
+    right: 8px; 
+    display: flex; 
+    gap: 4px; 
+    opacity: 0; 
+    transition: opacity 0.2s; 
+  }
   .bonus-card:hover .bonus-controls { opacity: 1; }
-  @media (max-width: 768px) { .bonus-controls { opacity: 1; } } /* Always show on mobile */
-  .bonus-controls button { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(71, 85, 105, 0.8); background: rgba(2, 6, 23, 0.9); color: #94a3b8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; font-size: 0.85rem; }
+  @media (max-width: 768px) { .bonus-controls { opacity: 1; } }
+  
+  .bonus-controls button { 
+    width: 24px; 
+    height: 24px; 
+    border-radius: 6px; 
+    border: 1px solid rgba(71, 85, 105, 0.8); 
+    background: rgba(2, 6, 23, 0.9); 
+    color: #94a3b8; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    cursor: pointer; 
+    transition: all 0.15s; 
+    font-size: 0.75rem; 
+  }
   .bonus-controls button:hover { color: #f8fafc; border-color: #cbd5e1; }
   .bonus-controls button.del:hover { color: #f87171; border-color: rgba(153, 27, 27, 0.5); }
   
-  .bonus-body { font-size: 0.8rem; color: #d6e0ed; line-height: 1.5; padding-right: 8px; }
+  .bonus-body { 
+    font-size: 0.78rem; 
+    color: #94a3b8; 
+    line-height: 1.5; 
+    padding-left: 24px; /* Align with text, skipping icon */
+  }
   .bonus-card.collapsed .bonus-body { display: none; }
-  .bonus-card.collapsed .bonus-title { margin-bottom: 0; padding-right: 80px; }
   
-  .bonus-tracker { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-  .bonus-tracker-controls { flex: 1; display: flex; align-items: center; gap: 8px; }
-  .bonus-tracker-btn { padding: 4px 12px; border-radius: 8px; border: 1px solid #334155; background: rgba(15, 23, 42, 0.6); color: #e2e8f0; font-size: 0.85rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+  .bonus-tracker { 
+    margin-top: 10px; 
+    display: flex; 
+    align-items: center; 
+    justify-content: space-between; 
+    gap: 8px; 
+  }
+  .bonus-tracker-controls { 
+    flex: 1; 
+    display: flex; 
+    align-items: center; 
+    gap: 8px; 
+  }
+  .bonus-tracker-btn { 
+    padding: 2px 8px; 
+    border-radius: 6px; 
+    border: 1px solid #334155; 
+    background: rgba(15, 23, 42, 0.6); 
+    color: #e2e8f0; 
+    font-size: 0.75rem; 
+    font-weight: bold; 
+    cursor: pointer; 
+  }
   .bonus-tracker-btn:active { transform: scale(0.95); }
-  .bonus-slider { flex: 1; height: 5px; background: #334155; border-radius: 3px; -webkit-appearance: none; outline: none; }
-  .bonus-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #f59e0b; cursor: pointer; }
-  .bonus-tracker-text { font-size: 0.75rem; color: #94a3b8; text-align: right; line-height: 1.2; }
+  .bonus-slider { 
+    flex: 1; 
+    height: 4px; 
+    background: #334155; 
+    border-radius: 2px; 
+    -webkit-appearance: none; 
+    outline: none; 
+  }
+  .bonus-slider::-webkit-slider-thumb { 
+    -webkit-appearance: none; 
+    width: 14px; 
+    height: 14px; 
+    border-radius: 50%; 
+    background: #f59e0b; 
+    cursor: pointer; 
+  }
+  .bonus-tracker-text { 
+    font-size: 0.7rem; 
+    color: #64748b; 
+    text-align: right; 
+  }
 </style>
 </style>
 </head>
@@ -2547,6 +2715,15 @@ function renderAll() {
           const isCol = !!window.__featCollapsed[idx];
           let cleanName = f.name;
           let badges = '';
+          
+          // Determine icon color based on group
+          let iconColor = '#8b5cf6'; // Violet default
+          if (groupClass === 'race') iconColor = '#16a34a'; // Green
+          if (groupClass === 'class') iconColor = '#f59e0b'; // Amber
+          if (groupClass === 'sub') iconColor = '#f97316'; // Orange
+          
+          let className = '';
+          
           if (cleanName.includes('[')) {
              const match = cleanName.match(/\[(.*?)\]/g);
              if (match) {
@@ -2554,8 +2731,10 @@ function renderAll() {
                  let text = m.replace(/[\[\]]/g, '');
                  if (text.toLowerCase().includes('ур.')) {
                    badges += `<span class="bonus-lvl-badge">${esc(text)}</span>`;
-                 } else {
-                   badges += `<span class="qbadge" style="font-size:0.6rem; padding:1px 6px;">${esc(text.toUpperCase())}</span>`;
+                 } else if (text.toLowerCase() !== 'черта' && text.toLowerCase() !== 'раса') {
+                   // This is likely a class or subclass name
+                   className = text;
+                   badges += `<span class="bonus-class-badge" style="border-color: ${iconColor}; color: ${iconColor};">${esc(text)}</span>`;
                  }
                  cleanName = cleanName.replace(m, '');
                });
@@ -2573,9 +2752,9 @@ function renderAll() {
                 <div class="bonus-tracker" onclick="event.stopPropagation()">
                   <div class="bonus-tracker-controls">
                     <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, -1)">−</button>
-                    <input type="range" class="bonus-slider" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)">
+                    <div style="flex:1; min-width:0;"><input type="range" class="bonus-slider" style="width:100%;" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)"></div>
                     <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, 1)">+</button>
-                    <span style="font-size:0.8rem; color:#94a3b8; font-weight:700; font-variant-numeric: tabular-nums; min-width:40px; text-align:center;">${curU}/${maxU}</span>
+                    <span style="font-size:0.75rem; color:#94a3b8; font-variant-numeric: tabular-nums; white-space:nowrap;">${curU}/${maxU}</span>
                   </div>
                   <div class="bonus-tracker-text">${restLbl}</div>
                 </div>
@@ -2585,17 +2764,31 @@ function renderAll() {
           return `
           <div class="bonus-card ${groupClass} ${isCol ? 'collapsed' : ''}">
             <div class="accent-bar"></div>
+            
             <div class="bonus-controls">
-              <button type="button" onclick="toggleFeatureCollapse(${idx})" title="Свернуть/Развернуть">${isCol ? '▼' : '▲'}</button>
-              <button type="button" onclick="openFeatureModal(${idx})" title="Редактировать">✏️</button>
-              <button type="button" class="del" onclick="deleteFeature(${idx})" title="Удалить">🗑️</button>
+              <button type="button" onclick="toggleFeatureCollapse(${idx})" title="Свернуть/Развернуть">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${isCol ? 'm6 9 6 6 6-6' : 'm18 15-6-6-6 6'}"></path></svg>
+              </button>
+              <button type="button" onclick="openFeatureModal(${idx})" title="Редактировать">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
+              </button>
+              <button type="button" class="del" onclick="deleteFeature(${idx})" title="Удалить">
+                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
+              </button>
             </div>
-            <div class="bonus-title">
-              <span style="display:flex; align-items:center; gap:6px;">⚡ ${esc(cleanName)}</span>
-              ${badges}
+            
+            <div class="bonus-title-row">
+              <div class="bonus-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+              </div>
+              <div class="bonus-title">
+                <span>${esc(cleanName)}</span>
+                ${badges}
+              </div>
             </div>
+            
             <div class="bonus-body">
-              <div style="white-space:pre-wrap; color:rgba(214, 224, 237, 0.94);">${esc(f.desc)}</div>
+              <div style="white-space:pre-wrap;">${esc(f.desc)}</div>
               ${sliderHtml}
             </div>
           </div>`;
@@ -2604,7 +2797,7 @@ function renderAll() {
       if (gMap.race.length) {
          groupsHtml += `<div class="bonuses-group">
            <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Расовые бонусы <span class="bonuses-group-count">(${gMap.race.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+             <span class="bonuses-group-title">Расовые бонусы <span class="bonuses-group-count">(${gMap.race.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
            </div>
            <div class="bonuses-group-body">${renderList(gMap.race, 'race')}</div>
          </div>`;
@@ -2612,7 +2805,7 @@ function renderAll() {
       if (gMap.cls.length) {
          groupsHtml += `<div class="bonuses-group">
            <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Классовые бонусы <span class="bonuses-group-count">(${gMap.cls.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+             <span class="bonuses-group-title">Классовые бонусы <span class="bonuses-group-count">(${gMap.cls.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
            </div>
            <div class="bonuses-group-body">${renderList(gMap.cls, 'class')}</div>
          </div>`;
@@ -2620,7 +2813,7 @@ function renderAll() {
       if (gMap.sub.length) {
          groupsHtml += `<div class="bonuses-group">
            <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Бонусы подкласса <span class="bonuses-group-count">(${gMap.sub.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+             <span class="bonuses-group-title">Бонусы подкласса <span class="bonuses-group-count">(${gMap.sub.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
            </div>
            <div class="bonuses-group-body">${renderList(gMap.sub, 'sub')}</div>
          </div>`;
@@ -2628,7 +2821,7 @@ function renderAll() {
       if (gMap.other.length) {
          groupsHtml += `<div class="bonuses-group">
            <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Черты и прочее <span class="bonuses-group-count">(${gMap.other.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+             <span class="bonuses-group-title">Черты и прочее <span class="bonuses-group-count">(${gMap.other.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
            </div>
            <div class="bonuses-group-body">${renderList(gMap.other, 'other')}</div>
          </div>`;
