@@ -556,6 +556,7 @@
       <div class="topbar-actions">
         <select id="charSwitcher" class="inp" style="width:auto; max-width:155px; padding:4px 8px; font-size:0.74rem; display:none;" onchange="switchCharacter(this.value)"></select>
         <span id="saveStatePill" class="save-pill">☁️ Синхр.</span>
+        <button type="button" id="btnUndoAction" class="btn btn-sm" style="opacity:0.5;" onclick="undoLastAction()" disabled>↺ Отмена</button>
         <button type="button" class="btn btn-sm btn-heal" onclick="saveSheetToCloud()">💾 Сохранить</button>
       </div>
     </div>
@@ -1326,8 +1327,38 @@ function getXpProgressInfo(d) {
 const calcPb = (lvl) => Math.ceil(Math.max(1, Math.min(20, Number(lvl) || 3)) / 4) + 1;
 const esc = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
+const undoStack = [];
+let isUndoing = false;
+
+function saveStateForUndo() {
+  if (isUndoing || !activeRecord) return;
+  undoStack.push(JSON.parse(JSON.stringify(activeRecord.data)));
+  if (undoStack.length > 15) undoStack.shift();
+  updateUndoButtonUI();
+}
+
+function undoLastAction() {
+  if (undoStack.length === 0) return;
+  isUndoing = true;
+  activeRecord.data = undoStack.pop();
+  markDirty(true);
+  if (typeof renderAll === 'function') renderAll();
+  updateUndoButtonUI();
+  showToast('🔄 Отмена', 'Предыдущее действие отменено', '↺');
+  isUndoing = false;
+}
+
+function updateUndoButtonUI() {
+  const btn = document.getElementById('btnUndoAction');
+  if (btn) {
+    btn.disabled = undoStack.length === 0;
+    btn.style.opacity = undoStack.length === 0 ? '0.5' : '1';
+  }
+}
+
 let __autoSaveTimer = null;
-function markDirty() {
+function markDirty(skipUndo = false) {
+  if (skipUndo !== true) saveStateForUndo();
   isDirty = true;
   const p = document.getElementById('saveStatePill');
   if (p) { p.className = 'save-pill dirty'; p.textContent = '● Не сохр.'; }
@@ -1663,6 +1694,108 @@ function switchPane(name) {
 }
 
 /* ====== DICE ENGINE ====== */
+
+function initSwipeGestures() {
+  document.querySelectorAll('.rollable-stat').forEach(el => {
+    if (el.dataset.swipeInit) return;
+    el.dataset.swipeInit = "true";
+    
+    let touchStartX = 0;
+    let touchTimer = null;
+    let isLongPress = false;
+    let isSwiped = false;
+
+    el.addEventListener('touchstart', e => {
+      if (e.target.closest('button') || e.target.tagName.toLowerCase() === 'button') return;
+      touchStartX = e.changedTouches[0].screenX;
+      isLongPress = false;
+      isSwiped = false;
+      touchTimer = setTimeout(() => {
+        isLongPress = true;
+        const mod = prompt('Введи бонус или штраф к броску (например: 1d4 или -2):', '');
+        if (mod !== null) rollD20WithMod(parseInt(el.dataset.rollBonus, 10), el.dataset.rollName, mod);
+      }, 600);
+    }, {passive: true});
+
+    el.addEventListener('touchmove', e => {
+       const diff = e.changedTouches[0].screenX - touchStartX;
+       if (Math.abs(diff) > 15) clearTimeout(touchTimer);
+    }, {passive: true});
+
+    el.addEventListener('touchend', e => {
+      if (e.target.closest('button') || e.target.tagName.toLowerCase() === 'button') return;
+      clearTimeout(touchTimer);
+      if (isLongPress) {
+          if (e.cancelable) e.preventDefault();
+          return;
+      }
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      const statName = el.dataset.rollName;
+      const statBonus = parseInt(el.dataset.rollBonus, 10);
+
+      if (diff > 40) {
+        isSwiped = true;
+        rollD20Check(statBonus, statName + ' (Свайп: Преим.)', 'adv');
+      } else if (diff < -40) {
+        isSwiped = true;
+        rollD20Check(statBonus, statName + ' (Свайп: Помеха)', 'dis');
+      }
+    });
+    
+    el.addEventListener('click', e => {
+        if (e.target.closest('button') || e.target.tagName.toLowerCase() === 'button') return;
+        if (isLongPress || isSwiped) {
+            isLongPress = false;
+            isSwiped = false;
+            return;
+        }
+        const statName = el.dataset.rollName;
+        const statBonus = parseInt(el.dataset.rollBonus, 10);
+        rollD20Check(statBonus, statName);
+    });
+  });
+}
+
+function rollD20WithMod(baseBonus, label, extraModStr) {
+  let mode = rollMode;
+  const r1 = Math.floor(Math.random() * 20) + 1;
+  let chosen = r1;
+  if (mode === 'adv' || mode === 'dis') {
+    const r2 = Math.floor(Math.random() * 20) + 1;
+    chosen = mode === 'adv' ? Math.max(r1, r2) : Math.min(r1, r2);
+  }
+  
+  let extraRollTotal = 0;
+  let extraDetail = '';
+  if (extraModStr) {
+     const clean = extraModStr.toLowerCase().replace(/к/g, 'd').replace(/\s+/g, '');
+     const m = clean.match(/^([+-]?)(\d*)d(\d+)$/);
+     if (m) {
+        const sign = m[1] === '-' ? -1 : 1;
+        const cnt = Math.max(1, parseInt(m[2] || '1', 10));
+        const sides = parseInt(m[3], 10);
+        const rolls = Array.from({length: cnt}, () => Math.floor(Math.random()*sides)+1);
+        const sum = rolls.reduce((a,b)=>a+b,0);
+        extraRollTotal = sign * sum;
+        extraDetail = ` ${sign < 0 ? '−' : '+'} [${rolls.join(',')}]`;
+     } else if (!isNaN(parseInt(clean, 10))) {
+        extraRollTotal = parseInt(clean, 10);
+        extraDetail = ` ${extraRollTotal >= 0 ? '+'+extraRollTotal : extraRollTotal}`;
+     }
+  }
+
+  const total = chosen + baseBonus + extraRollTotal;
+  let detail = mode === 'adv' || mode === 'dis' 
+    ? `${mode === 'adv' ? 'Преим.' : 'Помеха'} ➔ ${chosen} ${baseBonus >= 0 ? '+' : '−'} ${Math.abs(baseBonus)}`
+    : `1к20 [${chosen}] ${baseBonus >= 0 ? '+' : '−'} ${Math.abs(baseBonus)}`;
+  
+  detail += extraDetail;
+  const flag = chosen === 20 ? 'crit' : (chosen === 1 ? 'fumble' : '');
+  const labelOut = chosen === 20 ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
+  pushRollLog(labelOut, detail, total);
+  showToast(labelOut, detail, String(total), flag);
+}
+
 function setRollMode(mode) {
   rollMode = mode;
   document.getElementById('rmNorm')?.classList.toggle('active', mode === 'norm');
@@ -1891,6 +2024,7 @@ function renderAll() {
   }
 
   const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
+  document.body.classList.toggle('rage-mode', rageActive);
   document.getElementById('topBadges').innerHTML = `
     <span class="qbadge">Ур. ${d.level}</span>
     <span class="qbadge amber">БМ +${pb}</span>
@@ -2082,7 +2216,7 @@ function renderAll() {
         </div>`
       : `<div class="ab-score-locked">${val}</div>`;
     return `
-      <div class="ab-box" onclick="rollD20Check(${mod}, 'Проверка: ${a.name}')">
+      <div class="ab-box rollable-stat" data-roll-name="Проверка: ${a.name}" data-roll-bonus="${mod}">
         <div class="ab-short">${a.short}</div>
         <div class="ab-mod">${fmtMod(mod)}</div>
         ${scoreCtrl}
@@ -2092,11 +2226,17 @@ function renderAll() {
   document.getElementById('savesList').innerHTML = ABILITIES.map(a => {
     const has = d.savesProf.includes(a.key);
     const val = calcMod(d.abilities[a.key]) + (has ? pb : 0);
+    
+    let badgeHtml = '';
+    if (a.key === 'dex' && (d.customFeatures || []).some(f => f.name.toLowerCase().includes('чувство опасности'))) {
+      badgeHtml = `<span style="font-size:0.65rem; color:#f59e0b; background:rgba(245,158,11,0.15); padding:2px 4px; border-radius:4px; margin-left:6px;" title="Чувство опасности: Преимущество на видимые эффекты">⚡ Преим.</span>`;
+    }
+
     return `
-      <div class="skill-row" onclick="rollD20Check(${val}, 'Спасбросок: ${a.name}')">
+      <div class="skill-row rollable-stat" data-roll-name="Спасбросок: ${a.name}" data-roll-bonus="${val}">
         <div class="skill-left">
           <button type="button" class="prof-btn ${has ? 'prof' : ''}" onclick="event.stopPropagation(); toggleSaveProf('${a.key}')" title="Переключить владение"></button>
-          <span class="skill-name">${a.name}</span>
+          <span class="skill-name">${a.name}${badgeHtml}</span>
           <span class="skill-ab">${a.short}</span>
         </div>
         <span class="skill-bonus ${val > 0 ? 'pos' : ''}">${fmtMod(val)}</span>
@@ -2118,7 +2258,7 @@ function renderAll() {
     const val = calcMod(d.abilities[s.ab]) + pb * mult;
     const abShort = ABILITIES.find(a => a.key === s.ab)?.short || s.ab;
     return `
-      <div class="skill-row" onclick="rollD20Check(${val}, 'Навык: ${s.name}')">
+      <div class="skill-row rollable-stat" data-roll-name="Навык: ${s.name}" data-roll-bonus="${val}">
         <div class="skill-left">
           <button type="button" class="prof-btn ${isExp ? 'exp' : (isProf ? 'prof' : '')}" onclick="event.stopPropagation(); cycleSkillProf('${s.id}')" title="Клик: Нет ➔ Владение ➔ Компетентность (×2)">${isExp ? '2' : ''}</button>
           <span class="skill-name">${s.name}</span>
@@ -2283,6 +2423,7 @@ function renderAll() {
   renderAdvancedMechanics();
   renderInventory();
   renderNotesTab();
+  initSwipeGestures();
 }
 
 /* ====== INTERACTIONS ====== */
