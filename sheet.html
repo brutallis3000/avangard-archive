@@ -7844,6 +7844,98 @@ renderAll = function() {
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('load', bootSheet);
+  function doShortRest() {
+  const d = activeRecord.data;
+  const maxLvl = d.level || 1;
+  
+  // Инициализируем кости хитов в ресурсах, если их еще не было
+  let hdRes = (d.resources || []).find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
+  if (!hdRes) {
+    hdRes = { id: 'res_hd', name: 'Кости хитов', cur: maxLvl, max: maxLvl, rest: 'long', toggleable: false, desc: 'Тратятся на коротком отдыхе для восстановления ОЗ.' };
+    if (!Array.isArray(d.resources)) d.resources = [];
+    d.resources.push(hdRes);
+  }
+
+  const conMod = calcMod(d.abilities.con);
+  const hitDieSize = d.hitDieSize || 8; // По умолчанию к8, если не задано иное
+
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">🌙 Короткий отдых</h3>
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">
+      Доступно костей хитов: <b>${hdRes.cur} / ${hdRes.max}</b> (ур. ${maxLvl}).<br>
+      Модификатор Телосложения: <b>${fmtMod(conMod)}</b> к каждому броску.
+    </p>
+
+    <div style="margin-bottom:12px;">
+      <label class="lbl">Сколько костей хитов хотите потратить?</label>
+      <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+        <input type="number" id="shortRestHdCount" class="inp" min="1" max="${Math.max(1, hdRes.cur)}" value="1" style="text-align:center; font-weight:700;">
+        <button type="button" class="btn btn-amber" onclick="executeShortRestSpend(${hitDieSize}, ${conMod})">🎲 Бросить и восстановить ОЗ</button>
+      </div>
+    </div>
+
+    <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35); margin-top:10px;">
+      <p style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Также по кнопке ниже можно просто обновить способности короткого отдыха (всплеск действий, дыхание и т.д.):</p>
+      <button type="button" class="btn" style="width:100%;" onclick="executeRestAbilitiesOnly()">⚡ Обновить только умения (без костей)</button>
+    </div>
+
+    <div style="margin-top:14px; text-align:right;">
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+
+function executeShortRestSpend(dieSides, conMod) {
+  const d = activeRecord.data;
+  const countInp = document.getElementById('shortRestHdCount');
+  const cnt = Math.max(1, parseInt(countInp?.value || '1', 10) || 1);
+  
+  let hdRes = d.resources.find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
+  if (!hdRes || hdRes.cur < cnt) {
+    alert('Недостаточно доступных костей хитов!');
+    return;
+  }
+
+  hdRes.cur -= cnt;
+  
+  let totalHeal = 0;
+  let rolls = [];
+  for (let i = 0; i < cnt; i++) {
+    const r = Math.floor(Math.random() * dieSides) + 1;
+    rolls.push(r);
+    totalHeal += Math.max(1, r + conMod); // Правило 5e: минимум 1 хит за кость с учетом конст
+  }
+
+  d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + totalHeal);
+  
+  // Восстанавливаем ресурсы короткого отдыха
+  d.resources.forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
+  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+
+  markDirty();
+  renderAll();
+  closeModal();
+
+  showToast('🌙 Короткий отдых завершён', `Потрачено костей: ${cnt} (броски: [${rolls.join(', ')}] + ТЕЛ ${fmtMod(conMod)}). Восстановлено: ${totalHeal} ОЗ`, `+${totalHeal}`);
+  pushEventLog('🌙 Отдых', `Короткий отдых: потрачено ${cnt} кост. хитов, исцелено ${totalHeal} ОЗ.`);
+}
+
+function executeRestAbilitiesOnly() {
+  const d = activeRecord.data;
+  (d.resources || []).forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
+  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+
+  markDirty();
+  renderAll();
+  closeModal();
+  showToast('🌙 Короткий отдых', 'Умения и ресурсы короткого отдыха восстановлены', '✓');
+}
 </script>
 </body>
 </html>
