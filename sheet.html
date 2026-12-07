@@ -536,6 +536,69 @@
     opacity: 1;
     animation: ragePulse 2.5s infinite ease-in-out;
   }
+
+  /* === GRIMOIRE THEMES FOR AVANGARD === */
+  :root[data-theme="parchment"] {
+    --bg-night: #e8dcc5; --bg-slate: #dfd0b4; --bg-card: rgba(244, 236, 220, 0.94);
+    --bg-card-2: rgba(235, 224, 202, 0.96); --border-iron: #b8a382; --border-moon: #8c6d46;
+    --moon-silver: #2c1e12; --lantern-amber: #9e4716; --text-pale: #1f160e; --text-mist: #5c4938;
+  }
+  :root[data-theme="blood"] {
+    --bg-night: #120406; --bg-slate: #1c070a; --bg-card: rgba(28, 8, 12, 0.9);
+    --bg-card-2: rgba(38, 11, 16, 0.94); --border-iron: #591c24; --border-moon: #9c2b38;
+    --lantern-amber: #ff7b6b;
+  }
+  :root[data-theme="underdark"] {
+    --bg-night: #090412; --bg-slate: #110821; --bg-card: rgba(18, 9, 34, 0.9);
+    --bg-card-2: rgba(26, 14, 48, 0.94); --border-iron: #3b2463; --border-moon: #6d47b0;
+    --lantern-amber: #c084fc;
+  }
+  :root[data-theme="forest"] {
+    --bg-night: #040d0a; --bg-slate: #081712; --bg-card: rgba(10, 26, 20, 0.9);
+    --bg-card-2: rgba(14, 36, 28, 0.94); --border-iron: #1f4d3c; --border-moon: #3c8c6e;
+    --lantern-amber: #6ee7b7;
+  }
+  :root[data-theme="astral"] {
+    --bg-night: #03060f; --bg-slate: #070d21; --bg-card: rgba(9, 16, 38, 0.9);
+    --bg-card-2: rgba(13, 24, 54, 0.94); --border-iron: #233b75; --border-moon: #4b74cc;
+    --lantern-amber: #7dd3fc;
+  }
+
+  /* === GRIMOIRE CLASS FX ANIMATIONS === */
+  @keyframes fxFlashBurst {
+    0%   { opacity: 0; transform: scale(0.92); }
+    20%  { opacity: 1; transform: scale(1); }
+    100% { opacity: 0; transform: scale(1.06); }
+  }
+  .fx-screen-overlay {
+    position: fixed; inset: 0; z-index: 99998; pointer-events: none; opacity: 0;
+  }
+  .fx-screen-overlay.play { animation: fxFlashBurst 1.1s ease-out forwards; }
+  .fx-screen-overlay.fx-bard    { background: radial-gradient(circle, rgba(251,191,36,0.35) 0%, transparent 70%); }
+  .fx-screen-overlay.fx-ki      { background: radial-gradient(circle, rgba(45,212,191,0.38) 0%, transparent 70%); }
+  .fx-screen-overlay.fx-heal    { background: radial-gradient(circle, rgba(52,211,153,0.38) 0%, transparent 70%); }
+  .fx-screen-overlay.fx-divine  { background: radial-gradient(circle, rgba(253,224,71,0.42) 0%, transparent 70%); }
+  .fx-screen-overlay.fx-surge   { background: radial-gradient(circle, rgba(248,113,113,0.42) 0%, transparent 70%); }
+  .fx-screen-overlay.fx-sorcery { background: radial-gradient(circle, rgba(167,139,250,0.42) 0%, transparent 70%); }
+
+  /* === ELECTRIC BORDER FOR ACTIVE CONCENTRATION === */
+  @keyframes csElectricSpin { to { transform: rotate(360deg); } }
+  .conc-banner.cs-electric-border {
+    position: relative; overflow: hidden;
+  }
+  .conc-banner.cs-electric-border::before {
+    content: ''; position: absolute; inset: -2px; border-radius: inherit;
+    background: conic-gradient(from 0deg, transparent 0deg, rgba(56,189,248,0.85) 60deg, rgba(167,139,250,0.9) 120deg, transparent 210deg);
+    filter: blur(6px); opacity: 0.65; animation: csElectricSpin 2.4s linear infinite; pointer-events: none;
+  }
+
+  /* === MOBILE COMPACT VITALS TOGGLE === */
+  @media (max-width: 520px) {
+    .hp-strip-wrap.mobile-collapsed .hp-bar-track,
+    .hp-strip-wrap.mobile-collapsed #topXpWrap,
+    .hp-strip-wrap.mobile-collapsed .quick-badges { display: none !important; }
+  }
+
 </style>
 </head>
 <body>
@@ -688,7 +751,9 @@
     <div class="card">
       <div class="card-head">
         <h2>⚔️ Оружие и Атаки</h2>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm btn-amber" id="btnDivineSmiteQuick" style="display:none;" onclick="openDivineSmiteModal()" title="Божественная кара Паладина (2к8 + 1к8 за круг)">✨ Кара</button>
+          <button type="button" class="btn btn-sm btn-blood" id="btnSneakAttackQuick" style="display:none;" onclick="rollRogueSneakAttack()" title="Коварная атака Плута">🗡️ Коварная</button>
           <button type="button" class="btn btn-sm" id="btnGwmToggle" onclick="togglePowerAttack()" title="Мастер большого оружия / Меткий стрелок (−5 к атаке, +10 к урону)">−5 / +10</button>
           <button type="button" class="btn btn-sm btn-amber" onclick="openWeaponModal()">+ Оружие</button>
         </div>
@@ -725,6 +790,11 @@
           <button type="button" class="btn btn-sm" onclick="editBaseSpeedForced()">Баз. скорость ✏️</button>
           <button type="button" class="btn btn-sm btn-amber" onclick="toggleStatsEditMode()">🔒 Зафиксировать</button>
         </div>
+      </div>
+      <div style="display:flex; gap:6px; justify-content:center; flex-wrap:wrap; margin-bottom:8px; font-size:0.68rem; color:var(--text-mist);">
+        <span style="padding:2px 8px; border-radius:6px; background:rgba(16,23,36,0.85); border:1px solid var(--border-iron);">Свайп → <b style="color:#4cc493;">Преим.</b></span>
+        <span style="padding:2px 8px; border-radius:6px; background:rgba(16,23,36,0.85); border:1px solid var(--border-iron);">← Свайп <b style="color:#ff9ea4;">Помеха</b></span>
+        <span style="padding:2px 8px; border-radius:6px; background:rgba(16,23,36,0.85); border:1px solid var(--border-iron);">Зажать 0.6с <b style="color:var(--lantern-amber);">Мод. бросок (+1d4)</b></span>
       </div>
       <div class="abilities-6" id="abilitiesGrid"></div>
     </div>
@@ -778,7 +848,7 @@
       </div>
     </div>
     <div id="spellbookContentWrap">
-    <div id="concBanner" class="conc-banner" style="display:none;"></div>
+    <div id="concBanner" class="conc-banner cs-electric-border" style="display:none;"></div>
 
     <div class="card">
       <div class="card-head">
@@ -975,6 +1045,7 @@
         <h2>📦 Инвентарь и Экипировка (<span id="invItemsCnt">0</span>)</h2>
         <button type="button" class="btn btn-sm btn-amber" onclick="openAddInventoryModal()">+ Добавить предмет</button>
       </div>
+      <div id="grimoireInvSummaryBar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin-bottom:10px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron); font-size:0.76rem;"></div>
       <div id="bagInventoryList"></div>
     </div>
 
@@ -2228,8 +2299,22 @@ function renderAll() {
     const val = calcMod(d.abilities[a.key]) + (has ? pb : 0);
     
     let badgeHtml = '';
-    if (a.key === 'dex' && (d.customFeatures || []).some(f => f.name.toLowerCase().includes('чувство опасности'))) {
-      badgeHtml = `<span style="font-size:0.65rem; color:#f59e0b; background:rgba(245,158,11,0.15); padding:2px 4px; border-radius:4px; margin-left:6px;" title="Чувство опасности: Преимущество на видимые эффекты">⚡ Преим.</span>`;
+    const subLower = String(d.subtitle || '').toLowerCase();
+    const hasFeat = (kw) => (d.customFeatures || []).some(f => f.name.toLowerCase().includes(kw));
+    if (a.key === 'dex' && (hasFeat('чувство опасности') || (subLower.includes('варвар') && (d.level || 1) >= 2))) {
+      badgeHtml += `<span style="font-size:0.62rem; color:#f59e0b; background:rgba(245,158,11,0.15); padding:2px 5px; border-radius:4px; margin-left:5px;" title="Чувство опасности: Преимущество на спасброски Ловкости от видимых эффектов">⚡ Преим.</span>`;
+    }
+    if (a.key === 'wis' && (subLower.includes('эльф') || subLower.includes('дроу'))) {
+      badgeHtml += `<span style="font-size:0.62rem; color:#c084fc; background:rgba(192,132,252,0.15); padding:2px 5px; border-radius:4px; margin-left:5px;" title="Наследие фей: Преимущество на спасброски от Очарования">✨ Очар.</span>`;
+    }
+    if (a.key === 'wis' && subLower.includes('полурослик')) {
+      badgeHtml += `<span style="font-size:0.62rem; color:#4cc493; background:rgba(76,196,147,0.15); padding:2px 5px; border-radius:4px; margin-left:5px;" title="Храбрый: Преимущество на спасброски от Испуга">🍀 Испуг</span>`;
+    }
+    if (a.key === 'con' && subLower.includes('дварф')) {
+      badgeHtml += `<span style="font-size:0.62rem; color:#6ee7b7; background:rgba(110,231,183,0.15); padding:2px 5px; border-radius:4px; margin-left:5px;" title="Дварфийская устойчивость: Преимущество на спасброски от Яда">🛡️ Яд</span>`;
+    }
+    if (['int', 'wis', 'cha'].includes(a.key) && subLower.includes('гном')) {
+      badgeHtml += `<span style="font-size:0.62rem; color:#7dd3fc; background:rgba(125,211,252,0.15); padding:2px 5px; border-radius:4px; margin-left:5px;" title="Гномья хитрость: Преимущество на спасброски ИНТ/МУД/ХАР против магии">🔮 Магия</span>`;
     }
 
     return `
@@ -6909,7 +6994,8 @@ function renderInventory() {
             </div>
           </div>
           <div style="display:flex; gap:4px; align-items:center;">
-            <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
+            ${(it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
+          <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
             <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, 1)">+</button>
           </div>
         </div>
@@ -7389,6 +7475,372 @@ function renderNotesTab() {
       </div>`).join('');
   }
 }
+
+
+/* ============================================================================
+   GRIMOIRE COMPLETE ENGINE (АДАПТИРОВАНО ПОД ПРАВИЛА И ОГРАНИЧЕНИЯ АВАНГАРДА)
+   ============================================================================ */
+
+const GRIMOIRE_THEMES = [
+  { id: 'dark', label: '🌑 Ночь Мардиты (По умолч.)' },
+  { id: 'parchment', label: '📜 Пергамент Архива' },
+  { id: 'blood', label: '🩸 Кровавая Луна' },
+  { id: 'underdark', label: '🕸️ Подземье' },
+  { id: 'forest', label: '🌲 Тёмный лес' },
+  { id: 'astral', label: '🌌 Астральный архив' }
+];
+
+function applyGrimoireTheme(themeId) {
+  const valid = GRIMOIRE_THEMES.some(t => t.id === themeId) ? themeId : 'dark';
+  document.documentElement.dataset.theme = valid;
+  localStorage.setItem('avangard_sheet_theme', valid);
+}
+
+function triggerClassFx(type) {
+  let el = document.getElementById('fxScreenOverlay');
+  if (!el) {
+    el = document.createElement('div');
+    el.id = 'fxScreenOverlay';
+    el.className = 'fx-screen-overlay';
+    document.body.appendChild(el);
+  }
+  el.className = 'fx-screen-overlay';
+  void el.offsetWidth;
+  el.classList.add('fx-' + type, 'play');
+}
+
+function pushEventLog(category, text) {
+  if (!activeRecord || !activeRecord.data) return;
+  if (!Array.isArray(activeRecord.data.eventLog)) activeRecord.data.eventLog = [];
+  const ts = new Date().toTimeString().slice(0, 5);
+  activeRecord.data.eventLog.unshift({ ts, category, text });
+  if (activeRecord.data.eventLog.length > 40) activeRecord.data.eventLog.pop();
+}
+
+function openEventLogModal() {
+  const logs = activeRecord?.data?.eventLog || [];
+  const html = logs.length
+    ? logs.map(l => `<div style="padding:7px 0; border-bottom:1px dashed rgba(87,115,150,0.25); font-size:0.8rem;">
+        <span style="color:var(--lantern-amber); font-weight:700;">[${esc(l.ts)}] ${esc(l.category)}:</span>
+        <span style="color:var(--text-pale);">${esc(l.text)}</span>
+      </div>`).join('')
+    : '<p style="font-size:0.82rem; color:var(--text-mist);">Журнал событий пуст. Здесь фиксируются урон, лечение, трата ресурсов и отдых.</p>';
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <h3 style="color:var(--moon-silver);">📖 Журнал событий героя</h3>
+      <button type="button" class="btn btn-sm btn-blood" onclick="activeRecord.data.eventLog=[]; markDirty(true); closeModal();">Очистить</button>
+    </div>
+    <div style="max-height:55vh; overflow-y:auto;">${html}</div>
+    <div style="margin-top:12px; text-align:right;"><button type="button" class="btn" onclick="closeModal()">Закрыть</button></div>
+  `);
+}
+
+const ALIGNMENTS_5E = [
+  'Законно-добрый', 'Нейтрально-добрый', 'Хаотично-добрый',
+  'Законно-нейтральный', 'Истинно-нейтральный', 'Хаотично-нейтральный',
+  'Законно-злой', 'Нейтрально-злой', 'Хаотично-злой'
+];
+
+function openAlignmentAndSettingsModal() {
+  const d = activeRecord.data;
+  const curTheme = localStorage.getItem('avangard_sheet_theme') || 'dark';
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:10px;">⚙️ Настройки листа и Профиль</h3>
+    <label class="lbl">Мировоззрение персонажа</label>
+    <select id="mCharAlign" class="inp" onchange="activeRecord.data.alignment=this.value; markDirty(); renderAll();">
+      <option value="">-- Не выбрано --</option>
+      ${ALIGNMENTS_5E.map(a => `<option value="${a}" ${d.alignment === a ? 'selected' : ''}>${a}</option>`).join('')}
+    </select>
+
+    <label class="lbl">Тема оформления листа (Grimoire Styles)</label>
+    <select class="inp" onchange="applyGrimoireTheme(this.value)">
+      ${GRIMOIRE_THEMES.map(t => `<option value="${t.id}" ${curTheme === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+    </select>
+
+    <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35);">
+      <button type="button" class="btn btn-amber" onclick="exportCharacterJson()">📥 Скачать JSON</button>
+      <button type="button" class="btn" onclick="openRulesTableModal()">📐 Таблица правил 5e</button>
+      <button type="button" class="btn" onclick="openEventLogModal()">📖 Журнал событий</button>
+    </div>
+    <div style="margin-top:14px; text-align:right;"><button type="button" class="btn btn-heal" onclick="closeModal()">Готово</button></div>
+  `);
+}
+
+function exportCharacterJson() {
+  if (!activeRecord) return;
+  const blob = new Blob([JSON.stringify(activeRecord, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${(activeRecord.char_name || 'hero').replace(/[^a-zа-яё0-9_-]/gi, '_')}_avangard.json`;
+  a.click();
+  showToast('📥 Экспорт JSON', 'Резервная копия листа скачана', '✓');
+}
+
+function openRulesTableModal() {
+  const d = activeRecord.data;
+  const strScore = Number(d.abilities?.str) || 10;
+  const strMod = calcMod(strScore);
+  const conMod = calcMod(d.abilities?.con);
+  const longJumpRun = strScore;
+  const longJumpStand = Math.floor(strScore / 2);
+  const highJumpRun = Math.max(0, 3 + strMod);
+  const highJumpStand = Math.floor(highJumpRun / 2);
+  const breathMin = Math.max(0.5, 1 + conMod);
+
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:10px;">📐 Таблица расчётов 5e и Правил Мардиты</h3>
+    <div class="formula-box">
+      <div style="font-weight:700; color:var(--lantern-amber); margin-bottom:4px;">🏃 Атлетика и Выживание вашего героя:</div>
+      <div>• Прыжок в длину: <b>${longJumpRun} фт.</b> (с разбега 10 фт.) / <b>${longJumpStand} фт.</b> (с места)</div>
+      <div>• Прыжок в высоту: <b>${highJumpRun} фт.</b> (с разбега) / <b>${highJumpStand} фт.</b> (с места)</div>
+      <div>• Задержка дыхания: <b>${breathMin} мин.</b> (затем ${Math.max(1, conMod)} раунд. до падения в 0 ОЗ)</div>
+    </div>
+    <div style="font-size:0.78rem; color:#dce5f0; line-height:1.5;">
+      <p><b>🛡️ Укрытия:</b> На половину (+2 КД и спас. ЛОВ), На три четверти (+5 КД и спас. ЛОВ), Полное (нельзя выбрать целью напрямую).</p>
+      <p style="margin-top:6px;"><b>⚔️ Действия в бою:</b> Атака, Засада, Использование предмета, Поиск, Помощь, Отход (без провоц. атак), Рывок (×2 скорость), Уклонение (помеха атакам по вам, преим. спас. ЛОВ), Подготовка (реакция по триггеру).</p>
+      <p style="margin-top:6px;"><b>🩸 Правила Мардиты:</b> Травмы ног режут скорость на −10 фт. или вдвое; Безумие накапливается от ужасов Экспедиции; Очки Снабжения (ОС) тратятся только на Складе Интенданта.</p>
+    </div>
+    <div style="margin-top:12px; text-align:right;"><button type="button" class="btn btn-amber" onclick="closeModal()">Закрыть</button></div>
+  `);
+}
+
+const GRIMOIRE_AMMO_WEIGHTS = [
+  { keys: ['стрел', 'arrows'], count: 20, weightLb: 1 },
+  { keys: ['болт', 'bolts'], count: 20, weightLb: 1.5 },
+  { keys: ['игл', 'needles'], count: 50, weightLb: 1 },
+  { keys: ['пул', 'bullets'], count: 10, weightLb: 2 },
+  { keys: ['снаряд для пращи', 'sling'], count: 20, weightLb: 1.5 }
+];
+
+function computeGrimoireInventoryStats(d) {
+  const inv = Array.isArray(d.inventory) ? d.inventory : [];
+  let totalWeight = 0;
+  let attunedCount = 0;
+  const itemEffects = { acBonus: 0, saveAll: 0, checkAll: 0, archeryDmg: 0, setStr: 0, setInt: 0, setCon: 0 };
+
+  inv.forEach(item => {
+    if (!item) return;
+    const qty = Math.max(0, Number(item.qty ?? item.quantity ?? 1) || 0);
+    const nm = String(item.name || '').toLowerCase();
+    const rawW = Number(item.weight ?? item.weightLb ?? 0) || 0;
+
+    const ammo = GRIMOIRE_AMMO_WEIGHTS.find(a => a.keys.some(k => nm.includes(k)));
+    if (ammo && qty > 0 && rawW === 0) {
+      totalWeight += (qty * ammo.weightLb) / ammo.count;
+    } else {
+      totalWeight += rawW * (qty || 1);
+    }
+
+    const reqAttune = Boolean(item.requiresAttunement || /настройк/i.test(item.desc || item.notes || '') || /кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test(nm));
+    item.requiresAttunement = reqAttune;
+    const isEquipped = Boolean(item.equipped);
+    const isAttuned = Boolean(item.attuned);
+    if (reqAttune && isAttuned) attunedCount += 1;
+
+    const active = isEquipped && (!reqAttune || isAttuned);
+    if (!active) return;
+
+    if (nm.includes('кольцо защиты') || nm.includes('плащ защиты')) {
+      itemEffects.acBonus += 1; itemEffects.saveAll += 1;
+    }
+    if (nm.includes('камень удачи')) {
+      itemEffects.saveAll += 1; itemEffects.checkAll += 1;
+    }
+    if (nm.includes('наручи стрельбы из лука')) {
+      itemEffects.archeryDmg += 2;
+    }
+    if (nm.includes('рукавицы силы огра')) itemEffects.setStr = Math.max(itemEffects.setStr, 19);
+    if (nm.includes('обруч интеллекта')) itemEffects.setInt = Math.max(itemEffects.setInt, 19);
+    if (nm.includes('амулет здоровья')) itemEffects.setCon = Math.max(itemEffects.setCon, 19);
+  });
+
+  const effectiveStr = Math.max(Number(d.abilities?.str) || 10, itemEffects.setStr);
+  const subAndFeats = [d.subtitle || '', ...(d.customFeatures || []).map(f => f.name)].join(' ').toLowerCase();
+  const hasPowerfulBuild = subAndFeats.includes('медведь') || subAndFeats.includes('голиаф') || subAndFeats.includes('мощное телосложение') || subAndFeats.includes('полуорк');
+  const carryCap = effectiveStr * 15 * (hasPowerfulBuild ? 2 : 1);
+
+  return {
+    totalWeight: Math.round(totalWeight * 10) / 10,
+    carryCap,
+    overEncumbered: totalWeight > carryCap,
+    attunedCount,
+    itemEffects
+  };
+}
+
+function toggleInventoryAttune(idx) {
+  const d = activeRecord.data;
+  const item = d.inventory[idx];
+  if (!item) return;
+  const stats = computeGrimoireInventoryStats(d);
+  if (!item.attuned && stats.attunedCount >= 3) {
+    alert('По правилам D&D 5e нельзя быть настроенным более чем на 3 магических предмета одновременно (3 / 3)!');
+    return;
+  }
+  item.attuned = !item.attuned;
+  if (item.attuned) item.equipped = true;
+  markDirty();
+  renderAll();
+  showToast(item.attuned ? '🔮 Настройка активна' : '🔮 Настройка снята', item.name, item.attuned ? '✓' : '—');
+}
+
+// Божественная кара Паладина и Коварная атака Плута
+function openDivineSmiteModal() {
+  const d = activeRecord.data;
+  ensureSpellData(d);
+  const avail = [];
+  for (let l = 1; l <= 5; l++) {
+    if (d.spellSlots[l] && d.spellSlots[l].cur > 0) {
+      const dice = Math.min(5, 1 + l);
+      avail.push({ lvl: l, dice, label: `${l}-й круг (${dice}к8 излучением) — ост. ${d.spellSlots[l].cur}` });
+    }
+  }
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">✨ Божественная кара (Паладин)</h3>
+    <label style="display:flex; align-items:center; gap:8px; font-size:0.82rem; color:#ffe0a8; margin-bottom:10px; cursor:pointer;">
+      <input type="checkbox" id="smiteUndeadChk">
+      <span>💀 Цель — Нежить или Исчадие (+1к8 урона излучением)</span>
+    </label>
+    <div style="display:flex; flex-direction:column; gap:7px;">
+      ${avail.length ? avail.map(a => `<button type="button" class="btn btn-amber" style="justify-content:space-between;" onclick="execDivineSmite(${a.lvl}, ${a.dice})"><span>${a.label}</span><span>⚡ Ударить</span></button>`).join('') : '<p style="font-size:0.8rem; color:var(--text-mist);">Нет свободных ячеек 1–5 круга! Можно бросить без траты ячейки:</p>'}
+      <button type="button" class="btn" onclick="execDivineSmite(0, 2)">🎲 Бросить 2к8 без траты ячейки</button>
+    </div>
+    <div style="margin-top:12px; text-align:right;"><button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button></div>
+  `);
+}
+
+function execDivineSmite(slotLvl, baseDice) {
+  const isUndead = !!document.getElementById('smiteUndeadChk')?.checked;
+  const totalDice = baseDice + (isUndead ? 1 : 0);
+  const d = activeRecord.data;
+  if (slotLvl > 0 && d.spellSlots[slotLvl] && d.spellSlots[slotLvl].cur > 0) {
+    d.spellSlots[slotLvl].cur -= 1;
+    markDirty();
+    renderAll();
+  }
+  closeModal();
+  triggerClassFx('divine');
+  rollFormula(`${totalDice}d8`, `✨ Божественная кара (${totalDice}к8 излучением)`);
+}
+
+function rollRogueSneakAttack() {
+  const d = activeRecord.data;
+  const classes = parseCharacterClasses(d);
+  const rogue = classes.find(c => c.name.toLowerCase().includes('плут'));
+  const rLvl = rogue ? rogue.level : (Number(d.level) || 1);
+  const diceCnt = Math.max(1, Math.ceil(rLvl / 2));
+  rollFormula(`${diceCnt}d6`, `🗡️ Коварная атака (${diceCnt}к6)`);
+}
+
+// Дополнение каталога умений для всех 12 классов PHB
+FEATURES_5E_CATALOG.push(
+  { name: "Коварная атака", class_req: "Плут", level: 1, desc: "Раз в ход +1к6 урона (растёт каждые 2 уровня) при атаке с преимуществом или если союзник в 5 фт. от цели (фехтовальное или дальнобойное оружие)." },
+  { name: "Хитрое действие", class_req: "Плут", level: 2, desc: "Бонусным действием в свой ход вы можете совершить Рывок, Отход или Засаду." },
+  { name: "Невероятное уклонение", class_req: "Плут", level: 5, desc: "Реакцией при попадании по вам атакующего, которого вы видите, вы уменьшаете урон от этой атаки вдвое." },
+  { name: "Увёртливость", class_req: "Плут", level: 7, desc: "При спасброске Ловкости для получения половины урона вы не получаете урон при успехе и получаете лишь половину при провале." },
+  { name: "Боевые искусства", class_req: "Монах", level: 1, desc: "Без доспехов и щита: Ловкость вместо Силы для безоружных ударов и монашеского оружия, кость урона 1к4 (растёт с уровнем), бонусный безоружный удар после действия Атака." },
+  { name: "Защита без доспехов (Монах)", class_req: "Монах", level: 1, desc: "Без доспехов и щита ваш КД равен 10 + мод. Ловкости + мод. Мудрости." },
+  { name: "Ци (Шквал ударов / Оборона / Поступь)", class_req: "Монах", level: 2, desc: "Запас очков Ци = уровню монаха. Шквал ударов (2 бон. удара за 1 Ци), Терпеливая оборона (Уклонение бон. действием за 1 Ци), Поступь ветра (Отход/Рывок за 1 Ци)." },
+  { name: "Отражение снарядов", class_req: "Монах", level: 3, desc: "Реакцией уменьшаете урон от дальнобойной атаки оружием на 1к10 + мод. Ловкости + уровень монаха; при снижении до 0 можете метнуть снаряд обратно за 1 Ци." },
+  { name: "Ошеломляющий удар", class_req: "Монах", level: 5, desc: "При попадании рукопашной атакой оружием потратьте 1 Ци: цель проходит спасбросок Телосложения или становится Ошеломлённой до конца вашего следующего хода." },
+  { name: "Друидический язык", class_req: "Друид", level: 1, desc: "Вы знаете тайный язык друидов и умеете оставлять скрытые послания на природе." },
+  { name: "Боевой дикий облик (Круг Луны)", class_req: "Друид", level: 2, subclass: "Круг луны", desc: "Вы можете принимать Дикий облик бонусным действием и тратить ячейки заклинаний в облике, чтобы лечить себя на 1к8 за круг ячейки." },
+  { name: "Магия договора", class_req: "Колдун", level: 1, desc: "Ячейки заклинаний колдуна восстанавливаются на коротком и длинном отдыхе и всегда накладываются на максимальном доступном круге." },
+  { name: "Таинственные воззвания", class_req: "Колдун", level: 2, desc: "Вы открываете запретные знания покровителя (настраиваются во вкладке «Воззвания / Мета / Приёмы»)." },
+  { name: "Дар договора (Клинок / Гримуар / Цепь)", class_req: "Колдун", level: 3, desc: "Вы получаете особый дар от вашего покровителя: Оружие договора, Книгу теней с 3 заговорами или особого фамильяра." }
+);
+
+function getBarbarianRageBonus(d) {
+  const classes = parseCharacterClasses(d);
+  const barb = classes.find(c => c.name.toLowerCase().includes('варвар'));
+  const lvl = barb ? barb.level : (Number(d.level) || 1);
+  return lvl >= 16 ? 4 : (lvl >= 9 ? 3 : 2);
+}
+
+const _origToggleResActive = toggleResourceActive;
+toggleResourceActive = function(rIdx) {
+  const r = activeRecord?.data?.resources?.[rIdx];
+  const wasActive = r?.active;
+  _origToggleResActive(rIdx);
+  if (r && !wasActive && r.active) {
+    const nm = r.name.toLowerCase();
+    if (nm.includes('вдохновен')) triggerClassFx('bard');
+    else if (nm.includes('ци')) triggerClassFx('ki');
+    else if (nm.includes('дыхан') || nm.includes('наложени')) triggerClassFx('heal');
+    else if (nm.includes('канал')) triggerClassFx('divine');
+    else if (nm.includes('всплеск')) triggerClassFx('surge');
+    else if (nm.includes('чародей')) triggerClassFx('sorcery');
+    pushEventLog('⚡ Ресурс', `Активировано: ${r.name} (осталось ${r.cur}/${r.max})`);
+  }
+};
+
+const _origApplyHpDelta = applyHpDelta;
+applyHpDelta = function(sign) {
+  const val = Math.max(1, parseInt(document.getElementById('hpDeltaInput')?.value || '1', 10) || 1);
+  _origApplyHpDelta(sign);
+  if (sign > 0) triggerClassFx('heal');
+  pushEventLog(sign < 0 ? '🩸 Урон' : '💚 Лечение', `${sign < 0 ? '−' : '+'}${val} ОЗ (текущие: ${activeRecord.data.hpCurrent}/${activeRecord.data.hpMax})`);
+};
+
+const _origRollWeaponDamage = rollWeaponDamage;
+rollWeaponDamage = function(idx) {
+  const d = activeRecord.data;
+  const w = d.weapons[idx];
+  if (!w) return;
+  const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
+  const rageDmg = (rageActive && (w.ab || 'str') === 'str') ? getBarbarianRageBonus(d) : 0;
+  const invStats = computeGrimoireInventoryStats(d);
+  const isBow = /лук|bow/i.test(w.name || '');
+  const archeryBonus = isBow ? invStats.itemEffects.archeryDmg : 0;
+  const flat = calcMod(d.abilities[w.ab || 'str']) + (Number(w.magicBonus) || 0) + rageDmg + archeryBonus + (powerAttack ? 10 : 0);
+  rollFormula(w.dmg || '1d6', `💥 Урон (${w.dmgType || 'физ.'}): ${w.name}`, flat);
+};
+
+const _origRenderAll = renderAll;
+renderAll = function() {
+  _origRenderAll();
+  if (!activeRecord || !activeRecord.data) return;
+  const d = activeRecord.data;
+  const subLower = [d.subtitle || '', ...(d.classes || []).map(c => c.name)].join(' ').toLowerCase();
+  const smiteBtn = document.getElementById('btnDivineSmiteQuick');
+  if (smiteBtn) smiteBtn.style.display = (subLower.includes('паладин') && (d.level || 1) >= 2) ? '' : 'none';
+  const sneakBtn = document.getElementById('btnSneakAttackQuick');
+  if (sneakBtn) sneakBtn.style.display = subLower.includes('плут') ? '' : 'none';
+
+  const invBar = document.getElementById('grimoireInvSummaryBar');
+  if (invBar) {
+    const st = computeGrimoireInventoryStats(d);
+    invBar.innerHTML = `
+      <span>⚖️ Вес: <b style="color:${st.overEncumbered ? '#ff9ea4' : 'var(--moon-silver)'};">${st.totalWeight} / ${st.carryCap} фнт.</b> ${st.overEncumbered ? '<span class="qbadge blood">Перегруз!</span>' : ''}</span>
+      <span>🔮 Настройка на артефакты: <b style="color:var(--lantern-amber);">${st.attunedCount} / 3</b></span>
+      ${d.alignment ? `<span class="qbadge">${esc(d.alignment)}</span>` : ''}
+    `;
+  }
+};
+
+(function initGrimoireEnhancements() {
+  applyGrimoireTheme(localStorage.getItem('avangard_sheet_theme') || 'dark');
+  const actionsBar = document.querySelector('.topbar-actions');
+  if (actionsBar && !document.getElementById('btnGrimoireSettings')) {
+    const btnLog = document.createElement('button');
+    btnLog.type = 'button';
+    btnLog.className = 'btn btn-sm';
+    btnLog.title = 'Журнал событий персонажа';
+    btnLog.textContent = '📖';
+    btnLog.onclick = openEventLogModal;
+
+    const btnCfg = document.createElement('button');
+    btnCfg.id = 'btnGrimoireSettings';
+    btnCfg.type = 'button';
+    btnCfg.className = 'btn btn-sm btn-amber';
+    btnCfg.title = 'Темы, Мировоззрение, Таблица правил и JSON';
+    btnCfg.textContent = '⚙️';
+    btnCfg.onclick = openAlignmentAndSettingsModal;
+
+    actionsBar.insertBefore(btnLog, actionsBar.firstChild);
+    actionsBar.insertBefore(btnCfg, actionsBar.firstChild);
+  }
+})();
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('load', bootSheet);
