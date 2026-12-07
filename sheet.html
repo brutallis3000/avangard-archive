@@ -1250,7 +1250,7 @@ function renderAutoFeaturesCatalogList() {
 function toggleFeatureCollapse(idx) {
   window.__featCollapsed = window.__featCollapsed || {};
   window.__featCollapsed[idx] = !window.__featCollapsed[idx];
-  renderAdvancedMechanics();
+  renderAll(); // <-- Вот тут была ошибка!
 }
 
 function stepFeatureUses(idx, delta) {
@@ -1258,7 +1258,8 @@ function stepFeatureUses(idx, delta) {
   if (!f) return;
   const max = Number(f.maxUses) || 0;
   f.curUses = Math.max(0, Math.min(max, (Number(f.curUses) || 0) + delta));
-  markDirty(); renderAdvancedMechanics();
+  markDirty(); 
+  renderAll(); // <-- И тут!
 }
 
 function setFeatureUses(idx, val) {
@@ -1266,7 +1267,8 @@ function setFeatureUses(idx, val) {
   if (!f) return;
   const max = Number(f.maxUses) || 0;
   f.curUses = Math.max(0, Math.min(max, parseInt(val, 10) || 0));
-  markDirty(); renderAdvancedMechanics();
+  markDirty(); 
+  renderAll(); // <-- И тут!
 }
 
 function addFeatFromAutoCatalog(featName) {
