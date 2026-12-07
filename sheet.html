@@ -599,6 +599,50 @@
     .hp-strip-wrap.mobile-collapsed .quick-badges { display: none !important; }
   }
 
+
+  /* === GRIMOIRE BONUSES STYLES === */
+  .bonuses-group { border-radius: 12px; border: 1px solid rgba(71, 85, 105, 0.45); background: linear-gradient(180deg, rgba(12, 18, 30, 0.55), rgba(10, 15, 26, 0.35)); margin-bottom: 14px; overflow: hidden; }
+  .bonuses-group-head { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.86), rgba(15, 23, 42, 0.7)); border-bottom: 1px solid rgba(71, 85, 105, 0.42); cursor: pointer; user-select: none; transition: background 0.2s; }
+  .bonuses-group-head:hover { background: linear-gradient(180deg, rgba(22, 30, 46, 0.92), rgba(17, 25, 39, 0.76)); }
+  .bonuses-group-title { font-family: 'Inter', sans-serif; font-size: 0.8rem; font-weight: 700; color: #f1f5f9; text-transform: uppercase; letter-spacing: 0.05em; }
+  .bonuses-group-count { color: #94a3b8; font-weight: 500; text-transform: none; }
+  .bonuses-group-body { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+  
+  .bonus-card { position: relative; border-radius: 10px; padding: 12px 14px 12px 16px; background: linear-gradient(180deg, rgba(17, 24, 39, 0.84), rgba(15, 23, 42, 0.72)); border: 1px solid rgba(71, 85, 105, 0.46); box-shadow: 0 8px 18px rgba(0, 0, 0, 0.17); transition: all 0.15s ease; overflow: hidden; }
+  .bonus-card:hover { transform: translateY(-1px); border-color: rgba(148, 163, 184, 0.45); box-shadow: 0 12px 26px rgba(0, 0, 0, 0.22); }
+  .bonus-card .accent-bar { position: absolute; left: 0; top: 0; bottom: 0; width: 4px; border-radius: 4px 0 0 4px; }
+  .bonus-card.race .accent-bar { background: #16a34a; }
+  .bonus-card.class .accent-bar { background: #f59e0b; }
+  .bonus-card.sub .accent-bar { background: #f97316; }
+  .bonus-card.other .accent-bar { background: #8b5cf6; }
+  
+  .bonus-card.race { border-color: rgba(22, 163, 74, 0.3); }
+  .bonus-card.class { border-color: rgba(245, 158, 11, 0.3); }
+  .bonus-card.sub { border-color: rgba(249, 115, 22, 0.3); }
+  .bonus-card.other { border-color: rgba(139, 92, 246, 0.3); }
+
+  .bonus-title { font-family: 'Inter', sans-serif; font-size: 0.85rem; font-weight: 700; color: #fcd34d; margin-bottom: 8px; padding-right: 80px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; text-transform: uppercase; text-shadow: 0 1px 0 rgba(0,0,0,0.22); }
+  .bonus-lvl-badge { padding: 2px 6px; border-radius: 4px; border: 1px solid rgba(180, 83, 9, 0.7); background: rgba(69, 26, 3, 0.4); font-size: 0.65rem; color: #fde68a; font-weight: 600; text-transform: none; }
+  
+  .bonus-controls { position: absolute; top: 10px; right: 10px; display: flex; gap: 4px; opacity: 0; transition: opacity 0.2s; }
+  .bonus-card:hover .bonus-controls { opacity: 1; }
+  @media (max-width: 768px) { .bonus-controls { opacity: 1; } } /* Always show on mobile */
+  .bonus-controls button { width: 28px; height: 28px; border-radius: 6px; border: 1px solid rgba(71, 85, 105, 0.8); background: rgba(2, 6, 23, 0.9); color: #94a3b8; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: all 0.15s; font-size: 0.85rem; }
+  .bonus-controls button:hover { color: #f8fafc; border-color: #cbd5e1; }
+  .bonus-controls button.del:hover { color: #f87171; border-color: rgba(153, 27, 27, 0.5); }
+  
+  .bonus-body { font-size: 0.8rem; color: #d6e0ed; line-height: 1.5; padding-right: 8px; }
+  .bonus-card.collapsed .bonus-body { display: none; }
+  .bonus-card.collapsed .bonus-title { margin-bottom: 0; padding-right: 80px; }
+  
+  .bonus-tracker { margin-top: 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bonus-tracker-controls { flex: 1; display: flex; align-items: center; gap: 8px; }
+  .bonus-tracker-btn { padding: 4px 12px; border-radius: 8px; border: 1px solid #334155; background: rgba(15, 23, 42, 0.6); color: #e2e8f0; font-size: 0.85rem; font-weight: bold; cursor: pointer; touch-action: manipulation; }
+  .bonus-tracker-btn:active { transform: scale(0.95); }
+  .bonus-slider { flex: 1; height: 5px; background: #334155; border-radius: 3px; -webkit-appearance: none; outline: none; }
+  .bonus-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #f59e0b; cursor: pointer; }
+  .bonus-tracker-text { font-size: 0.75rem; color: #94a3b8; text-align: right; line-height: 1.2; }
+</style>
 </style>
 </head>
 <body>
@@ -2499,7 +2543,7 @@ function renderAll() {
           gMap[tgt].push({ f, idx });
       });
 
-      const renderList = (arr) => arr.map(({f, idx}) => {
+      const renderList = (arr, groupClass) => arr.map(({f, idx}) => {
           const isCol = !!window.__featCollapsed[idx];
           let cleanName = f.name;
           let badges = '';
@@ -2507,7 +2551,12 @@ function renderAll() {
              const match = cleanName.match(/\[(.*?)\]/g);
              if (match) {
                match.forEach(m => {
-                 badges += `<span class="qbadge" style="font-family:'Inter',sans-serif; font-size:0.6rem; padding:1px 6px; letter-spacing:0.04em;">${esc(m.replace(/[\[\]]/g, '').toUpperCase())}</span> `;
+                 let text = m.replace(/[\[\]]/g, '');
+                 if (text.toLowerCase().includes('ур.')) {
+                   badges += `<span class="bonus-lvl-badge">${esc(text)}</span>`;
+                 } else {
+                   badges += `<span class="qbadge" style="font-size:0.6rem; padding:1px 6px;">${esc(text.toUpperCase())}</span>`;
+                 }
                  cleanName = cleanName.replace(m, '');
                });
              }
@@ -2521,41 +2570,71 @@ function renderAll() {
               if (f.curUses === undefined) f.curUses = curU; // backfill default
               const restLbl = f.rest === 'short' ? 'Кор. отдых' : 'Дл. отдых';
               sliderHtml = `
-                <div class="feat-slider-wrap" onclick="event.stopPropagation()">
-                  <button type="button" class="btn btn-sm btn-blood" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, -1)">−</button>
-                  <input type="range" class="feat-slider" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)">
-                  <button type="button" class="btn btn-sm btn-heal" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, 1)">+</button>
-                  <div class="feat-uses-lbl">${curU} / ${maxU}<br><span style="font-size:0.55rem; font-family:'Inter',sans-serif; color:var(--text-mist); font-weight:500;">${restLbl}</span></div>
+                <div class="bonus-tracker" onclick="event.stopPropagation()">
+                  <div class="bonus-tracker-controls">
+                    <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, -1)">−</button>
+                    <input type="range" class="bonus-slider" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)">
+                    <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, 1)">+</button>
+                    <span style="font-size:0.8rem; color:#94a3b8; font-weight:700; font-variant-numeric: tabular-nums; min-width:40px; text-align:center;">${curU}/${maxU}</span>
+                  </div>
+                  <div class="bonus-tracker-text">${restLbl}</div>
                 </div>
               `;
           }
 
           return `
-          <div class="note-sec-card" style="margin-bottom:8px; border-radius:10px !important;">
-            <div class="note-sec-head" style="padding:8px 12px; background:rgba(18,25,39,0.4); border-bottom:${(isCol && !sliderHtml) ? 'none' : '1px solid rgba(38,53,74,0.4)'}; cursor:pointer;" onclick="toggleFeatureCollapse(${idx})">
-              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                <strong style="font-family:'Cinzel',serif; font-size:0.92rem; color:var(--lantern-amber); text-transform:uppercase;">⚡ ${esc(cleanName)}</strong>
-                ${badges}
-              </div>
-              <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
-                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px; color:var(--text-mist);" onclick="toggleFeatureCollapse(${idx})">${isCol ? '▾' : '▴'}</button>
-                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px;" onclick="openFeatureModal(${idx})">✏️</button>
-              </div>
+          <div class="bonus-card ${groupClass} ${isCol ? 'collapsed' : ''}">
+            <div class="accent-bar"></div>
+            <div class="bonus-controls">
+              <button type="button" onclick="toggleFeatureCollapse(${idx})" title="Свернуть/Развернуть">${isCol ? '▼' : '▲'}</button>
+              <button type="button" onclick="openFeatureModal(${idx})" title="Редактировать">✏️</button>
+              <button type="button" class="del" onclick="deleteFeature(${idx})" title="Удалить">🗑️</button>
             </div>
-            <div class="note-sec-body" style="padding:10px 12px; display:${isCol ? 'none' : 'block'}; font-size:0.82rem; color:#dce5f0; white-space:pre-line; line-height:1.45;">
-              ${esc(f.desc)}
+            <div class="bonus-title">
+              <span style="display:flex; align-items:center; gap:6px;">⚡ ${esc(cleanName)}</span>
+              ${badges}
+            </div>
+            <div class="bonus-body">
+              <div style="white-space:pre-wrap; color:rgba(214, 224, 237, 0.94);">${esc(f.desc)}</div>
               ${sliderHtml}
             </div>
           </div>`;
       }).join('');
 
-      if (gMap.race.length) groupsHtml += `<div class="feat-group-head">👤 Расовые бонусы</div>` + renderList(gMap.race);
-      if (gMap.cls.length) groupsHtml += `<div class="feat-group-head">⚔️ Классы: Бонусы</div>` + renderList(gMap.cls);
-      if (gMap.sub.length) groupsHtml += `<div class="feat-group-head">🛡️ Бонусы подкласса</div>` + renderList(gMap.sub);
-      if (gMap.other.length) groupsHtml += `<div class="feat-group-head">✨ Черты и прочие бонусы</div>` + renderList(gMap.other);
-  }
-
-  fWrap.innerHTML = fortCardHtml + (groupsHtml || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
+      if (gMap.race.length) {
+         groupsHtml += `<div class="bonuses-group">
+           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
+             <span class="bonuses-group-title">Расовые бонусы <span class="bonuses-group-count">(${gMap.race.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+           </div>
+           <div class="bonuses-group-body">${renderList(gMap.race, 'race')}</div>
+         </div>`;
+      }
+      if (gMap.cls.length) {
+         groupsHtml += `<div class="bonuses-group">
+           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
+             <span class="bonuses-group-title">Классовые бонусы <span class="bonuses-group-count">(${gMap.cls.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+           </div>
+           <div class="bonuses-group-body">${renderList(gMap.cls, 'class')}</div>
+         </div>`;
+      }
+      if (gMap.sub.length) {
+         groupsHtml += `<div class="bonuses-group">
+           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
+             <span class="bonuses-group-title">Бонусы подкласса <span class="bonuses-group-count">(${gMap.sub.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+           </div>
+           <div class="bonuses-group-body">${renderList(gMap.sub, 'sub')}</div>
+         </div>`;
+      }
+      if (gMap.other.length) {
+         groupsHtml += `<div class="bonuses-group">
+           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
+             <span class="bonuses-group-title">Черты и прочее <span class="bonuses-group-count">(${gMap.other.length})</span></span><span class="arrow" style="color:var(--text-mist); font-size:0.8rem;">▲</span>
+           </div>
+           <div class="bonuses-group-body">${renderList(gMap.other, 'other')}</div>
+         </div>`;
+      }
+      
+      fWrap.innerHTML = fortCardHtml + (groupsHtml || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
 
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
