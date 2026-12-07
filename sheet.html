@@ -599,218 +599,6 @@
     .hp-strip-wrap.mobile-collapsed .quick-badges { display: none !important; }
   }
 
-
-  
-  /* === GRIMOIRE BONUSES STYLES === */
-  .bonuses-group { 
-    border-radius: 12px; 
-    border: 1px solid rgba(71, 85, 105, 0.45); 
-    background: linear-gradient(180deg, rgba(12, 18, 30, 0.55), rgba(10, 15, 26, 0.35)); 
-    margin-bottom: 14px; 
-    overflow: hidden; 
-  }
-  .bonuses-group-head { 
-    display: flex; 
-    justify-content: space-between; 
-    align-items: center; 
-    padding: 10px 14px; 
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.86), rgba(15, 23, 42, 0.7)); 
-    border-bottom: 1px solid rgba(71, 85, 105, 0.42); 
-    cursor: pointer; 
-    user-select: none; 
-    transition: background 0.2s; 
-  }
-  .bonuses-group-head:hover { 
-    background: linear-gradient(180deg, rgba(22, 30, 46, 0.92), rgba(17, 25, 39, 0.76)); 
-  }
-  .bonuses-group-title { 
-    font-family: 'Inter', sans-serif; 
-    font-size: 0.75rem; 
-    font-weight: 800; 
-    color: #e2e8f0; 
-    text-transform: uppercase; 
-    letter-spacing: 0.05em; 
-  }
-  .bonuses-group-count { 
-    color: #94a3b8; 
-    font-weight: 400; 
-    text-transform: none; 
-  }
-  .bonuses-group-body { 
-    padding: 12px; 
-    display: flex; 
-    flex-direction: column; 
-    gap: 8px; 
-  }
-  
-  .bonus-card { 
-    position: relative; 
-    border-radius: 8px; 
-    padding: 10px; 
-    background: linear-gradient(180deg, rgba(17, 24, 39, 0.84), rgba(15, 23, 42, 0.72)); 
-    border: 1px solid rgba(71, 85, 105, 0.46); 
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.17); 
-    transition: all 0.15s ease; 
-    overflow: hidden; 
-  }
-  .bonus-card:hover { 
-    transform: translateY(-1px); 
-    border-color: rgba(148, 163, 184, 0.45); 
-    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.22); 
-  }
-  .bonus-card .accent-bar { 
-    position: absolute; 
-    left: 0; 
-    top: 0; 
-    bottom: 0; 
-    width: 3px; 
-    border-radius: 3px 0 0 3px; 
-  }
-  
-  /* Colors for different categories based on Grimoire */
-  .bonus-card.race .accent-bar { background: #16a34a; } /* Green */
-  .bonus-card.race { border-color: rgba(22, 163, 74, 0.3); background: rgba(17, 24, 39, 0.9); }
-  
-  .bonus-card.class .accent-bar { background: #f59e0b; } /* Amber */
-  .bonus-card.class { border-color: rgba(245, 158, 11, 0.3); background: rgba(17, 24, 39, 0.9); }
-  
-  .bonus-card.sub .accent-bar { background: #f97316; } /* Orange */
-  .bonus-card.sub { border-color: rgba(249, 115, 22, 0.3); background: rgba(17, 24, 39, 0.9); }
-  
-  .bonus-card.other .accent-bar { background: #8b5cf6; } /* Violet */
-  .bonus-card.other { border-color: rgba(139, 92, 246, 0.3); background: rgba(17, 24, 39, 0.9); }
-
-  .bonus-title-row {
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-    margin-bottom: 6px;
-    padding-right: 60px; /* Space for controls */
-  }
-  
-  .bonus-icon {
-    margin-top: 2px;
-    flex-shrink: 0;
-  }
-  
-  .bonus-title { 
-    font-family: 'Inter', sans-serif; 
-    font-size: 0.8rem; 
-    font-weight: 800; 
-    color: #fcd34d; 
-    display: flex; 
-    align-items: center; 
-    gap: 6px; 
-    flex-wrap: wrap; 
-    text-transform: uppercase; 
-  }
-  
-  .bonus-lvl-badge { 
-    padding: 2px 6px; 
-    border-radius: 4px; 
-    border: 1px solid rgba(180, 83, 9, 0.7); 
-    background: rgba(69, 26, 3, 0.4); 
-    font-size: 0.65rem; 
-    color: #fde68a; 
-    font-weight: 600; 
-    text-transform: none; 
-  }
-  
-  .bonus-class-badge {
-    padding: 2px 8px;
-    border-radius: 999px;
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    background: rgba(0, 0, 0, 0.15);
-    font-size: 0.65rem;
-    color: #f59e0b;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-  }
-  
-  .bonus-controls { 
-    position: absolute; 
-    top: 8px; 
-    right: 8px; 
-    display: flex; 
-    gap: 4px; 
-    opacity: 0; 
-    transition: opacity 0.2s; 
-  }
-  .bonus-card:hover .bonus-controls { opacity: 1; }
-  @media (max-width: 768px) { .bonus-controls { opacity: 1; } }
-  
-  .bonus-controls button { 
-    width: 24px; 
-    height: 24px; 
-    border-radius: 6px; 
-    border: 1px solid rgba(71, 85, 105, 0.8); 
-    background: rgba(2, 6, 23, 0.9); 
-    color: #94a3b8; 
-    display: flex; 
-    align-items: center; 
-    justify-content: center; 
-    cursor: pointer; 
-    transition: all 0.15s; 
-    font-size: 0.75rem; 
-  }
-  .bonus-controls button:hover { color: #f8fafc; border-color: #cbd5e1; }
-  .bonus-controls button.del:hover { color: #f87171; border-color: rgba(153, 27, 27, 0.5); }
-  
-  .bonus-body { 
-    font-size: 0.78rem; 
-    color: #94a3b8; 
-    line-height: 1.5; 
-    padding-left: 24px; /* Align with text, skipping icon */
-  }
-  .bonus-card.collapsed .bonus-body { display: none; }
-  
-  .bonus-tracker { 
-    margin-top: 10px; 
-    display: flex; 
-    align-items: center; 
-    justify-content: space-between; 
-    gap: 8px; 
-  }
-  .bonus-tracker-controls { 
-    flex: 1; 
-    display: flex; 
-    align-items: center; 
-    gap: 8px; 
-  }
-  .bonus-tracker-btn { 
-    padding: 2px 8px; 
-    border-radius: 6px; 
-    border: 1px solid #334155; 
-    background: rgba(15, 23, 42, 0.6); 
-    color: #e2e8f0; 
-    font-size: 0.75rem; 
-    font-weight: bold; 
-    cursor: pointer; 
-  }
-  .bonus-tracker-btn:active { transform: scale(0.95); }
-  .bonus-slider { 
-    flex: 1; 
-    height: 4px; 
-    background: #334155; 
-    border-radius: 2px; 
-    -webkit-appearance: none; 
-    outline: none; 
-  }
-  .bonus-slider::-webkit-slider-thumb { 
-    -webkit-appearance: none; 
-    width: 14px; 
-    height: 14px; 
-    border-radius: 50%; 
-    background: #f59e0b; 
-    cursor: pointer; 
-  }
-  .bonus-tracker-text { 
-    font-size: 0.7rem; 
-    color: #64748b; 
-    text-align: right; 
-  }
-</style>
 </style>
 </head>
 <body>
@@ -1101,8 +889,7 @@
       <div class="card-head">
         <h2>📖 Книга заклинаний (<span id="spellsCountLbl">0</span>)</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-sm" onclick="printPreparedSpellCards()">🖨️ Карточки</button>
-          <button type="button" class="btn btn-sm btn-amber" onclick="openSpellCatalogModal()">📚 Справочник</button>
+          <button type="button" class="btn btn-sm btn-amber" onclick="openSpellCatalogModal()">📚 Из справочника</button>
           <button type="button" class="btn btn-sm btn-heal" onclick="openSpellEditorModal(-1)">+ Своё</button>
         </div>
       </div>
@@ -1354,7 +1141,7 @@
 </div>
 
 <script>
-const FEATURES_5E_CATALOG = [{"name": "Ярость", "class_req": "Варвар", "level": 1, "desc": "Бонусным действием вы входите в ярость (преимущество на спасброски и проверки Силы, бонус к урону, сопротивление дробящему, колющему и рубящему урону)."}, {"name": "Защита без доспехов (Варвар)", "class_req": "Варвар", "level": 1, "desc": "Если вы не носите доспехов, ваш КД равен 10 + мод. Ловкости + мод. Телосложения. Можно использовать щит."}, {"name": "Безрассудная атака", "class_req": "Варвар", "level": 2, "desc": "Первая атака в ход: вы можете атаковать с преимуществом (используя Силу), но все атаки по вам до вашего следующего хода тоже совершаются с преимуществом."}, {"name": "Чувство опасности", "class_req": "Варвар", "level": 2, "desc": "Преимущество на спасброски Ловкости от видимых эффектов, таких как ловушки и заклинания."}, {"name": "Дополнительная атака (Варвар)", "class_req": "Варвар", "level": 5, "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Быстрое передвижение", "class_req": "Варвар", "level": 5, "desc": "Скорость увеличивается на 10 фт., если не надет тяжёлый доспех."}, {"name": "Инстинкт зверя", "class_req": "Варвар", "level": 7, "desc": "Преимущество на броски Инициативы. Если застигнуты врасплох, можете войти в ярость и действовать нормально."}, {"name": "Свирепый критический удар", "class_req": "Варвар", "level": 9, "desc": "Бросаете одну дополнительную кость урона оружия при критическом попадании в ближнем бою."}, {"name": "Божественный гнев", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "В ярости первое существо, по которому вы попадаете атакой оружием в ход, получает доп. урон 1к6 + половина уровня варвара (излучением или некротикой)."}, {"name": "Воин богов", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "Заклинания возвращения к жизни (например, Оживление) не требуют материальных компонентов для вас."}, {"name": "Фанатичная сосредоточенность", "class_req": "Варвар", "level": 6, "subclass": "Путь фанатика", "desc": "Если вы провалили спасбросок в ярости, можете перебросить его (1 раз за ярость)."}, {"name": "Вдохновение барда", "class_req": "Бард", "level": 1, "desc": "Бонусным действием дайте существу кость вдохновения (1к6). Тратится на атаку, проверку или спасбросок в течение 10 минут."}, {"name": "Мастер на все руки", "class_req": "Бард", "level": 2, "desc": "Добавьте половину БМ ко всем проверкам характеристик, в которых не владеете навыком."}, {"name": "Песнь отдыха", "class_req": "Бард", "level": 2, "desc": "Во время короткого отдыха союзники восстанавливают дополнительно 1к6 ОЗ."}, {"name": "Компетентность (Бард)", "class_req": "Бард", "level": 3, "desc": "Удвойте БМ для двух выбранных навыков."}, {"name": "Источник вдохновения", "class_req": "Бард", "level": 5, "desc": "Восстанавливаете все кости вдохновения барда после короткого отдыха."}, {"name": "Боевое вдохновение", "class_req": "Бард", "level": 3, "subclass": "Коллегия доблести", "desc": "Союзники могут добавить кость вдохновения к броску урона оружием или к своему КД реакцией."}, {"name": "Дополнительная атака (Бард)", "class_req": "Бард", "level": 6, "subclass": "Коллегия доблести", "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Божественный канал: Изгнание нежити", "class_req": "Жрец", "level": 2, "desc": "Действием изгоняете нежить в радиусе 30 фт. (спасбросок Мудрости, при провале бегут 1 минуту)."}, {"name": "Ученик жизни", "class_req": "Жрец", "level": 1, "subclass": "Домен Жизни", "desc": "Заклинания исцеления 1+ круга восстанавливают доп. 2 + круг заклинания ОЗ."}, {"name": "Божественный канал: Сохранение жизни", "class_req": "Жрец", "level": 2, "subclass": "Домен Жизни", "desc": "Действием лечите существ в 30 фт. на [Уровень жреца × 5] ОЗ (лечит существ только до половины максимума)."}, {"name": "Благословение кузницы", "class_req": "Жрец", "level": 1, "subclass": "Домен Кузни", "desc": "В конце долгого отдыха делаете одно немагическое оружие или доспех магическим (+1 к КД или атаке/урону) до след. отдыха."}, {"name": "Магическое восстановление", "class_req": "Волшебник", "level": 1, "desc": "На коротком отдыхе (1/день) восстанавливаете потраченные ячейки с суммарным кругом до половины уровня волшебника."}, {"name": "Традиция магии", "class_req": "Волшебник", "level": 2, "desc": "Выбираете магическую традицию, удешевляющую копирование свитков определённой школы в 2 раза."}, {"name": "Второе дыхание", "class_req": "Воин", "level": 1, "desc": "Бонусным действием восстанавливаете 1к10 + уровень воина ОЗ (1 раз за короткий отдых)."}, {"name": "Всплеск действий", "class_req": "Воин", "level": 2, "desc": "В свой ход вы можете совершить дополнительное действие поверх обычного (1 раз за короткий отдых)."}, {"name": "Дополнительная атака (Воин)", "class_req": "Воин", "level": 5, "desc": "Вы можете совершать две атаки при действии Атака."}, {"name": "Связь с оружием", "class_req": "Воин", "level": 3, "subclass": "Мистический рыцарь", "desc": "Связываетесь с 1-2 видами оружия. Нельзя обезоружить, можно телепортировать в руку бонусным действием."}, {"name": "Божественное чувство", "class_req": "Паладин", "level": 1, "desc": "Действием (1+ХАР раз в день) чувствуете местоположение исчадий, небожителей и нежити в 60 фт."}, {"name": "Наложение рук", "class_req": "Паладин", "level": 1, "desc": "Пул лечения = уровень × 5. Действием лечите цель. За 5 ОЗ снимаете болезнь или яд."}, {"name": "Божественная кара", "class_req": "Паладин", "level": 2, "desc": "При попадании оружием ближнего боя тратите ячейку: +2к8 излучением за ячейку 1 ур. (+1к8 за каждый круг выше 1-го, макс. 5к8). Исчадиям/нежити +1к8."}, {"name": "Аура защиты", "class_req": "Паладин", "level": 6, "desc": "Если вы в сознании, вы и союзники в 10 фт. прибавляете ваш мод. Харизмы ко всем спасброскам."}, {"name": "Божественный канал: Обет вражды", "class_req": "Паладин", "level": 3, "subclass": "Клятва Мести", "desc": "Бонусным действием получаете преимущество на броски атаки по выбранному врагу в пределах 10 фт. на 1 минуту."}, {"name": "Избранный враг", "class_req": "Следопыт", "level": 1, "desc": "Преимущество на Выживание при выслеживании и проверки Интеллекта о конкретном типе врагов."}, {"name": "Исследователь природы", "class_req": "Следопыт", "level": 1, "desc": "Удвоенный БМ на проверки знаний о любимой местности, группа не замедляется из-за сложной местности при переходе."}, {"name": "Источник магии", "class_req": "Чародей", "level": 2, "desc": "Очки чародейства для превращения в ячейки и обратно."}, {"name": "Метамагия", "class_req": "Чародей", "level": 3, "desc": "Изменение заклинаний за очки чародейства (выбирается во вкладке умений)."}, {"name": "Друидический язык", "class_req": "Друид", "level": 1, "desc": "Вы знаете тайный язык друидов и умеете оставлять скрытые послания на природе."}, {"name": "Дикий облик", "class_req": "Друид", "level": 2, "desc": "Превращение в зверя (выбирается во вкладке умений). 2 заряда на короткий отдых."}, {"name": "Боевой дикий облик (Круг Луны)", "class_req": "Друид", "level": 2, "subclass": "Круг луны", "desc": "Вы можете принимать Дикий облик бонусным действием и тратить ячейки заклинаний в облике, чтобы лечить себя на 1к8 за круг ячейки."}, {"name": "Коварная атака", "class_req": "Плут", "level": 1, "desc": "Раз в ход +1к6 урона (растёт каждые 2 уровня) при атаке с преимуществом или если союзник в 5 фт. от цели (фехтовальное или дальнобойное оружие)."}, {"name": "Хитрое действие", "class_req": "Плут", "level": 2, "desc": "Бонусным действием в свой ход вы можете совершить Рывок, Отход или Засаду."}, {"name": "Невероятное уклонение", "class_req": "Плут", "level": 5, "desc": "Реакцией при попадании по вам атакующего, которого вы видите, вы уменьшаете урон от этой атаки вдвое."}, {"name": "Увёртливость", "class_req": "Плут", "level": 7, "desc": "При спасброске Ловкости для получения половины урона вы не получаете урон при успехе и получаете лишь половину при провале."}, {"name": "Боевые искусства", "class_req": "Монах", "level": 1, "desc": "Без доспехов и щита: Ловкость вместо Силы для безоружных ударов и монашеского оружия, кость урона 1к4 (растёт с уровнем), бонусный безоружный удар после действия Атака."}, {"name": "Защита без доспехов (Монах)", "class_req": "Монах", "level": 1, "desc": "Без доспехов и щита ваш КД равен 10 + мод. Ловкости + мод. Мудрости."}, {"name": "Ци (Шквал ударов / Оборона / Поступь)", "class_req": "Монах", "level": 2, "desc": "Запас очков Ци = уровню монаха. Шквал ударов (2 бон. удара за 1 Ци), Терпеливая оборона (Уклонение бон. действием за 1 Ци), Поступь ветра (Отход/Рывок за 1 Ци)."}, {"name": "Отражение снарядов", "class_req": "Монах", "level": 3, "desc": "Реакцией уменьшаете урон от дальнобойной атаки оружием на 1к10 + мод. Ловкости + уровень монаха; при снижении до 0 можете метнуть снаряд обратно за 1 Ци."}, {"name": "Ошеломляющий удар", "class_req": "Монах", "level": 5, "desc": "При попадании рукопашной атакой оружием потратьте 1 Ци: цель проходит спасбросок Телосложения или становится Ошеломлённой до конца вашего следующего хода."}, {"name": "Магия договора", "class_req": "Колдун", "level": 1, "desc": "Ячейки заклинаний колдуна восстанавливаются на коротком и длинном отдыхе и всегда накладываются на максимальном доступном круге."}, {"name": "Таинственные воззвания", "class_req": "Колдун", "level": 2, "desc": "Вы открываете запретные знания покровителя (настраиваются во вкладке «Воззвания / Мета / Приёмы»)."}, {"name": "Дар договора (Клинок / Гримуар / Цепь)", "class_req": "Колдун", "level": 3, "desc": "Вы получаете особый дар от вашего покровителя: Оружие договора, Книгу теней с 3 заговорами или особого фамильяра."}, {"name": "Свирепые атаки", "class_req": "Полуорк", "level": 1, "desc": "При критическом попадании рукопашным оружием добавляется ещё одна кость урона этого оружия."}, {"name": "Непоколебимая стойкость", "class_req": "Полуорк", "level": 1, "desc": "Если ОЗ опустились до 0 (и не убили мгновенно), они опускаются до 1 (1 раз в долгий отдых)."}, {"name": "Угрожающий вид", "class_req": "Полуорк", "level": 1, "desc": "Владение навыком Запугивание."}, {"name": "Тёмное зрение", "class_req": "Раса", "level": 1, "desc": "Вы видите в тусклом свете на 60 фт. как при ярком, и в темноте как при тусклом (черно-белом)."}];
+const FEATURES_5E_CATALOG = [{"name": "Ярость", "class_req": "Варвар", "level": 1, "desc": "Бонусным действием вы входите в ярость (преимущество на спасброски и проверки Силы, бонус к урону, сопротивление дробящему, колющему и рубящему урону)."}, {"name": "Защита без доспехов (Варвар)", "class_req": "Варвар", "level": 1, "desc": "Если вы не носите доспехов, ваш КД равен 10 + мод. Ловкости + мод. Телосложения. Можно использовать щит."}, {"name": "Безрассудная атака", "class_req": "Варвар", "level": 2, "desc": "Первая атака в ход: вы можете атаковать с преимуществом (используя Силу), но все атаки по вам до вашего следующего хода тоже совершаются с преимуществом."}, {"name": "Чувство опасности", "class_req": "Варвар", "level": 2, "desc": "Преимущество на спасброски Ловкости от видимых эффектов, таких как ловушки и заклинания."}, {"name": "Дополнительная атака", "class_req": "Варвар", "level": 5, "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Быстрое передвижение", "class_req": "Варвар", "level": 5, "desc": "Скорость увеличивается на 10 фт., если не надет тяжёлый доспех."}, {"name": "Инстинкт зверя", "class_req": "Варвар", "level": 7, "desc": "Преимущество на броски Инициативы. Если застигнуты врасплох, можете войти в ярость и действовать нормально."}, {"name": "Свирепый критический удар", "class_req": "Варвар", "level": 9, "desc": "Бросаете одну дополнительную кость урона оружия при критическом попадании в ближнем бою."}, {"name": "Божественный гнев", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "В ярости первое существо, по которому вы попадаете атакой оружием в ход, получает доп. урон 1к6 + половина уровня варвара (излучением или некротикой)."}, {"name": "Воин богов", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "Заклинания возвращения к жизни (например, Оживление) не требуют материальных компонентов для вас."}, {"name": "Фанатичная сосредоточенность", "class_req": "Варвар", "level": 6, "subclass": "Путь фанатика", "desc": "Если вы провалили спасбросок в ярости, можете перебросить его (1 раз за ярость)."}, {"name": "Вдохновение барда", "class_req": "Бард", "level": 1, "desc": "Бонусным действием дайте существу кость вдохновения (1к6). Тратится на атаку, проверку или спасбросок в течение 10 минут."}, {"name": "Мастер на все руки", "class_req": "Бард", "level": 2, "desc": "Добавьте половину БМ ко всем проверкам характеристик, в которых не владеете навыком."}, {"name": "Песнь отдыха", "class_req": "Бард", "level": 2, "desc": "Во время короткого отдыха союзники восстанавливают дополнительно 1к6 ОЗ."}, {"name": "Компетентность", "class_req": "Бард", "level": 3, "desc": "Удвойте БМ для двух выбранных навыков."}, {"name": "Источник вдохновения", "class_req": "Бард", "level": 5, "desc": "Восстанавливаете все кости вдохновения барда после короткого отдыха."}, {"name": "Боевое вдохновение", "class_req": "Бард", "level": 3, "subclass": "Коллегия доблести", "desc": "Союзники могут добавить кость вдохновения к броску урона оружием или к своему КД реакцией."}, {"name": "Дополнительная атака", "class_req": "Бард", "level": 6, "subclass": "Коллегия доблести", "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Божественный канал: Изгнание нежити", "class_req": "Жрец", "level": 2, "desc": "Действием изгоняете нежить в радиусе 30 фт. (спасбросок Мудрости, при провале бегут 1 минуту)."}, {"name": "Ученик жизни", "class_req": "Жрец", "level": 1, "subclass": "Домен Жизни", "desc": "Заклинания исцеления 1+ круга восстанавливают доп. 2 + круг заклинания ОЗ."}, {"name": "Божественный канал: Сохранение жизни", "class_req": "Жрец", "level": 2, "subclass": "Домен Жизни", "desc": "Действием лечите существ в 30 фт. на [Уровень жреца × 5] ОЗ (лечит существ только до половины максимума)."}, {"name": "Благословение кузницы", "class_req": "Жрец", "level": 1, "subclass": "Домен Кузни", "desc": "В конце долгого отдыха делаете одно немагическое оружие или доспех магическим (+1 к КД или атаке/урону) до след. отдыха."}, {"name": "Магическое восстановление", "class_req": "Волшебник", "level": 1, "desc": "На коротком отдыхе (1/день) восстанавливаете потраченные ячейки с суммарным кругом до половины уровня волшебника."}, {"name": "Традиция магии", "class_req": "Волшебник", "level": 2, "desc": "Выбираете магическую традицию, удешевляющую копирование свитков определённой школы в 2 раза."}, {"name": "Второе дыхание", "class_req": "Воин", "level": 1, "desc": "Бонусным действием восстанавливаете 1к10 + уровень воина ОЗ (1 раз за короткий отдых)."}, {"name": "Всплеск действий", "class_req": "Воин", "level": 2, "desc": "В свой ход вы можете совершить дополнительное действие поверх обычного (1 раз за короткий отдых)."}, {"name": "Дополнительная атака (Воин)", "class_req": "Воин", "level": 5, "desc": "Вы можете совершать две атаки при действии Атака."}, {"name": "Связь с оружием", "class_req": "Воин", "level": 3, "subclass": "Мистический рыцарь", "desc": "Связываетесь с 1-2 видами оружия. Нельзя обезоружить, можно телепортировать в руку бонусным действием."}, {"name": "Божественное чувство", "class_req": "Паладин", "level": 1, "desc": "Действием (1+ХАР раз в день) чувствуете местоположение исчадий, небожителей и нежити в 60 фт."}, {"name": "Наложение рук", "class_req": "Паладин", "level": 1, "desc": "Пул лечения = уровень × 5. Действием лечите цель. За 5 ОЗ снимаете болезнь или яд."}, {"name": "Божественная кара", "class_req": "Паладин", "level": 2, "desc": "При попадании оружием ближнего боя тратите ячейку: +2к8 излучением за ячейку 1 ур. (+1к8 за каждый круг выше 1-го, макс. 5к8). Исчадиям/нежити +1к8."}, {"name": "Аура защиты", "class_req": "Паладин", "level": 6, "desc": "Если вы в сознании, вы и союзники в 10 фт. прибавляете ваш мод. Харизмы ко всем спасброскам."}, {"name": "Божественный канал: Обет вражды", "class_req": "Паладин", "level": 3, "subclass": "Клятва Мести", "desc": "Бонусным действием получаете преимущество на броски атаки по выбранному врагу в пределах 10 фт. на 1 минуту."}, {"name": "Избранный враг", "class_req": "Следопыт", "level": 1, "desc": "Преимущество на Выживание при выслеживании и проверки Интеллекта о конкретном типе врагов."}, {"name": "Исследователь природы", "class_req": "Следопыт", "level": 1, "desc": "Удвоенный БМ на проверки знаний о любимой местности, группа не замедляется из-за сложной местности при переходе."}, {"name": "Источник магии", "class_req": "Чародей", "level": 2, "desc": "Очки чародейства для превращения в ячейки и обратно."}, {"name": "Метамагия", "class_req": "Чародей", "level": 3, "desc": "Изменение заклинаний за очки чародейства (выбирается во вкладке умений)."}, {"name": "Дикий облик", "class_req": "Друид", "level": 2, "desc": "Превращение в зверя (выбирается во вкладке умений). 2 заряда на короткий отдых."}, {"name": "Мастер большого оружия", "class_req": "Черта", "level": 1, "desc": "-5 к атаке тяжёлым оружием, но +10 к урону. При крите или добивании — доп. атака бонусным действием."}, {"name": "Меткий стрелок", "class_req": "Черта", "level": 1, "desc": "Стрельба без помехи на макс. дистанции, игнор укрытий на 1/2 и 3/4. Можно принять штраф -5 к атаке ради +10 к урону."}, {"name": "Боевой заклинатель", "class_req": "Черта", "level": 1, "desc": "Преимущество на спасброски концентрации. Можно выполнять соматические компоненты с оружием/щитом. Заклинание реакцией вместо провоцированной атаки."}, {"name": "Свирепые атаки", "class_req": "Полуорк", "level": 1, "desc": "При критическом попадании рукопашным оружием добавляется ещё одна кость урона этого оружия."}, {"name": "Непоколебимая стойкость", "class_req": "Полуорк", "level": 1, "desc": "Если ОЗ опустились до 0 (и не убили мгновенно), они опускаются до 1 (1 раз в долгий отдых)."}, {"name": "Угрожающий вид", "class_req": "Полуорк", "level": 1, "desc": "Владение навыком Запугивание."}, {"name": "Тёмное зрение", "class_req": "Раса", "level": 1, "desc": "Вы видите в тусклом свете на 60 фт. как при ярком, и в темноте как при тусклом (черно-белом)."}];
 
 function openAutoFeaturesCatalog() {
   const d = activeRecord.data;
@@ -2172,62 +1959,6 @@ function openRollHistoryModal() {
   `);
 }
 
-
-function printPreparedSpellCards() {
-  const d = activeRecord.data;
-  const preparedSpells = (d.spells || []).filter(s => s.prepared || s.level === 0).sort((a, b) => (a.level - b.level) || a.name.localeCompare(b.name, 'ru'));
-  
-  if (preparedSpells.length === 0) {
-    alert("Нет подготовленных заклинаний или заговоров для печати.");
-    return;
-  }
-
-  const printWindow = window.open('', '_blank');
-  
-  const cardsHtml = preparedSpells.map(sp => {
-      const typeStr = sp.level === 0 ? 'Заговор' : `${sp.level} круг`;
-      return `
-      <div style="width: 2.5in; height: 3.5in; border: 2px solid #333; border-radius: 12px; padding: 12px; box-sizing: border-box; display: inline-flex; flex-direction: column; break-inside: avoid; margin: 4px; font-family: sans-serif; position: relative;">
-          <div style="font-size: 14px; font-weight: bold; text-align: center; border-bottom: 1px solid #ccc; padding-bottom: 4px; margin-bottom: 8px;">${esc(sp.name)}</div>
-          <div style="font-size: 10px; font-style: italic; text-align: center; margin-bottom: 8px;">${typeStr} • ${esc(sp.school || 'Магия')}</div>
-          
-          <div style="font-size: 11px; display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px;">
-            <div><b>Время:</b> ${esc(sp.time || '1 д.')}</div>
-            <div><b>Дист:</b> ${esc(sp.range || 'Касание')}</div>
-          </div>
-          
-          <div style="font-size: 11px; flex-grow: 1; overflow: hidden; text-overflow: ellipsis;">${esc(sp.desc || '')}</div>
-          
-          <div style="font-size: 10px; text-align: center; font-weight: bold; margin-top: auto; border-top: 1px solid #eee; padding-top: 4px;">
-             ${sp.conc ? 'Концентрация' : 'Мгновенно'} ${sp.ritual ? ' • Ритуал' : ''}
-          </div>
-      </div>
-      `;
-  }).join('');
-
-  printWindow.document.write(`
-    <html>
-      <head>
-        <title>Карточки заклинаний - ${esc(activeRecord.char_name)}</title>
-        <style>
-           @media print {
-              body { margin: 0; padding: 0; }
-              @page { size: A4 portrait; margin: 0.5in; }
-           }
-           body { padding: 20px; font-family: Arial, sans-serif; display: flex; flex-wrap: wrap; justify-content: center; }
-        </style>
-      </head>
-      <body>
-        ${cardsHtml}
-        <script>
-           setTimeout(() => { window.print(); window.close(); }, 500);
-        <\/script>
-      </body>
-    </html>
-  `);
-  printWindow.document.close();
-}
-
 /* ====== RENDER ALL ====== */
 
 function autoSyncFeatures(d) {
@@ -2513,7 +2244,7 @@ function renderAll() {
             <div class="weapon-top">
               <div>
                 <div class="weapon-name">${esc(w.name)} ${mBonus ? `<span style="color:var(--lantern-amber);">+${mBonus}</span>` : ''}</div>
-                <div class="weapon-meta">${esc(w.dmgType || '')}${w.props ? ' • ' + esc(w.props) : ''}${w.mastery ? ' • <span style="color:#6ee7b7; font-weight:600;">' + esc(w.mastery) + '</span>' : ''}</div>
+                <div class="weapon-meta">${esc(w.dmgType || '')}${w.props ? ' • ' + esc(w.props) : ''}</div>
               </div>
               <div style="display:flex; gap:5px;">
                 <button type="button" class="btn btn-sm" onclick="openWeaponModal(${idx})">✏️</button>
@@ -2711,31 +2442,15 @@ function renderAll() {
           gMap[tgt].push({ f, idx });
       });
 
-      const renderList = (arr, groupClass) => arr.map(({f, idx}) => {
+      const renderList = (arr) => arr.map(({f, idx}) => {
           const isCol = !!window.__featCollapsed[idx];
           let cleanName = f.name;
           let badges = '';
-          
-          // Determine icon color based on group
-          let iconColor = '#8b5cf6'; // Violet default
-          if (groupClass === 'race') iconColor = '#16a34a'; // Green
-          if (groupClass === 'class') iconColor = '#f59e0b'; // Amber
-          if (groupClass === 'sub') iconColor = '#f97316'; // Orange
-          
-          let className = '';
-          
           if (cleanName.includes('[')) {
              const match = cleanName.match(/\[(.*?)\]/g);
              if (match) {
                match.forEach(m => {
-                 let text = m.replace(/[\[\]]/g, '');
-                 if (text.toLowerCase().includes('ур.')) {
-                   badges += `<span class="bonus-lvl-badge">${esc(text)}</span>`;
-                 } else if (text.toLowerCase() !== 'черта' && text.toLowerCase() !== 'раса') {
-                   // This is likely a class or subclass name
-                   className = text;
-                   badges += `<span class="bonus-class-badge" style="border-color: ${iconColor}; color: ${iconColor};">${esc(text)}</span>`;
-                 }
+                 badges += `<span class="qbadge" style="font-family:'Inter',sans-serif; font-size:0.6rem; padding:1px 6px; letter-spacing:0.04em;">${esc(m.replace(/[\[\]]/g, '').toUpperCase())}</span> `;
                  cleanName = cleanName.replace(m, '');
                });
              }
@@ -2749,85 +2464,41 @@ function renderAll() {
               if (f.curUses === undefined) f.curUses = curU; // backfill default
               const restLbl = f.rest === 'short' ? 'Кор. отдых' : 'Дл. отдых';
               sliderHtml = `
-                <div class="bonus-tracker" onclick="event.stopPropagation()">
-                  <div class="bonus-tracker-controls">
-                    <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, -1)">−</button>
-                    <div style="flex:1; min-width:0;"><input type="range" class="bonus-slider" style="width:100%;" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)"></div>
-                    <button type="button" class="bonus-tracker-btn" onclick="stepFeatureUses(${idx}, 1)">+</button>
-                    <span style="font-size:0.75rem; color:#94a3b8; font-variant-numeric: tabular-nums; white-space:nowrap;">${curU}/${maxU}</span>
-                  </div>
-                  <div class="bonus-tracker-text">${restLbl}</div>
+                <div class="feat-slider-wrap" onclick="event.stopPropagation()">
+                  <button type="button" class="btn btn-sm btn-blood" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, -1)">−</button>
+                  <input type="range" class="feat-slider" min="0" max="${maxU}" value="${curU}" oninput="setFeatureUses(${idx}, this.value)" onchange="setFeatureUses(${idx}, this.value)">
+                  <button type="button" class="btn btn-sm btn-heal" style="padding:0 10px; min-height:24px; font-size:1rem;" onclick="stepFeatureUses(${idx}, 1)">+</button>
+                  <div class="feat-uses-lbl">${curU} / ${maxU}<br><span style="font-size:0.55rem; font-family:'Inter',sans-serif; color:var(--text-mist); font-weight:500;">${restLbl}</span></div>
                 </div>
               `;
           }
 
           return `
-          <div class="bonus-card ${groupClass} ${isCol ? 'collapsed' : ''}">
-            <div class="accent-bar"></div>
-            
-            <div class="bonus-controls">
-              <button type="button" onclick="toggleFeatureCollapse(${idx})" title="Свернуть/Развернуть">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${isCol ? 'm6 9 6 6 6-6' : 'm18 15-6-6-6 6'}"></path></svg>
-              </button>
-              <button type="button" onclick="openFeatureModal(${idx})" title="Редактировать">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"></path><path d="m15 5 4 4"></path></svg>
-              </button>
-              <button type="button" class="del" onclick="deleteFeature(${idx})" title="Удалить">
-                <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"></path><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"></path></svg>
-              </button>
-            </div>
-            
-            <div class="bonus-title-row">
-              <div class="bonus-icon">
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${iconColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
-              </div>
-              <div class="bonus-title">
-                <span>${esc(cleanName)}</span>
+          <div class="note-sec-card" style="margin-bottom:8px; border-radius:10px !important;">
+            <div class="note-sec-head" style="padding:8px 12px; background:rgba(18,25,39,0.4); border-bottom:${(isCol && !sliderHtml) ? 'none' : '1px solid rgba(38,53,74,0.4)'}; cursor:pointer;" onclick="toggleFeatureCollapse(${idx})">
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <strong style="font-family:'Cinzel',serif; font-size:0.92rem; color:var(--lantern-amber); text-transform:uppercase;">⚡ ${esc(cleanName)}</strong>
                 ${badges}
               </div>
+              <div style="display:flex; gap:5px; align-items:center;" onclick="event.stopPropagation()">
+                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px; color:var(--text-mist);" onclick="toggleFeatureCollapse(${idx})">${isCol ? '▾' : '▴'}</button>
+                <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:24px;" onclick="openFeatureModal(${idx})">✏️</button>
+              </div>
             </div>
-            
-            <div class="bonus-body">
-              <div style="white-space:pre-wrap;">${esc(f.desc)}</div>
+            <div class="note-sec-body" style="padding:10px 12px; display:${isCol ? 'none' : 'block'}; font-size:0.82rem; color:#dce5f0; white-space:pre-line; line-height:1.45;">
+              ${esc(f.desc)}
               ${sliderHtml}
             </div>
           </div>`;
       }).join('');
 
-      if (gMap.race.length) {
-         groupsHtml += `<div class="bonuses-group">
-           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Расовые бонусы <span class="bonuses-group-count">(${gMap.race.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
-           </div>
-           <div class="bonuses-group-body">${renderList(gMap.race, 'race')}</div>
-         </div>`;
-      }
-      if (gMap.cls.length) {
-         groupsHtml += `<div class="bonuses-group">
-           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Классовые бонусы <span class="bonuses-group-count">(${gMap.cls.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
-           </div>
-           <div class="bonuses-group-body">${renderList(gMap.cls, 'class')}</div>
-         </div>`;
-      }
-      if (gMap.sub.length) {
-         groupsHtml += `<div class="bonuses-group">
-           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Бонусы подкласса <span class="bonuses-group-count">(${gMap.sub.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
-           </div>
-           <div class="bonuses-group-body">${renderList(gMap.sub, 'sub')}</div>
-         </div>`;
-      }
-      if (gMap.other.length) {
-         groupsHtml += `<div class="bonuses-group">
-           <div class="bonuses-group-head" onclick="const b=this.nextElementSibling; const s=this.querySelector('.arrow'); if(b.style.display==='none'){b.style.display='flex';s.textContent='▲';}else{b.style.display='none';s.textContent='▼';}">
-             <span class="bonuses-group-title">Черты и прочее <span class="bonuses-group-count">(${gMap.other.length})</span></span><span class="arrow" style="color:#94a3b8; font-size:0.8rem;">▲</span>
-           </div>
-           <div class="bonuses-group-body">${renderList(gMap.other, 'other')}</div>
-         </div>`;
-      }
-      
-      fWrap.innerHTML = fortCardHtml + (groupsHtml || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
+      if (gMap.race.length) groupsHtml += `<div class="feat-group-head">👤 Расовые бонусы</div>` + renderList(gMap.race);
+      if (gMap.cls.length) groupsHtml += `<div class="feat-group-head">⚔️ Классы: Бонусы</div>` + renderList(gMap.cls);
+      if (gMap.sub.length) groupsHtml += `<div class="feat-group-head">🛡️ Бонусы подкласса</div>` + renderList(gMap.sub);
+      if (gMap.other.length) groupsHtml += `<div class="feat-group-head">✨ Черты и прочие бонусы</div>` + renderList(gMap.other);
+  }
+
+  fWrap.innerHTML = fortCardHtml + (groupsHtml || `<p style="font-size:0.8rem; color:var(--text-mist);">Нажми «+ Умение» или «📚 База умений 5e», чтобы добавить способности класса, подкласса или расы.</p>`);
 
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
@@ -2974,11 +2645,7 @@ function applyHpDelta(sign) {
     d.hpCurrent = Math.max(0, d.hpCurrent - rem);
   } else {
     d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + val);
-    if (d.hpCurrent > 0 && (d.deathSaves.succ > 0 || d.deathSaves.fail > 0)) {
-      d.deathSaves = { succ: 0, fail: 0 };
-      showToast('💖 Возвращение к жизни', 'Спасброски от смерти сброшены!', '✓');
-      pushEventLog('💖 Исцеление', 'Спасброски от смерти автоматически очищены.');
-    }
+    if (d.hpCurrent > 0) d.deathSaves = { succ: 0, fail: 0 };
   }
   markDirty(); renderAll();
 }
@@ -3219,8 +2886,7 @@ function rollWeaponAttack(idx) {
   if (!w) return;
   const pb = calcPb(d.level);
   const bonus = calcMod(d.abilities[w.ab || 'str']) + (w.prof ? pb : 0) + (Number(w.magicBonus) || 0) + (powerAttack ? -5 : 0);
-  const masteryText = w.mastery ? ` • ${w.mastery}` : '';
-  rollD20Check(bonus, `⚔️ Атака: ${w.name}${powerAttack ? ' (−5/+10)' : ''}${masteryText}`);
+  rollD20Check(bonus, `⚔️ Атака: ${w.name}${powerAttack ? ' (−5/+10)' : ''}`);
 }
 
 function rollWeaponDamage(idx) {
@@ -3251,22 +2917,8 @@ function openWeaponModal(idx = -1) {
       <div><label class="lbl">Тип урона</label><input type="text" id="mWpnType" class="inp" value="${esc(w.dmgType)}" placeholder="рубящий / колющий / огонь"></div>
       <div><label class="lbl">Маг. бонус (+0, +1, +2)</label><input type="number" id="mWpnBonus" class="inp" value="${Number(w.magicBonus) || 0}"></div>
     </div>
-    <div style="display:grid; grid-template-columns:1.5fr 1fr; gap:8px; margin-top:6px;">
-      <div><label class="lbl">Свойства</label><input type="text" id="mWpnProps" class="inp" value="${esc(w.props)}" placeholder="Тяжёлое, двуручное, серебряное..."></div>
-      <div><label class="lbl">Мастерство (2024)</label>
-        <select id="mWpnMastery" class="inp" style="padding: 7px 10px;">
-          <option value="" ${!w.mastery ? 'selected' : ''}>-- Нет --</option>
-          <option value="Прорубание (Cleave)" ${w.mastery === 'Прорубание (Cleave)' ? 'selected' : ''}>Прорубание</option>
-          <option value="Задевание (Graze)" ${w.mastery === 'Задевание (Graze)' ? 'selected' : ''}>Задевание</option>
-          <option value="Отталкивание (Push)" ${w.mastery === 'Отталкивание (Push)' ? 'selected' : ''}>Отталкивание</option>
-          <option value="Замедление (Slow)" ${w.mastery === 'Замедление (Slow)' ? 'selected' : ''}>Замедление</option>
-          <option value="Ослабление (Sap)" ${w.mastery === 'Ослабление (Sap)' ? 'selected' : ''}>Ослабление</option>
-          <option value="Захват (Topple)" ${w.mastery === 'Захват (Topple)' ? 'selected' : ''}>Захват</option>
-          <option value="Финт (Vex)" ${w.mastery === 'Финт (Vex)' ? 'selected' : ''}>Финт</option>
-          <option value="Укол (Nick)" ${w.mastery === 'Укол (Nick)' ? 'selected' : ''}>Укол</option>
-        </select>
-      </div>
-    </div>
+    <label class="lbl">Свойства</label>
+    <input type="text" id="mWpnProps" class="inp" value="${esc(w.props)}" placeholder="Тяжёлое, двуручное, серебряное...">
     <label style="display:flex; align-items:center; gap:8px; margin-top:10px; font-size:0.82rem; cursor:pointer;">
       <input type="checkbox" id="mWpnProf" ${w.prof !== false ? 'checked' : ''}>
       <span>Есть владение этим оружием (+БМ к атаке)</span>
@@ -3289,7 +2941,6 @@ function saveWeaponModal(idx) {
     dmgType: (document.getElementById('mWpnType')?.value || '').trim(),
     magicBonus: parseInt(document.getElementById('mWpnBonus')?.value || '0', 10) || 0,
     props: (document.getElementById('mWpnProps')?.value || '').trim(),
-    mastery: document.getElementById('mWpnMastery')?.value || '',
     prof: !!document.getElementById('mWpnProf')?.checked,
     equipped: true
   };
@@ -4346,6 +3997,7 @@ function ensureAdvancedData(d) {
   }
   if (typeof d.wildShape === 'undefined') d.wildShape = null;
   if (!Array.isArray(d.companions)) d.companions = [];
+  if (!Array.isArray(d.bestiary)) d.bestiary = [];
   if (!Array.isArray(d.bestiary)) d.bestiary = [];
   if (!Array.isArray(d.classes)) d.classes = [];
 }
@@ -8193,6 +7845,98 @@ renderAll = function() {
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('load', bootSheet);
+  function doShortRest() {
+  const d = activeRecord.data;
+  const maxLvl = d.level || 1;
+  
+  // Инициализируем кости хитов в ресурсах, если их еще не было
+  let hdRes = (d.resources || []).find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
+  if (!hdRes) {
+    hdRes = { id: 'res_hd', name: 'Кости хитов', cur: maxLvl, max: maxLvl, rest: 'long', toggleable: false, desc: 'Тратятся на коротком отдыхе для восстановления ОЗ.' };
+    if (!Array.isArray(d.resources)) d.resources = [];
+    d.resources.push(hdRes);
+  }
+
+  const conMod = calcMod(d.abilities.con);
+  const hitDieSize = d.hitDieSize || 8; // По умолчанию к8, если не задано иное
+
+  openModal(`
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">🌙 Короткий отдых</h3>
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">
+      Доступно костей хитов: <b>${hdRes.cur} / ${hdRes.max}</b> (ур. ${maxLvl}).<br>
+      Модификатор Телосложения: <b>${fmtMod(conMod)}</b> к каждому броску.
+    </p>
+
+    <div style="margin-bottom:12px;">
+      <label class="lbl">Сколько костей хитов хотите потратить?</label>
+      <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
+        <input type="number" id="shortRestHdCount" class="inp" min="1" max="${Math.max(1, hdRes.cur)}" value="1" style="text-align:center; font-weight:700;">
+        <button type="button" class="btn btn-amber" onclick="executeShortRestSpend(${hitDieSize}, ${conMod})">🎲 Бросить и восстановить ОЗ</button>
+      </div>
+    </div>
+
+    <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35); margin-top:10px;">
+      <p style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Также по кнопке ниже можно просто обновить способности короткого отдыха (всплеск действий, дыхание и т.д.):</p>
+      <button type="button" class="btn" style="width:100%;" onclick="executeRestAbilitiesOnly()">⚡ Обновить только умения (без костей)</button>
+    </div>
+
+    <div style="margin-top:14px; text-align:right;">
+      <button type="button" class="btn btn-blood" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+}
+
+function executeShortRestSpend(dieSides, conMod) {
+  const d = activeRecord.data;
+  const countInp = document.getElementById('shortRestHdCount');
+  const cnt = Math.max(1, parseInt(countInp?.value || '1', 10) || 1);
+  
+  let hdRes = d.resources.find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
+  if (!hdRes || hdRes.cur < cnt) {
+    alert('Недостаточно доступных костей хитов!');
+    return;
+  }
+
+  hdRes.cur -= cnt;
+  
+  let totalHeal = 0;
+  let rolls = [];
+  for (let i = 0; i < cnt; i++) {
+    const r = Math.floor(Math.random() * dieSides) + 1;
+    rolls.push(r);
+    totalHeal += Math.max(1, r + conMod); // Правило 5e: минимум 1 хит за кость с учетом конст
+  }
+
+  d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + totalHeal);
+  
+  // Восстанавливаем ресурсы короткого отдыха
+  d.resources.forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
+  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+
+  markDirty();
+  renderAll();
+  closeModal();
+
+  showToast('🌙 Короткий отдых завершён', `Потрачено костей: ${cnt} (броски: [${rolls.join(', ')}] + ТЕЛ ${fmtMod(conMod)}). Восстановлено: ${totalHeal} ОЗ`, `+${totalHeal}`);
+  pushEventLog('🌙 Отдых', `Короткий отдых: потрачено ${cnt} кост. хитов, исцелено ${totalHeal} ОЗ.`);
+}
+
+function executeRestAbilitiesOnly() {
+  const d = activeRecord.data;
+  (d.resources || []).forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
+  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+
+  markDirty();
+  renderAll();
+  closeModal();
+  showToast('🌙 Короткий отдых', 'Умения и ресурсы короткого отдыха восстановлены', '✓');
+}
 </script>
 </body>
 </html>
