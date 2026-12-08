@@ -4725,11 +4725,11 @@
   ],
   "citadelState": {
     "jeyraStatus": "В БУРЕ АРГИСА (29.11)",
-    "jeyraDanger": true,
+    "jeyraDanger": false,
     "apocPhase": "ТИРАНИЯ",
     "apocDesc": "Буря поглотила Аргис (отряд пропал без вести) • Готовится штурм Цитадели",
     "capitalOs": 7500,
-    "clearviewSummary": "8 из 12 ЖИВЫ (5 пали)",
+    "clearviewSummary": "8 из 12 ЖИВЫ (5 пали) (угроза незначительна)",
     "buildingsSummary": "КП 3 Ранг • Лаз. 3 • Библ. 1"
   },
   "warehouseStock": {
