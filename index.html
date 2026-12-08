@@ -7711,7 +7711,37 @@ window.addChargenToHeroes = function() {
         return false;
       });
 
-      if (!existsInHeroes) {
+      if (existsInHeroes) {
+        const existingHero = db.heroes.find(h => {
+          if (!h) return false;
+          if (cabIdStr && String(h.cabinetCharId || '') === cabIdStr) return true;
+          if (d.linkedHeroId && String(h.id) === String(d.linkedHeroId)) return true;
+          if (nameNorm && String(h.name || '').trim().toLowerCase() === nameNorm && h.cabinetCharId) return true;
+          return false;
+        });
+        if (existingHero) {
+          const mergedData = Object.assign({}, (ov && ov.data) || {}, d);
+          const actualLvl = Number(mergedData.level) || 0;
+          let targetRole = mergedData.subtitle || existingHero.role || '';
+          if (actualLvl && targetRole && !/\b\d+\s*ур\./i.test(targetRole)) {
+            targetRole = `${targetRole} • ${actualLvl} ур.`;
+          } else if (actualLvl && targetRole) {
+            targetRole = targetRole.replace(/\b\d+\s*ур\./i, `${actualLvl} ур.`);
+          }
+          if (targetRole && existingHero.role !== targetRole) {
+            existingHero.role = targetRole;
+            changed = true;
+          }
+          if (existingHero.dnd5e && actualLvl && Number(existingHero.dnd5e.level) !== actualLvl) {
+            existingHero.dnd5e.level = actualLvl;
+            changed = true;
+          }
+          if (mergedData.portrait && !existingHero.img) {
+            existingHero.img = mergedData.portrait;
+            changed = true;
+          }
+        }
+      } else {
         const mergedData = Object.assign({}, (ov && ov.data) || {}, d);
         const abs = mergedData.abilities || { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
         const dexMod = Math.floor(((abs.dex || 10) - 10) / 2);
@@ -8114,6 +8144,9 @@ function getXpProgressInfo(d) {
       return;
     }
     ch.data = d;
+    if (typeof applyCabinetLinksToArchiveHero === 'function') {
+      applyCabinetLinksToArchiveHero(ch, d, d.links, d.linkNotes);
+    }
     renderCabinet();
     setPcBanner('ok', `✨ Опыт «${ch.char_name}» обновлён: ${nextXp.toLocaleString('ru-RU')} XP (Уровень ${newLvl}).`);
   };
@@ -8291,6 +8324,16 @@ function getXpProgressInfo(d) {
       (String(h.cabinetCharId || '') === String(ch.id))
     );
     if (!heroMatch) return;
+    if (ch.char_name) heroMatch.name = ch.char_name;
+    if (d.portrait) heroMatch.img = d.portrait;
+    if (d.subtitle) {
+      heroMatch.role = d.subtitle;
+    } else if (d.level && typeof heroMatch.role === 'string') {
+      heroMatch.role = heroMatch.role.replace(/\b\d+\s*ур\./i, `${d.level} ур.`);
+    }
+    if (heroMatch.dnd5e && d.level) {
+      heroMatch.dnd5e.level = Number(d.level) || heroMatch.dnd5e.level;
+    }
     const mergedLinks = Array.from(new Set((newLinks || ['loc_citadel']).map(String)));
     heroMatch.links = mergedLinks;
     if (typeof window.syncMutualLinksInDb === 'function') {
