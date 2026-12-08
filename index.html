@@ -1203,60 +1203,8 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" onclick="filterShop('services', this)">🛡️ Услуги и Трофеи</button>
       <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:240px;">
     </div>
-    <div class="filter-sub-bar" id="warehouseAdvancedFilterBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:14px;">
-      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-        <span style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.07em;">Фильтры:</span>
-        <button type="button" class="btn active" id="whAvailAll" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('all', this)">Все товары</button>
-        <button type="button" class="btn" id="whAvailStock" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('in_stock', this)">✅ В наличии</button>
-        <button type="button" class="btn" id="whAvailFree" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('free', this)">🎁 Бесплатные (0 ОС)</button>
-        <button type="button" class="btn" id="whAvailPaid" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('paid', this)">🪙 Платные</button>
-        <select id="whMaxPriceSel" class="gm-input" style="width:auto; margin:0; padding:4px 9px; font-size:0.74rem; min-height:30px;" onchange="setShopMaxPrice(this.value)">
-          <option value="0">Любая цена</option>
-          <option value="10">До 10 ОС</option>
-          <option value="50">До 50 ОС</option>
-          <option value="100">До 100 ОС</option>
-          <option value="500">До 500 ОС</option>
-        </select>
-        <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.72rem; min-height:30px;" onclick="resetWarehouseFilters()">↺ Сброс</button>
-      </div>
-      <div style="display:flex; align-items:center; gap:6px;">
-        <span style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.07em;">⇅ Сортировка:</span>
-        <select id="whSortSel" class="gm-input" style="width:auto; margin:0; padding:4px 10px; font-size:0.74rem; min-height:30px;" onchange="setShopSort(this.value)">
-          <option value="default">По умолчанию (каталог)</option>
-          <option value="price_asc">Цена: от дешёвых</option>
-          <option value="price_desc">Цена: от дорогих</option>
-          <option value="name_asc">Название: А → Я</option>
-          <option value="name_desc">Название: Я → А</option>
-          <option value="stock_desc">Остаток на складе: больше → меньше</option>
-        </select>
-      </div>
-    </div>
     <div id="warehouseStockPanel" class="stock-panel"></div>
-        <div class="warehouse-layout">
-      <div><table class="shop-table"><thead><tr><th>Предмет / Услуга</th><th>Описание и свойства</th><th>Цена</th><th>Подбор</th></tr></thead><tbody id="shopTableBody"></tbody></table></div>
-      <aside class="cart-panel">
-        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🛒 Корзина склада</h3>
-        <div style="margin-bottom:10px;">
-          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Активный боец из Кабинета</label>
-          <select id="cartOrderCharSelect" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.82rem;" onchange="if(typeof onWarehouseCharSelectChange==='function'){onWarehouseCharSelectChange(this.value);}else{renderCart();}">
-            <option value="">Войди в Кабинет для выбора бойца...</option>
-          </select>
-          <div id="cartActiveHeroCard" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(6,9,14,0.88); border:1px solid var(--border-iron); font-size:0.78rem; color:var(--text-mist); line-height:1.38;">Выбери активного бойца из Кабинета, чтобы привязать закуп к его балансу ОС.</div>
-        </div>
-        <div id="cartItemsList" style="max-height:320px; overflow-y:auto; margin-bottom:12px;"></div>
-        <div style="border-top:1px solid var(--border-moon); padding-top:10px; font-size:0.9rem;">
-          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого к списанию:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
-          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Баланс бойца:</span><strong id="cartRemaining">—</strong></div>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
-        <div id="cartSubmitOrderBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.4);">
-          <button type="button" class="btn btn-publish" id="btnSubmitWarehouseOrder" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
-          <div id="cartOrderStatus" style="font-size:0.74rem; color:var(--text-mist); margin-top:6px; line-height:1.35;">После одобрения Мастером стафф сам прилетит в инвентарь боевого листа.</div>
-        </div>
-      </aside>
-    </div>
-
-    <div id="armorFortificationPanel" class="stock-panel" style="border-left:3px solid var(--lantern-amber);">
+        <div id="armorFortificationPanel" class="stock-panel" style="border-left:3px solid var(--lantern-amber);">
       <div class="stock-panel-head">
         <div>
           <h3 style="color:var(--lantern-amber); font-size:1.02rem; margin:0;">🛡️ Латный двор: Укрепление и Ремонт Доспехов и Щитов</h3>
@@ -1315,6 +1263,59 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
 
       <div id="afCalcSummary" style="margin-top:10px; padding:9px 12px; background:rgba(6,9,14,0.85); border:1px solid var(--border-iron); border-radius:9px; font-size:0.82rem; color:#dce5f0; line-height:1.45;"></div>
+    </div>
+
+    <div class="filter-sub-bar" id="warehouseAdvancedFilterBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.07em;">Фильтры:</span>
+        <button type="button" class="btn active" id="whAvailAll" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('all', this)">Все товары</button>
+        <button type="button" class="btn" id="whAvailStock" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('in_stock', this)">✅ В наличии</button>
+        <button type="button" class="btn" id="whAvailFree" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('free', this)">🎁 Бесплатные (0 ОС)</button>
+        <button type="button" class="btn" id="whAvailPaid" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('paid', this)">🪙 Платные</button>
+        <select id="whMaxPriceSel" class="gm-input" style="width:auto; margin:0; padding:4px 9px; font-size:0.74rem; min-height:30px;" onchange="setShopMaxPrice(this.value)">
+          <option value="0">Любая цена</option>
+          <option value="10">До 10 ОС</option>
+          <option value="50">До 50 ОС</option>
+          <option value="100">До 100 ОС</option>
+          <option value="500">До 500 ОС</option>
+        </select>
+        <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.72rem; min-height:30px;" onclick="resetWarehouseFilters()">↺ Сброс</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.07em;">⇅ Сортировка:</span>
+        <select id="whSortSel" class="gm-input" style="width:auto; margin:0; padding:4px 10px; font-size:0.74rem; min-height:30px;" onchange="setShopSort(this.value)">
+          <option value="default">По умолчанию (каталог)</option>
+          <option value="price_asc">Цена: от дешёвых</option>
+          <option value="price_desc">Цена: от дорогих</option>
+          <option value="name_asc">Название: А → Я</option>
+          <option value="name_desc">Название: Я → А</option>
+          <option value="stock_desc">Остаток на складе: больше → меньше</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="warehouse-layout">
+      <div><table class="shop-table"><thead><tr><th>Предмет / Услуга</th><th>Описание и свойства</th><th>Цена</th><th>Подбор</th></tr></thead><tbody id="shopTableBody"></tbody></table></div>
+      <aside class="cart-panel">
+        <h3 style="color:var(--moon-silver); margin-bottom:8px; font-size:1.05rem;">🛒 Корзина склада</h3>
+        <div style="margin-bottom:10px;">
+          <label class="gm-label" style="font-size:0.68rem; margin-bottom:4px;">👤 Активный боец из Кабинета</label>
+          <select id="cartOrderCharSelect" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.82rem;" onchange="if(typeof onWarehouseCharSelectChange==='function'){onWarehouseCharSelectChange(this.value);}else{renderCart();}">
+            <option value="">Войди в Кабинет для выбора бойца...</option>
+          </select>
+          <div id="cartActiveHeroCard" style="margin-top:8px; padding:8px 10px; border-radius:8px; background:rgba(6,9,14,0.88); border:1px solid var(--border-iron); font-size:0.78rem; color:var(--text-mist); line-height:1.38;">Выбери активного бойца из Кабинета, чтобы привязать закуп к его балансу ОС.</div>
+        </div>
+        <div id="cartItemsList" style="max-height:320px; overflow-y:auto; margin-bottom:12px;"></div>
+        <div style="border-top:1px solid var(--border-moon); padding-top:10px; font-size:0.9rem;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:4px;"><span>Итого к списанию:</span><strong id="cartTotalCost" style="color:var(--lantern-amber); font-family:'Cinzel',serif;">0 ОС</strong></div>
+          <div id="cartRemainingRow" style="display:flex; justify-content:space-between; font-size:0.82rem; color:var(--text-mist);"><span id="cartRemainingLabel">Баланс бойца:</span><strong id="cartRemaining">—</strong></div>
+        </div>
+        <div style="display:flex; gap:8px; margin-top:12px;"><button class="btn" style="flex:1; justify-content:center;" onclick="copyCartList()">📋 Копировать</button><button class="btn btn-blood" onclick="clearCart()">Очистить</button></div>
+        <div id="cartSubmitOrderBox" style="margin-top:12px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.4);">
+          <button type="button" class="btn btn-publish" id="btnSubmitWarehouseOrder" style="width:100%; justify-content:center;" onclick="submitWarehouseOrder()">📨 Отправить заявку Мастеру</button>
+          <div id="cartOrderStatus" style="font-size:0.74rem; color:var(--text-mist); margin-top:6px; line-height:1.35;">После одобрения Мастером стафф сам прилетит в инвентарь боевого листа.</div>
+        </div>
+      </aside>
     </div>
   </section>
 
