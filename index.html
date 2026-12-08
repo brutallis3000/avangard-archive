@@ -1926,27 +1926,47 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="modal-sticky-bar"><span style="font-size:0.74rem; color:#ff8a90; text-transform:uppercase; letter-spacing:0.12em;">Тревога Мардиты</span><button class="modal-close-btn" onclick="closeApocModal()">✕ Закрыть</button></div>
     <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap;">
       <h2 class="dossier-title" style="color:#ff8a90;">☄️ Счётчик Апокалипсиса и Угроза «<span id="apocModalTitlePhase">Тирания</span>»</h2>
-      <button class="btn btn-gm gm-only" onclick="closeApocModal(); openCitadelSummaryEditor()">⚙️ Изменить счётчик (ГМ)</button>
+      <div style="display:flex; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-gm gm-only" id="btnToggleApocTextEdit" onclick="toggleApocModalEditor()">✏️ Редактировать текст</button>
+        <button type="button" class="btn btn-gm gm-only" onclick="closeApocModal(); openCitadelSummaryEditor()">⚙️ Изменить счётчик (ГМ)</button>
+      </div>
     </div>
     <div class="apoc-counter-hero">
       <div><div style="font-size:0.75rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.12em;">Текущее значение</div><div class="apoc-score-num" id="apocModalScore">469 ОА</div></div>
       <div style="text-align:right; font-size:0.84rem; color:#f0a8ad;"><b>Активная фаза: <span id="apocModalPhase">ТИРАНИЯ</span></b><br><span id="apocModalDesc">Тёмно-фиолетовые облака у Рубежа Первопроходцев • Счётчик растёт, пока кризис не решён</span></div>
     </div>
-    <div class="dossier-block">
-      <h4>Что происходит на острове и какие риски несёт Счётчик</h4>
-      <ul class="dossier-list">
-        <li><b>Постоянный рост при нерешённых угрозах:</b> пока активное кризисное событие не будет решено, Счётчик Апокалипсиса продолжает еженедельный рост, приближая катастрофу.</li>
-        <li><b>Жёсткие осложнения на всех миссиях:</b> чем выше значение счётчика, тем смертоноснее вылазки. В фазе «Тирания» действуют тяжёлые осложнения: <b>«Усиление»</b> (+1 к КЗ и урону всех врагов), <b>«Вмешательство»</b> (шанс появления Бродячего Чудовища на миссии и усиление давления на персонажей с предысторией <i>Проклятый</i>) и <b>«Живучесть»</b> (+5 временных хитов у всех противников в начале боя).</li>
-        <li><b>Угроза Второй Бури:</b> над вершинами Рубежа Первопроходцев сгустились тёмно-фиолетовые облака, гремит гром и бьют аномальные молнии — переполнение счётчика грозит новой Бурей, способной стереть Цитадель.</li>
-      </ul>
+    <div id="apocModalEditableSections">
+      <div class="dossier-block">
+        <h4>Что происходит на острове и какие риски несёт Счётчик</h4>
+        <ul class="dossier-list" id="apocRisksList">
+          <li><b>Постоянный рост при нерешённых угрозах:</b> пока активное кризисное событие не будет решено, Счётчик Апокалипсиса продолжает еженедельный рост, приближая катастрофу.</li>
+          <li><b>Жёсткие осложнения на всех миссиях:</b> чем выше значение счётчика, тем смертоноснее вылазки. В фазе «Тирания» действуют тяжёлые осложнения: <b>«Усиление»</b> (+1 к КЗ и урону всех врагов), <b>«Вмешательство»</b> (шанс появления Бродячего Чудовища на миссии и усиление давления на персонажей с предысторией <i>Проклятый</i>) и <b>«Живучесть»</b> (+5 временных хитов у всех противников в начале боя).</li>
+          <li><b>Угроза Второй Бури:</b> над вершинами Рубежа Первопроходцев сгустились тёмно-фиолетовые облака, гремит гром и бьют аномальные молнии — переполнение счётчика грозит новой Бурей, способной стереть Цитадель.</li>
+        </ul>
+      </div>
+      <div class="dossier-block">
+        <h4>От чего счётчик растёт и как его сбивать</h4>
+        <ul class="dossier-list" id="apocFactorsList">
+          <li><b>📈 Что повышает счётчик:</b> каждая смерть бойца Авангарда (включая повторные смерти — само по себе воскрешение счётчик не опускает, а жертва при воскрешении учитывается отдельно без двойного накручивания за одну смерть), гибель важных представителей фракций острова, проведение тёмных ритуалов, призыв инопланарных сущностей, провалы заданий и диверсии Рыцарей Ясного Взора.</li>
+          <li><b>📉 Что снижает счётчик:</b> воссоединение Цитадели с отколовшимися колониями, уничтожение особо опасных чудовищ, ликвидация аномальных зон, успешные вылазки и профильные Действия Цитадели (включая <b>«Подавление Угроз»</b>).</li>
+          <li><b>🏰 Роль Гарнизона:</b> пока построен Гарнизон, он каждую неделю автоматически снижает Счётчик Апокалипсиса на <b>1к6</b> и открывает патрулирование для сдерживания опасностей Мардиты.</li>
+        </ul>
+      </div>
     </div>
-    <div class="dossier-block">
-      <h4>От чего счётчик растёт и как его сбивать</h4>
-      <ul class="dossier-list">
-        <li><b>📈 Что повышает счётчик:</b> каждая смерть бойца Авангарда (включая повторные смерти — само по себе воскрешение счётчик не опускает, а жертва при воскрешении учитывается отдельно без двойного накручивания за одну смерть), гибель важных представителей фракций острова, проведение тёмных ритуалов, призыв инопланарных сущностей, провалы заданий и диверсии Рыцарей Ясного Взора.</li>
-        <li><b>📉 Что снижает счётчик:</b> воссоединение Цитадели с отколовшимися колониями, уничтожение особо опасных чудовищ, ликвидация аномальных зон, успешные вылазки и профильные Действия Цитадели (включая <b>«Подавление Угроз»</b>).</li>
-        <li><b>🏰 Роль Гарнизона:</b> пока построен Гарнизон, он каждую неделю автоматически снижает Счётчик Апокалипсиса на <b>1к6</b> и открывает патрулирование для сдерживания опасностей Мардиты.</li>
-      </ul>
+
+    <div id="apocModalEditorPanel" style="display:none; margin-top:12px; padding:14px; border-radius:12px; background:rgba(6,9,15,0.92); border:1px solid var(--lantern-amber);">
+      <div style="font-family:'Cinzel',serif; font-size:0.84rem; color:var(--lantern-amber); margin-bottom:10px;">✏️ Правка текста в окне Тревоги Мардиты (ГМ)</div>
+      <label class="gm-label">Что происходит на острове и риски (каждый пункт с новой строки)</label>
+      <textarea id="apocRisksEditorInp" class="gm-input" style="height:125px; margin-bottom:10px;"></textarea>
+      <label class="gm-label">От чего растёт и как сбивать (каждый пункт с новой строки)</label>
+      <textarea id="apocFactorsEditorInp" class="gm-input" style="height:125px; margin-bottom:10px;"></textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-blood" onclick="resetApocModalTexts()">↺ Вернуть стандартный текст</button>
+        <div style="display:flex; gap:8px;">
+          <button type="button" class="btn" onclick="toggleApocModalEditor(false)">Отмена</button>
+          <button type="button" class="btn btn-publish" onclick="saveApocModalTexts()">💾 Сохранить текст</button>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -2537,7 +2557,7 @@ const FULL_LORE_DETAILS = {
 
 <script>
 const GM_PASS = 'mardita2026';
-const ALLOWED_GM_EMAILS = ['mddudin@mail.ru', 'alexanderpin4eg@mail.ru'];
+const ALLOWED_GM_EMAILS = ['mddudin@mail.ru'];
 const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
 const AVANGARD_SB_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
 let currentAuthEmail = '';
@@ -4275,8 +4295,76 @@ function openDossier(kind, id) {
   `;
 }
 
-function openApocalypseModal() {
+const DEFAULT_APOC_RISKS = [
+  '<b>Постоянный рост при нерешённых угрозах:</b> пока активное кризисное событие не будет решено, Счётчик Апокалипсиса продолжает еженедельный рост, приближая катастрофу.',
+  '<b>Жёсткие осложнения на всех миссиях:</b> чем выше значение счётчика, тем смертоноснее вылазки. В фазе «Тирания» действуют тяжёлые осложнения: <b>«Усиление»</b> (+1 к КЗ и урону всех врагов), <b>«Вмешательство»</b> (шанс появления Бродячего Чудовища на миссии и усиление давления на персонажей с предысторией <i>Проклятый</i>) и <b>«Живучесть»</b> (+5 временных хитов у всех противников в начале боя).',
+  '<b>Угроза Второй Бури:</b> над вершинами Рубежа Первопроходцев сгустились тёмно-фиолетовые облака, гремит гром и бьют аномальные молнии — переполнение счётчика грозит новой Бурей, способной стереть Цитадель.'
+];
+
+const DEFAULT_APOC_FACTORS = [
+  '<b>📈 Что повышает счётчик:</b> каждая смерть бойца Авангарда (включая повторные смерти — само по себе воскрешение счётчик не опускает, а жертва при воскрешении учитывается отдельно без двойного накручивания за одну смерть), гибель важных представителей фракций острова, проведение тёмных ритуалов, призыв инопланарных сущностей, провалы заданий и диверсии Рыцарей Ясного Взора.',
+  '<b>📉 Что снижает счётчик:</b> воссоединение Цитадели с отколовшимися колониями, уничтожение особо опасных чудовищ, ликвидация аномальных зон, успешные вылазки и профильные Действия Цитадели (включая <b>«Подавление Угроз»</b>).',
+  '<b>🏰 Роль Гарнизона:</b> пока построен Гарнизон, он каждую неделю автоматически снижает Счётчик Апокалипсиса на <b>1к6</b> и открывает патрулирование для сдерживания опасностей Мардиты.'
+];
+
+function ensureApocModalTexts() {
   const cs = ensureCitadelState();
+  if (!Array.isArray(cs.apocRisks) || !cs.apocRisks.length) {
+    cs.apocRisks = [...DEFAULT_APOC_RISKS];
+  }
+  if (!Array.isArray(cs.apocFactors) || !cs.apocFactors.length) {
+    cs.apocFactors = [...DEFAULT_APOC_FACTORS];
+  }
+  return cs;
+}
+
+function renderApocModalTexts() {
+  const cs = ensureApocModalTexts();
+  const rList = document.getElementById('apocRisksList');
+  const fList = document.getElementById('apocFactorsList');
+  if (rList) rList.innerHTML = cs.apocRisks.map(t => `<li>${t}</li>`).join('');
+  if (fList) fList.innerHTML = cs.apocFactors.map(t => `<li>${t}</li>`).join('');
+}
+
+function toggleApocModalEditor(forceState) {
+  if (!isGmMode) return;
+  const panel = document.getElementById('apocModalEditorPanel');
+  if (!panel) return;
+  const nextShow = typeof forceState === 'boolean' ? forceState : (panel.style.display === 'none');
+  panel.style.display = nextShow ? 'block' : 'none';
+  if (nextShow) {
+    const cs = ensureApocModalTexts();
+    const rInp = document.getElementById('apocRisksEditorInp');
+    const fInp = document.getElementById('apocFactorsEditorInp');
+    if (rInp) rInp.value = cs.apocRisks.join('\n');
+    if (fInp) fInp.value = cs.apocFactors.join('\n');
+  }
+}
+
+function saveApocModalTexts() {
+  if (!isGmMode) return;
+  const cs = ensureApocModalTexts();
+  const rRaw = (document.getElementById('apocRisksEditorInp')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  const fRaw = (document.getElementById('apocFactorsEditorInp')?.value || '').split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+  cs.apocRisks = rRaw.length ? rRaw : [...DEFAULT_APOC_RISKS];
+  cs.apocFactors = fRaw.length ? fRaw : [...DEFAULT_APOC_FACTORS];
+  saveDB();
+  renderApocModalTexts();
+  toggleApocModalEditor(false);
+}
+
+function resetApocModalTexts() {
+  if (!isGmMode) return;
+  const cs = ensureApocModalTexts();
+  cs.apocRisks = [...DEFAULT_APOC_RISKS];
+  cs.apocFactors = [...DEFAULT_APOC_FACTORS];
+  saveDB();
+  renderApocModalTexts();
+  toggleApocModalEditor(false);
+}
+
+function openApocalypseModal() {
+  const cs = ensureApocModalTexts();
   const scoreEl = document.getElementById('apocModalScore');
   const phEl = document.getElementById('apocModalPhase');
   const phTitleEl = document.getElementById('apocModalTitlePhase');
@@ -4285,6 +4373,8 @@ function openApocalypseModal() {
   if (phEl) phEl.textContent = cs.apocPhase || 'ТИРАНИЯ';
   if (phTitleEl) phTitleEl.textContent = cs.apocPhase || 'Тирания';
   if (descEl && cs.apocDesc) descEl.textContent = cs.apocDesc;
+  renderApocModalTexts();
+  toggleApocModalEditor(false);
   document.getElementById('apocModal')?.classList.add('open');
 }
 function closeApocModal() { document.getElementById('apocModal')?.classList.remove('open'); }
