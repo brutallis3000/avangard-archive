@@ -5736,7 +5736,7 @@ function initAll() {
 
     const tabsBar = document.createElement('div');
     tabsBar.className = 'dnd5e-tabs';
-    tabsBar.innerHTML = `<button type="button" id="btnHeroTabLore" class="btn active" onclick="switchHeroModalMode('${hero.id}', 'lore')">📖 Досье и связи</button><button type="button" id="btnHeroTab5e" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="switchHeroModalMode('${hero.id}', 'view5e')">🛡️ Лист D&D 5e</button><button type="button" class="btn" style="margin-left:auto; border-color:#52c49b; color:#b8f5de;" onclick="downloadHeroPdf('${hero.id}')">📄 PDF</button>`;
+    tabsBar.innerHTML = `<button type="button" id="btnHeroTabLore" class="btn active" onclick="switchHeroModalMode('${hero.id}', 'lore')">📖 Досье и связи</button><button type="button" class="btn" style="margin-left:auto; border-color:#52c49b; color:#b8f5de;" onclick="downloadHeroPdf('${hero.id}')">📄 PDF</button>`;
 
     const loreWrap = document.createElement('div');
     loreWrap.id = 'heroLoreOriginalBlock';
