@@ -1201,7 +1201,35 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" onclick="filterShop('scrolls', this)">📜 Свитки</button>
       <button class="btn" onclick="filterShop('gear', this)">🎒 Снаряжение</button>
       <button class="btn" onclick="filterShop('services', this)">🛡️ Услуги и Трофеи</button>
-      <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:260px;">
+      <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:240px;">
+    </div>
+    <div class="filter-sub-bar" id="warehouseAdvancedFilterBar" style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; margin-bottom:14px;">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <span style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.07em;">Фильтры:</span>
+        <button type="button" class="btn active" id="whAvailAll" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('all', this)">Все товары</button>
+        <button type="button" class="btn" id="whAvailStock" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('in_stock', this)">✅ В наличии</button>
+        <button type="button" class="btn" id="whAvailFree" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('free', this)">🎁 Бесплатные (0 ОС)</button>
+        <button type="button" class="btn" id="whAvailPaid" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('paid', this)">🪙 Платные</button>
+        <select id="whMaxPriceSel" class="gm-input" style="width:auto; margin:0; padding:4px 9px; font-size:0.74rem; min-height:30px;" onchange="setShopMaxPrice(this.value)">
+          <option value="0">Любая цена</option>
+          <option value="10">До 10 ОС</option>
+          <option value="50">До 50 ОС</option>
+          <option value="100">До 100 ОС</option>
+          <option value="500">До 500 ОС</option>
+        </select>
+        <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.72rem; min-height:30px;" onclick="resetWarehouseFilters()">↺ Сброс</button>
+      </div>
+      <div style="display:flex; align-items:center; gap:6px;">
+        <span style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.07em;">⇅ Сортировка:</span>
+        <select id="whSortSel" class="gm-input" style="width:auto; margin:0; padding:4px 10px; font-size:0.74rem; min-height:30px;" onchange="setShopSort(this.value)">
+          <option value="default">По умолчанию (каталог)</option>
+          <option value="price_asc">Цена: от дешёвых</option>
+          <option value="price_desc">Цена: от дорогих</option>
+          <option value="name_asc">Название: А → Я</option>
+          <option value="name_desc">Название: Я → А</option>
+          <option value="stock_desc">Остаток на складе: больше → меньше</option>
+        </select>
+      </div>
     </div>
     <div id="warehouseStockPanel" class="stock-panel"></div>
         <div id="armorFortificationPanel" class="stock-panel" style="border-left:3px solid var(--lantern-amber);">
@@ -4964,33 +4992,109 @@ window.adjustHeroFortCharge = function(heroId, delta) {
   }
 };
 
+let shopAvailFilter = 'all'; // all | in_stock | free | paid
+let shopMaxPrice = 0;
+let shopSortMode = 'default';
+
+function getShopItemStockCount(itemId) {
+  const st = db.warehouseStock && db.warehouseStock[itemId];
+  if (!st || typeof st.current !== 'number') return 999999;
+  return Number(st.current) || 0;
+}
+
 function renderShop() {
   ensureWarehouseStock();
   const query = (document.getElementById('shopSearch')?.value || '').toLowerCase().trim();
   const tbody = document.getElementById('shopTableBody');
   if (!tbody) return;
-  const items = (db.shopItems || []).filter(i => (currentShopFilter === 'all' || i.cat === currentShopFilter) && (!query || (i.name + ' ' + i.desc).toLowerCase().includes(query)));
-  tbody.innerHTML = items.map(i => {
-    const st = db.warehouseStock && db.warehouseStock[i.id] ? db.warehouseStock[i.id] : null;
-    const stockTag = st ? `<div style="margin-top:4px;">${getStockBadgeHtml(st)}</div>` : '';
-    const isOut = st && st.current <= 0;
-    const addBtn = isOut
-      ? `<button class="btn btn-blood" disabled style="padding:4px 9px; font-size:0.7rem; opacity:0.55; cursor:not-allowed;" onclick="event.stopPropagation()">Нет в наличии</button>`
-      : `<button class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="event.stopPropagation(); addToCart('${i.id}')">+ В список</button>`;
-    return `
-    <tr>
-      <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${stockTag}</td>
-      <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}</td>
-      <td><span class="price-badge ${i.price === 0 ? 'free' : ''}">${i.priceText}</span></td>
-      <td>${addBtn}</td>
-    </tr>`;
-  }).join('');
+
+  let items = (db.shopItems || []).filter(i => {
+    if (currentShopFilter !== 'all' && i.cat !== currentShopFilter) return false;
+    if (query && !(i.name + ' ' + i.desc).toLowerCase().includes(query)) return false;
+
+    const price = Number(i.price) || 0;
+    const stock = getShopItemStockCount(i.id);
+
+    if (shopAvailFilter === 'in_stock' && stock <= 0) return false;
+    if (shopAvailFilter === 'free' && price > 0) return false;
+    if (shopAvailFilter === 'paid' && price <= 0) return false;
+    if (shopMaxPrice > 0 && price > shopMaxPrice) return false;
+
+    return true;
+  });
+
+  if (shopSortMode === 'price_asc') {
+    items = [...items].sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0) || String(a.name).localeCompare(String(b.name), 'ru'));
+  } else if (shopSortMode === 'price_desc') {
+    items = [...items].sort((a, b) => (Number(b.price) || 0) - (Number(a.price) || 0) || String(a.name).localeCompare(String(b.name), 'ru'));
+  } else if (shopSortMode === 'name_asc') {
+    items = [...items].sort((a, b) => String(a.name).localeCompare(String(b.name), 'ru'));
+  } else if (shopSortMode === 'name_desc') {
+    items = [...items].sort((a, b) => String(b.name).localeCompare(String(a.name), 'ru'));
+  } else if (shopSortMode === 'stock_desc') {
+    items = [...items].sort((a, b) => getShopItemStockCount(b.id) - getShopItemStockCount(a.id) || String(a.name).localeCompare(String(b.name), 'ru'));
+  }
+
+  tbody.innerHTML = items.length
+    ? items.map(i => {
+        const st = db.warehouseStock && db.warehouseStock[i.id] ? db.warehouseStock[i.id] : null;
+        const stockTag = st ? `<div style="margin-top:4px;">${getStockBadgeHtml(st)}</div>` : '';
+        const isOut = st && st.current <= 0;
+        const addBtn = isOut
+          ? `<button class="btn btn-blood" disabled style="padding:4px 9px; font-size:0.7rem; opacity:0.55; cursor:not-allowed;" onclick="event.stopPropagation()">Нет в наличии</button>`
+          : `<button class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="event.stopPropagation(); addToCart('${i.id}')">+ В список</button>`;
+        return `
+        <tr>
+          <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${stockTag}</td>
+          <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}</td>
+          <td><span class="price-badge ${i.price === 0 ? 'free' : ''}">${i.priceText}</span></td>
+          <td>${addBtn}</td>
+        </tr>`;
+      }).join('')
+    : `<tr><td colspan="4" style="text-align:center; padding:22px; color:var(--text-mist);">По текущим фильтрам ничего не найдено. Нажми «↺ Сброс».</td></tr>`;
+
   tbody.querySelectorAll('tr').forEach((tr, idx) => {
     const item = items[idx];
     if (!item) return;
     tr.style.cursor = 'pointer';
     tr.onclick = () => window.openShopItemModal(item.id);
   });
+}
+
+function setShopAvailFilter(mode, btn) {
+  shopAvailFilter = mode;
+  ['whAvailAll', 'whAvailStock', 'whAvailFree', 'whAvailPaid'].forEach(id => {
+    document.getElementById(id)?.classList.remove('active');
+  });
+  if (btn) btn.classList.add('active');
+  renderShop();
+}
+
+function setShopMaxPrice(val) {
+  shopMaxPrice = Math.max(0, Number(val) || 0);
+  renderShop();
+}
+
+function setShopSort(mode) {
+  shopSortMode = mode || 'default';
+  renderShop();
+}
+
+function resetWarehouseFilters() {
+  currentShopFilter = 'all';
+  shopAvailFilter = 'all';
+  shopMaxPrice = 0;
+  shopSortMode = 'default';
+  const searchEl = document.getElementById('shopSearch');
+  if (searchEl) searchEl.value = '';
+  const priceEl = document.getElementById('whMaxPriceSel');
+  if (priceEl) priceEl.value = '0';
+  const sortEl = document.getElementById('whSortSel');
+  if (sortEl) sortEl.value = 'default';
+  document.querySelectorAll('#tab-warehouse .filter-bar .btn').forEach((b, idx) => {
+    b.classList.toggle('active', idx === 0);
+  });
+  setShopAvailFilter('all', document.getElementById('whAvailAll'));
 }
 
 function filterShop(cat, btn) { currentShopFilter = cat; btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderShop(); }
