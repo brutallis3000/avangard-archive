@@ -7044,6 +7044,8 @@ function ensureInventoryData(d) {
           .replace(/\s+/g, ' ').trim();
         if (!nm || nm.length < 2) return;
         const norm = nm.toLowerCase();
+        const consumedSet = new Set(Array.isArray(d.consumedInventoryKeys) ? d.consumedInventoryKeys : []);
+        if (consumedSet.has(norm)) return;
         if (!d.inventory.some(ex => String(ex.name || '').trim().toLowerCase() === norm)) {
           const meta = inferInventoryMeta('', nm);
           d.inventory.push({
@@ -7123,8 +7125,32 @@ function toggleInventoryEquip(idx) {
   renderAll();
 }
 
+function recordConsumedInventoryKey(d, item) {
+  if (!d || !item) return;
+  if (!Array.isArray(d.consumedInventoryKeys)) d.consumedInventoryKeys = [];
+  const keys = [
+    String(item.shopId || '').trim().toLowerCase(),
+    String(item.name || '').trim().toLowerCase(),
+    String(item.name || '').replace(/\s*\([^)]*\)\s*$/g, '').trim().toLowerCase()
+  ].filter(Boolean);
+  keys.forEach(k => {
+    if (!d.consumedInventoryKeys.includes(k)) d.consumedInventoryKeys.push(k);
+  });
+}
+
+function clearConsumedInventoryKey(d, item) {
+  if (!d || !item || !Array.isArray(d.consumedInventoryKeys)) return;
+  const keys = new Set([
+    String(item.shopId || '').trim().toLowerCase(),
+    String(item.name || '').trim().toLowerCase(),
+    String(item.name || '').replace(/\s*\([^)]*\)\s*$/g, '').trim().toLowerCase()
+  ].filter(Boolean));
+  d.consumedInventoryKeys = d.consumedInventoryKeys.filter(k => !keys.has(k));
+}
+
 function useInventoryConsumable(idx) {
-  const d = activeRecord.data;
+  const d = activeRecord && activeRecord.data;
+  if (!d || !Array.isArray(d.inventory)) return;
   const item = d.inventory[idx];
   if (!item) return;
   const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
@@ -7135,9 +7161,11 @@ function useInventoryConsumable(idx) {
     showToast(`🧪 Использовано: ${item.name}`, item.desc ? item.desc.slice(0, 85) : 'Предмет применён в бою', '−1');
   }
 
-  if (item.qty > 1) {
-    item.qty -= 1;
+  const curQty = Math.max(0, Number(item.qty) || 1);
+  if (curQty > 1) {
+    item.qty = curQty - 1;
   } else {
+    recordConsumedInventoryKey(d, item);
     d.inventory.splice(idx, 1);
   }
   markDirty();
@@ -7154,8 +7182,10 @@ function stepInventoryQty(idx, delta) {
   if (next <= 0) {
     if (!confirm(`Удалить «${item.name}» из инвентаря?`)) return;
     if (item.equipped) toggleInventoryEquip(idx);
+    recordConsumedInventoryKey(activeRecord.data, item);
     activeRecord.data.inventory.splice(idx, 1);
   } else {
+    clearConsumedInventoryKey(activeRecord.data, item);
     item.qty = next;
   }
   markDirty();
