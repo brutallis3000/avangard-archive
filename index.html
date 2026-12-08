@@ -987,6 +987,46 @@
     box-shadow: 0 0 10px rgba(226, 164, 90, 0.4);
   }
 
+
+  .map-zone-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 4; overflow: visible;
+  }
+  .map-zone-poly {
+    transition: fill-opacity 0.16s ease, stroke-width 0.16s ease;
+  }
+  .map-zone-poly.gm-editable {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .map-zone-poly.gm-editable:hover {
+    stroke-width: 0.45px;
+  }
+  .map-zone-poly.gm-dragging {
+    cursor: grabbing !important;
+  }
+  .map-zone-vertex-dot {
+    cursor: crosshair;
+    pointer-events: auto;
+    transition: transform 0.1s ease;
+  }
+  .map-zone-vertex-dot:hover {
+    stroke: #ffffff;
+    stroke-width: 0.25px;
+  }
+  .map-zone-badge {
+    position: absolute; transform: translate(-50%, -100%);
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(6, 9, 15, 0.92); border: 1px solid rgba(255, 255, 255, 0.22);
+    font-family: 'Cinzel', serif; font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.05em; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
+    pointer-events: none; z-index: 6;
+  }
+  .map-zone-badge.zone-danger { color: #ff9ea4; border-color: rgba(255, 86, 98, 0.65); }
+  .map-zone-badge.zone-safe { color: #a8f5d5; border-color: rgba(82, 224, 162, 0.65); }
+  .map-zone-badge.zone-anomaly { color: #dec8ff; border-color: rgba(192, 144, 255, 0.65); }
+
 </style>
 </head>
 <body>
@@ -2776,39 +2816,74 @@ if (mapViewport && mapCanvas) {
       isPanning = false;
       hasMovedDuringPan = true;
       const rect = mapCanvas.getBoundingClientRect();
-      const cxPct = Math.round(Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
-      const cyPct = Math.round(Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
-      const centerPxX = rect.left + (cxPct / 100) * rect.width;
-      const centerPxY = rect.top + (cyPct / 100) * rect.height;
-      const aspect = getCanvasAspectRatio();
-
-      const preview = document.createElement('div');
       const pr = ZONE_PRESETS[gmDraftZoneKind] || ZONE_PRESETS.danger;
-      preview.className = `map-zone-el ${pr.cssClass} gm-dragging`;
-      preview.style.left = cxPct + '%';
-      preview.style.top = cyPct + '%';
-      preview.style.width = '4%';
-      preview.style.height = (4 * aspect) + '%';
-      preview.innerHTML = `<span class="map-zone-tag">${pr.label}</span>`;
-      document.getElementById('mapZonesLayer')?.appendChild(preview);
+      const fillHex = gmDraftZoneKind === 'safe' ? '#35946d' : (gmDraftZoneKind === 'anomaly' ? '#8c52ff' : '#cf2b36');
+      const strokeHex = gmDraftZoneKind === 'safe' ? '#52e0a2' : (gmDraftZoneKind === 'anomaly' ? '#c090ff' : '#ff5662');
 
-      let curRadius = 5;
-      const onZoneMove = (ev) => {
-        const distPx = Math.hypot(ev.clientX - centerPxX, ev.clientY - centerPxY);
-        curRadius = Math.round(Math.max(2.5, Math.min(45, (distPx / rect.width) * 100)) * 10) / 10;
-        const dX = curRadius * 2;
-        const dY = dX * getCanvasAspectRatio();
-        preview.style.width = dX + '%';
-        preview.style.height = dY + '%';
+      const startX = Math.round(Math.max(1, Math.min(99, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+      const startY = Math.round(Math.max(1, Math.min(99, ((e.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+      const rawTrace = [[startX, startY]];
+
+      const drawSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      drawSvg.setAttribute('class', 'map-zone-svg');
+      drawSvg.setAttribute('viewBox', '0 0 100 100');
+      drawSvg.setAttribute('preserveAspectRatio', 'none');
+      drawSvg.style.zIndex = '20';
+
+      const drawPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      drawPath.setAttribute('fill', fillHex);
+      drawPath.setAttribute('fill-opacity', '0.24');
+      drawPath.setAttribute('stroke', strokeHex);
+      drawPath.setAttribute('stroke-width', '0.4');
+      drawSvg.appendChild(drawPath);
+      document.getElementById('mapZonesLayer')?.appendChild(drawSvg);
+
+      const resampleTo16 = (arr) => {
+        if (arr.length < 4) {
+          const cx = startX, cy = startY, r = 6;
+          return Array.from({ length: 16 }, (_, i) => {
+            const a = (i / 16) * Math.PI * 2;
+            return [Math.round((cx + Math.cos(a) * r) * 10) / 10, Math.round((cy + Math.sin(a) * r) * 10) / 10];
+          });
+        }
+        const out = [];
+        for (let i = 0; i < 16; i++) {
+          const idxFloat = (i / 16) * (arr.length - 1);
+          const i0 = Math.floor(idxFloat);
+          const i1 = Math.min(arr.length - 1, i0 + 1);
+          const t = idxFloat - i0;
+          const px = arr[i0][0] + (arr[i1][0] - arr[i0][0]) * t;
+          const py = arr[i0][1] + (arr[i1][1] - arr[i0][1]) * t;
+          out.push([Math.round(px * 10) / 10, Math.round(py * 10) / 10]);
+        }
+        return out;
       };
+
+      const onZoneMove = (ev) => {
+        const px = Math.round(Math.max(1, Math.min(99, ((ev.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+        const py = Math.round(Math.max(1, Math.min(99, ((ev.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+        const last = rawTrace[rawTrace.length - 1];
+        if (Math.hypot(px - last[0], py - last[1]) >= 0.8) {
+          rawTrace.push([px, py]);
+          drawPath.setAttribute('d', buildSmoothPolygonPath(rawTrace));
+        }
+      };
+
       const onZoneUp = () => {
         window.removeEventListener('mousemove', onZoneMove);
         window.removeEventListener('mouseup', onZoneUp);
-        preview.remove();
+        drawSvg.remove();
         gmDrawingZoneMode = false;
         updateGmStudioBarUI();
-        finalizeDrawnZone(cxPct, cyPct, curRadius);
+
+        const pts16 = resampleTo16(rawTrace);
+        let sx = 0, sy = 0;
+        pts16.forEach(p => { sx += p[0]; sy += p[1]; });
+        const cx = Math.round((sx / pts16.length) * 10) / 10;
+        const cy = Math.round((sy / pts16.length) * 10) / 10;
+        finalizeDrawnZone(cx, cy, 8, pts16);
       };
+
       window.addEventListener('mousemove', onZoneMove);
       window.addEventListener('mouseup', onZoneUp);
       return;
@@ -3428,16 +3503,23 @@ function applyGarrisonApocReduction(amount) {
 }
 
 function getGothicPinSvg(loc) {
+  if (loc && typeof loc.icon === 'string' && loc.icon.trim()) {
+    const ic = loc.icon.trim();
+    const isEmoji = /[^a-zA-Z0-9_-]/.test(ic) && !ic.startsWith('<');
+    if (isEmoji) {
+      return `<span style="font-size:1.05rem; line-height:1; display:flex; align-items:center; justify-content:center;">${ic.replace(/</g, '&lt;')}</span>`;
+    }
+  }
   const id = loc.id || '';
   if (id === 'loc_citadel') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 20v-9h3V6h2v2h3V5h2v3h3V6h2v5h3v9H3zm5-3h2v-4H8v4zm6 0h2v-4h-2v4z"/></svg>';
   if (id === 'loc_merid') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 15l8-11 2 6 6 2-16 3zm-2 3c2 1.5 4 1.5 6 0s4-1.5 6 0 4 1.5 6 0v2c-2 1.5-4 1.5-6 0s-4-1.5-6 0-4 1.5-6 0v-2z"/></svg>';
   if (id === 'loc_stonegates' || id === 'loc_frita' || id === 'loc_kisar') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M2 19L9.5 6l4.5 7.5L17.5 8 22 19H2zm7.5-9.2L6.2 16h6.6l-3.3-6.2z"/></svg>';
   if (id === 'loc_rattling') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 2.5-1.2 4-2.2v3c-1.8 1.2-3.5 1.5-5.5 0-2-1.5-4-1.5-6 0s-4 1.5-6 0L3 10zm0 5c2.2-2.2 4.8-2.2 7 0s4.8 2.2 7 0 2.5-1.2 4-2.2v3c-1.8 1.2-3.5 1.5-5.5 0-2-1.5-4-1.5-6 0s-4 1.5-6 0L3 15z"/></svg>';
-  if (id === 'loc_manticore' || id === 'loc_three_pines' || id === 'loc_dawnfort') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5c2.5 2.5 3.5 4.5 2.5 7-1 0-1.8-.6-2-1.5-.8 1-1 2.3-.2 3.5H15v9H9v-9h1.2c-.8-1.5-.6-3.8 1.8-9z"/></svg>';
-  if (loc.status === 'danger') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3C7.3 3 4 6.1 4 10.4c0 2.7 1.3 5 3.4 6.3V20h3v-2.2h3.2V20h3v-3.3c2.1-1.3 3.4-3.6 3.4-6.3C20 6.1 16.7 3 12 3zm-3.2 8.8a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4zm6.4 0a1.7 1.7 0 1 1 0-3.4 1.7 1.7 0 0 1 0 3.4z"/></svg>';
-  return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4L3 19h7l2-5 2 5h7L12 4z"/></svg>';
+  if (id === 'loc_manticore' || id === 'loc_dawnfort' || id === 'loc_order_fort') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3zm0 18.5c-3.1-1.15-6-5.2-6-9.5V6.3l6-2.25 6 2.25V11c0 4.3-2.9 8.35-6 9.5z"/></svg>';
+  if (loc && loc.status === 'ally') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2L4 5v6c0 5.55 3.84 10.74 8 12 4.16-1.26 8-6.45 8-12V5l-8-3z"/></svg>';
+  if (loc && loc.status === 'danger') return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C7.58 2 4 5.58 4 10c0 2.74 1.38 5.16 3.5 6.6V20h2v-2h2v2h2v-2h2v2h2v-3.4c2.12-1.44 3.5-3.86 3.5-6.6 0-4.42-3.58-8-8-8zm-2.5 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3zm5 0a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>';
+  return '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3L2 19h20L12 3zm0 4.2L18.4 17H5.6L12 7.2z"/></svg>';
 }
-
 function getDossierIconHtml(item) {
   if (item && typeof item.x === 'number' && typeof item.y === 'number') {
     const st = item.status ? ` ${item.status}` : '';
@@ -3472,6 +3554,50 @@ function getCanvasAspectRatio() {
   return 4 / 3;
 }
 
+function ensureZoneVertices(z, aspect) {
+  const cx = Math.max(2, Math.min(98, Number(z.x) || 50));
+  const cy = Math.max(2, Math.min(98, Number(z.y) || 50));
+  const rx = Math.max(2, Math.min(45, Number(z.radius) || 10));
+  const ry = Math.max(2, Math.min(45, rx / Math.max(0.4, aspect || 1.33)));
+  const count = 16;
+  if (Array.isArray(z.pts) && z.pts.length === count) {
+    return z.pts.map(p => [
+      Math.max(0.5, Math.min(99.5, Number(p[0]) || cx)),
+      Math.max(0.5, Math.min(99.5, Number(p[1]) || cy))
+    ]);
+  }
+  const pts = [];
+  for (let i = 0; i < count; i++) {
+    const ang = (i / count) * Math.PI * 2;
+    pts.push([
+      Math.round((cx + Math.cos(ang) * rx) * 10) / 10,
+      Math.round((cy + Math.sin(ang) * ry) * 10) / 10
+    ]);
+  }
+  z.pts = pts;
+  return pts;
+}
+
+function buildSmoothPolygonPath(pts) {
+  if (!pts || pts.length < 3) return '';
+  const n = pts.length;
+  let d = '';
+  for (let i = 0; i < n; i++) {
+    const pCurr = pts[i];
+    const pNext = pts[(i + 1) % n];
+    const midX = (pCurr[0] + pNext[0]) / 2;
+    const midY = (pCurr[1] + pNext[1]) / 2;
+    if (i === 0) {
+      const pPrev = pts[(i - 1 + n) % n];
+      const startX = (pPrev[0] + pCurr[0]) / 2;
+      const startY = (pPrev[1] + pCurr[1]) / 2;
+      d += `M ${startX.toFixed(2)} ${startY.toFixed(2)} `;
+    }
+    d += `Q ${pCurr[0].toFixed(2)} ${pCurr[1].toFixed(2)}, ${midX.toFixed(2)} ${midY.toFixed(2)} `;
+  }
+  return d + 'Z';
+}
+
 function renderMapZones() {
   const layer = document.getElementById('mapZonesLayer');
   if (!layer) return;
@@ -3483,150 +3609,153 @@ function renderMapZones() {
   const aspect = getCanvasAspectRatio();
   layer.innerHTML = '';
 
-  zones.forEach((z, idx) => {
+  const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  svg.setAttribute('class', 'map-zone-svg');
+  svg.setAttribute('viewBox', '0 0 100 100');
+  svg.setAttribute('preserveAspectRatio', 'none');
+
+  zones.forEach((z) => {
     const pr = ZONE_PRESETS[z.kind] || ZONE_PRESETS.danger;
-    const cx = Math.max(2, Math.min(98, Number(z.x) || 50));
-    const cy = Math.max(2, Math.min(98, Number(z.y) || 50));
-    const rPctX = Math.max(2, Math.min(45, Number(z.radius) || 10));
-    const diameterPctX = rPctX * 2;
-    const diameterPctY = diameterPctX * aspect;
+    const pts = ensureZoneVertices(z, aspect);
+    const pathData = buildSmoothPolygonPath(pts);
 
-    const el = document.createElement('div');
-    el.className = `map-zone-el ${pr.cssClass}${isGmMode ? ' gm-editable' : ''}`;
-    el.style.left = cx + '%';
-    el.style.top = cy + '%';
-    el.style.width = diameterPctX + '%';
-    el.style.height = diameterPctY + '%';
+    const fillHex = z.kind === 'safe' ? '#35946d' : (z.kind === 'anomaly' ? '#8c52ff' : '#cf2b36');
+    const strokeHex = z.kind === 'safe' ? '#52e0a2' : (z.kind === 'anomaly' ? '#c090ff' : '#ff5662');
 
-    const title = (z.label || pr.label).replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    el.innerHTML = `
-      <span class="map-zone-tag">${title}</span>
-      <span class="map-zone-resize-handle" title="Потяни, чтобы изменить радиус зоны">↘</span>
-    `;
+    const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    pathEl.setAttribute('d', pathData);
+    pathEl.setAttribute('fill', fillHex);
+    pathEl.setAttribute('fill-opacity', '0.20');
+    pathEl.setAttribute('stroke', strokeHex);
+    pathEl.setAttribute('stroke-width', '0.32');
+    pathEl.setAttribute('stroke-dasharray', '1.1 0.65');
+    pathEl.setAttribute('class', `map-zone-poly${isGmMode ? ' gm-editable' : ''}`);
+
+    // Compute centroid / top-most point for badge
+    let sumX = 0, sumY = 0, minY = 100, topX = 50;
+    pts.forEach(p => {
+      sumX += p[0]; sumY += p[1];
+      if (p[1] < minY) { minY = p[1]; topX = p[0]; }
+    });
+    const avgX = sumX / pts.length;
+    const avgY = sumY / pts.length;
+
+    const badge = document.createElement('div');
+    badge.className = `map-zone-badge ${pr.cssClass}`;
+    badge.style.left = topX + '%';
+    badge.style.top = Math.max(2, minY - 0.8) + '%';
+    badge.textContent = z.label || pr.label;
+    layer.appendChild(badge);
 
     if (isGmMode && mapCanvas) {
-      const handle = el.querySelector('.map-zone-resize-handle');
-
-      // Dragging zone center manually
-      el.addEventListener('mousedown', (e) => {
-        if (gmAddingPinMode || gmDrawingZoneMode) return;
-        if (e.target.closest('.map-zone-resize-handle')) return;
-        if (e.button !== 0) return;
+      // Drag whole shape by its path
+      pathEl.addEventListener('mousedown', (e) => {
+        if (gmAddingPinMode || gmDrawingZoneMode || e.button !== 0) return;
         e.stopPropagation();
         e.preventDefault();
         isPanning = false;
         hasMovedDuringPan = true;
-        el.classList.add('gm-dragging');
+        pathEl.classList.add('gm-dragging');
 
         const rect = mapCanvas.getBoundingClientRect();
+        let lastPx = ((e.clientX - rect.left) / rect.width) * 100;
+        let lastPy = ((e.clientY - rect.top) / rect.height) * 100;
+
         const onMove = (ev) => {
-          z.x = Math.round(Math.max(2, Math.min(98, ((ev.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
-          z.y = Math.round(Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
-          el.style.left = z.x + '%';
-          el.style.top = z.y + '%';
+          const curPx = ((ev.clientX - rect.left) / rect.width) * 100;
+          const curPy = ((ev.clientY - rect.top) / rect.height) * 100;
+          const dx = curPx - lastPx;
+          const dy = curPy - lastPy;
+          lastPx = curPx; lastPy = curPy;
+          z.x = Math.round(Math.max(2, Math.min(98, (Number(z.x) || avgX) + dx)) * 10) / 10;
+          z.y = Math.round(Math.max(2, Math.min(98, (Number(z.y) || avgY) + dy)) * 10) / 10;
+          z.pts = z.pts.map(p => [
+            Math.round(Math.max(0.5, Math.min(99.5, p[0] + dx)) * 10) / 10,
+            Math.round(Math.max(0.5, Math.min(99.5, p[1] + dy)) * 10) / 10
+          ]);
+          pathEl.setAttribute('d', buildSmoothPolygonPath(z.pts));
+          let tY = 100, tX = z.x;
+          z.pts.forEach(p => { if (p[1] < tY) { tY = p[1]; tX = p[0]; } });
+          badge.style.left = tX + '%';
+          badge.style.top = Math.max(2, tY - 0.8) + '%';
         };
         const onUp = () => {
           window.removeEventListener('mousemove', onMove);
           window.removeEventListener('mouseup', onUp);
-          el.classList.remove('gm-dragging');
+          pathEl.classList.remove('gm-dragging');
+          renderMapZones();
           saveDB();
         };
         window.addEventListener('mousemove', onMove);
         window.addEventListener('mouseup', onUp);
       });
 
-      el.addEventListener('touchstart', (e) => {
-        if (gmAddingPinMode || gmDrawingZoneMode || e.touches.length !== 1) return;
-        if (e.target.closest('.map-zone-resize-handle')) return;
-        e.stopPropagation();
-        e.preventDefault();
-        isPanning = false;
-        hasMovedDuringPan = true;
-        el.classList.add('gm-dragging');
+      svg.appendChild(pathEl);
 
-        const rect = mapCanvas.getBoundingClientRect();
-        const onTouchMove = (ev) => {
-          if (!ev.touches.length) return;
-          const t = ev.touches[0];
-          z.x = Math.round(Math.max(2, Math.min(98, ((t.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
-          z.y = Math.round(Math.max(2, Math.min(98, ((t.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
-          el.style.left = z.x + '%';
-          el.style.top = z.y + '%';
-        };
-        const onTouchEnd = () => {
-          window.removeEventListener('touchmove', onTouchMove);
-          window.removeEventListener('touchend', onTouchEnd);
-          el.classList.remove('gm-dragging');
-          saveDB();
-        };
-        window.addEventListener('touchmove', onTouchMove, { passive: false });
-        window.addEventListener('touchend', onTouchEnd);
-      }, { passive: false });
+      // Draw draggable edge handles around the contour so GM can pull any side/corner into irregular shapes!
+      pts.forEach((p, vIdx) => {
+        const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        dot.setAttribute('cx', p[0]);
+        dot.setAttribute('cy', p[1]);
+        dot.setAttribute('r', '0.72');
+        dot.setAttribute('fill', '#ffe0a8');
+        dot.setAttribute('stroke', '#070a10');
+        dot.setAttribute('stroke-width', '0.2');
+        dot.setAttribute('class', 'map-zone-vertex-dot');
 
-      // Resizing zone radius manually via handle
-      const startResize = (clientX, clientY) => {
-        const rect = mapCanvas.getBoundingClientRect();
-        const centerPxX = rect.left + (z.x / 100) * rect.width;
-        const centerPxY = rect.top + (z.y / 100) * rect.height;
-        const onDragResize = (mx, my) => {
-          const distPx = Math.hypot(mx - centerPxX, my - centerPxY);
-          const rPct = ((distPx / rect.width) * 100);
-          z.radius = Math.round(Math.max(2, Math.min(45, rPct)) * 10) / 10;
-          const dX = z.radius * 2;
-          const dY = dX * getCanvasAspectRatio();
-          el.style.width = dX + '%';
-          el.style.height = dY + '%';
-        };
-        const onMouseMove = (ev) => onDragResize(ev.clientX, ev.clientY);
-        const onMouseUp = () => {
-          window.removeEventListener('mousemove', onMouseMove);
-          window.removeEventListener('mouseup', onMouseUp);
-          saveDB();
-        };
-        window.addEventListener('mousemove', onMouseMove);
-        window.addEventListener('mouseup', onMouseUp);
-      };
+        dot.addEventListener('mousedown', (e) => {
+          if (gmAddingPinMode || gmDrawingZoneMode || e.button !== 0) return;
+          e.stopPropagation();
+          e.preventDefault();
+          isPanning = false;
+          hasMovedDuringPan = true;
 
-      handle?.addEventListener('mousedown', (e) => {
-        e.stopPropagation();
-        e.preventDefault();
-        isPanning = false;
-        hasMovedDuringPan = true;
-        startResize(e.clientX, e.clientY);
+          const rect = mapCanvas.getBoundingClientRect();
+          const onVertMove = (ev) => {
+            const nx = Math.round(Math.max(1, Math.min(99, ((ev.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+            const ny = Math.round(Math.max(1, Math.min(99, ((ev.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+            z.pts[vIdx] = [nx, ny];
+            dot.setAttribute('cx', nx);
+            dot.setAttribute('cy', ny);
+            pathEl.setAttribute('d', buildSmoothPolygonPath(z.pts));
+          };
+          const onVertUp = () => {
+            window.removeEventListener('mousemove', onVertMove);
+            window.removeEventListener('mouseup', onVertUp);
+            renderMapZones();
+            saveDB();
+          };
+          window.addEventListener('mousemove', onVertMove);
+          window.addEventListener('mouseup', onVertUp);
+        });
+
+        svg.appendChild(dot);
       });
-
-      handle?.addEventListener('touchstart', (e) => {
-        if (!e.touches.length) return;
-        e.stopPropagation();
-        e.preventDefault();
-        isPanning = false;
-        hasMovedDuringPan = true;
-        const rect = mapCanvas.getBoundingClientRect();
-        const centerPxX = rect.left + (z.x / 100) * rect.width;
-        const centerPxY = rect.top + (z.y / 100) * rect.height;
-        const onTM = (ev) => {
-          if (!ev.touches.length) return;
-          const t = ev.touches[0];
-          const distPx = Math.hypot(t.clientX - centerPxX, t.clientY - centerPxY);
-          const rPct = ((distPx / rect.width) * 100);
-          z.radius = Math.round(Math.max(2, Math.min(45, rPct)) * 10) / 10;
-          const dX = z.radius * 2;
-          const dY = dX * getCanvasAspectRatio();
-          el.style.width = dX + '%';
-          el.style.height = dY + '%';
-        };
-        const onTE = () => {
-          window.removeEventListener('touchmove', onTM);
-          window.removeEventListener('touchend', onTE);
-          saveDB();
-        };
-        window.addEventListener('touchmove', onTM, { passive: false });
-        window.addEventListener('touchend', onTE);
-      }, { passive: false });
+    } else {
+      svg.appendChild(pathEl);
     }
-
-    layer.appendChild(el);
   });
+
+  layer.insertBefore(svg, layer.firstChild);
+}
+
+function finalizeDrawnZone(cxPct, cyPct, radiusPct, customPts = null) {
+  const pr = ZONE_PRESETS[gmDraftZoneKind] || ZONE_PRESETS.danger;
+  const zones = ensureMapZones();
+  const newZone = {
+    id: 'zone_' + Date.now().toString(36),
+    kind: gmDraftZoneKind,
+    label: pr.label,
+    x: cxPct,
+    y: cyPct,
+    radius: radiusPct
+  };
+  if (Array.isArray(customPts) && customPts.length >= 3) {
+    newZone.pts = customPts;
+  }
+  zones.push(newZone);
+  saveDB();
+  renderMapZones();
 }
 
 function toggleMapZonesVisibility() {
