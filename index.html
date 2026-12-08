@@ -877,20 +877,77 @@
   }
 
 
-  /* === GM MAP PINS CREATOR & ZONE HIGHLIGHTS === */
-  .map-zone-overlay {
+  /* === GM MAP PINS CREATOR & INTERACTIVE ZONE HIGHLIGHTS === */
+  .map-zones-layer {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 4; overflow: visible;
+    pointer-events: none; z-index: 4; overflow: hidden;
   }
-  .map-zone-circle {
-    transition: opacity 0.22s ease, stroke-width 0.2s ease;
+  .map-zone-el {
+    position: absolute; transform: translate(-50%, -50%);
+    border-radius: 50%; border: 2px dashed;
+    pointer-events: none;
+    display: flex; align-items: flex-start; justify-content: center;
+    box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.35);
+    transition: box-shadow 0.16s ease, border-color 0.16s ease;
+  }
+  .map-zone-el.zone-danger {
+    background: radial-gradient(circle, rgba(207, 43, 54, 0.24) 0%, rgba(207, 43, 54, 0.08) 72%, rgba(207, 43, 54, 0.02) 100%);
+    border-color: rgba(255, 86, 98, 0.85);
+    box-shadow: 0 0 22px rgba(207, 43, 54, 0.26), inset 0 0 22px rgba(207, 43, 54, 0.14);
+  }
+  .map-zone-el.zone-safe {
+    background: radial-gradient(circle, rgba(53, 148, 109, 0.24) 0%, rgba(53, 148, 109, 0.08) 72%, rgba(53, 148, 109, 0.02) 100%);
+    border-color: rgba(82, 224, 162, 0.85);
+    box-shadow: 0 0 22px rgba(76, 196, 147, 0.25), inset 0 0 22px rgba(76, 196, 147, 0.14);
+  }
+  .map-zone-el.zone-anomaly {
+    background: radial-gradient(circle, rgba(140, 82, 255, 0.24) 0%, rgba(140, 82, 255, 0.08) 72%, rgba(140, 82, 255, 0.02) 100%);
+    border-color: rgba(192, 144, 255, 0.85);
+    box-shadow: 0 0 22px rgba(140, 82, 255, 0.28), inset 0 0 22px rgba(140, 82, 255, 0.14);
+  }
+  .map-zone-el.gm-editable {
+    pointer-events: auto;
+    cursor: grab;
+  }
+  .map-zone-el.gm-editable:hover {
+    border-style: solid;
+    z-index: 8;
+  }
+  .map-zone-el.gm-dragging {
+    cursor: grabbing !important;
+    border-style: solid;
+    z-index: 12;
+  }
+  .map-zone-tag {
+    margin-top: -11px;
+    padding: 2px 8px; border-radius: 999px;
+    background: rgba(6, 9, 15, 0.90); border: 1px solid rgba(255, 255, 255, 0.22);
+    font-family: 'Cinzel', serif; font-size: 0.62rem; font-weight: 700;
+    letter-spacing: 0.05em; white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.9);
     pointer-events: none;
   }
-  .map-zone-label {
-    font-family: 'Cinzel', serif; font-weight: 700; font-size: 1.55px;
-    text-anchor: middle; dominant-baseline: central;
-    paint-order: stroke; stroke: rgba(5, 7, 11, 0.92); stroke-width: 0.35px;
-    letter-spacing: 0.06em; pointer-events: none;
+  .zone-danger .map-zone-tag { color: #ff9ea4; border-color: rgba(255, 86, 98, 0.65); }
+  .zone-safe .map-zone-tag { color: #a8f5d5; border-color: rgba(82, 224, 162, 0.65); }
+  .zone-anomaly .map-zone-tag { color: #dec8ff; border-color: rgba(192, 144, 255, 0.65); }
+  .map-zone-resize-handle {
+    display: none;
+    position: absolute; right: 2px; bottom: 2px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #0b0f17; border: 2px solid #ffe0a8; color: #ffe0a8;
+    font-size: 0.62rem; font-weight: 900;
+    align-items: center; justify-content: center;
+    cursor: nwse-resize; z-index: 15;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.95);
+    touch-action: none;
+  }
+  .map-zone-el.gm-editable .map-zone-resize-handle {
+    display: flex;
+  }
+  .map-viewport.gm-draw-zone-mode {
+    cursor: crosshair !important;
+    border-color: var(--lantern-amber) !important;
+    box-shadow: 0 0 28px rgba(226, 164, 90, 0.35), 0 25px 50px rgba(0, 0, 0, 0.95) !important;
   }
   .gm-map-bar {
     display: none; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px;
@@ -908,6 +965,26 @@
     cursor: crosshair !important;
     border-color: #52c49b !important;
     box-shadow: 0 0 28px rgba(82, 196, 155, 0.32), 0 25px 50px rgba(0, 0, 0, 0.95) !important;
+  }
+
+
+  .pin-icon-grid {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+    margin: 6px 0 12px 0; padding: 8px;
+    background: rgba(5, 8, 13, 0.92); border: 1px solid var(--border-iron); border-radius: 10px;
+  }
+  .pin-icon-choice {
+    height: 36px; border-radius: 7px; border: 1px solid var(--border-iron);
+    background: rgba(14, 20, 32, 0.9); color: var(--text-pale);
+    font-size: 1.05rem; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    transition: all 0.14s ease;
+  }
+  .pin-icon-choice:hover {
+    border-color: var(--border-moon); background: rgba(24, 34, 52, 0.95); transform: scale(1.06);
+  }
+  .pin-icon-choice.selected {
+    border-color: var(--lantern-amber); background: rgba(226, 164, 90, 0.22);
+    box-shadow: 0 0 10px rgba(226, 164, 90, 0.4);
   }
 
 </style>
@@ -994,10 +1071,11 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
             <strong>👑 Штаб Мастера по карте:</strong>
             <button type="button" class="btn btn-publish" id="btnGmAddPinMode" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleGmAddPinMode()">➕ Новый пин по клику</button>
-            <button type="button" class="btn btn-gm" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="openMapZonesModal()">🎯 Зоны угроз и покоя</button>
+            <button type="button" class="btn btn-gm" id="btnGmDrawZoneMode" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleGmDrawZoneMode()">🖌️ Нарисовать зону</button>
+            <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="openMapZonesModal()">📋 Список зон</button>
             <button type="button" class="btn" id="btnToggleZonesVis" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleMapZonesVisibility()">👁️ Зоны: ВКЛ</button>
           </div>
-          <span id="gmMapHint" style="font-size:0.72rem; color:var(--text-mist);">Кликни «➕ Новый пин», затем щёлкни в нужную точку карты</span>
+          <span id="gmMapHint" style="font-size:0.72rem; color:var(--text-mist);">Тяни зоны прямо по карте или за уголок ↘ радиуса, либо кликни «🖌️ Нарисовать зону»</span>
         </div>
         <div class="map-toolbar">
           <div style="font-size:0.78rem; color:var(--text-mist);">Щипок / колёсико — зум • Тяни — обзор • Клик по точке — досье</div>
@@ -1016,7 +1094,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               <p style="max-width:440px; margin-bottom:14px; font-size:0.86rem;">Не удалось загрузить карту с сервера. Выбери файл карты вручную, чтобы открыть его в браузере.</p>
               <label class="btn" style="cursor:pointer;">🖼️ Выбрать файл карты<input type="file" accept="image/*" onchange="handleMapUpload(event)" style="display:none;"></label>
             </div>
-            <svg class="map-zone-overlay" id="mapZonesSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div class="map-zones-layer" id="mapZonesLayer" aria-hidden="true"></div>
             <div id="pinsLayer"></div>
           </div>
         </div>
@@ -2692,6 +2770,49 @@ function resetMap() { mapScale = 1; panX = 0; panY = 0; applyMapTransform(); }
 if (mapViewport && mapCanvas) {
   mapViewport.addEventListener('wheel', (e) => { e.preventDefault(); zoomMapAt(e.deltaY < 0 ? 0.2 : -0.2, e.clientX, e.clientY); }, { passive: false });
   mapViewport.addEventListener('mousedown', (e) => {
+    if (gmDrawingZoneMode && isGmMode && e.button === 0 && !e.target.closest('.map-pin')) {
+      e.stopPropagation();
+      e.preventDefault();
+      isPanning = false;
+      hasMovedDuringPan = true;
+      const rect = mapCanvas.getBoundingClientRect();
+      const cxPct = Math.round(Math.max(2, Math.min(98, ((e.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+      const cyPct = Math.round(Math.max(2, Math.min(98, ((e.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+      const centerPxX = rect.left + (cxPct / 100) * rect.width;
+      const centerPxY = rect.top + (cyPct / 100) * rect.height;
+      const aspect = getCanvasAspectRatio();
+
+      const preview = document.createElement('div');
+      const pr = ZONE_PRESETS[gmDraftZoneKind] || ZONE_PRESETS.danger;
+      preview.className = `map-zone-el ${pr.cssClass} gm-dragging`;
+      preview.style.left = cxPct + '%';
+      preview.style.top = cyPct + '%';
+      preview.style.width = '4%';
+      preview.style.height = (4 * aspect) + '%';
+      preview.innerHTML = `<span class="map-zone-tag">${pr.label}</span>`;
+      document.getElementById('mapZonesLayer')?.appendChild(preview);
+
+      let curRadius = 5;
+      const onZoneMove = (ev) => {
+        const distPx = Math.hypot(ev.clientX - centerPxX, ev.clientY - centerPxY);
+        curRadius = Math.round(Math.max(2.5, Math.min(45, (distPx / rect.width) * 100)) * 10) / 10;
+        const dX = curRadius * 2;
+        const dY = dX * getCanvasAspectRatio();
+        preview.style.width = dX + '%';
+        preview.style.height = dY + '%';
+      };
+      const onZoneUp = () => {
+        window.removeEventListener('mousemove', onZoneMove);
+        window.removeEventListener('mouseup', onZoneUp);
+        preview.remove();
+        gmDrawingZoneMode = false;
+        updateGmStudioBarUI();
+        finalizeDrawnZone(cxPct, cyPct, curRadius);
+      };
+      window.addEventListener('mousemove', onZoneMove);
+      window.addEventListener('mouseup', onZoneUp);
+      return;
+    }
     if (e.button !== 0 || (editPinsMode && e.target.closest('.map-pin'))) return;
     isPanning = true; hasMovedDuringPan = false;
     panStartX = e.clientX - panX; panStartY = e.clientY - panY;
@@ -3326,14 +3447,16 @@ function getDossierIconHtml(item) {
 }
 
 
-/* ====== GM MAP PINS & ZONE HIGHLIGHTS ====== */
+/* ====== GM MAP PINS & INTERACTIVE ZONE HIGHLIGHTS ====== */
 let gmAddingPinMode = false;
+let gmDrawingZoneMode = false;
+let gmDraftZoneKind = 'danger';
 let mapZonesVisible = true;
 
 const ZONE_PRESETS = {
-  danger:  { label: '⚠️ Зона угрозы',  stroke: '#ff4d5a', fill: 'rgba(207, 43, 54, 0.22)',  textColor: '#ff9ea4' },
-  safe:    { label: '🌿 Спокойное место', stroke: '#4cc493', fill: 'rgba(53, 148, 109, 0.20)', textColor: '#a8f5d5' },
-  anomaly: { label: '🔮 Аномалия / Узел', stroke: '#b884ff', fill: 'rgba(140, 82, 255, 0.22)', textColor: '#dec8ff' }
+  danger:  { label: '⚠️ Зона угрозы',    cssClass: 'zone-danger',  textColor: '#ff9ea4' },
+  safe:    { label: '🌿 Спокойное место', cssClass: 'zone-safe',    textColor: '#a8f5d5' },
+  anomaly: { label: '🔮 Аномалия / Узел', cssClass: 'zone-anomaly', textColor: '#dec8ff' }
 };
 
 function ensureMapZones() {
@@ -3341,26 +3464,169 @@ function ensureMapZones() {
   return db.mapZones;
 }
 
+function getCanvasAspectRatio() {
+  const img = document.getElementById('marditaImg');
+  if (img && img.naturalWidth && img.naturalHeight) {
+    return img.naturalWidth / img.naturalHeight;
+  }
+  return 4 / 3;
+}
+
 function renderMapZones() {
-  const svg = document.getElementById('mapZonesSvg');
-  if (!svg) return;
+  const layer = document.getElementById('mapZonesLayer');
+  if (!layer) return;
   const zones = ensureMapZones();
   if (!mapZonesVisible || !zones.length) {
-    svg.innerHTML = '';
+    layer.innerHTML = '';
     return;
   }
-  svg.innerHTML = zones.map(z => {
+  const aspect = getCanvasAspectRatio();
+  layer.innerHTML = '';
+
+  zones.forEach((z, idx) => {
     const pr = ZONE_PRESETS[z.kind] || ZONE_PRESETS.danger;
     const cx = Math.max(2, Math.min(98, Number(z.x) || 50));
     const cy = Math.max(2, Math.min(98, Number(z.y) || 50));
-    const r = Math.max(2, Math.min(45, Number(z.radius) || 10));
+    const rPctX = Math.max(2, Math.min(45, Number(z.radius) || 10));
+    const diameterPctX = rPctX * 2;
+    const diameterPctY = diameterPctX * aspect;
+
+    const el = document.createElement('div');
+    el.className = `map-zone-el ${pr.cssClass}${isGmMode ? ' gm-editable' : ''}`;
+    el.style.left = cx + '%';
+    el.style.top = cy + '%';
+    el.style.width = diameterPctX + '%';
+    el.style.height = diameterPctY + '%';
+
     const title = (z.label || pr.label).replace(/</g, '&lt;').replace(/>/g, '&gt;');
-    return `
-      <circle class="map-zone-circle" cx="${cx}" cy="${cy}" r="${r}"
-        fill="${pr.fill}" stroke="${pr.stroke}" stroke-width="0.32" stroke-dasharray="1.1 0.65"></circle>
-      <text class="map-zone-label" x="${cx}" y="${cy - Math.min(r * 0.45, 2.5)}" fill="${pr.textColor}">${title}</text>
+    el.innerHTML = `
+      <span class="map-zone-tag">${title}</span>
+      <span class="map-zone-resize-handle" title="Потяни, чтобы изменить радиус зоны">↘</span>
     `;
-  }).join('');
+
+    if (isGmMode && mapCanvas) {
+      const handle = el.querySelector('.map-zone-resize-handle');
+
+      // Dragging zone center manually
+      el.addEventListener('mousedown', (e) => {
+        if (gmAddingPinMode || gmDrawingZoneMode) return;
+        if (e.target.closest('.map-zone-resize-handle')) return;
+        if (e.button !== 0) return;
+        e.stopPropagation();
+        e.preventDefault();
+        isPanning = false;
+        hasMovedDuringPan = true;
+        el.classList.add('gm-dragging');
+
+        const rect = mapCanvas.getBoundingClientRect();
+        const onMove = (ev) => {
+          z.x = Math.round(Math.max(2, Math.min(98, ((ev.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+          z.y = Math.round(Math.max(2, Math.min(98, ((ev.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+          el.style.left = z.x + '%';
+          el.style.top = z.y + '%';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          el.classList.remove('gm-dragging');
+          saveDB();
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+
+      el.addEventListener('touchstart', (e) => {
+        if (gmAddingPinMode || gmDrawingZoneMode || e.touches.length !== 1) return;
+        if (e.target.closest('.map-zone-resize-handle')) return;
+        e.stopPropagation();
+        e.preventDefault();
+        isPanning = false;
+        hasMovedDuringPan = true;
+        el.classList.add('gm-dragging');
+
+        const rect = mapCanvas.getBoundingClientRect();
+        const onTouchMove = (ev) => {
+          if (!ev.touches.length) return;
+          const t = ev.touches[0];
+          z.x = Math.round(Math.max(2, Math.min(98, ((t.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+          z.y = Math.round(Math.max(2, Math.min(98, ((t.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+          el.style.left = z.x + '%';
+          el.style.top = z.y + '%';
+        };
+        const onTouchEnd = () => {
+          window.removeEventListener('touchmove', onTouchMove);
+          window.removeEventListener('touchend', onTouchEnd);
+          el.classList.remove('gm-dragging');
+          saveDB();
+        };
+        window.addEventListener('touchmove', onTouchMove, { passive: false });
+        window.addEventListener('touchend', onTouchEnd);
+      }, { passive: false });
+
+      // Resizing zone radius manually via handle
+      const startResize = (clientX, clientY) => {
+        const rect = mapCanvas.getBoundingClientRect();
+        const centerPxX = rect.left + (z.x / 100) * rect.width;
+        const centerPxY = rect.top + (z.y / 100) * rect.height;
+        const onDragResize = (mx, my) => {
+          const distPx = Math.hypot(mx - centerPxX, my - centerPxY);
+          const rPct = ((distPx / rect.width) * 100);
+          z.radius = Math.round(Math.max(2, Math.min(45, rPct)) * 10) / 10;
+          const dX = z.radius * 2;
+          const dY = dX * getCanvasAspectRatio();
+          el.style.width = dX + '%';
+          el.style.height = dY + '%';
+        };
+        const onMouseMove = (ev) => onDragResize(ev.clientX, ev.clientY);
+        const onMouseUp = () => {
+          window.removeEventListener('mousemove', onMouseMove);
+          window.removeEventListener('mouseup', onMouseUp);
+          saveDB();
+        };
+        window.addEventListener('mousemove', onMouseMove);
+        window.addEventListener('mouseup', onMouseUp);
+      };
+
+      handle?.addEventListener('mousedown', (e) => {
+        e.stopPropagation();
+        e.preventDefault();
+        isPanning = false;
+        hasMovedDuringPan = true;
+        startResize(e.clientX, e.clientY);
+      });
+
+      handle?.addEventListener('touchstart', (e) => {
+        if (!e.touches.length) return;
+        e.stopPropagation();
+        e.preventDefault();
+        isPanning = false;
+        hasMovedDuringPan = true;
+        const rect = mapCanvas.getBoundingClientRect();
+        const centerPxX = rect.left + (z.x / 100) * rect.width;
+        const centerPxY = rect.top + (z.y / 100) * rect.height;
+        const onTM = (ev) => {
+          if (!ev.touches.length) return;
+          const t = ev.touches[0];
+          const distPx = Math.hypot(t.clientX - centerPxX, t.clientY - centerPxY);
+          const rPct = ((distPx / rect.width) * 100);
+          z.radius = Math.round(Math.max(2, Math.min(45, rPct)) * 10) / 10;
+          const dX = z.radius * 2;
+          const dY = dX * getCanvasAspectRatio();
+          el.style.width = dX + '%';
+          el.style.height = dY + '%';
+        };
+        const onTE = () => {
+          window.removeEventListener('touchmove', onTM);
+          window.removeEventListener('touchend', onTE);
+          saveDB();
+        };
+        window.addEventListener('touchmove', onTM, { passive: false });
+        window.addEventListener('touchend', onTE);
+      }, { passive: false });
+    }
+
+    layer.appendChild(el);
+  });
 }
 
 function toggleMapZonesVisibility() {
@@ -3370,23 +3636,85 @@ function toggleMapZonesVisibility() {
   renderMapZones();
 }
 
+function updateGmStudioBarUI() {
+  const pinBtn = document.getElementById('btnGmAddPinMode');
+  const zoneBtn = document.getElementById('btnGmDrawZoneMode');
+  const bar = document.getElementById('gmMapStudioBar');
+  const hint = document.getElementById('gmMapHint');
+
+  if (pinBtn) {
+    pinBtn.classList.toggle('active', gmAddingPinMode);
+    pinBtn.textContent = gmAddingPinMode ? '✕ Отменить пин' : '➕ Новый пин по клику';
+  }
+  if (zoneBtn) {
+    zoneBtn.classList.toggle('active', gmDrawingZoneMode);
+    zoneBtn.textContent = gmDrawingZoneMode ? '✕ Отменить рисование' : '🖌️ Нарисовать зону';
+  }
+  if (bar) bar.classList.toggle('placing-pin', gmAddingPinMode || gmDrawingZoneMode);
+  if (mapViewport) {
+    mapViewport.classList.toggle('gm-placing-mode', gmAddingPinMode);
+    mapViewport.classList.toggle('gm-draw-zone-mode', gmDrawingZoneMode);
+  }
+  if (hint) {
+    if (gmAddingPinMode) {
+      hint.textContent = '🎯 Щёлкни по карте в нужном месте, чтобы поставить новый пин!';
+    } else if (gmDrawingZoneMode) {
+      hint.textContent = '🖌️ Зажми и тяни на карте от центра зоны наружу, чтобы нарисовать круг!';
+    } else {
+      hint.textContent = 'Тяни зоны прямо по карте или за уголок ↘ радиуса, либо кликни «🖌️ Нарисовать зону»';
+    }
+  }
+}
+
 function toggleGmAddPinMode() {
   if (!isGmMode) return;
   gmAddingPinMode = !gmAddingPinMode;
-  const btn = document.getElementById('btnGmAddPinMode');
-  const bar = document.getElementById('gmMapStudioBar');
-  const hint = document.getElementById('gmMapHint');
-  if (btn) {
-    btn.classList.toggle('active', gmAddingPinMode);
-    btn.textContent = gmAddingPinMode ? '✕ Отменить клик' : '➕ Новый пин по клику';
-  }
-  if (bar) bar.classList.toggle('placing-pin', gmAddingPinMode);
-  if (mapViewport) mapViewport.classList.toggle('gm-placing-mode', gmAddingPinMode);
-  if (hint) {
-    hint.textContent = gmAddingPinMode
-      ? '🎯 Щёлкни по карте в нужном месте, чтобы поставить новый пин!'
-      : 'Кликни «➕ Новый пин», затем щёлкни в нужную точку карты';
-  }
+  if (gmAddingPinMode) gmDrawingZoneMode = false;
+  updateGmStudioBarUI();
+}
+
+function toggleGmDrawZoneMode() {
+  if (!isGmMode) return;
+  gmDrawingZoneMode = !gmDrawingZoneMode;
+  if (gmDrawingZoneMode) gmAddingPinMode = false;
+  updateGmStudioBarUI();
+}
+
+const GM_PIN_ICONS = [
+  '📍', '🏰', '⚔️', '💀', '🔥', '🌊',
+  '⛏️', '🌲', '⛰️', '⚓', '🕷️', '🧬',
+  '🕳️', '🛡️', '👑', '🔮', '📜', '💎'
+];
+
+function buildPinIconPickerHtml(selectedIcon) {
+  const cur = selectedIcon || '📍';
+  const list = GM_PIN_ICONS.includes(cur) ? GM_PIN_ICONS : [cur, ...GM_PIN_ICONS];
+  return `
+    <div class="pin-icon-grid" id="gmPinIconGrid">
+      ${list.map(ic => `
+        <button type="button" class="pin-icon-choice ${ic === cur ? 'selected' : ''}" data-icon="${ic.replace(/"/g, '&quot;')}" onclick="selectGmPinIcon(this)">${ic}</button>
+      `).join('')}
+    </div>
+  `;
+}
+
+function selectGmPinIcon(btnEl) {
+  const grid = document.getElementById('gmPinIconGrid');
+  if (!grid || !btnEl) return;
+  grid.querySelectorAll('.pin-icon-choice').forEach(b => b.classList.remove('selected'));
+  btnEl.classList.add('selected');
+  const inp = document.getElementById('pinCustomIconInp');
+  if (inp) inp.value = btnEl.dataset.icon || '📍';
+}
+
+function syncPinIconGridFromInput() {
+  const inp = document.getElementById('pinCustomIconInp');
+  const grid = document.getElementById('gmPinIconGrid');
+  if (!inp || !grid) return;
+  const val = (inp.value || '').trim();
+  grid.querySelectorAll('.pin-icon-choice').forEach(b => {
+    b.classList.toggle('selected', b.dataset.icon === val);
+  });
 }
 
 function openCreatePinAtCoords(xPct, yPct) {
@@ -3414,14 +3742,16 @@ function openCreatePinAtCoords(xPct, yPct) {
           </select>
         </div>
         <div>
-          <label class="gm-label">Иконка</label>
-          <input type="text" id="newPinIcon" class="gm-input" value="📍">
+          <label class="gm-label">Свой символ / эмодзи</label>
+          <input type="text" id="pinCustomIconInp" class="gm-input" value="📍" oninput="syncPinIconGridFromInput()">
         </div>
       </div>
+      <label class="gm-label">Выбор иконки пина</label>
+      ${buildPinIconPickerHtml('📍')}
       <label class="gm-label">Подзаголовок (роль / регион)</label>
       <input type="text" id="newPinType" class="gm-input" value="Точка на карте Мардиты">
       <label class="gm-label">Краткая сводка для досье</label>
-      <textarea id="newPinSummary" style="height:105px;" placeholder="Что здесь происходит, какие слухи или угрозы..."></textarea>
+      <textarea id="newPinSummary" style="height:95px;" placeholder="Что здесь происходит, какие слухи или угрозы..."></textarea>
       <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
         <button type="button" class="btn btn-publish" onclick="saveNewMapPin(${xPct}, ${yPct})">💾 Поставить пин</button>
         <button type="button" class="btn btn-blood" onclick="closeEntityModal()">Отмена</button>
@@ -3431,6 +3761,97 @@ function openCreatePinAtCoords(xPct, yPct) {
   modal.classList.add('open');
   document.body.classList.add('modal-lock');
   setTimeout(() => document.getElementById('newPinName')?.focus(), 40);
+}
+
+function openEditMapPinModal(locId) {
+  if (!isGmMode) return;
+  const loc = (db.locations || []).find(l => l.id === locId);
+  if (!loc) return;
+  const modal = document.getElementById('entityModal');
+  const box = document.getElementById('entityModalBox');
+  const content = document.getElementById('entityModalContent');
+  if (!modal || !box || !content) return;
+  window.__activeCityHubId = null;
+  box.classList.remove('fallen-modal', 'city-hub-box', 'danger-hub');
+
+  const curIcon = loc.icon || '📍';
+  const curSummary = loc.summary || loc.desc || '';
+
+  content.innerHTML = `
+    <div>
+      <div class="dossier-type">👑 Режим Мастера • Редактирование пина</div>
+      <h2 class="dossier-title" style="margin-bottom:12px;">✏️ Пин: ${(loc.name || '').replace(/</g, '&lt;')}</h2>
+      <label class="gm-label">Название локации / пина *</label>
+      <input type="text" id="editPinName" class="gm-input" value="${(loc.name || '').replace(/"/g, '&quot;')}">
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label class="gm-label">Статус пина</label>
+          <select id="editPinStatus" class="gm-input">
+            <option value="danger" ${loc.status === 'danger' ? 'selected' : ''}>⚠️ Угроза / Опасность</option>
+            <option value="ally" ${loc.status === 'ally' ? 'selected' : ''}>🛡️ Союзники / Безопасно</option>
+            <option value="neutral" ${(loc.status !== 'danger' && loc.status !== 'ally') ? 'selected' : ''}>🧭 Нейтрально / Ориентир</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Свой символ / эмодзи</label>
+          <input type="text" id="pinCustomIconInp" class="gm-input" value="${curIcon.replace(/"/g, '&quot;')}" oninput="syncPinIconGridFromInput()">
+        </div>
+      </div>
+      <label class="gm-label">Выбор иконки пина</label>
+      ${buildPinIconPickerHtml(curIcon)}
+      <label class="gm-label">Подзаголовок (роль / регион)</label>
+      <input type="text" id="editPinType" class="gm-input" value="${(loc.type || '').replace(/"/g, '&quot;')}">
+      <label class="gm-label">Описание / сводка</label>
+      <textarea id="editPinSummary" style="height:95px;">${curSummary.replace(/</g, '&lt;')}</textarea>
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:8px;">
+        <button type="button" class="btn btn-blood" onclick="deleteMapPin('${locId}')">🗑️ Удалить пин</button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-publish" onclick="saveEditedMapPin('${locId}')">💾 Сохранить</button>
+          <button type="button" class="btn" onclick="closeEntityModal()">Отмена</button>
+        </div>
+      </div>
+    </div>
+  `;
+  modal.classList.add('open');
+  document.body.classList.add('modal-lock');
+}
+
+function saveEditedMapPin(locId) {
+  if (!isGmMode) return;
+  const loc = (db.locations || []).find(l => l.id === locId);
+  if (!loc) return;
+  const name = (document.getElementById('editPinName')?.value || '').trim();
+  if (!name) return alert('Укажи название локации!');
+  loc.name = name;
+  loc.status = document.getElementById('editPinStatus')?.value || 'neutral';
+  loc.icon = (document.getElementById('pinCustomIconInp')?.value || '📍').trim() || '📍';
+  loc.type = (document.getElementById('editPinType')?.value || '').trim();
+  const sum = (document.getElementById('editPinSummary')?.value || '').trim();
+  if ('summary' in loc || !loc.desc) loc.summary = sum;
+  else loc.desc = sum;
+
+  saveDB();
+  renderPins();
+  closeEntityModal();
+  openDossier('loc', locId);
+}
+
+function deleteMapPin(locId) {
+  if (!isGmMode) return;
+  const loc = (db.locations || []).find(l => l.id === locId);
+  const title = loc ? loc.name : 'этот пин';
+  if (!confirm(`Удалить пин «${title}» с карты Мардиты?`)) return;
+  db.locations = (db.locations || []).filter(l => l.id !== locId);
+  saveDB();
+  renderPins();
+  closeEntityModal();
+  const panel = document.getElementById('dossierPanel');
+  if (panel) {
+    panel.innerHTML = `
+      <div class="dossier-header"><div class="dossier-type">Траурный свиток архива</div><h2 class="dossier-title">Пин удалён</h2></div>
+      <p class="lore-font" style="color:var(--text-mist);">Точка снята с карты Мардиты. Выбери другую локацию.</p>
+    `;
+  }
 }
 
 function saveNewMapPin(xPct, yPct) {
@@ -3465,6 +3886,21 @@ function saveNewMapPin(xPct, yPct) {
   openDossier('loc', newId);
 }
 
+function finalizeDrawnZone(cxPct, cyPct, radiusPct) {
+  const pr = ZONE_PRESETS[gmDraftZoneKind] || ZONE_PRESETS.danger;
+  const zones = ensureMapZones();
+  zones.push({
+    id: 'zone_' + Date.now().toString(36),
+    kind: gmDraftZoneKind,
+    label: pr.label,
+    x: cxPct,
+    y: cyPct,
+    radius: radiusPct
+  });
+  saveDB();
+  renderMapZones();
+}
+
 function openMapZonesModal() {
   if (!isGmMode) return;
   const modal = document.getElementById('entityModal');
@@ -3480,54 +3916,33 @@ function openMapZonesModal() {
         const pr = ZONE_PRESETS[z.kind] || ZONE_PRESETS.danger;
         return `
           <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--border-iron); border-radius:9px; background:rgba(6,9,14,0.88); margin-bottom:6px; flex-wrap:wrap;">
-            <div style="font-size:0.82rem;">
-              <strong style="color:${pr.textColor};">${pr.label}</strong> — <b>${(z.label || '').replace(/</g, '&lt;')}</b>
-              <span style="color:var(--text-mist); font-size:0.74rem;">(${z.x}%, ${z.y}%, радиус ${z.radius}%)</span>
+            <div style="flex:1; min-width:180px;">
+              <strong style="color:${pr.textColor}; font-size:0.8rem;">${pr.label}</strong>
+              <span style="color:var(--text-mist); font-size:0.72rem;">• радиус ${z.radius}%</span>
+              <input type="text" class="gm-input" style="margin:4px 0 0 0; padding:4px 8px; font-size:0.8rem;" value="${(z.label || '').replace(/"/g, '&quot;')}" onchange="renameMapZone(${idx}, this.value)" placeholder="Подпись зоны...">
             </div>
             <button type="button" class="btn btn-blood" style="padding:3px 8px; font-size:0.72rem; min-height:26px;" onclick="deleteMapZone(${idx})">🗑️ Убрать</button>
           </div>`;
       }).join('')
-    : '<div style="font-size:0.8rem; color:var(--text-mist); margin-bottom:10px;">Подсвеченных зон пока нет. Добавь зону угрозы или спокойное место ниже.</div>';
+    : '<div style="font-size:0.8rem; color:var(--text-mist); margin-bottom:10px;">Зон пока нет. Нажми «🖌️ Нарисовать зону» и проведи прямо по карте!</div>';
 
   content.innerHTML = `
     <div>
-      <div class="dossier-type">👑 Режим Мастера • Подсветка областей карты</div>
-      <h2 class="dossier-title" style="margin-bottom:12px;">🎯 Зоны угроз и спокойных мест</h2>
+      <div class="dossier-type">👑 Режим Мастера • Зоны на карте</div>
+      <h2 class="dossier-title" style="margin-bottom:8px;">📋 Список зон угроз и покоя</h2>
+      <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">
+        Перетаскивать зоны и менять радиус можно прямо мышкой/пальцем на карте. Здесь можно переименовать или удалить зону, а также выбрать тип для новой кисти рисования.
+      </p>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px; align-items:center;">
+        <span style="font-size:0.74rem; color:var(--lantern-amber);">Кисть рисования:</span>
+        <button type="button" class="btn ${gmDraftZoneKind==='danger'?'btn-gm active':''}" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="setDraftZoneKind('danger')">⚠️ Угроза</button>
+        <button type="button" class="btn ${gmDraftZoneKind==='safe'?'btn-gm active':''}" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="setDraftZoneKind('safe')">🌿 Спокойное место</button>
+        <button type="button" class="btn ${gmDraftZoneKind==='anomaly'?'btn-gm active':''}" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="setDraftZoneKind('anomaly')">🔮 Аномалия</button>
+      </div>
       <div style="margin-bottom:12px;">${existingHtml}</div>
-      <div style="border-top:1px solid var(--border-iron); padding-top:12px;">
-        <div class="gm-label" style="margin-bottom:6px;">Добавить новую подсвеченную область</div>
-        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
-          <div>
-            <label class="gm-label" style="font-size:0.68rem;">Тип зоны</label>
-            <select id="newZoneKind" class="gm-input">
-              <option value="danger">⚠️ Зона угрозы (красная)</option>
-              <option value="safe">🌿 Спокойное место (зелёная)</option>
-              <option value="anomaly">🔮 Аномалия / Узел (фиолетовая)</option>
-            </select>
-          </div>
-          <div>
-            <label class="gm-label" style="font-size:0.68rem;">Подпись на карте</label>
-            <input type="text" id="newZoneLabel" class="gm-input" placeholder="Например: Опасный тракт / Привал">
-          </div>
-        </div>
-        <div style="display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px;">
-          <div>
-            <label class="gm-label" style="font-size:0.68rem;">X (% слева, 0–100)</label>
-            <input type="number" id="newZoneX" class="gm-input" min="2" max="98" step="0.5" value="50">
-          </div>
-          <div>
-            <label class="gm-label" style="font-size:0.68rem;">Y (% сверху, 0–100)</label>
-            <input type="number" id="newZoneY" class="gm-input" min="2" max="98" step="0.5" value="45">
-          </div>
-          <div>
-            <label class="gm-label" style="font-size:0.68rem;">Радиус (% карты)</label>
-            <input type="number" id="newZoneR" class="gm-input" min="2" max="45" step="0.5" value="9">
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:6px;">
-          <button type="button" class="btn btn-publish" onclick="addMapZoneFromModal()">➕ Подсветить область</button>
-          <button type="button" class="btn" onclick="closeEntityModal()">Закрыть</button>
-        </div>
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:8px;">
+        <button type="button" class="btn btn-publish" onclick="closeEntityModal(); if(!gmDrawingZoneMode) toggleGmDrawZoneMode();">🖌️ Рисовать на карте</button>
+        <button type="button" class="btn" onclick="closeEntityModal()">Закрыть</button>
       </div>
     </div>
   `;
@@ -3535,20 +3950,17 @@ function openMapZonesModal() {
   document.body.classList.add('modal-lock');
 }
 
-function addMapZoneFromModal() {
-  if (!isGmMode) return;
-  const kind = document.getElementById('newZoneKind')?.value || 'danger';
-  const pr = ZONE_PRESETS[kind] || ZONE_PRESETS.danger;
-  const label = (document.getElementById('newZoneLabel')?.value || '').trim() || pr.label;
-  const x = Math.round(Math.max(2, Math.min(98, Number(document.getElementById('newZoneX')?.value) || 50)) * 10) / 10;
-  const y = Math.round(Math.max(2, Math.min(98, Number(document.getElementById('newZoneY')?.value) || 45)) * 10) / 10;
-  const radius = Math.round(Math.max(2, Math.min(45, Number(document.getElementById('newZoneR')?.value) || 9)) * 10) / 10;
+function setDraftZoneKind(kind) {
+  gmDraftZoneKind = kind;
+  openMapZonesModal();
+}
 
+function renameMapZone(idx, val) {
   const zones = ensureMapZones();
-  zones.push({ id: 'zone_' + Date.now().toString(36), kind, label, x, y, radius });
+  if (!zones[idx]) return;
+  zones[idx].label = String(val || '').trim();
   saveDB();
   renderMapZones();
-  openMapZonesModal();
 }
 
 function deleteMapZone(idx) {
@@ -3559,7 +3971,6 @@ function deleteMapZone(idx) {
   renderMapZones();
   openMapZonesModal();
 }
-
 function renderPins() {
   const layer = document.getElementById('pinsLayer');
   if (!layer) return;
@@ -3702,7 +4113,7 @@ function openDossier(kind, id) {
     <p class="lore-font" style="margin-bottom:14px;">${item.summary || item.desc || item.text}</p>
     ${factsHtml}
     ${linksHtml}
-    <div style="margin-top:14px;"><button class="btn btn-gm gm-only" onclick="openEntityEditor('${id}')">✏️ Редактировать локацию (ГМ)</button></div>
+    <div style="margin-top:14px; display:flex; gap:8px; flex-wrap:wrap;"><button class="btn btn-gm gm-only" onclick="openEditMapPinModal('${id}')">✏️ Изменить пин и иконку</button><button class="btn btn-blood gm-only" onclick="deleteMapPin('${id}')">🗑️ Удалить пин</button></div>
   `;
 }
 
