@@ -1068,7 +1068,7 @@
       <div class="card-head">
         <h2>🪙 Кошелёк Очков Снабжения (ОС)</h2>
         <div style="display:flex; gap:8px; align-items:center;">
-          <a href="./index.html?tab=warehouse#tab-warehouse" class="btn btn-sm btn-amber" title="Перейти на Склад Интенданта">🏪 На Склад</a>
+          <button type="button" class="btn btn-sm btn-amber" onclick="openWarehouseModal()" title="Открыть Склад Интенданта">🏪 На Склад</button>
           <strong id="bagOsTotal" style="font-family:'Cinzel',serif; font-size:1.25rem; color:var(--lantern-amber);">120 ОС</strong>
         </div>
       </div>
@@ -8209,6 +8209,261 @@ renderAll = function() {
     actionsBar.insertBefore(btnCfg, actionsBar.firstChild);
   }
 })();
+
+
+/* ====== IN-SHEET WAREHOUSE MODAL ====== */
+let __whModalDb = null;
+let __whModalCat = 'all';
+let __whModalCart = [];
+let __whModalCharId = '';
+
+function getWhModalCandidates() {
+  const list = [];
+  if (activeRecord) {
+    list.push({ id: String(activeRecord.id), name: activeRecord.char_name || 'Боец', record: activeRecord });
+  }
+  (allChars || []).forEach(c => {
+    if (!list.some(x => String(x.id) === String(c.id))) {
+      list.push({ id: String(c.id), name: c.char_name || 'Боец', record: c });
+    }
+  });
+  return list;
+}
+
+function getWhModalCharRecord(charId) {
+  const cands = getWhModalCandidates();
+  return (cands.find(x => String(x.id) === String(charId)) || cands[0] || {}).record || activeRecord;
+}
+
+function getWhModalOsBalance(rec) {
+  if (!rec || !rec.data) return 0;
+  return Math.max(0, Number(rec.data.osWallet) || 0);
+}
+
+async function openWarehouseModal() {
+  const cands = getWhModalCandidates();
+  if (!__whModalCharId && cands.length) __whModalCharId = cands[0].id;
+
+  if (!__whModalDb) {
+    try {
+      const res = await fetch('./db.json?nc=' + Date.now());
+      if (res.ok) __whModalDb = await res.json();
+    } catch (_) {}
+  }
+
+  const dCur = getWhModalCharRecord(__whModalCharId)?.data || {};
+  const shopItems = Array.isArray(__whModalDb?.shopItems) && __whModalDb.shopItems.length
+    ? __whModalDb.shopItems
+    : (Array.isArray(dCur.shopCatalog) ? dCur.shopCatalog : [
+        { id: 'itm_heal_pot', name: 'Зелье лечения', cat: 'consumables', price: 25, priceText: '25 ОС', desc: 'Восстанавливает 2к4 + 2 ОЗ при использовании.' },
+        { id: 'itm_thunder_shard', name: 'Грозовой осколок', cat: 'consumables', price: 30, priceText: '30 ОС', desc: 'Бросок/активация наносит 2к10 урона.' },
+        { id: 'itm_antitoxin', name: 'Противоядие', cat: 'consumables', price: 25, priceText: '25 ОС', desc: 'Преимущество на спасброски от яда на 1 час.' },
+        { id: 'wpn_dagger', name: 'Кинжал', cat: 'weapons', price: 10, priceText: '10 ОС', desc: '1к4 колющего, лёгкое, фехтовальное, метательное (20/60).' },
+        { id: 'wpn_shortsword', name: 'Короткий меч', cat: 'weapons', price: 25, priceText: '25 ОС', desc: '1к6 колющего, лёгкое, фехтовальное.' },
+        { id: 'arm_leather', name: 'Кожаный доспех', cat: 'armor', price: 25, priceText: '25 ОС', desc: 'Лёгкий доспех: КД 11 + модификатор Ловкости.' },
+        { id: 'arm_shield', name: 'Щит', cat: 'armor', price: 25, priceText: '25 ОС', desc: '+2 к Классу Доспеха.' }
+      ]);
+
+  window.__whModalShopItems = shopItems;
+
+  const charOpts = cands.map(c => `<option value="${esc(c.id)}" ${String(c.id) === String(__whModalCharId) ? 'selected' : ''}>${esc(c.name)} (${getWhModalOsBalance(c.record)} ОС)</option>`).join('');
+  const curOs = getWhModalOsBalance(getWhModalCharRecord(__whModalCharId));
+
+  openModal(`
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:8px;">
+      <h3 style="color:var(--moon-silver);">🏪 Склад Интенданта</h3>
+      <span class="qbadge amber" id="whModalOsBadge">🪙 Баланс: ${curOs} ОС</span>
+    </div>
+
+    <div style="display:grid; grid-template-columns:1fr auto; gap:8px; align-items:center; margin-bottom:10px;">
+      <div>
+        <label class="lbl" style="margin:0 0 3px 0;">Боец для заявки</label>
+        <select id="whModalCharSel" class="inp" style="font-size:0.8rem; padding:6px 8px;" onchange="__whModalCharId=this.value; renderWhModalBody();">
+          ${charOpts || '<option value="">Текущий боец</option>'}
+        </select>
+      </div>
+      <div style="text-align:right; padding-top:14px;">
+        <button type="button" class="btn btn-sm btn-amber" onclick="submitWhModalOrder()">📨 Отправить заявку (<span id="whModalCartCost">0</span> ОС)</button>
+      </div>
+    </div>
+
+    <div style="display:flex; gap:5px; flex-wrap:wrap; margin-bottom:8px;" id="whModalCatBar">
+      <button type="button" class="btn btn-sm ${__whModalCat==='all'?'btn-amber active':''}" data-wcat="all" onclick="setWhModalCat('all', this)">Все</button>
+      <button type="button" class="btn btn-sm ${__whModalCat==='consumables'?'btn-amber active':''}" data-wcat="consumables" onclick="setWhModalCat('consumables', this)">🧪 Расходники</button>
+      <button type="button" class="btn btn-sm ${__whModalCat==='weapons'?'btn-amber active':''}" data-wcat="weapons" onclick="setWhModalCat('weapons', this)">⚔️ Оружие</button>
+      <button type="button" class="btn btn-sm ${__whModalCat==='armor'?'btn-amber active':''}" data-wcat="armor" onclick="setWhModalCat('armor', this)">🛡️ Броня</button>
+      <button type="button" class="btn btn-sm ${__whModalCat==='gear'?'btn-amber active':''}" data-wcat="gear" onclick="setWhModalCat('gear', this)">🎒 Снаряжение</button>
+    </div>
+
+    <input type="text" id="whModalSearch" class="inp" style="margin-bottom:8px; font-size:0.82rem;" placeholder="Поиск предмета на складе..." oninput="renderWhModalBody()">
+
+    <div id="whModalCartBox" style="margin-bottom:10px;"></div>
+    <div id="whModalItemsList" style="max-height:42vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.92);"></div>
+
+    <div style="margin-top:12px; display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+      <span id="whModalStatus" style="font-size:0.74rem; color:var(--text-mist);">Заявка сохраняется в лист бойца и уходит Мастеру на одобрение.</span>
+      <button type="button" class="btn btn-sm" onclick="closeModal()">Закрыть</button>
+    </div>
+  `);
+
+  renderWhModalBody();
+}
+
+function setWhModalCat(cat, btn) {
+  __whModalCat = cat;
+  document.querySelectorAll('#whModalCatBar .btn').forEach(b => {
+    const on = b.dataset.wcat === cat;
+    b.classList.toggle('active', on);
+    b.classList.toggle('btn-amber', on);
+  });
+  renderWhModalBody();
+}
+
+function addToWhModalCart(itemId) {
+  const shop = window.__whModalShopItems || [];
+  const item = shop.find(s => String(s.id) === String(itemId));
+  if (!item) return;
+  const ex = __whModalCart.find(c => String(c.id) === String(item.id));
+  if (ex) ex.qty += 1;
+  else __whModalCart.push({
+    id: item.id,
+    name: item.name,
+    price: Number(item.price) || 0,
+    qty: 1,
+    desc: item.desc || ''
+  });
+  renderWhModalBody();
+}
+
+function stepWhModalCart(idx, delta) {
+  const c = __whModalCart[idx];
+  if (!c) return;
+  c.qty += delta;
+  if (c.qty <= 0) __whModalCart.splice(idx, 1);
+  renderWhModalBody();
+}
+
+function renderWhModalBody() {
+  const rec = getWhModalCharRecord(__whModalCharId);
+  const curOs = getWhModalOsBalance(rec);
+  const totalCost = Math.round(__whModalCart.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 1), 0) * 100) / 100;
+
+  const osBadge = document.getElementById('whModalOsBadge');
+  if (osBadge) osBadge.textContent = `🪙 Баланс: ${curOs} ОС`;
+  const costSpan = document.getElementById('whModalCartCost');
+  if (costSpan) costSpan.textContent = String(totalCost);
+
+  const cartBox = document.getElementById('whModalCartBox');
+  if (cartBox) {
+    if (__whModalCart.length) {
+      const over = totalCost > curOs;
+      cartBox.innerHTML = `
+        <div style="padding:8px 10px; border-radius:10px; border:1px solid ${over ? 'var(--blood-bright)' : 'var(--lantern-amber)'}; background:rgba(16,23,36,0.92);">
+          <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.78rem; margin-bottom:6px;">
+            <strong style="color:#ffe0a8;">🛒 Корзина (${__whModalCart.reduce((a,b)=>a+b.qty,0)} шт.)</strong>
+            <span style="color:${over ? '#ff9ea4' : '#8cd4c0'}; font-weight:700;">Итого: ${totalCost} / ${curOs} ОС</span>
+          </div>
+          ${__whModalCart.map((c, i) => `
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; padding:4px 0; border-top:1px dashed rgba(87,115,150,0.22); font-size:0.78rem;">
+              <span style="color:var(--moon-silver);">${esc(c.name)} <b style="color:var(--lantern-amber);">×${c.qty}</b> (${(Number(c.price)||0)*c.qty} ОС)</span>
+              <div style="display:flex; gap:4px;">
+                <button type="button" class="btn btn-sm" style="min-height:22px; padding:1px 6px;" onclick="stepWhModalCart(${i}, -1)">−</button>
+                <button type="button" class="btn btn-sm" style="min-height:22px; padding:1px 6px;" onclick="stepWhModalCart(${i}, 1)">+</button>
+              </div>
+            </div>`).join('')}
+        </div>`;
+    } else {
+      cartBox.innerHTML = '';
+    }
+  }
+
+  const q = (document.getElementById('whModalSearch')?.value || '').trim().toLowerCase();
+  const list = (window.__whModalShopItems || []).filter(i => {
+    if (__whModalCat !== 'all') {
+      const c = String(i.cat || '').toLowerCase();
+      if (__whModalCat === 'consumables' && !c.includes('consum') && !c.includes('расход') && !c.includes('pot')) return false;
+      if (__whModalCat === 'weapons' && !c.includes('weap') && !c.includes('оружи')) return false;
+      if (__whModalCat === 'armor' && !c.includes('arm') && !c.includes('брон') && !c.includes('щит')) return false;
+      if (__whModalCat === 'gear' && !c.includes('gear') && !c.includes('снар') && !c.includes('serv')) return false;
+    }
+    if (q && !(String(i.name || '') + ' ' + String(i.desc || '')).toLowerCase().includes(q)) return false;
+    return true;
+  });
+
+  const itemsEl = document.getElementById('whModalItemsList');
+  if (!itemsEl) return;
+  itemsEl.innerHTML = list.length
+    ? list.map(i => {
+        const pText = i.priceText || ((Number(i.price) || 0) === 0 ? 'Бесплатно' : `${i.price} ОС`);
+        return `
+          <div class="cat-item">
+            <div style="min-width:0;">
+              <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">${esc(i.name)} <span style="font-size:0.72rem; color:var(--lantern-amber);">(${esc(pText)})</span></div>
+              ${i.desc ? `<div style="font-size:0.73rem; color:var(--text-mist); margin-top:2px;">${esc(i.desc)}</div>` : ''}
+            </div>
+            <button type="button" class="btn btn-sm btn-amber" onclick="addToWhModalCart('${esc(i.id)}')">+ В список</button>
+          </div>`;
+      }).join('')
+    : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.8rem;">Предметы не найдены.</div>';
+}
+
+async function submitWhModalOrder() {
+  if (!__whModalCart.length) {
+    alert('Корзина пуста! Выбери предметы со склада.');
+    return;
+  }
+  const rec = getWhModalCharRecord(__whModalCharId);
+  if (!rec || !rec.data) {
+    alert('Не удалось определить персонажа для заявки.');
+    return;
+  }
+  const d = rec.data;
+  const curOs = getWhModalOsBalance(rec);
+  const totalCost = Math.round(__whModalCart.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 1), 0) * 100) / 100;
+  if (totalCost > curOs) {
+    alert(`Недостаточно ОС! У бойца ${curOs} ОС, а заказ на ${totalCost} ОС.`);
+    return;
+  }
+
+  if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
+  const orderItems = __whModalCart.map(c => {
+    const meta = typeof inferInventoryMeta === 'function' ? inferInventoryMeta(c.id, c.name) : { kind: 'gear' };
+    return {
+      shopId: c.id,
+      name: c.name,
+      qty: c.qty,
+      price: c.price,
+      desc: c.desc || '',
+      meta
+    };
+  });
+
+  d.pendingOrders.push({
+    id: 'ord_' + Date.now(),
+    createdAt: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+    mode: 'buy',
+    totalCost,
+    items: orderItems
+  });
+
+  __whModalCart = [];
+  if (rec === activeRecord) {
+    markDirty();
+    renderAll();
+  } else if (rec.id === '__local_demo__') {
+    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(rec));
+  } else {
+    const client = getClient();
+    if (client && user) {
+      let q = client.from('player_characters').update({ data: d, updated_at: new Date().toISOString() }).eq('id', rec.id);
+      if (!isGmMode) q = q.eq('user_id', user.id);
+      await q;
+    }
+  }
+
+  closeModal();
+  showToast('📨 Заявка отправлена Мастеру', `Заказ на ${totalCost} ОС добавлен в заявки бойца «${rec.char_name || 'Боец'}»`, '✓');
+}
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('load', bootSheet);
