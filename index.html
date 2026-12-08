@@ -814,6 +814,68 @@
   .rp-composer-tools { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; align-items: center; }
   .rp-sender-preview { display: flex; gap: 10px; align-items: center; padding: 9px 11px; background: rgba(6, 9, 14, 0.9); border: 1px solid var(--border-iron); border-radius: 10px; margin-bottom: 10px; }
 
+
+  /* === DARK CARNIVAL / ACT II VISUAL UPGRADE (BATTLEPASS INSPIRED) === */
+  :root {
+    --carnival-gold: #e3c77d;
+    --carnival-crimson: 190 52 66;
+    --carnival-violet: 140 82 255;
+  }
+
+  .lore-hero, .dossier-panel, .cart-panel, .stock-panel, .dice-roller-box,
+  .cg-preview-panel, .pc-hero-bar, .pc-auth-box, .map-viewport, .atlas-web-wrap {
+    background-image:
+      radial-gradient(ellipse 90% 65% at 6% 8%, rgba(190, 52, 66, 0.14), transparent 62%),
+      radial-gradient(ellipse 75% 55% at 96% 18%, rgba(140, 82, 255, 0.10), transparent 65%),
+      linear-gradient(180deg, rgba(16, 20, 31, 0.90) 0%, rgba(7, 10, 16, 0.95) 100%);
+    border-color: rgba(227, 199, 125, 0.34);
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.84), inset 0 1px 0 rgba(255, 240, 200, 0.08);
+  }
+
+  .entity-card, .lore-box, .step-card, .cg-card, .timeline-item,
+  .dnd5e-sheet, .dnd5e-panel, .city-banner, .apoc-counter-hero {
+    background-image:
+      radial-gradient(circle at 100% 0%, rgba(190, 52, 66, 0.09), transparent 55%),
+      linear-gradient(180deg, rgba(14, 18, 28, 0.88) 0%, rgba(8, 11, 18, 0.94) 100%);
+    border-color: rgba(87, 115, 150, 0.42);
+    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .entity-card:hover, .lore-box:hover, .step-card:hover, .cg-card:hover {
+    border-color: rgba(227, 199, 125, 0.68);
+    box-shadow: 0 14px 34px rgba(0, 0, 0, 0.9), 0 0 18px rgba(227, 199, 125, 0.14);
+  }
+
+  .nav-tab.active {
+    background: linear-gradient(180deg, rgba(227, 199, 125, 0.20) 0%, rgba(190, 52, 66, 0.14) 100%);
+    border-color: rgba(227, 199, 125, 0.72);
+    color: #fff0c8;
+    box-shadow: 0 0 16px rgba(227, 199, 125, 0.18), inset 0 1px 0 rgba(255, 245, 220, 0.16);
+  }
+
+  .mission-card {
+    background:
+      repeating-linear-gradient(-45deg, rgba(190, 52, 66, 0.04) 0 14px, transparent 14px 28px),
+      radial-gradient(120% 140% at 100% 0%, rgba(190, 52, 66, 0.16), transparent 58%),
+      linear-gradient(180deg, #191522 0%, #0b0e16 100%);
+    border-color: rgba(227, 199, 125, 0.42);
+  }
+
+  .missions-week-banner {
+    background:
+      repeating-linear-gradient(-45deg, rgba(190, 52, 66, 0.08) 0 14px, transparent 14px 28px),
+      radial-gradient(circle at 50% 50%, rgba(227, 199, 125, 0.22) 0%, rgba(22, 16, 20, 0.95) 85%);
+    border-color: rgba(227, 199, 125, 0.75);
+  }
+
+  .modal-box, .char-modal-box, .city-hub-box {
+    background-image:
+      radial-gradient(ellipse 85% 55% at 8% 0%, rgba(190, 52, 66, 0.15), transparent 60%),
+      radial-gradient(ellipse 75% 55% at 95% 15%, rgba(140, 82, 255, 0.11), transparent 65%),
+      linear-gradient(180deg, #101522 0%, #070a10 100%);
+    border-color: rgba(227, 199, 125, 0.45);
+  }
+
 </style>
 </head>
 <body>
