@@ -1027,6 +1027,100 @@
   .map-zone-badge.zone-safe { color: #a8f5d5; border-color: rgba(82, 224, 162, 0.65); }
   .map-zone-badge.zone-anomaly { color: #dec8ff; border-color: rgba(192, 144, 255, 0.65); }
 
+
+  /* === DEDICATED HUGE SPIDERWEB / WEB OF THREADS TAB === */
+  .grand-web-toolbar {
+    display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+    background: var(--bg-card); backdrop-filter: blur(8px);
+    border: 1px solid rgba(227, 199, 125, 0.42); border-radius: 14px;
+    padding: 10px 14px; margin-bottom: 12px;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.78);
+  }
+  .grand-web-layout {
+    display: grid; grid-template-columns: minmax(0, 1fr) 350px; gap: 18px; align-items: start;
+  }
+  @media (max-width: 1120px) { .grand-web-layout { grid-template-columns: minmax(0, 1fr); } }
+  .grand-web-stage {
+    position: relative; width: 100%; height: 74vh; min-height: 540px; max-height: 860px;
+    background:
+      radial-gradient(circle at 50% 50%, rgba(226, 164, 90, 0.08) 0%, rgba(14, 22, 36, 0.55) 45%, rgba(4, 6, 10, 0.97) 100%),
+      repeating-radial-gradient(circle at 50% 50%, rgba(87, 115, 150, 0.08) 0 1px, transparent 1px 110px);
+    border: 1px solid var(--border-moon); border-radius: 16px;
+    overflow: hidden; user-select: none; cursor: grab; touch-action: none;
+    box-shadow: 0 20px 55px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  }
+  .grand-web-stage.panning { cursor: grabbing; }
+  .grand-web-world {
+    position: absolute; left: 0; top: 0; width: 2200px; height: 1600px;
+    transform-origin: 0 0; will-change: transform;
+  }
+  .grand-web-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 1;
+  }
+  .gweb-line {
+    stroke: rgba(148, 178, 214, 0.24); stroke-width: 2;
+    transition: stroke 0.16s ease, stroke-width 0.16s ease, opacity 0.16s ease;
+  }
+  .gweb-line.custom-thread {
+    stroke: rgba(226, 164, 90, 0.55); stroke-width: 2.3; stroke-dasharray: 8 5;
+  }
+  .gweb-line.dimmed { opacity: 0.08; }
+  .gweb-line.active-thread {
+    stroke: #ffe0a8; stroke-width: 3.6; stroke-dasharray: none; opacity: 1;
+    filter: drop-shadow(0 0 8px rgba(226, 164, 90, 0.9));
+  }
+  .gweb-node {
+    position: absolute; transform: translate(-50%, -50%); z-index: 3;
+    width: 148px; display: flex; flex-direction: column; align-items: center; text-align: center;
+    cursor: pointer; transition: transform 0.16s ease, opacity 0.16s ease;
+  }
+  .gweb-node:hover, .gweb-node.selected { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+  .gweb-node.dimmed { opacity: 0.22; }
+  .gweb-node.connected { opacity: 1; z-index: 12; }
+  .gweb-ring {
+    width: 66px; height: 66px; border-radius: 50%;
+    border: 2px solid var(--border-moon);
+    background: radial-gradient(circle at 35% 28%, #24334a, #070a10);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.96), 0 0 14px rgba(164, 198, 235, 0.2);
+    display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.65rem;
+  }
+  .gweb-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gweb-node.kind-loc .gweb-ring { border-radius: 14px; border-color: #6ea8dc; }
+  .gweb-node.kind-hero .gweb-ring { border-color: #6fd3a8; }
+  .gweb-node.kind-npc .gweb-ring { border-color: var(--lantern-amber); }
+  .gweb-node.kind-god .gweb-ring { border-color: #e8c373; box-shadow: 0 0 20px rgba(232, 195, 115, 0.35); }
+  .gweb-node.kind-bld .gweb-ring { border-radius: 10px; border-color: #b894ff; }
+  .gweb-node.selected .gweb-ring {
+    border-color: #fff2cc; border-width: 3px;
+    box-shadow: 0 0 24px rgba(226, 164, 90, 0.85), 0 10px 26px rgba(0, 0, 0, 0.99);
+  }
+  .gweb-title {
+    margin-top: 6px; padding: 2px 8px; border-radius: 999px;
+    background: rgba(6, 9, 15, 0.92); border: 1px solid rgba(110, 142, 180, 0.45);
+    font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700; color: var(--moon-silver);
+    max-width: 156px; line-height: 1.22; box-shadow: 0 4px 12px #000;
+  }
+  .gweb-sub {
+    margin-top: 2px; padding: 1px 6px; border-radius: 999px;
+    background: rgba(5, 7, 11, 0.86); font-size: 0.62rem; color: var(--text-mist);
+    max-width: 146px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .grand-web-inspector {
+    background: var(--bg-card); backdrop-filter: blur(8px);
+    border: 1px solid var(--border-moon); border-radius: 16px;
+    padding: 18px; position: sticky; top: 120px; max-height: 76vh; overflow-y: auto;
+    box-shadow: 0 14px 38px rgba(0, 0, 0, 0.85);
+  }
+  @media (max-width: 1120px) { .grand-web-inspector { position: static; max-height: none; } }
+  .gweb-thread-item {
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+    padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border-iron);
+    background: rgba(6, 9, 14, 0.88); margin-bottom: 6px; font-size: 0.78rem;
+  }
+  .gweb-node.link-pick-src .gweb-ring { border-color: #52c49b !important; box-shadow: 0 0 22px rgba(82, 196, 155, 0.9) !important; }
+  .gweb-node.link-pick-dst:hover .gweb-ring { border-color: var(--lantern-amber) !important; box-shadow: 0 0 22px rgba(226, 164, 90, 0.9) !important; }
+
 </style>
 </head>
 <body>
@@ -1100,6 +1194,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <button class="nav-tab" data-tab="quests">📜 Квесты</button>
     <button class="nav-tab" data-tab="chronicle">🕰️ Хроника (<span id="chronicleCount">33</span>)</button>
     <button class="nav-tab" data-tab="secrets">🔍 Тайны (<span id="secretsCount">19</span>)</button>
+    <button class="nav-tab" data-tab="web">🕸️ Паутина связей</button>
   </nav>
 </div>
 
@@ -1902,6 +1997,57 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
     </div>
   </section>
+
+  <section id="tab-web" class="section">
+    <div class="lore-hero" style="padding:16px 22px; margin-bottom:12px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <h2 style="margin-bottom:4px;">🕸️ Великая Паутина Связей Мардиты</h2>
+          <p class="lore-font" style="color:#c5ced9; margin:0;">Вся сеть персонажей, НПС, локаций, построек и богов на одном полотне. Тащи холст, крути масштаб, кликай по узлам и прокладывай свои нити связей.</p>
+        </div>
+        <span class="badge badge-fact" id="gwebStatsBadge">Узлов: 0 • Нитей: 0</span>
+      </div>
+    </div>
+
+    <div class="grand-web-toolbar">
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="btn active" id="gwebCatAll" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('all', this)">Все узлы</button>
+        <button type="button" class="btn" id="gwebCatHero" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('hero', this)">⚔️ Бойцы</button>
+        <button type="button" class="btn" id="gwebCatNpc" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('npc', this)">👥 НПС</button>
+        <button type="button" class="btn" id="gwebCatLoc" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('loc', this)">🗺️ Местности</button>
+        <button type="button" class="btn" id="gwebCatBld" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('bld', this)">🏰 Постройки</button>
+        <button type="button" class="btn" id="gwebCatGod" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('god', this)">☀️ Боги</button>
+        <input type="text" id="gwebSearchInp" placeholder="Найти персонажа или место..." oninput="renderGrandWeb()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; border-radius:9px; font-size:0.78rem; min-width:170px; height:30px;">
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-publish" id="btnGwebLinkMode" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="toggleGrandWebLinkMode()">🧵 Протянуть нить</button>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="zoomGrandWeb(0.18)">➕</button>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="zoomGrandWeb(-0.18)">➖</button>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="resetGrandWebView()">🎯 Центр</button>
+      </div>
+    </div>
+
+    <div id="gwebLinkBanner" style="display:none; margin-bottom:10px; padding:8px 14px; border-radius:10px; background:rgba(16,54,42,0.55); border:1px solid #52c49b; color:#c8f7e6; font-size:0.8rem;"></div>
+
+    <div class="grand-web-layout">
+      <div class="grand-web-stage" id="grandWebStage">
+        <div class="grand-web-world" id="grandWebWorld">
+          <svg class="grand-web-svg" id="grandWebSvg" viewBox="0 0 2200 1600"></svg>
+          <div id="grandWebNodesLayer"></div>
+        </div>
+      </div>
+
+      <aside class="grand-web-inspector" id="grandWebInspector">
+        <div class="dossier-type">Навигатор паутины</div>
+        <h3 style="color:var(--moon-silver); margin-bottom:8px;">Выбери узел на паутине</h3>
+        <p style="font-size:0.82rem; color:var(--text-mist); line-height:1.48;">
+          Кликни по любому герою, НПС, местности, постройке или божеству на холсте, чтобы подсветить его нити, прочитать заметки и зайти в полное досье.
+        </p>
+      </aside>
+    </div>
+  </section>
+
 </main>
 
 <div class="modal-backdrop" id="cabinetModal" onclick="if(event.target===this) closeCabinetModal()">
@@ -3044,6 +3190,7 @@ function switchTab(tabId) {
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabId));
   syncWideMapClass();
   if (tabId === 'rpchat') { syncRpSendersList(); loadRpMessages(true); }
+  if (tabId === 'web') { renderGrandWeb(); setTimeout(() => resetGrandWebView(), 30); }
 }
 document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
@@ -10759,6 +10906,451 @@ function renderRulesFromDB() {
     if (el) el.innerHTML = db.codexRules[id];
   });
 }
+
+/* ====== GRAND INTERACTIVE SPIDERWEB ENGINE ====== */
+let gwebCategoryFilter = 'all';
+let gwebSelectedId = null;
+let gwebLinkMode = false;
+let gwebLinkSourceId = null;
+let gwebScale = 0.62;
+let gwebPanX = -240;
+let gwebPanY = -140;
+let gwebDragging = false;
+let gwebDragMoved = false;
+let gwebLastMouseX = 0;
+let gwebLastMouseY = 0;
+
+function ensureCustomThreads() {
+  if (!Array.isArray(db.webThreads)) db.webThreads = [];
+  return db.webThreads;
+}
+
+function collectAllGrandWebEntities() {
+  const pool = [];
+  const pushItem = (item, kind, groupLabel) => {
+    if (!item || !item.id) return;
+    pool.push({
+      id: item.id,
+      kind,
+      groupLabel,
+      name: item.name || item.title || item.id,
+      sub: item.role || item.type || item.statusTag || item.rank || '',
+      icon: item.icon || (kind === 'loc' ? '🗺️' : (kind === 'hero' ? '⚔️' : (kind === 'god' ? '☀️' : (kind === 'bld' ? '🏰' : '👤')))),
+      img: item.img || '',
+      links: Array.isArray(item.links) ? item.links : []
+    });
+  };
+
+  (db.locations || []).forEach(x => pushItem(x, 'loc', 'Местность'));
+  (db.heroes || []).forEach(x => pushItem(x, 'hero', 'Боец'));
+  (db.npcs || []).forEach(x => pushItem(x, 'npc', 'НПС'));
+  (db.buildings || []).forEach(x => pushItem(x, 'bld', 'Постройка'));
+  (db.pantheon || []).forEach(x => pushItem(x, 'god', 'Божество'));
+  return pool;
+}
+
+function buildGrandWebLayout(entities) {
+  // Group by category and lay out in a spacious multi-ring cluster map on 2200x1600 world
+  const groups = {
+    loc: entities.filter(e => e.kind === 'loc'),
+    hero: entities.filter(e => e.kind === 'hero'),
+    npc: entities.filter(e => e.kind === 'npc'),
+    bld: entities.filter(e => e.kind === 'bld'),
+    god: entities.filter(e => e.kind === 'god')
+  };
+
+  const positions = new Map();
+  const centerX = 1100;
+  const centerY = 800;
+
+  // Inner ring: key locations (loc)
+  groups.loc.forEach((item, i) => {
+    const n = Math.max(1, groups.loc.length);
+    const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
+    const rx = 360 + (i % 2) * 55;
+    const ry = 270 + ((i + 1) % 2) * 45;
+    positions.set(item.id, {
+      x: Math.round(centerX + Math.cos(angle) * rx),
+      y: Math.round(centerY + Math.sin(angle) * ry)
+    });
+  });
+
+  // Middle ring: heroes + buildings + gods
+  const midRing = [...groups.hero, ...groups.bld, ...groups.god];
+  midRing.forEach((item, i) => {
+    const n = Math.max(1, midRing.length);
+    const angle = (i / n) * Math.PI * 2;
+    const rx = 620 + (i % 3) * 45;
+    const ry = 460 + ((i + 1) % 3) * 38;
+    positions.set(item.id, {
+      x: Math.round(centerX + Math.cos(angle) * rx),
+      y: Math.round(centerY + Math.sin(angle) * ry)
+    });
+  });
+
+  // Outer ring: all NPCs
+  groups.npc.forEach((item, i) => {
+    const n = Math.max(1, groups.npc.length);
+    const angle = (i / n) * Math.PI * 2 + 0.12;
+    const rx = 890 + (i % 3) * 52;
+    const ry = 635 + ((i + 2) % 3) * 40;
+    positions.set(item.id, {
+      x: Math.round(centerX + Math.cos(angle) * rx),
+      y: Math.round(centerY + Math.sin(angle) * ry)
+    });
+  });
+
+  return positions;
+}
+
+function applyGrandWebTransform() {
+  const world = document.getElementById('grandWebWorld');
+  if (!world) return;
+  world.style.transform = `translate(${gwebPanX}px, ${gwebPanY}px) scale(${gwebScale})`;
+}
+
+function zoomGrandWeb(delta) {
+  const stage = document.getElementById('grandWebStage');
+  const prevScale = gwebScale;
+  gwebScale = Math.max(0.28, Math.min(1.85, Math.round((gwebScale + delta) * 100) / 100));
+  if (stage) {
+    const cx = stage.clientWidth / 2;
+    const cy = stage.clientHeight / 2;
+    const ratio = gwebScale / prevScale;
+    gwebPanX = cx - (cx - gwebPanX) * ratio;
+    gwebPanY = cy - (cy - gwebPanY) * ratio;
+  }
+  applyGrandWebTransform();
+}
+
+function resetGrandWebView() {
+  const stage = document.getElementById('grandWebStage');
+  gwebScale = stage && stage.clientWidth < 700 ? 0.42 : 0.62;
+  const sw = stage ? stage.clientWidth : 900;
+  const sh = stage ? stage.clientHeight : 600;
+  gwebPanX = Math.round(sw / 2 - 1100 * gwebScale);
+  gwebPanY = Math.round(sh / 2 - 800 * gwebScale);
+  applyGrandWebTransform();
+}
+
+function setGrandWebCategory(cat, btn) {
+  gwebCategoryFilter = cat;
+  document.querySelectorAll('.grand-web-toolbar .btn[id^="gwebCat"]').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  renderGrandWeb();
+}
+
+function toggleGrandWebLinkMode() {
+  gwebLinkMode = !gwebLinkMode;
+  gwebLinkSourceId = null;
+  const btn = document.getElementById('btnGwebLinkMode');
+  const banner = document.getElementById('gwebLinkBanner');
+  if (btn) {
+    btn.classList.toggle('active', gwebLinkMode);
+    btn.textContent = gwebLinkMode ? '✕ Отменить нить' : '🧵 Протянуть нить';
+  }
+  if (banner) {
+    banner.style.display = gwebLinkMode ? 'block' : 'none';
+    banner.textContent = gwebLinkMode
+      ? '🧵 Режим нитей: выбери первый узел (источник), затем кликни по второму узлу (цель) и опиши связь.'
+      : '';
+  }
+  renderGrandWeb();
+}
+
+function createThreadBetweenNodes(fromId, toId) {
+  if (!fromId || !toId || fromId === toId) return;
+  const all = collectAllGrandWebEntities();
+  const a = all.find(x => x.id === fromId);
+  const b = all.find(x => x.id === toId);
+  if (!a || !b) return;
+
+  const note = prompt(`Связь между «${a.name}» и «${b.name}» (кто кому кто, союз, вражда, тайна):`, 'Связанная нить событий');
+  if (note === null) return;
+
+  const threads = ensureCustomThreads();
+  threads.push({
+    id: 'thr_' + Date.now().toString(36),
+    from: fromId,
+    to: toId,
+    note: note.trim() || 'Нить связи',
+    author: isGmMode ? 'Мастер' : 'Игрок'
+  });
+  saveDB();
+  gwebSelectedId = fromId;
+  renderGrandWeb();
+  renderGrandWebInspector(fromId);
+}
+
+function deleteCustomThread(threadId) {
+  const threads = ensureCustomThreads();
+  db.webThreads = threads.filter(t => t.id !== threadId);
+  saveDB();
+  renderGrandWeb();
+  if (gwebSelectedId) renderGrandWebInspector(gwebSelectedId);
+}
+
+function openGrandWebEntity(id) {
+  const all = collectAllGrandWebEntities();
+  const ent = all.find(x => x.id === id);
+  if (!ent) return;
+  if (ent.kind === 'loc') {
+    if (typeof openLocationHub === 'function') openLocationHub(id);
+    else openDossier('loc', id);
+  } else {
+    openEntityModal(id);
+  }
+}
+
+function renderGrandWebInspector(id) {
+  const insp = document.getElementById('grandWebInspector');
+  if (!insp) return;
+  const all = collectAllGrandWebEntities();
+  const ent = all.find(x => x.id === id);
+  if (!ent) return;
+
+  const threads = ensureCustomThreads();
+  const relatedCustom = threads.filter(t => t.from === id || t.to === id);
+  const linkedIds = Array.from(new Set([
+    ...(ent.links || []),
+    ...all.filter(o => (o.links || []).includes(id)).map(o => o.id),
+    ...relatedCustom.map(t => t.from === id ? t.to : t.from)
+  ]));
+
+  const kindLabel = { loc: '🗺️ Местность', hero: '⚔️ Боец', npc: '👥 НПС', bld: '🏰 Постройка', god: '☀️ Божество' };
+
+  const linkedChipsHtml = linkedIds.length
+    ? linkedIds.map(lid => {
+        const t = all.find(x => x.id === lid);
+        if (!t) return '';
+        return `<span class="tag-link" onclick="focusGrandWebNode('${t.id}')">🔗 ${t.name}</span>`;
+      }).join('')
+    : '<div style="font-size:0.78rem; color:var(--text-mist);">Прямых связей пока не отмечено.</div>';
+
+  const customThreadsHtml = relatedCustom.length
+    ? relatedCustom.map(t => {
+        const otherId = t.from === id ? t.to : t.from;
+        const other = all.find(x => x.id === otherId);
+        return `
+          <div class="gweb-thread-item">
+            <div style="min-width:0;">
+              <strong style="color:#ffe0a8;">${other ? other.name : otherId}</strong>
+              <div style="color:#dce5f0; margin-top:2px;">${(t.note || '').replace(/</g, '&lt;')}</div>
+              <div style="font-size:0.68rem; color:var(--text-mist); margin-top:2px;">Добавил: ${t.author || 'Участник'}</div>
+            </div>
+            <button type="button" class="btn btn-blood" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" onclick="deleteCustomThread('${t.id}')">✕</button>
+          </div>`;
+      }).join('')
+    : '';
+
+  insp.innerHTML = `
+    <div class="dossier-type">${kindLabel[ent.kind] || 'Узел'}</div>
+    <h3 style="color:var(--moon-silver); font-size:1.18rem; margin-bottom:4px;">${ent.icon} ${ent.name}</h3>
+    ${ent.sub ? `<div style="font-size:0.78rem; color:var(--lantern-amber); margin-bottom:10px;">${ent.sub}</div>` : ''}
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
+      <button type="button" class="btn btn-publish" style="flex:1; justify-content:center;" onclick="openGrandWebEntity('${ent.id}')">📂 Открыть досье</button>
+      <button type="button" class="btn" style="flex:1; justify-content:center;" onclick="startThreadFromSelected('${ent.id}')">🧵 Связать с...</button>
+    </div>
+    <div class="dossier-block">
+      <h4>Связанные узлы (${linkedIds.length})</h4>
+      <div>${linkedChipsHtml}</div>
+    </div>
+    ${customThreadsHtml ? `<div class="dossier-block"><h4>Прописанные нити (${relatedCustom.length})</h4>${customThreadsHtml}</div>` : ''}
+  `;
+}
+
+function startThreadFromSelected(sourceId) {
+  gwebLinkMode = true;
+  gwebLinkSourceId = sourceId;
+  const btn = document.getElementById('btnGwebLinkMode');
+  const banner = document.getElementById('gwebLinkBanner');
+  if (btn) {
+    btn.classList.add('active');
+    btn.textContent = '✕ Отменить нить';
+  }
+  const all = collectAllGrandWebEntities();
+  const src = all.find(x => x.id === sourceId);
+  if (banner) {
+    banner.style.display = 'block';
+    banner.textContent = `🧵 Источник: «${src ? src.name : sourceId}». Теперь кликни на второй узел на паутине, чтобы протянуть нить!`;
+  }
+  renderGrandWeb();
+}
+
+function focusGrandWebNode(id) {
+  gwebSelectedId = id;
+  const all = collectAllGrandWebEntities();
+  const posMap = buildGrandWebLayout(all);
+  const p = posMap.get(id);
+  const stage = document.getElementById('grandWebStage');
+  if (p && stage) {
+    gwebPanX = Math.round(stage.clientWidth / 2 - p.x * gwebScale);
+    gwebPanY = Math.round(stage.clientHeight / 2 - p.y * gwebScale);
+    applyGrandWebTransform();
+  }
+  renderGrandWeb();
+  renderGrandWebInspector(id);
+}
+
+function renderGrandWeb() {
+  const svg = document.getElementById('grandWebSvg');
+  const nodesLayer = document.getElementById('grandWebNodesLayer');
+  if (!svg || !nodesLayer) return;
+
+  const all = collectAllGrandWebEntities();
+  const posMap = buildGrandWebLayout(all);
+  const customThreads = ensureCustomThreads();
+  const q = (document.getElementById('gwebSearchInp')?.value || '').trim().toLowerCase();
+
+  // Build deduplicated edge list from entity links + custom threads
+  const edges = [];
+  const seenEdge = new Set();
+  all.forEach(ent => {
+    (ent.links || []).forEach(targetId => {
+      if (!posMap.has(targetId) || !posMap.has(ent.id)) return;
+      const key = [ent.id, targetId].sort().join('__');
+      if (!seenEdge.has(key)) {
+        seenEdge.add(key);
+        edges.push({ a: ent.id, b: targetId, isCustom: false, id: key });
+      }
+    });
+  });
+  customThreads.forEach(t => {
+    if (!posMap.has(t.from) || !posMap.has(t.to)) return;
+    edges.push({ a: t.from, b: t.to, isCustom: true, id: t.id });
+  });
+
+  const badge = document.getElementById('gwebStatsBadge');
+  if (badge) badge.textContent = `Узлов: ${all.length} • Нитей: ${edges.length}`;
+
+  const neighborSet = new Set();
+  if (gwebSelectedId) {
+    neighborSet.add(gwebSelectedId);
+    edges.forEach(e => {
+      if (e.a === gwebSelectedId) neighborSet.add(e.b);
+      if (e.b === gwebSelectedId) neighborSet.add(e.a);
+    });
+  }
+
+  svg.innerHTML = edges.map(e => {
+    const pa = posMap.get(e.a);
+    const pb = posMap.get(e.b);
+    if (!pa || !pb) return '';
+    const isActive = gwebSelectedId && (e.a === gwebSelectedId || e.b === gwebSelectedId);
+    const isDimmed = gwebSelectedId && !isActive;
+    const cls = ['gweb-line', e.isCustom ? 'custom-thread' : '', isActive ? 'active-thread' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
+    return `<line class="${cls}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"></line>`;
+  }).join('');
+
+  nodesLayer.innerHTML = '';
+  all.forEach(ent => {
+    const p = posMap.get(ent.id);
+    if (!p) return;
+    const matchesCat = gwebCategoryFilter === 'all' || ent.kind === gwebCategoryFilter;
+    const matchesSearch = !q || ent.name.toLowerCase().includes(q) || String(ent.sub || '').toLowerCase().includes(q);
+    const isSelected = gwebSelectedId === ent.id;
+    const isConnected = gwebSelectedId && neighborSet.has(ent.id);
+    const isDimmed = (!matchesCat || !matchesSearch) || (gwebSelectedId && !isConnected);
+
+    const node = document.createElement('div');
+    node.className = [
+      'gweb-node',
+      `kind-${ent.kind}`,
+      isSelected ? 'selected' : '',
+      isConnected ? 'connected' : '',
+      isDimmed ? 'dimmed' : '',
+      gwebLinkSourceId === ent.id ? 'link-pick-src' : '',
+      (gwebLinkMode && gwebLinkSourceId && gwebLinkSourceId !== ent.id) ? 'link-pick-dst' : ''
+    ].filter(Boolean).join(' ');
+    node.style.left = p.x + 'px';
+    node.style.top = p.y + 'px';
+
+    const ringContent = ent.img
+      ? `<img src="${ent.img}" alt="${ent.name}">`
+      : `<span>${ent.icon}</span>`;
+
+    node.innerHTML = `
+      <div class="gweb-ring">${ringContent}</div>
+      <div class="gweb-title">${ent.name}</div>
+      ${ent.sub ? `<div class="gweb-sub">${ent.sub}</div>` : ''}
+    `;
+
+    node.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (gwebLinkMode) {
+        if (!gwebLinkSourceId) {
+          startThreadFromSelected(ent.id);
+        } else if (gwebLinkSourceId !== ent.id) {
+          const src = gwebLinkSourceId;
+          gwebLinkMode = false;
+          gwebLinkSourceId = null;
+          const btn = document.getElementById('btnGwebLinkMode');
+          const banner = document.getElementById('gwebLinkBanner');
+          if (btn) { btn.classList.remove('active'); btn.textContent = '🧵 Протянуть нить'; }
+          if (banner) banner.style.display = 'none';
+          createThreadBetweenNodes(src, ent.id);
+        }
+        return;
+      }
+
+      if (gwebSelectedId === ent.id) {
+        openGrandWebEntity(ent.id);
+      } else {
+        gwebSelectedId = ent.id;
+        renderGrandWeb();
+        renderGrandWebInspector(ent.id);
+      }
+    });
+
+    nodesLayer.appendChild(node);
+  });
+}
+
+(function initGrandWebStageEvents() {
+  const stage = document.getElementById('grandWebStage');
+  if (!stage) return;
+
+  stage.addEventListener('mousedown', (e) => {
+    if (e.button !== 0 || e.target.closest('.gweb-node')) return;
+    gwebDragging = true;
+    gwebDragMoved = false;
+    gwebLastMouseX = e.clientX;
+    gwebLastMouseY = e.clientY;
+    stage.classList.add('panning');
+  });
+
+  window.addEventListener('mousemove', (e) => {
+    if (!gwebDragging) return;
+    const dx = e.clientX - gwebLastMouseX;
+    const dy = e.clientY - gwebLastMouseY;
+    if (Math.abs(dx) + Math.abs(dy) > 3) gwebDragMoved = true;
+    gwebLastMouseX = e.clientX;
+    gwebLastMouseY = e.clientY;
+    gwebPanX += dx;
+    gwebPanY += dy;
+    applyGrandWebTransform();
+  });
+
+  window.addEventListener('mouseup', () => {
+    if (!gwebDragging) return;
+    gwebDragging = false;
+    stage.classList.remove('panning');
+  });
+
+  stage.addEventListener('click', () => {
+    if (gwebDragMoved) { gwebDragMoved = false; return; }
+    if (gwebSelectedId && !gwebLinkMode) {
+      gwebSelectedId = null;
+      renderGrandWeb();
+    }
+  });
+
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    zoomGrandWeb(e.deltaY < 0 ? 0.1 : -0.1);
+  }, { passive: false });
+})();
+
 </script>
 </body>
 </html>
