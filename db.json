@@ -4736,13 +4736,13 @@
   },
   "warehouseStock": {
     "itm_heal_pot": {
-      "current": 10,
+      "current": 9,
       "max": 10,
       "group": "Количество Расходников",
       "name": "Зелье Лечения"
     },
     "itm_thunder_shard": {
-      "current": 2,
+      "current": 1,
       "max": 2,
       "group": "Количество Расходников",
       "name": "Грозовой Осколок"
