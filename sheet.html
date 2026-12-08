@@ -903,6 +903,7 @@
         <button type="button" class="btn btn-sm" data-sf="3" onclick="setSpellFilter('3', this)">3</button>
         <button type="button" class="btn btn-sm" data-sf="4+" onclick="setSpellFilter('4+', this)">4–9</button>
       </div>
+      <div id="spellQuotaPanel" style="margin-bottom:10px; padding:10px 12px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-moon);"></div>
       <input type="text" id="spellSearchInp" class="inp" style="margin-bottom:10px; font-size:0.82rem;" placeholder="Поиск по названию или описанию заклинания..." oninput="renderSpellbook()">
       <div id="spellsList"></div>
     </div>
@@ -3645,7 +3646,8 @@ function openSpellCatalogModal() {
 
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:6px;">📚 Справочник: <span style="color:var(--lantern-amber);">${esc(clsLabels)}</span></h3>
-    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Показаны только заклинания, доступные твоему классу по правилам D&amp;D 5e (PHB / XGE / TCE).</p>
+    <div id="catQuotaHint" style="font-size:0.76rem; color:#ffe0a8; background:rgba(226,164,90,0.1); border:1px solid rgba(226,164,90,0.35); border-radius:8px; padding:6px 10px; margin-bottom:8px;"></div>
+    <p style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Показаны только заклинания, доступные твоему классу по правилам D&amp;D 5e (PHB / XGE / TCE).</p>
     ${isBard ? `
       <label style="display:flex; align-items:center; gap:6px; font-size:0.78rem; color:#ffe0a8; margin-bottom:8px; cursor:pointer;">
         <input type="checkbox" onchange="catMagicalSecretsMode=this.checked; renderCatalogModalList();">
@@ -3660,6 +3662,16 @@ function openSpellCatalogModal() {
 
 function renderCatalogModalList() {
   const d = activeRecord.data;
+  const hintEl = document.getElementById('catQuotaHint');
+  if (hintEl && typeof computeSpellQuotas === 'function') {
+    const q = computeSpellQuotas(d);
+    const parts = [];
+    if (q.cantripsMax > 0) parts.push(`Заговоры: <b>${q.cantripsCur}/${q.cantripsMax}</b> (ост. ${q.cantripsLeft})`);
+    if (q.hasPrepCaster) parts.push(`Подготовка: <b>${q.preparedLeveled}/${q.prepMax}</b> (ост. ${q.prepLeft})`);
+    if (q.hasKnownCaster) parts.push(`Известно: <b>${q.leveledTotal}/${q.knownMax}</b> (ост. ${q.knownLeft})`);
+    parts.push(`Доступно до <b>${q.maxCircleAvailable}-го круга</b>`);
+    hintEl.innerHTML = '📊 ' + parts.join(' • ');
+  }
   const casterCls = detectCasterClasses(d);
   const q = (document.getElementById('catSpellSearch')?.value || '').trim().toLowerCase();
   const have = new Set((d.spells || []).map(s => s.name.toLowerCase()));
@@ -3781,6 +3793,275 @@ function deleteSpell(idx) {
   markDirty(); renderSpellbook();
 }
 
+
+/* ====== D&D 5e SPELL QUOTA & CIRCLE COUNTER ====== */
+const CANTRIPS_KNOWN_TABLE = {
+  bard:     [0,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],
+  cleric:   [0,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5],
+  druid:    [0,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],
+  sorcerer: [0,4,4,4,5,5,5,5,5,5,6,6,6,6,6,6,6,6,6,6,6],
+  warlock:  [0,2,2,2,3,3,3,3,3,3,4,4,4,4,4,4,4,4,4,4,4],
+  wizard:   [0,3,3,3,4,4,4,4,4,4,5,5,5,5,5,5,5,5,5,5,5],
+  third:    [0,0,0,2,2,2,2,2,2,2,3,3,3,3,3,3,3,3,3,3,3]
+};
+
+const KNOWN_SPELLS_TABLE = {
+  bard:     [0,4,5,6,7,8,9,10,11,12,14,15,15,16,18,19,19,20,22,22,22],
+  sorcerer: [0,2,3,4,5,6,7,8,9,10,11,12,12,13,13,14,14,15,15,15,15],
+  warlock:  [0,2,3,4,5,6,7,8,9,10,10,11,11,12,12,13,13,14,14,15,15],
+  ranger:   [0,0,2,3,3,4,4,5,5,6,6,7,7,8,8,9,9,10,10,11,11],
+  third:    [0,0,0,3,4,4,4,5,6,6,7,8,8,9,10,10,11,11,12,13,13]
+};
+
+function computeSpellQuotas(d) {
+  const parsed = parseCharacterClasses(d);
+  let cantripsLimit = 0;
+  let knownLimit = 0;
+  let prepLimit = 0;
+  let hasPrepCaster = false;
+  let hasKnownCaster = false;
+  let hasWizardBook = false;
+  let wizardMinBookSpells = 0;
+  let maxCircleAvailable = 0;
+  const classNotes = [];
+
+  const getMaxCircle = (type, lvl) => {
+    if (type === 'full') return Math.min(9, Math.ceil(lvl / 2));
+    if (type === 'half') return lvl < 2 ? 0 : Math.min(5, Math.ceil(lvl / 4));
+    if (type === 'third') return lvl < 3 ? 0 : Math.min(4, Math.ceil(lvl / 6));
+    if (type === 'warlock') return Math.min(5, Math.ceil(lvl / 2));
+    return 0;
+  };
+
+  parsed.forEach(c => {
+    const nm = String(c.name || '').toLowerCase();
+    const lvl = Math.max(1, Math.min(20, Number(c.level) || 1));
+
+    if (nm.includes('волшеб')) {
+      hasPrepCaster = true;
+      hasWizardBook = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.wizard[lvl] || 3;
+      const pCnt = Math.max(1, lvl + calcMod(d.abilities.int));
+      const bookMin = 6 + (lvl - 1) * 2;
+      const mc = getMaxCircle('full', lvl);
+      cantripsLimit += cCnt;
+      prepLimit += pCnt;
+      wizardMinBookSpells += bookMin;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Волшебник ${lvl} ур.: ${cCnt} заг., подгот. ${pCnt} (ИНТ+${lvl}), в книге мин. ${bookMin}, до ${mc} кр.`);
+    } else if (nm.includes('жрец')) {
+      hasPrepCaster = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.cleric[lvl] || 3;
+      const pCnt = Math.max(1, lvl + calcMod(d.abilities.wis));
+      const mc = getMaxCircle('full', lvl);
+      cantripsLimit += cCnt;
+      prepLimit += pCnt;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Жрец ${lvl} ур.: ${cCnt} заг., подгот. ${pCnt} (МУД+${lvl}), до ${mc} кр.`);
+    } else if (nm.includes('друид')) {
+      hasPrepCaster = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.druid[lvl] || 2;
+      const pCnt = Math.max(1, lvl + calcMod(d.abilities.wis));
+      const mc = getMaxCircle('full', lvl);
+      cantripsLimit += cCnt;
+      prepLimit += pCnt;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Друид ${lvl} ур.: ${cCnt} заг., подгот. ${pCnt} (МУД+${lvl}), до ${mc} кр.`);
+    } else if (nm.includes('паладин')) {
+      if (lvl >= 2) {
+        hasPrepCaster = true;
+        const pCnt = Math.max(1, Math.floor(lvl / 2) + calcMod(d.abilities.cha));
+        const mc = getMaxCircle('half', lvl);
+        prepLimit += pCnt;
+        maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+        classNotes.push(`Паладин ${lvl} ур.: подгот. ${pCnt} (ХАР+${Math.floor(lvl / 2)}), до ${mc} кр.`);
+      }
+    } else if (nm.includes('бард')) {
+      hasKnownCaster = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.bard[lvl] || 2;
+      const kCnt = KNOWN_SPELLS_TABLE.bard[lvl] || 4;
+      const mc = getMaxCircle('full', lvl);
+      cantripsLimit += cCnt;
+      knownLimit += kCnt;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Бард ${lvl} ур.: ${cCnt} заг., известно ${kCnt}, до ${mc} кр.`);
+    } else if (nm.includes('чарод')) {
+      hasKnownCaster = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.sorcerer[lvl] || 4;
+      const kCnt = KNOWN_SPELLS_TABLE.sorcerer[lvl] || 2;
+      const mc = getMaxCircle('full', lvl);
+      cantripsLimit += cCnt;
+      knownLimit += kCnt;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Чародей ${lvl} ур.: ${cCnt} заг., известно ${kCnt}, до ${mc} кр.`);
+    } else if (nm.includes('колдун')) {
+      hasKnownCaster = true;
+      const cCnt = CANTRIPS_KNOWN_TABLE.warlock[lvl] || 2;
+      const kCnt = KNOWN_SPELLS_TABLE.warlock[lvl] || 2;
+      const mc = getMaxCircle('warlock', lvl);
+      cantripsLimit += cCnt;
+      knownLimit += kCnt;
+      maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+      classNotes.push(`Колдун ${lvl} ур.: ${cCnt} заг., известно ${kCnt}, до ${mc} кр.`);
+    } else if (nm.includes('следопыт')) {
+      if (lvl >= 2) {
+        hasKnownCaster = true;
+        const kCnt = KNOWN_SPELLS_TABLE.ranger[lvl] || 2;
+        const mc = getMaxCircle('half', lvl);
+        knownLimit += kCnt;
+        maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+        classNotes.push(`Следопыт ${lvl} ур.: известно ${kCnt}, до ${mc} кр.`);
+      }
+    } else if (nm.includes('мистический рыцарь') || nm.includes('мистический ловкач')) {
+      if (lvl >= 3) {
+        hasKnownCaster = true;
+        const cCnt = CANTRIPS_KNOWN_TABLE.third[lvl] || 2;
+        const kCnt = KNOWN_SPELLS_TABLE.third[lvl] || 3;
+        const mc = getMaxCircle('third', lvl);
+        cantripsLimit += cCnt;
+        knownLimit += kCnt;
+        maxCircleAvailable = Math.max(maxCircleAvailable, mc);
+        classNotes.push(`1/3 кастер ${lvl} ур.: ${cCnt} заг., известно ${kCnt}, до ${mc} кр.`);
+      }
+    }
+  });
+
+  // Also check highest active spell slot if manual/multiclass slots exist
+  for (let l = 1; l <= 9; l++) {
+    if ((d.spellSlots?.[l]?.max || 0) > 0) maxCircleAvailable = Math.max(maxCircleAvailable, l);
+  }
+  if ((d.pactSlots?.max || 0) > 0) maxCircleAvailable = Math.max(maxCircleAvailable, Number(d.pactSlots.slotLevel) || 1);
+
+  const spells = Array.isArray(d.spells) ? d.spells : [];
+  const byCircle = { 0: 0, 1: 0, 2: 0, 3: 0, 4: 0, 5: 0, 6: 0, 7: 0, 8: 0, 9: 0 };
+  let leveledTotal = 0;
+  let preparedLeveled = 0;
+
+  spells.forEach(s => {
+    const lvl = Math.max(0, Math.min(9, Number(s.level) || 0));
+    byCircle[lvl] = (byCircle[lvl] || 0) + 1;
+    if (lvl > 0) {
+      leveledTotal += 1;
+      if (s.prepared !== false) preparedLeveled += 1;
+    }
+  });
+
+  // Effective known limit for pure known casters vs hybrid
+  const totalSpellsLimit = hasPrepCaster && !hasKnownCaster
+    ? (hasWizardBook ? wizardMinBookSpells : 0)
+    : (knownLimit + (hasWizardBook ? wizardMinBookSpells : 0));
+
+  return {
+    cantripsCur: byCircle[0],
+    cantripsMax: cantripsLimit,
+    cantripsLeft: Math.max(0, cantripsLimit - byCircle[0]),
+    leveledTotal,
+    preparedLeveled,
+    knownMax: knownLimit,
+    knownLeft: Math.max(0, knownLimit - leveledTotal),
+    prepMax: prepLimit,
+    prepLeft: Math.max(0, prepLimit - preparedLeveled),
+    hasPrepCaster,
+    hasKnownCaster,
+    hasWizardBook,
+    wizardMinBookSpells,
+    totalSpellsLimit,
+    maxCircleAvailable,
+    byCircle,
+    classNotes
+  };
+}
+
+function renderSpellQuotaPanel(d) {
+  const el = document.getElementById('spellQuotaPanel');
+  if (!el) return;
+  const q = computeSpellQuotas(d);
+
+  const cantripStatus = q.cantripsMax > 0
+    ? (q.cantripsCur > q.cantripsMax
+        ? `<span style="color:#ff9ea4;">Перебор на ${q.cantripsCur - q.cantripsMax}</span>`
+        : (q.cantripsLeft > 0
+            ? `<span style="color:#8cd4c0;">можно взять ещё <b>${q.cantripsLeft}</b></span>`
+            : `<span style="color:var(--lantern-amber);">лимит заполнен</span>`))
+    : `<span style="color:var(--text-mist);">по чертам</span>`;
+
+  let mainQuotaHtml = '';
+  if (q.hasPrepCaster && q.hasKnownCaster) {
+    // Multiclass like Paladin + Wizard
+    mainQuotaHtml = `
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">★ Подготовлено (1–${q.maxCircleAvailable || 1} кр.)</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:#d5c7ff; margin-top:2px;">${q.preparedLeveled} / ${q.prepMax} <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:#8cd4c0;">(ост. ${q.prepLeft})</span></div>
+      </div>
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">📖 В книге / Известно</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--moon-silver); margin-top:2px;">${q.leveledTotal}${q.totalSpellsLimit > 0 ? ' / ' + q.totalSpellsLimit : ''} <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:var(--text-mist);">до ${q.maxCircleAvailable} кр.</span></div>
+      </div>`;
+  } else if (q.hasPrepCaster) {
+    mainQuotaHtml = `
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">★ Подготовлено (1–${q.maxCircleAvailable || 1} кр.)</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:${q.preparedLeveled > q.prepMax ? '#ff9ea4' : '#d5c7ff'}; margin-top:2px;">
+          ${q.preparedLeveled} / ${q.prepMax}
+          <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:#8cd4c0;">${q.prepLeft > 0 ? '(можно ещё ' + q.prepLeft + ')' : '(макс.)'}</span>
+        </div>
+      </div>
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">${q.hasWizardBook ? '📘 В книге заклинаний' : '📜 Доступный круг'}</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--moon-silver); margin-top:2px;">
+          ${q.hasWizardBook ? `${q.leveledTotal} / ${q.wizardMinBookSpells}+` : `до ${q.maxCircleAvailable}-го круга`}
+          <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:var(--text-mist);">${q.hasWizardBook ? '(+ свитки)' : '(весь список)'}</span>
+        </div>
+      </div>`;
+  } else if (q.hasKnownCaster) {
+    mainQuotaHtml = `
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">📖 Известно заклинаний (1–${q.maxCircleAvailable || 1} кр.)</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:${q.leveledTotal > q.knownMax ? '#ff9ea4' : '#ffe0a8'}; margin-top:2px;">
+          ${q.leveledTotal} / ${q.knownMax}
+          <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500; color:#8cd4c0;">${q.knownLeft > 0 ? '(можно взять ещё ' + q.knownLeft + ')' : '(лимит)'}</span>
+        </div>
+      </div>
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">🔮 Макс. круг магии</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--moon-silver); margin-top:2px;">До ${q.maxCircleAvailable}-го круга</div>
+      </div>`;
+  }
+
+  // Per-circle pills (0..9)
+  const circleBadges = [];
+  for (let c = 0; c <= 9; c++) {
+    const cnt = q.byCircle[c] || 0;
+    const slotMax = c === 0 ? 0 : (d.spellSlots?.[c]?.max || (d.pactSlots?.slotLevel === c ? d.pactSlots?.max || 0 : 0));
+    if (cnt > 0 || slotMax > 0 || (c > 0 && c <= q.maxCircleAvailable)) {
+      const lbl = c === 0 ? 'Заг.' : `${c} кр.`;
+      const active = cnt > 0;
+      circleBadges.push(`<span class="qbadge ${active ? 'amber' : ''}" style="font-size:0.68rem; padding:2px 8px; opacity:${active ? '1' : '0.62'};">${lbl}: <b>${cnt}</b> шт.</span>`);
+    }
+  }
+
+  el.innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+      <span style="font-family:'Cinzel',serif; font-size:0.76rem; font-weight:700; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.06em;">📊 Счётчик кругов и лимит магии</span>
+      <span style="font-size:0.7rem; color:var(--text-mist);">${esc(q.classNotes.join(' • ') || 'Базовый расчёт 5e')}</span>
+    </div>
+    <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(175px, 1fr)); gap:7px; margin-bottom:8px;">
+      <div style="background:rgba(16,23,36,0.9); border:1px solid var(--border-iron); border-radius:8px; padding:7px 9px;">
+        <div style="font-size:0.65rem; color:var(--text-mist); text-transform:uppercase;">✨ Заговоры (0 круг)</div>
+        <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:#ffe0a8; margin-top:2px;">
+          ${q.cantripsCur}${q.cantripsMax > 0 ? ' / ' + q.cantripsMax : ''}
+          <span style="font-family:'Inter',sans-serif; font-size:0.72rem; font-weight:500;">(${cantripStatus})</span>
+        </div>
+      </div>
+      ${mainQuotaHtml}
+    </div>
+    <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+      <span style="font-size:0.68rem; color:var(--text-mist); margin-right:2px;">По кругам в книге:</span>
+      ${circleBadges.join('') || '<span style="font-size:0.72rem; color:var(--text-mist);">Пусто</span>'}
+    </div>
+  `;
+}
+
 function renderSpellbook() {
   if (!activeRecord) return;
   const d = activeRecord.data;
@@ -3868,6 +4149,7 @@ function renderSpellbook() {
 
   // Spells list
   document.getElementById('spellsCountLbl').textContent = d.spells.length;
+  renderSpellQuotaPanel(d);
   const q = (document.getElementById('spellSearchInp')?.value || '').trim().toLowerCase();
   const list = d.spells
     .map((sp, origIdx) => ({ sp, origIdx }))
