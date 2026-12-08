@@ -3448,7 +3448,7 @@ function openEntityModal(id) {
           </div>
         </div>
         ${cat === 'npc' ? `<div style="margin-bottom:8px;">${getNpcStatusBadgeHtml(npcSt)}</div>` : ''}
-        <div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px; font-weight:500;">${item.rank || item.role || item.statusTag || item.status || ''}</div>
+        <div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px; font-weight:500;">${cat === 'hero' ? formatHeroRoleForArchive(item.role, item.dnd5e?.level) : (item.rank || item.role || item.statusTag || item.status || '')}</div>
         ${quoteHtml}
         <div class="dossier-block"><h4>Общая сводка</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.18rem; white-space:pre-line;">${item.desc || item.summary || ''}</p></div>
         ${extraHtml}
@@ -4338,6 +4338,38 @@ function deleteHeroFromArchive(heroId) {
   if (document.getElementById('entityModal')?.classList.contains('open')) closeEntityModal();
 }
 
+
+function formatHeroRoleForArchive(rawRole, levelOverride) {
+  let s = String(rawRole || '').trim();
+  if (!s) {
+    const lv = Number(levelOverride) || 3;
+    return `Боец Авангарда • ${lv} ур.`;
+  }
+  const slashParts = s.split('/');
+  if (slashParts.length > 1) {
+    let totalFromParts = 0;
+    const cleanedParts = [];
+    slashParts.forEach(part => {
+      const m = part.match(/(\d+)\s*ур\./i);
+      if (m) totalFromParts += parseInt(m[1], 10);
+      const cleanName = part
+        .replace(/•\s*\d+\s*ур\./gi, '')
+        .replace(/\b\d+\s*ур\./gi, '')
+        .replace(/\s*•\s*$/g, '')
+        .trim();
+      if (cleanName) cleanedParts.push(cleanName);
+    });
+    const finalLvl = Number(levelOverride) || (totalFromParts > 0 ? totalFromParts : 3);
+    const joined = cleanedParts.join(' / ');
+    return joined ? `${joined} • ${finalLvl} ур.` : `Боец Авангарда • ${finalLvl} ур.`;
+  }
+  const mSingle = s.match(/(\d+)\s*ур\./i);
+  const finalLvl = Number(levelOverride) || (mSingle ? parseInt(mSingle[1], 10) : 0);
+  s = s.replace(/•\s*\d+\s*ур\./gi, '').replace(/\b\d+\s*ур\./gi, '').replace(/\s*•\s*$/g, '').trim();
+  if (finalLvl > 0) return `${s} • ${finalLvl} ур.`;
+  return s;
+}
+
 function renderHeroes(filter = currentHeroesFilter) {
   currentHeroesFilter = filter;
   const grid = document.getElementById('heroesGrid');
@@ -4363,7 +4395,7 @@ function renderHeroes(filter = currentHeroesFilter) {
       <div class="entity-card clickable ${isFallen ? 'fallen' : ''}" style="${hiddenStyle}" onclick="openEntityModal('${h.id}')">
         <div>
           ${hiddenBadge}
-          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div><h3>${h.name}</h3><div class="entity-sub">${h.role}</div></div></div>
+          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div><h3>${h.name}</h3><div class="entity-sub">${formatHeroRoleForArchive(h.role, h.dnd5e?.level)}</div></div></div>
           <p class="entity-desc">${h.desc}</p>
         </div>
         <div>
@@ -7362,7 +7394,7 @@ function initAll() {
       id: newId,
       cabinetCharId: heroPayload.cabinetCharId || '',
       name: heroPayload.name,
-      role: heroPayload.role,
+      role: formatHeroRoleForArchive(heroPayload.role, heroPayload.dnd5e?.level),
       status: 'alive',
       img: heroPayload.img || '',
       desc: heroPayload.desc,
@@ -7722,12 +7754,7 @@ window.addChargenToHeroes = function() {
         if (existingHero) {
           const mergedData = Object.assign({}, (ov && ov.data) || {}, d);
           const actualLvl = Number(mergedData.level) || 0;
-          let targetRole = mergedData.subtitle || existingHero.role || '';
-          if (actualLvl && targetRole && !/\b\d+\s*ур\./i.test(targetRole)) {
-            targetRole = `${targetRole} • ${actualLvl} ур.`;
-          } else if (actualLvl && targetRole) {
-            targetRole = targetRole.replace(/\b\d+\s*ур\./i, `${actualLvl} ур.`);
-          }
+          let targetRole = formatHeroRoleForArchive(mergedData.subtitle || existingHero.role || '', actualLvl || mergedData.level);
           if (targetRole && existingHero.role !== targetRole) {
             existingHero.role = targetRole;
             changed = true;
@@ -8326,11 +8353,7 @@ function getXpProgressInfo(d) {
     if (!heroMatch) return;
     if (ch.char_name) heroMatch.name = ch.char_name;
     if (d.portrait) heroMatch.img = d.portrait;
-    if (d.subtitle) {
-      heroMatch.role = d.subtitle;
-    } else if (d.level && typeof heroMatch.role === 'string') {
-      heroMatch.role = heroMatch.role.replace(/\b\d+\s*ур\./i, `${d.level} ур.`);
-    }
+    heroMatch.role = formatHeroRoleForArchive(d.subtitle || heroMatch.role, d.level || heroMatch.dnd5e?.level);
     if (heroMatch.dnd5e && d.level) {
       heroMatch.dnd5e.level = Number(d.level) || heroMatch.dnd5e.level;
     }

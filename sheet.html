@@ -5883,6 +5883,21 @@ function getClassMechanicsAccess(d) {
   return { hasInvocations, hasMetamagic, hasManeuvers, hasWildShape };
 }
 
+
+function formatMulticlassPillsForDisplay(classesArr, totalLevel) {
+  if (!Array.isArray(classesArr) || !classesArr.length) return '';
+  const cleanNames = [];
+  let sumLvl = 0;
+  classesArr.forEach(c => {
+    const lv = Math.max(1, parseInt(c.level, 10) || 1);
+    sumLvl += lv;
+    const nm = String(c.name || '').replace(/•\s*\d+\s*ур\./gi, '').replace(/\b\d+\s*ур\./gi, '').trim();
+    if (nm) cleanNames.push(nm);
+  });
+  const tot = Number(totalLevel) || sumLvl || 1;
+  return `<span class="mc-pill">⚔️ ${esc(cleanNames.join(' / '))} • ${tot} ур.</span>`;
+}
+
 function renderAdvancedMechanics() {
   if (!activeRecord) return;
   const d = activeRecord.data;
@@ -5919,7 +5934,7 @@ function renderAdvancedMechanics() {
   const mcBox = document.getElementById('multiclassBox');
   if (mcBox) {
     mcBox.innerHTML = d.classes.length
-      ? d.classes.map(c => `<span class="mc-pill">⚔️ ${esc(c.name)} • ${c.level} ур.</span>`).join('')
+      ? formatMulticlassPillsForDisplay(d.classes, d.level)
       : `<span class="mc-pill">⚔️ ${esc(d.subtitle || 'Уровень ' + d.level)}</span>`;
   }
 
