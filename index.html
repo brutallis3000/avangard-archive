@@ -2366,11 +2366,6 @@ purgeOldDbStorageKeys('avangard_mardita_db_v30');
 
 let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v30') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
 
-// Force patch Pantheon to ensure the latest lore is applied even if DB is cached
-if (db && serverBaseDb && serverBaseDb.pantheon) {
-  db.pantheon = JSON.parse(JSON.stringify(serverBaseDb.pantheon));
-  localStorage.setItem('avangard_mardita_db_v30', JSON.stringify(db));
-}
 
 if (Array.isArray(db.heroes)) {
   const seenCab = new Set();
@@ -7805,65 +7800,80 @@ window.addChargenToHeroes = function() {
   }
 
   window.submitWarehouseOrder = async function() {
-    if (!shopCart.length) { alert('Корзина пуста! Добавь товары со склада.'); return; }
-    const client = getClient();
-    if (!client || !pcUser) {
-      alert('Сначала войди в Личный кабинет (кнопка «👤 Кабинет» в шапке)!');
-      openCabinetModal();
-      return;
-    }
-    const charId = document.getElementById('cartOrderCharSelect')?.value;
-    const ch = pcCharacters.find(c => String(c.id) === String(charId));
-    if (!ch) { alert('Выбери персонажа из списка!'); return; }
+    const btn = document.getElementById('btnSubmitWarehouseOrder');
+    const prevBtnText = btn ? btn.innerHTML : '📨 Отправить заявку Мастеру';
+    try {
+      if (!shopCart.length) { alert('Корзина пуста! Добавь товары со склада.'); return; }
+      const client = ensureSupabaseReady();
+      const activeUser = client ? await ensureActiveSessionUser(client) : null;
+      if (!client || !activeUser) {
+        alert('Сначала войди в Личный кабинет (кнопка «👤 Кабинет» в шапке)!');
+        openCabinetModal();
+        return;
+      }
+      const charId = document.getElementById('cartOrderCharSelect')?.value;
+      let ch = pcCharacters.find(c => String(c.id) === String(charId));
+      if (!ch && Array.isArray(window.__avangardCabinetChars)) {
+        ch = window.__avangardCabinetChars.find(c => String(c.id) === String(charId));
+      }
+      if (!ch) { alert('Выбери персонажа из списка!'); return; }
 
-    const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
-    const curOs = getHeroOsBalance(ch);
-    if (totalCost > curOs) {
-      alert(`❌ Недостаточно ОС! У бойца «${ch.char_name}» сейчас ${curOs} ОС, а закуп на ${totalCost} ОС.`);
-      renderCart();
-      return;
-    }
+      const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
+      const curOs = getHeroOsBalance(ch);
+      if (totalCost > curOs) {
+        alert(`❌ Недостаточно ОС! У бойца «${ch.char_name}» сейчас ${curOs} ОС, а закуп на ${totalCost} ОС.`);
+        renderCart();
+        return;
+      }
 
-    const d = Object.assign({}, ch.data || {});
-    if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
+      if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Отправляю заявку...'; }
 
-    const orderItems = shopCart.map(c => {
-      const shopDef = (db.shopItems || []).find(s => s.id === c.id) || c;
-      const meta = classifyShopItemForSheet(shopDef);
-      return {
-        shopId: c.id,
-        name: c.name,
-        qty: c.qty,
-        price: c.price,
-        desc: shopDef.desc || '',
-        meta
+      const d = Object.assign({}, ch.data || {});
+      if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
+
+      const orderItems = shopCart.map(c => {
+        const shopDef = (db.shopItems || []).find(s => s.id === c.id) || c;
+        const meta = (typeof classifyShopItemForSheet === 'function') ? classifyShopItemForSheet(shopDef) : (c.meta || { kind: 'gear' });
+        return {
+          shopId: c.id,
+          name: c.name,
+          qty: c.qty,
+          price: c.price,
+          desc: shopDef.desc || '',
+          meta
+        };
+      });
+
+      const orderObj = {
+        id: 'ord_' + Date.now(),
+        createdAt: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
+        mode: (typeof cartMode !== 'undefined' ? cartMode : 'buy'),
+        totalCost,
+        items: orderItems
       };
-    });
+      d.pendingOrders.push(orderObj);
 
-    const orderObj = {
-      id: 'ord_' + Date.now(),
-      createdAt: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
-      mode: cartMode,
-      totalCost,
-      items: orderItems
-    };
-    d.pendingOrders.push(orderObj);
+      let q = client.from('player_characters')
+        .update({ data: d, updated_at: new Date().toISOString() })
+        .eq('id', ch.id);
+      if (!isGmMode) q = q.eq('user_id', activeUser.id);
+      const { error } = await q;
+      if (error) {
+        alert('Ошибка отправки заявки в Supabase: ' + error.message);
+        return;
+      }
 
-    let q = client.from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
-    if (!isGmMode) q = q.eq('user_id', pcUser.id);
-    const { error } = await q;
-    if (error) {
-      alert('Ошибка отправки заявки в Supabase: ' + error.message);
-      return;
+      shopCart = [];
+      renderCart();
+      await loadPlayerData();
+      syncWarehouseCharSelect();
+      alert(`✅ Заявка на ${totalCost} ОС для «${ch.char_name}» отправлена Мастеру! После одобрения в Кабинете стафф появится в боевом листе.`);
+    } catch (err) {
+      console.error('submitWarehouseOrder error:', err);
+      alert('❌ Ошибка отправки заявки: ' + (err && err.message ? err.message : String(err)));
+    } finally {
+      if (btn) { btn.disabled = false; btn.innerHTML = prevBtnText; }
     }
-
-    shopCart = [];
-    renderCart();
-    await loadPlayerData();
-    syncWarehouseCharSelect();
-    alert(`✅ Заявка на ${totalCost} ОС для «${ch.char_name}» отправлена Мастеру! После одобрения в Кабинете стафф появится в боевом листе.`);
   };
 
 
@@ -9596,100 +9606,6 @@ function renderRulesFromDB() {
     if (el) el.innerHTML = db.codexRules[id];
   });
 }
-</script>
-  <script>
-window.submitWarehouseOrder = async function() {
-  // 1. Проверяем корзину
-  if (typeof shopCart === 'undefined' || !shopCart.length) { 
-    alert('Корзина пуста, бро! Выбери предметы из прайса.'); 
-    return; 
-  }
-  
-  // 2. Проверяем авторизацию
-  if (typeof getClient !== 'function' || !getClient() || typeof pcUser === 'undefined' || !pcUser) {
-    alert('Сначала залогинься в Личный кабинет (кнопка «👤 Кабинет» в шапке)!');
-    if (typeof openCabinetModal === 'function') openCabinetModal();
-    return;
-  }
-  
-  // 3. Проверяем выбранного бойца
-  const charId = document.getElementById('cartOrderCharSelect')?.value;
-  if (!charId) { 
-    alert('Выбери активного бойца из выпадающего списка в корзине!'); 
-    return; 
-  }
-  
-  const ch = pcCharacters.find(c => String(c.id) === String(charId));
-  if (!ch) { 
-    alert('Выбранный персонаж не найден, обнови страницу.'); 
-    return; 
-  }
-
-  // 4. Считаем бабки
-  const totalCost = Math.round(shopCart.reduce((acc, c) => acc + c.price * c.qty, 0) * 100) / 100;
-  
-  let curOs = 0;
-  if (typeof getHeroOsBalance === 'function') {
-    curOs = getHeroOsBalance(ch);
-  } else {
-    curOs = ch.data?.budget || 0;
-  }
-  
-  if (totalCost > curOs) {
-    alert(`❌ Не хватает ОС! У бойца «${ch.char_name}» сейчас ${curOs} ОС, а закуп на ${totalCost} ОС.`);
-    if (typeof renderCart === 'function') renderCart();
-    return;
-  }
-
-  // 5. Формируем заказ
-  const d = Object.assign({}, ch.data || {});
-  if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
-
-  const orderItems = shopCart.map(c => {
-    let shopDef = c;
-    if (typeof db !== 'undefined' && Array.isArray(db.shopItems)) {
-      shopDef = db.shopItems.find(s => s.id === c.id) || c;
-    }
-    const meta = (typeof classifyShopItemForSheet === 'function') ? classifyShopItemForSheet(shopDef) : (c.meta || { kind: 'gear' });
-    return {
-      shopId: c.id,
-      name: c.name,
-      qty: c.qty,
-      price: c.price,
-      desc: shopDef.desc || '',
-      meta
-    };
-  });
-
-  const orderObj = {
-    id: 'ord_' + Date.now(),
-    createdAt: new Date().toLocaleString('ru-RU', { day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit' }),
-    mode: (typeof cartMode !== 'undefined') ? cartMode : 'buy',
-    totalCost,
-    items: orderItems
-  };
-  
-  d.pendingOrders.push(orderObj);
-
-  // 6. Отправляем в базу Supabase
-  const client = getClient();
-  let q = client.from('player_characters').update({ data: d, updated_at: new Date().toISOString() }).eq('id', ch.id);
-  if (typeof isGmMode !== 'undefined' && !isGmMode) q = q.eq('user_id', pcUser.id);
-  
-  const { error } = await q;
-  if (error) {
-    alert('Пиздец, ошибка отправки заявки в базу: ' + error.message);
-    return;
-  }
-
-  // 7. Чистим корзину и радуем юзера
-  if (typeof shopCart !== 'undefined') shopCart.length = 0; 
-  if (typeof renderCart === 'function') renderCart();
-  if (typeof loadPlayerData === 'function') await loadPlayerData();
-  if (typeof syncWarehouseCharSelect === 'function') syncWarehouseCharSelect();
-  
-  alert(`✅ Заявка на ${totalCost} ОС для «${ch.char_name}» улетела Мастеру! Как только он её одобрит, шмот сам упадёт тебе в инвентарь.`);
-};
 </script>
 </body>
 </html>
