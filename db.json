@@ -4806,5 +4806,28 @@
       "name": "Заговоры (Свитки)"
     }
   },
-  "mapZones": []
+  "mapZones": [],
+  "webNodePositions": {
+    "npc_azalar": {
+      "x": 60,
+      "y": 448
+    },
+    "npc_verdiktor": {
+      "x": 234,
+      "y": 465
+    },
+    "loc_kraggard": {
+      "x": 1924,
+      "y": 952
+    },
+    "loc_dawnfort": {
+      "x": 1427,
+      "y": 1061
+    },
+    "npc_aristan": {
+      "x": 1829,
+      "y": 1353
+    }
+  },
+  "webThreads": []
 }
