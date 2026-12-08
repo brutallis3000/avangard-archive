@@ -2025,6 +2025,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
         <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="zoomGrandWeb(0.18)">➕</button>
         <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="zoomGrandWeb(-0.18)">➖</button>
         <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="resetGrandWebView()">🎯 Центр</button>
+        <button type="button" class="btn" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="resetGrandWebNodeLayout()">↺ Раскидать</button>
       </div>
     </div>
 
@@ -10949,8 +10950,15 @@ function collectAllGrandWebEntities() {
   return pool;
 }
 
+function ensureWebNodePositions() {
+  if (!db.webNodePositions || typeof db.webNodePositions !== 'object') {
+    db.webNodePositions = {};
+  }
+  return db.webNodePositions;
+}
+
 function buildGrandWebLayout(entities) {
-  // Group by category and lay out in a spacious multi-ring cluster map on 2200x1600 world
+  const savedPos = ensureWebNodePositions();
   const groups = {
     loc: entities.filter(e => e.kind === 'loc'),
     hero: entities.filter(e => e.kind === 'hero'),
@@ -10963,12 +10971,16 @@ function buildGrandWebLayout(entities) {
   const centerX = 1100;
   const centerY = 800;
 
-  // Inner ring: key locations (loc)
+  // Inner ring: locations (loc)
   groups.loc.forEach((item, i) => {
+    if (savedPos[item.id]) {
+      positions.set(item.id, { x: Number(savedPos[item.id].x), y: Number(savedPos[item.id].y) });
+      return;
+    }
     const n = Math.max(1, groups.loc.length);
     const angle = (i / n) * Math.PI * 2 - Math.PI / 2;
-    const rx = 360 + (i % 2) * 55;
-    const ry = 270 + ((i + 1) % 2) * 45;
+    const rx = 380 + (i % 2) * 75;
+    const ry = 290 + ((i + 1) % 2) * 65;
     positions.set(item.id, {
       x: Math.round(centerX + Math.cos(angle) * rx),
       y: Math.round(centerY + Math.sin(angle) * ry)
@@ -10978,29 +10990,73 @@ function buildGrandWebLayout(entities) {
   // Middle ring: heroes + buildings + gods
   const midRing = [...groups.hero, ...groups.bld, ...groups.god];
   midRing.forEach((item, i) => {
+    if (savedPos[item.id]) {
+      positions.set(item.id, { x: Number(savedPos[item.id].x), y: Number(savedPos[item.id].y) });
+      return;
+    }
     const n = Math.max(1, midRing.length);
     const angle = (i / n) * Math.PI * 2;
-    const rx = 620 + (i % 3) * 45;
-    const ry = 460 + ((i + 1) % 3) * 38;
+    const rx = 670 + (i % 3) * 65;
+    const ry = 500 + ((i + 1) % 3) * 55;
     positions.set(item.id, {
       x: Math.round(centerX + Math.cos(angle) * rx),
       y: Math.round(centerY + Math.sin(angle) * ry)
     });
   });
 
-  // Outer ring: all NPCs
+  // Outer ring: NPCs with staggered radii so labels never stick together
   groups.npc.forEach((item, i) => {
+    if (savedPos[item.id]) {
+      positions.set(item.id, { x: Number(savedPos[item.id].x), y: Number(savedPos[item.id].y) });
+      return;
+    }
     const n = Math.max(1, groups.npc.length);
-    const angle = (i / n) * Math.PI * 2 + 0.12;
-    const rx = 890 + (i % 3) * 52;
-    const ry = 635 + ((i + 2) % 3) * 40;
+    const angle = (i / n) * Math.PI * 2 + 0.14;
+    const rx = 950 + (i % 4) * 58;
+    const ry = 670 + ((i + 1) % 4) * 44;
     positions.set(item.id, {
       x: Math.round(centerX + Math.cos(angle) * rx),
       y: Math.round(centerY + Math.sin(angle) * ry)
     });
   });
+
+  // Relax any newly-generated (unsaved) nodes apart so icons don't overlap
+  const allIds = entities.map(e => e.id).filter(id => positions.has(id));
+  const minDist = 148;
+  for (let iter = 0; iter < 18; iter++) {
+    for (let i = 0; i < allIds.length; i++) {
+      for (let j = i + 1; j < allIds.length; j++) {
+        const idA = allIds[i], idB = allIds[j];
+        if (savedPos[idA] && savedPos[idB]) continue;
+        const a = positions.get(idA), b = positions.get(idB);
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        const dist = Math.hypot(dx, dy) || 0.01;
+        if (dist < minDist) {
+          const push = (minDist - dist) * 0.45;
+          const nx = dx / dist;
+          const ny = dy / dist;
+          if (!savedPos[idA]) {
+            a.x = Math.max(90, Math.min(2110, Math.round(a.x - nx * push)));
+            a.y = Math.max(90, Math.min(1510, Math.round(a.y - ny * push)));
+          }
+          if (!savedPos[idB]) {
+            b.x = Math.max(90, Math.min(2110, Math.round(b.x + nx * push)));
+            b.y = Math.max(90, Math.min(1510, Math.round(b.y + ny * push)));
+          }
+        }
+      }
+    }
+  }
 
   return positions;
+}
+
+function resetGrandWebNodeLayout() {
+  if (!confirm('Сбросить ручную раскладку иконок на паутине к автоматической?')) return;
+  db.webNodePositions = {};
+  saveDB();
+  renderGrandWeb();
 }
 
 function applyGrandWebTransform() {
@@ -11202,7 +11258,6 @@ function renderGrandWeb() {
   const customThreads = ensureCustomThreads();
   const q = (document.getElementById('gwebSearchInp')?.value || '').trim().toLowerCase();
 
-  // Build deduplicated edge list from entity links + custom threads
   const edges = [];
   const seenEdge = new Set();
   all.forEach(ent => {
@@ -11232,15 +11287,30 @@ function renderGrandWeb() {
     });
   }
 
-  svg.innerHTML = edges.map(e => {
+  const lineElsByPair = new Map();
+  svg.innerHTML = '';
+  edges.forEach(e => {
     const pa = posMap.get(e.a);
     const pb = posMap.get(e.b);
-    if (!pa || !pb) return '';
+    if (!pa || !pb) return;
     const isActive = gwebSelectedId && (e.a === gwebSelectedId || e.b === gwebSelectedId);
     const isDimmed = gwebSelectedId && !isActive;
     const cls = ['gweb-line', e.isCustom ? 'custom-thread' : '', isActive ? 'active-thread' : '', isDimmed ? 'dimmed' : ''].filter(Boolean).join(' ');
-    return `<line class="${cls}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"></line>`;
-  }).join('');
+    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+    line.setAttribute('class', cls);
+    line.setAttribute('x1', pa.x);
+    line.setAttribute('y1', pa.y);
+    line.setAttribute('x2', pb.x);
+    line.setAttribute('y2', pb.y);
+    svg.appendChild(line);
+
+    const k1 = e.a + '>' + e.b;
+    const k2 = e.b + '>' + e.a;
+    if (!lineElsByPair.has(k1)) lineElsByPair.set(k1, []);
+    if (!lineElsByPair.has(k2)) lineElsByPair.set(k2, []);
+    lineElsByPair.get(k1).push({ line, isA: true });
+    lineElsByPair.get(k2).push({ line, isA: false });
+  });
 
   nodesLayer.innerHTML = '';
   all.forEach(ent => {
@@ -11275,8 +11345,73 @@ function renderGrandWeb() {
       ${ent.sub ? `<div class="gweb-sub">${ent.sub}</div>` : ''}
     `;
 
+    // Drag individual node anywhere on the spiderweb canvas
+    node.addEventListener('mousedown', (ev) => {
+      if (ev.button !== 0 || gwebLinkMode) return;
+      ev.stopPropagation();
+      ev.preventDefault();
+      let movedNode = false;
+      const startX = ev.clientX;
+      const startY = ev.clientY;
+      const origX = p.x;
+      const origY = p.y;
+      const savedMap = ensureWebNodePositions();
+
+      const onNodeMove = (mEv) => {
+        const dx = (mEv.clientX - startX) / gwebScale;
+        const dy = (mEv.clientY - startY) / gwebScale;
+        if (Math.hypot(dx, dy) > 4) movedNode = true;
+        p.x = Math.max(60, Math.min(2140, Math.round(origX + dx)));
+        p.y = Math.max(60, Math.min(1540, Math.round(origY + dy)));
+        node.style.left = p.x + 'px';
+        node.style.top = p.y + 'px';
+
+        const pairs = lineElsByPair.get(ent.id) || [];
+        // Update all lines connected to ent.id
+      };
+
+      const onNodeMoveFull = (mEv) => {
+        const dx = (mEv.clientX - startX) / gwebScale;
+        const dy = (mEv.clientY - startY) / gwebScale;
+        if (Math.hypot(dx, dy) > 4) movedNode = true;
+        p.x = Math.max(60, Math.min(2140, Math.round(origX + dx)));
+        p.y = Math.max(60, Math.min(1540, Math.round(origY + dy)));
+        node.style.left = p.x + 'px';
+        node.style.top = p.y + 'px';
+
+        edges.forEach((e, eIdx) => {
+          if (e.a !== ent.id && e.b !== ent.id) return;
+          const lineEl = svg.children[eIdx];
+          if (!lineEl) return;
+          const pa = posMap.get(e.a);
+          const pb = posMap.get(e.b);
+          if (pa && pb) {
+            lineEl.setAttribute('x1', pa.x);
+            lineEl.setAttribute('y1', pa.y);
+            lineEl.setAttribute('x2', pb.x);
+            lineEl.setAttribute('y2', pb.y);
+          }
+        });
+      };
+
+      const onNodeUp = () => {
+        window.removeEventListener('mousemove', onNodeMoveFull);
+        window.removeEventListener('mouseup', onNodeUp);
+        if (movedNode) {
+          savedMap[ent.id] = { x: p.x, y: p.y };
+          saveDB();
+          node.dataset.justDragged = '1';
+          setTimeout(() => { delete node.dataset.justDragged; }, 60);
+        }
+      };
+
+      window.addEventListener('mousemove', onNodeMoveFull);
+      window.addEventListener('mouseup', onNodeUp);
+    });
+
     node.addEventListener('click', (ev) => {
       ev.stopPropagation();
+      if (node.dataset.justDragged) return;
       if (gwebLinkMode) {
         if (!gwebLinkSourceId) {
           startThreadFromSelected(ent.id);
