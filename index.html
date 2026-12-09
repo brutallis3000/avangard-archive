@@ -1121,6 +1121,63 @@
   .gweb-node.link-pick-src .gweb-ring { border-color: #52c49b !important; box-shadow: 0 0 22px rgba(82, 196, 155, 0.9) !important; }
   .gweb-node.link-pick-dst:hover .gweb-ring { border-color: var(--lantern-amber) !important; box-shadow: 0 0 22px rgba(226, 164, 90, 0.9) !important; }
 
+
+  /* === INTERACTIVE CITADEL PANORAMA MAP === */
+  .citadel-panorama-card {
+    background: var(--bg-card); backdrop-filter: blur(8px);
+    border: 1px solid rgba(227, 199, 125, 0.45); border-radius: 16px;
+    padding: 14px; margin-bottom: 18px;
+    box-shadow: 0 18px 48px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 240, 200, 0.08);
+  }
+  .citadel-panorama-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px;
+  }
+  .citadel-panorama-wrap {
+    position: relative; width: 100%; border-radius: 12px; overflow: hidden;
+    border: 1px solid var(--border-moon); background: #05070c;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.92);
+  }
+  .citadel-panorama-wrap img {
+    width: 100%; height: auto; display: block; user-select: none;
+  }
+  .citadel-hotspot {
+    position: absolute; transform: translate(-50%, -50%);
+    cursor: pointer; z-index: 6;
+    display: flex; align-items: center; justify-content: center;
+    background: rgba(14, 18, 28, 0.25);
+    border: 1.5px solid rgba(227, 199, 125, 0.38);
+    border-radius: 999px;
+    transition: all 0.18s ease;
+    box-shadow: 0 0 12px rgba(0, 0, 0, 0.65);
+  }
+  .citadel-hotspot:hover, .citadel-hotspot:focus-visible {
+    background: rgba(227, 199, 125, 0.22);
+    border-color: #fff2cc;
+    box-shadow: 0 0 22px rgba(226, 164, 90, 0.85), inset 0 0 10px rgba(255, 242, 204, 0.35);
+    transform: translate(-50%, -50%) scale(1.06);
+    z-index: 15;
+  }
+  .citadel-hotspot.unbuilt-spot {
+    border-style: dashed;
+    border-color: rgba(156, 176, 201, 0.45);
+  }
+  .citadel-hotspot-tip {
+    position: absolute; bottom: calc(100% + 6px); left: 50%; transform: translateX(-50%);
+    background: rgba(7, 10, 16, 0.96); border: 1px solid var(--lantern-amber);
+    color: #ffe8b8; font-family: 'Cinzel', serif; font-size: 0.7rem; font-weight: 700;
+    padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+    opacity: 0; pointer-events: none; transition: opacity 0.15s ease;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.95);
+  }
+  .citadel-hotspot:hover .citadel-hotspot-tip { opacity: 1; }
+  .citadel-hotspot-coords {
+    position: absolute; top: calc(100% + 4px); left: 50%; transform: translateX(-50%);
+    background: rgba(16, 54, 42, 0.95); border: 1px solid #52c49b; color: #b8f5de;
+    font-size: 0.62rem; padding: 1px 6px; border-radius: 999px; white-space: nowrap;
+    pointer-events: none;
+  }
+
 </style>
 </head>
 <body>
@@ -1252,7 +1309,25 @@ if (typeof window.hideAvangardSplash !== 'function') {
   </section>
 
   <section id="tab-buildings" class="section">
-    <div class="lore-hero"><h2>Инфраструктура Цитадели (13 Направлений Развития)</h2><p class="lore-font" style="color:#c5ced9;">Каждая постройка открывает всей Второй Экспедиции постоянные пассивные бонусы и особые <b>Действия Цитадели</b>. Нажми на здание, чтобы открыть досье и загрузить фото.</p></div>
+    <div class="lore-hero"><h2>Инфраструктура Цитадели (13 Направлений Развития)</h2><p class="lore-font" style="color:#c5ced9;">Кликай прямо по названиям построек на панораме Цитадели или по карточкам ниже, чтобы открыть досье, бонусы и <b>Действия Цитадели</b>.</p></div>
+
+    <div class="citadel-panorama-card">
+      <div class="citadel-panorama-head">
+        <div>
+          <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber); font-size:0.98rem;">🏰 Интерактивная панорама Цитадели Авангарда</strong>
+          <span style="font-size:0.76rem; color:var(--text-mist); margin-left:8px;">Нажми на любую табличку постройки на арте</span>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn gm-only" id="btnEditCitadelSpots" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleCitadelSpotsEdit()">📍 Двигать точки (ГМ)</button>
+          <button type="button" class="btn gm-only" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="changeCitadelPanoramaUrl()">🖼️ Сменить арт</button>
+        </div>
+      </div>
+      <div class="citadel-panorama-wrap" id="citadelPanoramaWrap">
+        <img id="citadelPanoramaImg" src="./citadel-panorama.jpg" alt="Панорама Цитадели Авангарда">
+        <div id="citadelHotspotsLayer"></div>
+      </div>
+    </div>
+
     <div class="filter-bar"><button class="btn active" onclick="filterBuildings('all', this)">Все (13)</button><button class="btn" onclick="filterBuildings('active', this)">🏰 Построены (11)</button><button class="btn" onclick="filterBuildings('unbuilt', this)">📐 В планах (2)</button></div>
     <div class="cards-grid" id="buildingsGrid"></div>
   </section>
@@ -5510,6 +5585,7 @@ window.classifyShopItemForSheet = classifyShopItemForSheet;
 
 
 function renderBuildings(filter = currentBuildingsFilter) {
+  if (typeof renderCitadelPanorama === "function") renderCitadelPanorama();
   currentBuildingsFilter = filter;
   const listAll = db.buildings || [];
   const cnt = document.getElementById('buildingsCount');
@@ -11521,6 +11597,133 @@ function renderGrandWeb() {
     if (typeof renderGrandWeb === 'function') renderGrandWeb();
   }
 })();
+
+
+/* ====== INTERACTIVE CITADEL PANORAMA HOTSPOTS ====== */
+const DEFAULT_CITADEL_HOTSPOTS = [
+  { bldId: 'bld_command',   label: 'Командный Пункт',         x: 56.2, y: 14.3, w: 11.5, h: 6.8 },
+  { bldId: 'bld_church',    label: 'Церковь Нового Начала',   x: 18.8, y: 27.6, w: 9.8,  h: 5.5 },
+  { bldId: 'bld_library',   label: 'Библиотека Свитков',      x: 63.3, y: 27.2, w: 11.2, h: 6.2 },
+  { bldId: 'bld_workshops', label: 'Мастерские',              x: 36.2, y: 34.4, w: 10.6, h: 5.4 },
+  { bldId: 'bld_alchemy',   label: 'Алхимическая Лаборатория',x: 82.8, y: 38.0, w: 13.0, h: 6.4 },
+  { bldId: 'bld_armory',    label: 'Латный двор',             x: 26.8, y: 46.1, w: 11.2, h: 5.4 },
+  { bldId: 'bld_tavern',    label: 'Таверна «Багровое озеро»',x: 71.8, y: 51.0, w: 9.8,  h: 5.4 },
+  { bldId: 'bld_infirmary', label: 'Лазарет',                 x: 87.3, y: 52.8, w: 9.8,  h: 5.4 },
+  { bldId: 'bld_arsenal',   label: 'Арсенал',                 x: 31.2, y: 58.1, w: 9.8,  h: 5.4 },
+  { bldId: 'bld_intel',     label: 'Ставка Разведки',         x: 45.4, y: 59.5, w: 11.2, h: 6.2 },
+  { bldId: 'bld_garrison',  label: 'Гарнизон',                x: 61.5, y: 66.2, w: 10.2, h: 5.4 },
+  { bldId: 'bld_farms',     label: 'Фермы',                   x: 86.2, y: 86.8, w: 9.6,  h: 5.4 }
+];
+
+let citadelSpotsEditMode = false;
+
+function ensureCitadelHotspots() {
+  if (!Array.isArray(db.citadelHotspots) || !db.citadelHotspots.length) {
+    db.citadelHotspots = DEFAULT_CITADEL_HOTSPOTS.map(s => ({ ...s }));
+  }
+  return db.citadelHotspots;
+}
+
+function toggleCitadelSpotsEdit() {
+  if (!isGmMode) return;
+  citadelSpotsEditMode = !citadelSpotsEditMode;
+  const btn = document.getElementById('btnEditCitadelSpots');
+  if (btn) {
+    btn.classList.toggle('active', citadelSpotsEditMode);
+    btn.textContent = citadelSpotsEditMode ? '✅ Готово (точки)' : '📍 Двигать точки (ГМ)';
+  }
+  renderCitadelPanorama();
+}
+
+function changeCitadelPanoramaUrl() {
+  if (!isGmMode) return;
+  const cur = db.citadelPanoramaImg || './citadel-panorama.jpg';
+  const next = prompt('Вставь прямую ссылку на панораму Цитадели (или оставь ./citadel-panorama.jpg):', cur);
+  if (next === null) return;
+  db.citadelPanoramaImg = next.trim() || './citadel-panorama.jpg';
+  saveDB();
+  renderCitadelPanorama();
+}
+
+function renderCitadelPanorama() {
+  const layer = document.getElementById('citadelHotspotsLayer');
+  const imgEl = document.getElementById('citadelPanoramaImg');
+  if (!layer) return;
+  if (imgEl && db.citadelPanoramaImg) {
+    imgEl.src = db.citadelPanoramaImg;
+  }
+
+  const spots = ensureCitadelHotspots();
+  layer.innerHTML = '';
+
+  spots.forEach((spot, idx) => {
+    const bld = (db.buildings || []).find(b => b.id === spot.bldId);
+    const title = bld ? `${bld.name} (${bld.rank})` : spot.label;
+    const isUnbuilt = bld && bld.status === 'unbuilt';
+
+    const el = document.createElement('div');
+    el.className = 'citadel-hotspot' + (isUnbuilt ? ' unbuilt-spot' : '');
+    el.style.left = spot.x + '%';
+    el.style.top = spot.y + '%';
+    el.style.width = (spot.w || 10.5) + '%';
+    el.style.height = (spot.h || 5.6) + '%';
+    el.setAttribute('role', 'button');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-label', title);
+    el.innerHTML = `<span class="citadel-hotspot-tip">${title}</span>` +
+      (citadelSpotsEditMode ? `<span class="citadel-hotspot-coords">${spot.x.toFixed(1)}%, ${spot.y.toFixed(1)}%</span>` : '');
+
+    el.addEventListener('mousedown', (ev) => {
+      if (!citadelSpotsEditMode || !isGmMode || ev.button !== 0) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      const wrap = document.getElementById('citadelPanoramaWrap');
+      if (!wrap) return;
+      const rect = wrap.getBoundingClientRect();
+      let moved = false;
+
+      const onMove = (mEv) => {
+        moved = true;
+        const nx = Math.max(2, Math.min(98, ((mEv.clientX - rect.left) / rect.width) * 100));
+        const ny = Math.max(2, Math.min(98, ((mEv.clientY - rect.top) / rect.height) * 100));
+        spot.x = Math.round(nx * 10) / 10;
+        spot.y = Math.round(ny * 10) / 10;
+        el.style.left = spot.x + '%';
+        el.style.top = spot.y + '%';
+        const cEl = el.querySelector('.citadel-hotspot-coords');
+        if (cEl) cEl.textContent = `${spot.x.toFixed(1)}%, ${spot.y.toFixed(1)}%`;
+      };
+
+      const onUp = () => {
+        window.removeEventListener('mousemove', onMove);
+        window.removeEventListener('mouseup', onUp);
+        if (moved) {
+          saveDB();
+          el.dataset.justDragged = '1';
+          setTimeout(() => { delete el.dataset.justDragged; }, 60);
+        }
+      };
+
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+    });
+
+    el.addEventListener('click', (ev) => {
+      ev.stopPropagation();
+      if (el.dataset.justDragged) return;
+      openEntityModal(spot.bldId);
+    });
+
+    el.addEventListener('keydown', (ev) => {
+      if (ev.key === 'Enter' || ev.key === ' ') {
+        ev.preventDefault();
+        openEntityModal(spot.bldId);
+      }
+    });
+
+    layer.appendChild(el);
+  });
+}
 
 </script>
 </body>
