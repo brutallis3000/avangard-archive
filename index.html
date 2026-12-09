@@ -11614,18 +11614,18 @@ const CITADEL_BADGE_SVGS = {
 };
 
 const DEFAULT_CITADEL_HOTSPOTS = [
-  { bldId: 'bld_command',   label: 'Командный Пункт',          x: 54.5, y: 13.0 },
-  { bldId: 'bld_church',    label: 'Церковь',                  x: 18.0, y: 25.0 },
-  { bldId: 'bld_library',   label: 'Библиотека Свитков',       x: 61.5, y: 27.5 },
-  { bldId: 'bld_workshops', label: 'Мастерская',               x: 39.5, y: 35.5 },
-  { bldId: 'bld_alchemy',   label: 'Алхимическая Лаборатория', x: 80.5, y: 33.5 },
-  { bldId: 'bld_armory',    label: 'Латный двор',              x: 21.5, y: 42.0 },
-  { bldId: 'bld_tavern',    label: 'Таверна',                  x: 72.5, y: 51.0 },
-  { bldId: 'bld_infirmary', label: 'Лазарет',                  x: 90.0, y: 50.0 },
-  { bldId: 'bld_arsenal',   label: 'Арсенал',                  x: 29.0, y: 54.5 },
-  { bldId: 'bld_intel',     label: 'Ставка Разведки',          x: 47.0, y: 55.0 },
-  { bldId: 'bld_garrison',  label: 'Гарнизон',                 x: 63.0, y: 64.0 },
-  { bldId: 'bld_farms',     label: 'Фермы',                    x: 88.5, y: 82.5 },
+  { bldId: 'bld_command',   label: 'Командный Пункт',          x: 56.2, y: 14.3 },
+  { bldId: 'bld_church',    label: 'Церковь',                  x: 18.8, y: 27.6 },
+  { bldId: 'bld_library',   label: 'Библиотека Свитков',       x: 63.3, y: 27.2 },
+  { bldId: 'bld_workshops', label: 'Мастерская',               x: 36.2, y: 34.4 },
+  { bldId: 'bld_alchemy',   label: 'Алхимическая Лаборатория', x: 82.8, y: 38.0 },
+  { bldId: 'bld_armory',    label: 'Латный двор',              x: 26.8, y: 46.1 },
+  { bldId: 'bld_tavern',    label: 'Таверна',                  x: 71.8, y: 51.0 },
+  { bldId: 'bld_infirmary', label: 'Лазарет',                  x: 87.3, y: 52.8 },
+  { bldId: 'bld_arsenal',   label: 'Арсенал',                  x: 31.2, y: 58.1 },
+  { bldId: 'bld_intel',     label: 'Ставка Разведки',          x: 45.4, y: 59.5 },
+  { bldId: 'bld_garrison',  label: 'Гарнизон',                 x: 61.5, y: 66.2 },
+  { bldId: 'bld_farms',     label: 'Фермы',                    x: 86.2, y: 86.8 },
   { bldId: 'bld_training',  label: 'Тренировочный центр',      x: 56.0, y: 44.5 }
 ];
 
@@ -11735,52 +11735,6 @@ function renderCitadelPanorama() {
     layer.appendChild(btn);
   });
 }
-
-  let moved = false;
-
-      const onMove = (mEv) => {
-        moved = true;
-        const nx = Math.max(2, Math.min(98, ((mEv.clientX - rect.left) / rect.width) * 100));
-        const ny = Math.max(2, Math.min(98, ((mEv.clientY - rect.top) / rect.height) * 100));
-        spot.x = Math.round(nx * 10) / 10;
-        spot.y = Math.round(ny * 10) / 10;
-        el.style.left = spot.x + '%';
-        el.style.top = spot.y + '%';
-        const cEl = el.querySelector('.citadel-hotspot-coords');
-        if (cEl) cEl.textContent = `${spot.x.toFixed(1)}%, ${spot.y.toFixed(1)}%`;
-      };
-
-      const onUp = () => {
-        window.removeEventListener('mousemove', onMove);
-        window.removeEventListener('mouseup', onUp);
-        if (moved) {
-          saveDB();
-          el.dataset.justDragged = '1';
-          setTimeout(() => { delete el.dataset.justDragged; }, 60);
-        }
-      };
-
-      window.addEventListener('mousemove', onMove);
-      window.addEventListener('mouseup', onUp);
-    });
-
-    el.addEventListener('click', (ev) => {
-      ev.stopPropagation();
-      if (el.dataset.justDragged) return;
-      openEntityModal(spot.bldId);
-    });
-
-    el.addEventListener('keydown', (ev) => {
-      if (ev.key === 'Enter' || ev.key === ' ') {
-        ev.preventDefault();
-        openEntityModal(spot.bldId);
-      }
-    });
-
-    layer.appendChild(el);
-  });
-}
-
 
 (function ensureCitadelPanoramaReady() {
   if (typeof window.renderCitadelPanorama === 'function') {
