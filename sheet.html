@@ -1029,7 +1029,11 @@
 
     <div class="hp-strip-wrap">
       <div class="hp-strip-meta">
-        <span style="cursor:pointer;" onclick="editCurrentHpPrompt()" title="Нажми, чтобы вписать точное количество текущих ХП">❤️ Хиты: <strong id="topHpText" style="color:#b8f5de;">24 / 24 ✏️</strong> <span id="topTempText" style="color:#7abdff;"></span></span>
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span style="cursor:pointer;" onclick="editCurrentHpPrompt()" title="Нажми, чтобы вписать точное количество текущих ХП">❤️ Хиты: <strong id="topHpText" style="color:#b8f5de;">24 / 24</strong> <span id="topTempText" style="color:#7abdff;"></span></span>
+          <button type="button" class="btn btn-sm btn-heal" style="padding:2px 7px; min-height:22px; font-size:0.65rem;" onclick="editCurrentHpPrompt()" title="Изменить текущие ХП вручную">✏️ ХП</button>
+          <button type="button" class="btn btn-sm" style="padding:2px 7px; min-height:22px; font-size:0.65rem;" onclick="openHpConfigModal()" title="Настроить Макс. ХП (Авто или Вручную)">⚙️ Макс.</button>
+        </div>
         <div style="display:flex; gap:6px; align-items:center;">
           <button type="button" class="btn btn-sm" onclick="doShortRest()" title="Короткий отдых">🌙 Кор.</button>
           <button type="button" class="btn btn-sm btn-amber" onclick="doLongRest()" title="Длинный отдых">⛺ Длин.</button>
@@ -2266,6 +2270,18 @@ async function bootSheet() {
   ensureSheetData(activeRecord);
   renderAll();
   markSaved();
+  checkAutoOpenLevelUp();
+}
+
+function checkAutoOpenLevelUp() {
+  if (!activeRecord || !activeRecord.data) return;
+  const d = activeRecord.data;
+  const info = getXpProgressInfo(d);
+  const key = 'lvlup_prompted_' + activeRecord.id + '_' + d.level;
+  if (info.canLevelUp && d.level < 20 && !sessionStorage.getItem(key)) {
+    sessionStorage.setItem(key, '1');
+    setTimeout(() => openLevelUpModal(), 450);
+  }
 }
 
 function showAuthNotice(htmlMsg) {
@@ -3171,22 +3187,15 @@ function gmEditSheetXp() {
     nextXp = exact;
   }
   d.xp = nextXp;
-  let newLvl = info.lvl;
-  for (let l = 20; l >= 1; l--) {
-    if (nextXp >= DND5E_XP_THRESHOLDS[l]) {
-      newLvl = Math.max(info.lvl, l);
-      break;
-    }
-  }
-  d.level = newLvl;
-  if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = newLvl;
-  if (typeof d.subtitle === 'string') {
-    d.subtitle = d.subtitle.replace(/\b\d+\s*ур\./i, `${newLvl} ур.`);
-  }
   markDirty();
   renderAll();
   if (typeof saveSheetToCloud === 'function' && activeRecord.id !== '__local_demo__') {
     saveSheetToCloud().catch(() => {});
+  }
+  const afterInfo = getXpProgressInfo(d);
+  if (afterInfo.canLevelUp && d.level < 20) {
+    showToast('⬆️ Доступен новый уровень!', `Опыта достаточно для ${d.level + 1}-го уровня!`, 'LVL');
+    setTimeout(() => openLevelUpModal(), 250);
   }
 }
 
