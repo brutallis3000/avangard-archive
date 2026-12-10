@@ -1759,10 +1759,9 @@ function ensureSheetData(rec) {
       d.resources.push({ id: 'res_cd', name: 'Божественный канал', cur: 1, max: 1, rest: 'short', toggleable: false, active: false, desc: 'Особая способность клятвы паладина.' });
     } else if (sub.includes('колдун')) {
       d.resources.push({ id: 'res_pact', name: 'Ячейки договора (2 ур.)', cur: 2, max: 2, rest: 'short', toggleable: false, active: false, desc: 'Восстанавливаются на коротком отдыхе.' });
-    } else {
-      d.resources.push({ id: 'res_hd', name: 'Кости хитов', cur: d.level, max: d.level, rest: 'long', toggleable: false, active: false, desc: 'Тратятся на коротком отдыхе для восстановления ОЗ.' });
     }
   }
+  ensureHitDiceResources(d);
 
   if (!Array.isArray(d.weapons)) {
     d.weapons = [];
@@ -2149,6 +2148,7 @@ function renderAll() {
   if (!activeRecord) return;
   const d = ensureSheetData(activeRecord);
   autoSyncFeatures(d);
+  ensureHitDiceResources(d);
   recalcMaxHp(d);
   const pb = calcPb(d.level);
   const dexMod = calcMod(d.abilities.dex);
@@ -2301,6 +2301,12 @@ function renderAll() {
           `;
         }
         
+        const isHdRes = !!(r.isHitDice || r.id === 'res_hd' || String(r.id || '').startsWith('res_hd_'));
+        const hdDieNum = Number(r.hdDie) || 8;
+        const hdConMod = calcMod(d.abilities?.con);
+        const hdRollBtn = isHdRes
+          ? `<button type="button" class="btn btn-sm btn-heal" onclick="spendHitDie(${idx})" title="Потратить 1 кость хитов и восстановить ОЗ">🎲 1к${hdDieNum}${fmtMod(hdConMod)}</button>`
+          : '';
         const finalToggleBtn = r.toggleable
           ? `<button type="button" class="btn btn-sm ${r.active ? 'btn-blood' : 'btn-amber'}" onclick="toggleResourceActive(${idx})">${r.active ? (r.name.toLowerCase().includes('ярость') ? '✕ Закончить' : '🔥 Активно (Выкл)') : '⚡ Активировать'}</button>`
           : '';
@@ -2314,6 +2320,7 @@ function renderAll() {
                 <span style="font-size:0.78rem; color:var(--lantern-amber); margin-left:6px; font-weight:700;">${r.cur} / ${r.max}</span>
               </div>
               <div style="display:flex; gap:5px; align-items:center;">
+                ${hdRollBtn}
                 ${finalToggleBtn}
                 <button type="button" class="btn btn-sm" onclick="openResourceModal(${idx})">✏️</button>
                 <button type="button" class="btn btn-sm btn-blood" onclick="deleteResource(${idx})">🗑️</button>
@@ -2901,6 +2908,98 @@ function removeCondition(idx) {
 }
 
 /* ====== RESOURCES ====== */
+function ensureHitDiceResources(d) {
+  if (!d || typeof d !== 'object') return;
+  if (!Array.isArray(d.resources)) d.resources = [];
+  const parsed = parseCharacterClasses(d);
+  const byDie = {};
+  parsed.forEach(c => {
+    const die = getHitDie(c.name);
+    const lvl = Math.max(1, parseInt(c.level, 10) || 1);
+    byDie[die] = (byDie[die] || 0) + lvl;
+  });
+  const diceKeys = Object.keys(byDie).map(Number).sort((a, b) => b - a);
+  if (!diceKeys.length) {
+    byDie[8] = Math.max(1, Number(d.level) || 1);
+    diceKeys.push(8);
+  }
+
+  // Migrate legacy single res_hd if present
+  let legacyCur = null;
+  const legacyIdx = d.resources.findIndex(r => r && (r.id === 'res_hd' || (!r.isHitDice && /^кости хитов$/i.test(String(r.name || '').trim()))));
+  if (legacyIdx !== -1) {
+    legacyCur = Number(d.resources[legacyIdx].cur);
+    d.resources.splice(legacyIdx, 1);
+  }
+
+  const validIds = new Set(diceKeys.map(die => `res_hd_d${die}`));
+  // Remove obsolete auto hit-dice entries (e.g. after class change)
+  d.resources = d.resources.filter(r => !(r && (r.isHitDice || String(r.id || '').startsWith('res_hd_d')) && !validIds.has(r.id)));
+
+  diceKeys.forEach((die, idx) => {
+    const id = `res_hd_d${die}`;
+    const targetMax = byDie[die];
+    const desc = `Тратятся на коротком отдыхе: бросок 1к${die} + мод. Телосложения (мин. 1 ОЗ). На длинном отдыхе восстанавливается половина (мин. 1).`;
+    const ex = d.resources.find(r => r && r.id === id);
+    if (!ex) {
+      const initCur = (idx === 0 && legacyCur !== null && Number.isFinite(legacyCur))
+        ? Math.max(0, Math.min(targetMax, legacyCur))
+        : targetMax;
+      d.resources.push({
+        id,
+        name: `Кости хитов (к${die})`,
+        cur: initCur,
+        max: targetMax,
+        rest: 'long',
+        toggleable: false,
+        active: false,
+        isHitDice: true,
+        hdDie: die,
+        desc
+      });
+    } else {
+      const oldMax = Math.max(0, Number(ex.max) || 0);
+      const oldCur = Math.max(0, Number(ex.cur) || 0);
+      ex.isHitDice = true;
+      ex.hdDie = die;
+      ex.name = `Кости хитов (к${die})`;
+      ex.desc = desc;
+      if (targetMax !== oldMax) {
+        const diff = targetMax - oldMax;
+        ex.max = targetMax;
+        ex.cur = Math.max(0, Math.min(targetMax, diff > 0 ? oldCur + diff : oldCur));
+      }
+    }
+  });
+}
+
+function spendHitDie(rIdx) {
+  const d = activeRecord && activeRecord.data;
+  if (!d || !Array.isArray(d.resources)) return;
+  const r = d.resources[rIdx];
+  if (!r) return;
+  if ((Number(r.cur) || 0) <= 0) {
+    showToast('🎲 Кости хитов', 'У тебя не осталось этих костей хитов — нужен длинный отдых!', '0');
+    return;
+  }
+  const die = Number(r.hdDie) || (function() {
+    const m = String(r.name || '').match(/[кdk](\d+)/i);
+    return m ? parseInt(m[1], 10) : 8;
+  })();
+  const conMod = calcMod(d.abilities?.con);
+  const roll = Math.floor(Math.random() * die) + 1;
+  const healed = Math.max(1, roll + conMod);
+  r.cur = Math.max(0, (Number(r.cur) || 0) - 1);
+  const beforeHp = Number(d.hpCurrent) || 0;
+  d.hpCurrent = Math.min(Number(d.hpMax) || 1, beforeHp + healed);
+  if (d.hpCurrent > 0) d.deathSaves = { succ: 0, fail: 0 };
+  const detail = `1к${die} [${roll}] ${conMod >= 0 ? '+' : '−'} ${Math.abs(conMod)} ➔ +${healed} ОЗ (${beforeHp} ➔ ${d.hpCurrent}/${d.hpMax})`;
+  pushRollLog(`🎲 Кость хитов (к${die})`, detail, healed);
+  markDirty();
+  renderAll();
+  showToast(`💚 Кость хитов (к${die})`, detail, `+${healed}`);
+}
+
 function toggleResourcePip(rIdx, pipIdx) {
   const r = activeRecord.data.resources[rIdx];
   if (!r) return;
@@ -3190,7 +3289,16 @@ function doLongRest() {
   d.tempHp = 0;
   d.deathSaves = { succ: 0, fail: 0 };
   if (d.exhaustion > 0) d.exhaustion -= 1;
-  (d.resources || []).forEach(r => { r.cur = r.max; r.active = false; });
+  (d.resources || []).forEach(r => {
+    if (r && (r.isHitDice || r.id === 'res_hd' || String(r.id || '').startsWith('res_hd_'))) {
+      const rec = Math.max(1, Math.floor((Number(r.max) || 1) / 2));
+      r.cur = Math.min(Number(r.max) || 1, (Number(r.cur) || 0) + rec);
+      r.active = false;
+    } else {
+      r.cur = r.max;
+      r.active = false;
+    }
+  });
   restoreAllSpellSlots(d);
   (d.customFeatures || []).forEach(f => { if (f.maxUses > 0) f.curUses = f.maxUses; });
   if (d.sorcPoints && d.sorcPoints.max > 0) d.sorcPoints.cur = d.sorcPoints.max;
