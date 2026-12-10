@@ -7148,7 +7148,7 @@ function clearConsumedInventoryKey(d, item) {
   d.consumedInventoryKeys = d.consumedInventoryKeys.filter(k => !keys.has(k));
 }
 
-function useInventoryConsumable(idx) {
+function executeInventoryConsumable(idx) {
   const d = activeRecord && activeRecord.data;
   if (!d || !Array.isArray(d.inventory)) return;
   const item = d.inventory[idx];
@@ -7172,6 +7172,38 @@ function useInventoryConsumable(idx) {
   renderAll();
   if (typeof saveSheetToCloud === 'function' && activeRecord && activeRecord.id !== '__local_demo__') {
     saveSheetToCloud().catch(() => {});
+  }
+}
+
+function useInventoryConsumable(idx) {
+  const d = activeRecord && activeRecord.data;
+  if (!d || !Array.isArray(d.inventory)) return;
+  const item = d.inventory[idx];
+  if (!item) return;
+  const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
+  const curQty = Math.max(0, Number(item.qty) || 1);
+  const nm = String(item.name || 'расходник');
+  const actionVerb = /зель|сыворотк|противояд|эликсир/i.test(nm) ? 'выпить' : 'применить';
+  const rollNote = meta.roll ? `<div style="font-size:0.78rem; color:var(--lantern-amber); margin-top:6px;">🎲 Бросок при применении: <b>${esc(meta.roll)}</b></div>` : '';
+  const descNote = item.desc ? `<div style="font-size:0.76rem; color:var(--text-mist); margin-top:6px; line-height:1.4;">${esc(item.desc)}</div>` : '';
+
+  if (typeof openModal === 'function') {
+    openModal(`
+      <h3 style="color:var(--moon-silver); margin-bottom:8px;">🧪 Подтверждение действия</h3>
+      <p style="font-size:0.86rem; color:var(--text-pale); line-height:1.45;">
+        Действительно хочешь ${actionVerb} <b>«${esc(nm)}»</b>?
+        <span style="color:var(--lantern-amber);">(${curQty} шт. в наличии ➔ спишется 1 шт.)</span>
+      </p>
+      ${rollNote}
+      ${descNote}
+      <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:14px;">
+        <button type="button" class="btn btn-heal" onclick="closeModal(); executeInventoryConsumable(${idx});">✓ Да, ${actionVerb}</button>
+        <button type="button" class="btn btn-blood" onclick="closeModal()">✕ Отмена</button>
+      </div>
+    `);
+  } else {
+    if (!confirm(`Действительно хотите ${actionVerb} «${nm}» (остаток: ${curQty})?`)) return;
+    executeInventoryConsumable(idx);
   }
 }
 
