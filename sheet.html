@@ -1180,93 +1180,120 @@
 </div>
 
 <script>
-const FEATURES_5E_CATALOG = [{"name": "Ярость", "class_req": "Варвар", "level": 1, "desc": "Бонусным действием вы входите в ярость (преимущество на спасброски и проверки Силы, бонус к урону, сопротивление дробящему, колющему и рубящему урону)."}, {"name": "Защита без доспехов (Варвар)", "class_req": "Варвар", "level": 1, "desc": "Если вы не носите доспехов, ваш КД равен 10 + мод. Ловкости + мод. Телосложения. Можно использовать щит."}, {"name": "Безрассудная атака", "class_req": "Варвар", "level": 2, "desc": "Первая атака в ход: вы можете атаковать с преимуществом (используя Силу), но все атаки по вам до вашего следующего хода тоже совершаются с преимуществом."}, {"name": "Чувство опасности", "class_req": "Варвар", "level": 2, "desc": "Преимущество на спасброски Ловкости от видимых эффектов, таких как ловушки и заклинания."}, {"name": "Дополнительная атака", "class_req": "Варвар", "level": 5, "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Быстрое передвижение", "class_req": "Варвар", "level": 5, "desc": "Скорость увеличивается на 10 фт., если не надет тяжёлый доспех."}, {"name": "Инстинкт зверя", "class_req": "Варвар", "level": 7, "desc": "Преимущество на броски Инициативы. Если застигнуты врасплох, можете войти в ярость и действовать нормально."}, {"name": "Свирепый критический удар", "class_req": "Варвар", "level": 9, "desc": "Бросаете одну дополнительную кость урона оружия при критическом попадании в ближнем бою."}, {"name": "Божественный гнев", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "В ярости первое существо, по которому вы попадаете атакой оружием в ход, получает доп. урон 1к6 + половина уровня варвара (излучением или некротикой)."}, {"name": "Воин богов", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "Заклинания возвращения к жизни (например, Оживление) не требуют материальных компонентов для вас."}, {"name": "Фанатичная сосредоточенность", "class_req": "Варвар", "level": 6, "subclass": "Путь фанатика", "desc": "Если вы провалили спасбросок в ярости, можете перебросить его (1 раз за ярость)."}, {"name": "Вдохновение барда", "class_req": "Бард", "level": 1, "desc": "Бонусным действием дайте существу кость вдохновения (1к6). Тратится на атаку, проверку или спасбросок в течение 10 минут."}, {"name": "Мастер на все руки", "class_req": "Бард", "level": 2, "desc": "Добавьте половину БМ ко всем проверкам характеристик, в которых не владеете навыком."}, {"name": "Песнь отдыха", "class_req": "Бард", "level": 2, "desc": "Во время короткого отдыха союзники восстанавливают дополнительно 1к6 ОЗ."}, {"name": "Компетентность", "class_req": "Бард", "level": 3, "desc": "Удвойте БМ для двух выбранных навыков."}, {"name": "Источник вдохновения", "class_req": "Бард", "level": 5, "desc": "Восстанавливаете все кости вдохновения барда после короткого отдыха."}, {"name": "Боевое вдохновение", "class_req": "Бард", "level": 3, "subclass": "Коллегия доблести", "desc": "Союзники могут добавить кость вдохновения к броску урона оружием или к своему КД реакцией."}, {"name": "Дополнительная атака", "class_req": "Бард", "level": 6, "subclass": "Коллегия доблести", "desc": "Действием Атака вы можете совершить две атаки вместо одной."}, {"name": "Божественный канал: Изгнание нежити", "class_req": "Жрец", "level": 2, "desc": "Действием изгоняете нежить в радиусе 30 фт. (спасбросок Мудрости, при провале бегут 1 минуту)."}, {"name": "Ученик жизни", "class_req": "Жрец", "level": 1, "subclass": "Домен Жизни", "desc": "Заклинания исцеления 1+ круга восстанавливают доп. 2 + круг заклинания ОЗ."}, {"name": "Божественный канал: Сохранение жизни", "class_req": "Жрец", "level": 2, "subclass": "Домен Жизни", "desc": "Действием лечите существ в 30 фт. на [Уровень жреца × 5] ОЗ (лечит существ только до половины максимума)."}, {"name": "Благословение кузницы", "class_req": "Жрец", "level": 1, "subclass": "Домен Кузни", "desc": "В конце долгого отдыха делаете одно немагическое оружие или доспех магическим (+1 к КД или атаке/урону) до след. отдыха."}, {"name": "Магическое восстановление", "class_req": "Волшебник", "level": 1, "desc": "На коротком отдыхе (1/день) восстанавливаете потраченные ячейки с суммарным кругом до половины уровня волшебника."}, {"name": "Традиция магии", "class_req": "Волшебник", "level": 2, "desc": "Выбираете магическую традицию, удешевляющую копирование свитков определённой школы в 2 раза."}, {"name": "Второе дыхание", "class_req": "Воин", "level": 1, "desc": "Бонусным действием восстанавливаете 1к10 + уровень воина ОЗ (1 раз за короткий отдых)."}, {"name": "Всплеск действий", "class_req": "Воин", "level": 2, "desc": "В свой ход вы можете совершить дополнительное действие поверх обычного (1 раз за короткий отдых)."}, {"name": "Дополнительная атака (Воин)", "class_req": "Воин", "level": 5, "desc": "Вы можете совершать две атаки при действии Атака."}, {"name": "Связь с оружием", "class_req": "Воин", "level": 3, "subclass": "Мистический рыцарь", "desc": "Связываетесь с 1-2 видами оружия. Нельзя обезоружить, можно телепортировать в руку бонусным действием."}, {"name": "Божественное чувство", "class_req": "Паладин", "level": 1, "desc": "Действием (1+ХАР раз в день) чувствуете местоположение исчадий, небожителей и нежити в 60 фт."}, {"name": "Наложение рук", "class_req": "Паладин", "level": 1, "desc": "Пул лечения = уровень × 5. Действием лечите цель. За 5 ОЗ снимаете болезнь или яд."}, {"name": "Божественная кара", "class_req": "Паладин", "level": 2, "desc": "При попадании оружием ближнего боя тратите ячейку: +2к8 излучением за ячейку 1 ур. (+1к8 за каждый круг выше 1-го, макс. 5к8). Исчадиям/нежити +1к8."}, {"name": "Аура защиты", "class_req": "Паладин", "level": 6, "desc": "Если вы в сознании, вы и союзники в 10 фт. прибавляете ваш мод. Харизмы ко всем спасброскам."}, {"name": "Божественный канал: Обет вражды", "class_req": "Паладин", "level": 3, "subclass": "Клятва Мести", "desc": "Бонусным действием получаете преимущество на броски атаки по выбранному врагу в пределах 10 фт. на 1 минуту."}, {"name": "Избранный враг", "class_req": "Следопыт", "level": 1, "desc": "Преимущество на Выживание при выслеживании и проверки Интеллекта о конкретном типе врагов."}, {"name": "Исследователь природы", "class_req": "Следопыт", "level": 1, "desc": "Удвоенный БМ на проверки знаний о любимой местности, группа не замедляется из-за сложной местности при переходе."}, {"name": "Источник магии", "class_req": "Чародей", "level": 2, "desc": "Очки чародейства для превращения в ячейки и обратно."}, {"name": "Метамагия", "class_req": "Чародей", "level": 3, "desc": "Изменение заклинаний за очки чародейства (выбирается во вкладке умений)."}, {"name": "Дикий облик", "class_req": "Друид", "level": 2, "desc": "Превращение в зверя (выбирается во вкладке умений). 2 заряда на короткий отдых."}, {"name": "Мастер большого оружия", "class_req": "Черта", "level": 1, "desc": "-5 к атаке тяжёлым оружием, но +10 к урону. При крите или добивании — доп. атака бонусным действием."}, {"name": "Меткий стрелок", "class_req": "Черта", "level": 1, "desc": "Стрельба без помехи на макс. дистанции, игнор укрытий на 1/2 и 3/4. Можно принять штраф -5 к атаке ради +10 к урону."}, {"name": "Боевой заклинатель", "class_req": "Черта", "level": 1, "desc": "Преимущество на спасброски концентрации. Можно выполнять соматические компоненты с оружием/щитом. Заклинание реакцией вместо провоцированной атаки."}, {"name": "Свирепые атаки", "class_req": "Полуорк", "level": 1, "desc": "При критическом попадании рукопашным оружием добавляется ещё одна кость урона этого оружия."}, {"name": "Непоколебимая стойкость", "class_req": "Полуорк", "level": 1, "desc": "Если ОЗ опустились до 0 (и не убили мгновенно), они опускаются до 1 (1 раз в долгий отдых)."}, {"name": "Угрожающий вид", "class_req": "Полуорк", "level": 1, "desc": "Владение навыком Запугивание."}, {"name": "Тёмное зрение", "class_req": "Раса", "level": 1, "desc": "Вы видите в тусклом свете на 60 фт. как при ярком, и в темноте как при тусклом (черно-белом)."}];
+const FEATURES_5E_CATALOG = [{"name": "Тёмное зрение", "class_req": "Раса", "level": 1, "desc": "Вы видите в тусклом свете на 60 фт. как при ярком, и в темноте как при тусклом (черно-белом)."}, {"name": "Свирепые атаки", "class_req": "Полуорк", "level": 1, "desc": "При критическом попадании рукопашным оружием добавляется ещё одна кость урона этого оружия."}, {"name": "Непоколебимая стойкость", "class_req": "Полуорк", "level": 1, "maxUses": 1, "rest": "long", "desc": "Если ОЗ опустились до 0 (и не убили мгновенно), они опускаются до 1 (1 раз в долгий отдых)."}, {"name": "Угрожающий вид", "class_req": "Полуорк", "level": 1, "desc": "Владение навыком Запугивание."}, {"name": "Дварфийская стойкость и защита", "class_req": "Дварф", "level": 1, "desc": "Преимущество на спасброски от яда и сопротивление урону ядом; не штрафуется скорость от тяжёлых доспехов при нехватке Силы."}, {"name": "Наследие фей и Транс", "class_req": "Эльф", "level": 1, "desc": "Преимущество на спасброски от очарования; магия не может вас усыпить; долгий отдых в трансе занимает 4 часа."}, {"name": "Храбрость и Проворство полуросликов", "class_req": "Полурослик", "level": 1, "desc": "Преимущество на спасброски от испуга; вы можете проходить через пространство существ на размер больше вас."}, {"name": "Адское сопротивление", "class_req": "Тифлинг", "level": 1, "desc": "Сопротивление урону огнём."}, {"name": "Оружие дыхания и Сопротивление дракона", "class_req": "Драконорождённый", "level": 1, "maxUses": 1, "rest": "short", "desc": "Выдыхаете энергию/стихию (конус или линия, спасбросок Телосложения) и имеете сопротивление урону выбранного типа."}, {"name": "Гномья хитрость", "class_req": "Гном", "level": 1, "desc": "Преимущество на спасброски Интеллекта, Мудрости и Харизмы против магии."}, {"name": "Ярость", "class_req": "Варвар", "level": 1, "maxUses": 3, "rest": "long", "desc": "Бонусным действием входите в ярость: преимущество на проверки/спасброски Силы, бонус к урону в ближнем бою, сопротивление дробящему, колющему и рубящему урону."}, {"name": "Защита без доспехов", "class_req": "Варвар", "level": 1, "desc": "Без доспехов ваш КД равен 10 + мод. Ловкости + мод. Телосложения. Можно использовать щит."}, {"name": "Безрассудная атака", "class_req": "Варвар", "level": 2, "desc": "Первая атака в ход по Силе: можно атаковать с преимуществом, но все атаки по вам до следующего хода тоже идут с преимуществом."}, {"name": "Чувство опасности", "class_req": "Варвар", "level": 2, "desc": "Преимущество на спасброски Ловкости от видимых эффектов (ловушки, заклинания)."}, {"name": "Дополнительная атака", "class_req": "Варвар", "level": 5, "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Быстрое передвижение", "class_req": "Варвар", "level": 5, "desc": "Скорость увеличивается на 10 фт., пока не надет тяжёлый доспех."}, {"name": "Инстинкт зверя", "class_req": "Варвар", "level": 7, "desc": "Преимущество на броски Инициативы. Если застигнуты врасплох, можете войти в ярость и действовать нормально."}, {"name": "Свирепый критический удар", "class_req": "Варвар", "level": 9, "desc": "Добавляете одну дополнительную кость урона оружия при критическом попадании в ближнем бою."}, {"name": "Ярость берсерка (Внеступная ярость)", "class_req": "Варвар", "level": 3, "subclass": "Путь берсерка", "desc": "Во время ярости можете совершить рукопашную атаку оружием бонусным действием на каждом ходу."}, {"name": "Неукротимая ярость", "class_req": "Варвар", "level": 10, "subclass": "Путь берсерка", "desc": "Находясь в ярости, вы не можете быть очарованы или напуганы."}, {"name": "Божественный гнев", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "В ярости первое существо, по которому вы попали атакой оружием в ход, получает доп. 1к6 + половина уровня варвара урона излучением или некротикой."}, {"name": "Воин богов", "class_req": "Варвар", "level": 3, "subclass": "Путь фанатика", "desc": "Заклинания возвращения к жизни не требуют материальных компонентов для вас."}, {"name": "Фанатичная сосредоточенность", "class_req": "Варвар", "level": 6, "subclass": "Путь фанатика", "maxUses": 1, "rest": "long", "desc": "Если провалили спасбросок в ярости, можете перебросить его (1 раз за ярость)."}, {"name": "Тотемный дух", "class_req": "Варвар", "level": 3, "subclass": "Путь тотемного воина", "desc": "Выбираете тотем (Медведь, Орёл, Волк) и получаете его особый эффект в ярости или при перемещении."}, {"name": "Вдохновение барда", "class_req": "Бард", "level": 1, "maxUses": 3, "rest": "long", "desc": "Бонусным действием даёте существу кость вдохновения (1к6) на атаку, проверку или спасбросок в течение 10 минут."}, {"name": "Мастер на все руки", "class_req": "Бард", "level": 2, "desc": "Добавляете половину БМ ко всем проверкам характеристик, в которых не владеете навыком."}, {"name": "Песнь отдыха", "class_req": "Бард", "level": 2, "desc": "На коротком отдыхе союзники восстанавливают дополнительно 1к6 ОЗ."}, {"name": "Компетентность", "class_req": "Бард", "level": 3, "desc": "Удваиваете БМ для выбранных навыков."}, {"name": "Источник вдохновения", "class_req": "Бард", "level": 5, "desc": "Восстанавливаете все кости вдохновения барда после короткого отдыха."}, {"name": "Боевое вдохновение", "class_req": "Бард", "level": 3, "subclass": "Коллегия доблести", "desc": "Союзники могут добавить кость вдохновения к урону оружием или реакцией к своему КД."}, {"name": "Дополнительная атака", "class_req": "Бард", "level": 6, "subclass": "Коллегия доблести", "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Красноречие", "class_req": "Бард", "level": 3, "subclass": "Коллегия знаний", "desc": "Можете потратить кость вдохновения на урон/защиту или на проверку характеристик."}, {"name": "Божественный канал", "class_req": "Жрец", "level": 2, "maxUses": 1, "rest": "short", "desc": "Канал божественной силы: Изгнание нежити и особые умения вашего домена. Восстанавливается на коротком или длинном отдыхе."}, {"name": "Божественное вмешательство", "class_req": "Жрец", "level": 10, "maxUses": 1, "rest": "long", "desc": "Взываете к божеству за помощью (шанс успеха равен уровню жреца в процентах)."}, {"name": "Бонусное владение (Домен войны)", "class_req": "Жрец", "level": 1, "subclass": "Домен войны", "desc": "Вы получаете владение воинским оружием и тяжёлыми доспехами."}, {"name": "Боевой священник", "class_req": "Жрец", "level": 1, "subclass": "Домен войны", "maxUses": 3, "rest": "long", "desc": "Когда используете действие Атака, можете совершить одну атаку оружием бонусным действием. Зарядов = мод. Мудрости (мин. 1), восст. на долгом отдыхе."}, {"name": "Божественный канал: Направленный удар", "class_req": "Жрец", "level": 2, "subclass": "Домен войны", "desc": "За заряд Божественного канала получаете бонус +10 к броску атаки после того, как увидели бросок d20, но до объявления попадания/промаха."}, {"name": "Божественный канал: Благословение бога войны", "class_req": "Жрец", "level": 6, "subclass": "Домен войны", "desc": "Реакцией, когда существо в 30 фт. совершает бросок атаки, тратите заряд Божественного канала, чтобы дать ему +10 к броску."}, {"name": "Божественный удар (Домен войны)", "class_req": "Жрец", "level": 8, "subclass": "Домен войны", "desc": "Раз в свой ход при попадании атакой оружием наносите доп. 1к8 урона того же вида, что и оружие (2к8 с 14-го уровня)."}, {"name": "Воплощение битвы", "class_req": "Жрец", "level": 17, "subclass": "Домен войны", "desc": "Вы получаете сопротивление дробящему, колющему и рубящему урону от немагических атак."}, {"name": "Ученик жизни", "class_req": "Жрец", "level": 1, "subclass": "Домен жизни", "desc": "Заклинания исцеления 1+ круга восстанавливают дополнительно 2 + круг заклинания ОЗ."}, {"name": "Божественный канал: Сохранение жизни", "class_req": "Жрец", "level": 2, "subclass": "Домен жизни", "desc": "Действием тратите заряд Божественного канала и лечите существ в 30 фт. на [Уровень жреца × 5] ОЗ (до половины их макс. ОЗ)."}, {"name": "Благословенный целитель", "class_req": "Жрец", "level": 6, "subclass": "Домен жизни", "desc": "Когда накладываете заклинание исцеления на другое существо, сами восстанавливаете 2 + круг заклинания ОЗ."}, {"name": "Божественный удар (Домен жизни)", "class_req": "Жрец", "level": 8, "subclass": "Домен жизни", "desc": "Раз в свой ход при попадании атакой оружием наносите доп. 1к8 урона излучением (2к8 с 14-го уровня)."}, {"name": "Благословение кузницы", "class_req": "Жрец", "level": 1, "subclass": "Домен кузни", "maxUses": 1, "rest": "long", "desc": "На долгом отдыхе делаете один немагический доспех или оружие магическим (+1 к КД или атаке/урону)."}, {"name": "Душа кузницы", "class_req": "Жрец", "level": 6, "subclass": "Домен кузни", "desc": "+1 к КД в тяжёлом доспехе; сопротивление урону огнём."}, {"name": "Божественный удар (Домен кузни)", "class_req": "Жрец", "level": 8, "subclass": "Домен кузни", "desc": "Раз в свой ход при попадании атакой оружием наносите доп. 1к8 урона огнём (2к8 с 14-го уровня)."}, {"name": "Защитная вспышка", "class_req": "Жрец", "level": 1, "subclass": "Домен света", "maxUses": 3, "rest": "long", "desc": "Реакцией при атаке по вам в пределах 30 фт. накладываете помеху на бросок атаки (зарядов = мод. МУД, мин. 1)."}, {"name": "Божественный канал: Сияние рассвета", "class_req": "Жрец", "level": 2, "subclass": "Домен света", "desc": "Рассеиваете магическую тьму в 30 фт. и наносите врагам 2к10 + уровень жреца урона излучением (спас. Телосложения половинит)."}, {"name": "Магическое восстановление", "class_req": "Волшебник", "level": 1, "maxUses": 1, "rest": "long", "desc": "На коротком отдыхе (1/день) восстанавливаете потраченные ячейки с суммарным кругом до половины уровня волшебника."}, {"name": "Традиция магии", "class_req": "Волшебник", "level": 2, "desc": "Выбираете магическую традицию (Школа воплощения, вызова, ограждения и др.)."}, {"name": "Скульптор заклинаний", "class_req": "Волшебник", "level": 2, "subclass": "Школа воплощения", "desc": "Выбранные существа автоматически преуспевают в спасбросках от ваших заклинаний школы Воплощения и не получают урона."}, {"name": "Второе дыхание", "class_req": "Воин", "level": 1, "maxUses": 1, "rest": "short", "desc": "Бонусным действием восстанавливаете 1к10 + уровень воина ОЗ (1 раз за короткий или длинный отдых)."}, {"name": "Всплеск действий", "class_req": "Воин", "level": 2, "maxUses": 1, "rest": "short", "desc": "В свой ход совершаете дополнительное действие поверх обычного (1 раз за короткий или длинный отдых)."}, {"name": "Дополнительная атака", "class_req": "Воин", "level": 5, "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Боевая превосходность", "class_req": "Воин", "level": 3, "subclass": "Мастер боевых искусств", "maxUses": 4, "rest": "short", "desc": "Кости превосходства для боевых приёмов; восстанавливаются на коротком или длинном отдыхе."}, {"name": "Связь с оружием", "class_req": "Воин", "level": 3, "subclass": "Мистический рыцарь", "desc": "Нельзя обезоружить от связанного оружия; можно призвать в руку бонусным действием."}, {"name": "Божественное чувство", "class_req": "Паладин", "level": 1, "maxUses": 3, "rest": "long", "desc": "Действием чувствуете исчадий, небожителей и нежить в 60 фт."}, {"name": "Наложение рук", "class_req": "Паладин", "level": 1, "maxUses": 15, "rest": "long", "desc": "Пул лечения касанием (обычно уровень × 5); за 5 ОЗ снимаете болезнь или яд."}, {"name": "Божественная кара", "class_req": "Паладин", "level": 2, "desc": "При попадании ближним боем тратите ячейку: +2к8 излучением за 1-й круг (+1к8 за круг выше, макс. 5к8; +1к8 против нежити/исчадий)."}, {"name": "Дополнительная атака", "class_req": "Паладин", "level": 5, "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Аура защиты", "class_req": "Паладин", "level": 6, "desc": "Вы и союзники в 10 фт. прибавляете ваш мод. Харизмы ко всем спасброскам."}, {"name": "Божественный канал: Обет вражды", "class_req": "Паладин", "level": 3, "subclass": "Клятва мести", "desc": "Бонусным действием получаете преимущество на атаки по выбранному врагу в 10 фт. на 1 минуту."}, {"name": "Избранный враг", "class_req": "Следопыт", "level": 1, "desc": "Преимущество на Выживание при выслеживании и проверки Интеллекта о выбранном типе врагов."}, {"name": "Исследователь природы", "class_req": "Следопыт", "level": 1, "desc": "Удвоенный БМ на проверки знаний о любимой местности; отряд не замедляется на сложной местности."}, {"name": "Дополнительная атака", "class_req": "Следопыт", "level": 5, "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Источник магии", "class_req": "Чародей", "level": 2, "maxUses": 3, "rest": "long", "desc": "Очки чародейства для создания ячеек и применения Метамагии."}, {"name": "Метамагия", "class_req": "Чародей", "level": 3, "desc": "Изменяете заклинания за очки чародейства."}, {"name": "Друидический язык", "class_req": "Друид", "level": 1, "desc": "Вы знаете тайный язык друидов."}, {"name": "Дикий облик", "class_req": "Друид", "level": 2, "maxUses": 2, "rest": "short", "desc": "Превращаетесь в зверя (восстанавливается на коротком или длинном отдыхе)."}, {"name": "Потусторонний покровитель", "class_req": "Колдун", "level": 1, "desc": "Пакт с могущественной сущностью и ячейки магии Договора (восстанавливаются на коротком отдыхе)."}, {"name": "Таинственные воззвания", "class_req": "Колдун", "level": 2, "desc": "Открываете тайные воззвания (Мучительный взрыв, Дьявольское зрение и др.)."}, {"name": "Боевые искусства", "class_req": "Монах", "level": 1, "desc": "Урон безоружных атак и монашеского оружия (костей ЛОВ), бонусная атака без оружия."}, {"name": "Ци", "class_req": "Монах", "level": 2, "maxUses": 3, "rest": "short", "desc": "Очки Ци для Шквала ударов, Терпеливой обороны и Поступи ветра (восстанавливаются на коротком отдыхе)."}, {"name": "Дополнительная атака", "class_req": "Монах", "level": 5, "desc": "Действием Атака совершаете две атаки вместо одной."}, {"name": "Скрытая атака", "class_req": "Плут", "level": 1, "desc": "Раз в ход наносите дополнительный урон (1к6 на 1 ур., растёт с уровнем плута) при преимуществе или союзнике рядом с целью."}, {"name": "Воровской жаргон", "class_req": "Плут", "level": 1, "desc": "Тайный язык и шифры плутов."}, {"name": "Хитрые действия", "class_req": "Плут", "level": 2, "desc": "Бонусным действием в каждый ход можете совершить Рывок, Отход или Засаду."}, {"name": "Увертливость", "class_req": "Плут", "level": 7, "desc": "При успешном спасброске Ловкости от эффекта с половинным уроном получаете 0 урона (и половину при провале)."}, {"name": "Волшебная мастерская", "class_req": "Изобретатель", "level": 1, "desc": "Создаёте крошечные магические предметы и используете инструменты как фокусировку заклинаний."}, {"name": "Вливания", "class_req": "Изобретатель", "level": 2, "desc": "Наделяете предметы магическими свойствами."}, {"name": "Мастер большого оружия", "class_req": "Черта", "level": 1, "desc": "−5 к атаке тяжёлым оружием, но +10 к урону. При крите или добивании — доп. атака бонусным действием."}, {"name": "Меткий стрелок", "class_req": "Черта", "level": 1, "desc": "Стрельба без помехи на макс. дистанции, игнор укрытий на 1/2 и 3/4. Можно принять штраф −5 к атаке ради +10 к урону."}, {"name": "Боевой заклинатель", "class_req": "Черта", "level": 1, "desc": "Преимущество на спасброски концентрации; соматические компоненты с оружием/щитом; заклинание реакцией вместо провоцированной атаки."}];
 
-function openAutoFeaturesCatalog() {
-  const d = activeRecord.data;
-  
-  // Parse current classes and levels
+function extractCharacterClassEntries(d) {
   const entries = [];
   if (Array.isArray(d.classes) && d.classes.length) {
-    d.classes.forEach(c => entries.push({ name: String(c.name || '').toLowerCase(), lvl: Number(c.level) || 1 }));
-  } else {
+    d.classes.forEach(c => {
+      const rawName = String(c.name || '').trim();
+      const subMatch = rawName.match(/\(([^)]+)\)/);
+      const baseClass = rawName.replace(/\([^)]+\)/g, '').trim().toLowerCase();
+      const subclass = subMatch ? subMatch[1].trim().toLowerCase() : '';
+      entries.push({
+        raw: rawName.toLowerCase(),
+        baseClass,
+        subclass,
+        lvl: Math.max(1, parseInt(c.level, 10) || 1)
+      });
+    });
+  }
+  if (!entries.length) {
     const sub = String(d.subtitle || '').toLowerCase();
     const parts = sub.split('/');
     if (parts.length > 1) {
       parts.forEach(p => {
         const m = p.match(/(\d+)\s*ур\./);
-        entries.push({ name: p.trim(), lvl: m ? parseInt(m[1], 10) : 1 });
+        const clean = p.replace(/\d+\s*ур\./ig, '').replace(/•/g, '').trim();
+        const subMatch = clean.match(/\(([^)]+)\)/);
+        const baseClass = clean.replace(/\([^)]+\)/g, '').trim();
+        entries.push({
+          raw: clean,
+          baseClass,
+          subclass: subMatch ? subMatch[1].trim() : '',
+          lvl: m ? parseInt(m[1], 10) : (Number(d.level) || 1)
+        });
       });
     } else {
-      entries.push({ name: sub, lvl: Number(d.level) || 1 });
+      const clean = sub.replace(/\d+\s*ур\./ig, '').trim();
+      const subMatch = clean.match(/\(([^)]+)\)/);
+      const baseClass = clean.replace(/\([^)]+\)/g, '').trim();
+      entries.push({
+        raw: clean,
+        baseClass,
+        subclass: subMatch ? subMatch[1].trim() : '',
+        lvl: Number(d.level) || 1
+      });
     }
   }
-  
-  // Gather relevant feature names and subclasses based on parsed text
-  let validClasses = [];
-  let validSubclasses = [];
-  let validRaces = [];
-  
+  return entries;
+}
+
+function getEligibleFeaturesForCharacter(d) {
+  const entries = extractCharacterClassEntries(d);
   const subText = String(d.subtitle || '').toLowerCase();
-  
-  ['варвар', 'бард', 'жрец', 'волшебник', 'воин', 'паладин', 'следопыт', 'чародей', 'друид', 'колдун'].forEach(cName => {
-    const found = entries.find(e => e.name.includes(cName));
-    if (found) validClasses.push({ c: cName, lvl: found.lvl });
-    else if (subText.includes(cName)) validClasses.push({ c: cName, lvl: d.level || 1 });
-  });
-  
-  if (subText.includes('полуорк')) validRaces.push('полуорк');
-  if (subText.includes('эльф') || subText.includes('дроу')) validRaces.push('эльф');
-  if (subText.includes('дварф')) validRaces.push('дварф');
-  validRaces.push('раса'); // for generic racial traits like Darkvision
+  const fullText = [subText, ...entries.map(e => e.raw)].join(' • ');
 
-  const getSubclass = (cls) => {
-    if (subText.includes('фанатик')) return 'путь фанатика';
-    if (subText.includes('доблест')) return 'коллегия доблести';
-    if (subText.includes('жизн')) return 'домен жизни';
-    if (subText.includes('кузн')) return 'домен кузни';
-    if (subText.includes('мистический рыцарь')) return 'мистический рыцарь';
-    if (subText.includes('мести')) return 'клятва мести';
-    return '';
-  };
-  
-  const filtered = FEATURES_5E_CATALOG.filter(f => {
-    if (f.class_req === 'Черта') return true; // Show all feats
-    
-    // Check if racial trait matches
-    if (validRaces.includes(f.class_req.toLowerCase())) return true;
-    
-    // Check if class and level match
-    const clsData = validClasses.find(c => c.c === f.class_req.toLowerCase());
-    if (clsData && clsData.lvl >= f.level) {
-      if (f.subclass) {
-        return getSubclass(clsData.c) === f.subclass.toLowerCase();
-      }
-      return true;
+  const knownClasses = ['варвар', 'бард', 'жрец', 'волшебник', 'воин', 'паладин', 'следопыт', 'чародей', 'друид', 'колдун', 'монах', 'плут', 'изобретатель'];
+  const validClasses = [];
+  knownClasses.forEach(cName => {
+    const matching = entries.filter(e => e.baseClass.includes(cName) || e.raw.includes(cName));
+    if (matching.length) {
+      const maxLvl = Math.max(...matching.map(m => m.lvl));
+      const subs = matching.map(m => m.subclass).filter(Boolean);
+      validClasses.push({ c: cName, lvl: maxLvl, subs });
+    } else if (fullText.includes(cName)) {
+      validClasses.push({ c: cName, lvl: Number(d.level) || 1, subs: [] });
     }
-    return false;
   });
 
+  const validRaces = ['раса'];
+  const raceMap = [
+    ['полуорк', 'полуорк'], ['эльф', 'эльф'], ['дроу', 'эльф'],
+    ['дварф', 'дварф'], ['человек', 'человек'], ['полурослик', 'полурослик'],
+    ['тифлинг', 'тифлинг'], ['драконорожд', 'драконорождённый'], ['гном', 'гном']
+  ];
+  raceMap.forEach(([kw, rTag]) => {
+    if (fullText.includes(kw) && !validRaces.includes(rTag)) validRaces.push(rTag);
+  });
+
+  return FEATURES_5E_CATALOG.filter(f => {
+    if (f.class_req === 'Черта') return true;
+    const reqLower = String(f.class_req || '').toLowerCase();
+    if (validRaces.some(r => reqLower.includes(r))) return true;
+
+    const clsData = validClasses.find(vc => reqLower.includes(vc.c));
+    if (!clsData || clsData.lvl < (Number(f.level) || 1)) return false;
+
+    if (f.subclass) {
+      const targetSub = String(f.subclass).toLowerCase().trim();
+      const hasSubInEntries = clsData.subs.some(s => s.includes(targetSub) || targetSub.includes(s));
+      const hasSubInText = fullText.includes(targetSub);
+      return hasSubInEntries || hasSubInText;
+    }
+    return true;
+  });
+}
+
+function openAutoFeaturesCatalog() {
+  const filtered = getEligibleFeaturesForCharacter(activeRecord.data);
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:6px;">📚 База классовых умений и черт 5e</h3>
-    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Подборка сформирована на основе твоей расы и классов (уровень и архетипы).</p>
-    <input type="text" id="catFeatSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск (напр. Ярость, Черта, Месть)..." oninput="renderAutoFeaturesCatalogList()">
+    <p style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Подборка сформирована на основе твоей расы, классов, подклассов и уровня.</p>
+    <input type="text" id="catFeatSearch" class="inp" style="margin-bottom:8px;" placeholder="Поиск (напр. Война, Боевой священник, Ярость, Черта)..." oninput="renderAutoFeaturesCatalogList()">
     <div id="catFeatList" style="max-height:50vh; overflow-y:auto; border:1px solid var(--border-iron); border-radius:10px; background:rgba(5,8,13,0.9);"></div>
     <div style="margin-top:12px; text-align:right;"><button type="button" class="btn" onclick="closeModal()">Готово</button></div>
   `);
-  
   window.__tempFeatCatalog = filtered;
   renderAutoFeaturesCatalogList();
 }
 
 function renderAutoFeaturesCatalogList() {
   const q = (document.getElementById('catFeatSearch')?.value || '').trim().toLowerCase();
-  const list = window.__tempFeatCatalog.filter(f => 
-    !q || f.name.toLowerCase().includes(q) || f.class_req.toLowerCase().includes(q) || (f.subclass && f.subclass.toLowerCase().includes(q))
+  const list = (window.__tempFeatCatalog || []).filter(f =>
+    !q || f.name.toLowerCase().includes(q) || String(f.class_req || '').toLowerCase().includes(q) || (f.subclass && f.subclass.toLowerCase().includes(q)) || String(f.desc || '').toLowerCase().includes(q)
   );
-  
-  const have = new Set((activeRecord.data.customFeatures || []).map(f => f.name.toLowerCase()));
-  
+  const have = new Set((activeRecord.data.customFeatures || []).map(f => f.name.replace(/\[.*?\]/g, '').trim().toLowerCase()));
   const el = document.getElementById('catFeatList');
   if (!el) return;
   el.innerHTML = list.length
@@ -1276,11 +1303,11 @@ function renderAutoFeaturesCatalogList() {
         return `
           <div class="cat-item">
             <div style="min-width:0;">
-              <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">⚡ ${esc(f.name)} <span style="font-size:0.68rem; color:var(--lantern-amber);">${tag}</span></div>
-              <div style="font-size:0.68rem; color:#8cd4c0; margin-top:2px;">Мин. уровень: ${f.level}</div>
+              <div style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700;">⚡ ${esc(f.name)} <span style="font-size:0.68rem; color:var(--lantern-amber);">${esc(tag)}</span></div>
+              <div style="font-size:0.68rem; color:#8cd4c0; margin-top:2px;">Мин. уровень: ${f.level}${f.maxUses ? ` • Зарядов: ${f.maxUses} (${f.rest === 'short' ? 'кор. отдых' : 'дл. отдых'})` : ''}</div>
               <div style="font-size:0.74rem; color:var(--text-mist); margin-top:2px;">${esc(f.desc)}</div>
             </div>
-            <button type="button" class="btn btn-sm ${added ? 'btn-heal' : 'btn-amber'}" onclick="addFeatFromAutoCatalog('${esc(f.name).replace(/'/g, "\'") }')">${added ? '✓ Взято' : '+ Взять'}</button>
+            <button type="button" class="btn btn-sm ${added ? 'btn-heal' : 'btn-amber'}" onclick="addFeatFromAutoCatalog('${esc(f.name).replace(/'/g, "\\'")}')" >${added ? '✓ Взято' : '+ Взять'}</button>
           </div>`;
       }).join('')
     : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.82rem;">Подходящих умений не найдено.</div>';
@@ -1289,7 +1316,7 @@ function renderAutoFeaturesCatalogList() {
 function toggleFeatureCollapse(idx) {
   window.__featCollapsed = window.__featCollapsed || {};
   window.__featCollapsed[idx] = !window.__featCollapsed[idx];
-  renderAll(); // <-- Вот тут была ошибка!
+  renderAll();
 }
 
 function stepFeatureUses(idx, delta) {
@@ -1297,8 +1324,8 @@ function stepFeatureUses(idx, delta) {
   if (!f) return;
   const max = Number(f.maxUses) || 0;
   f.curUses = Math.max(0, Math.min(max, (Number(f.curUses) || 0) + delta));
-  markDirty(); 
-  renderAll(); // <-- И тут!
+  markDirty();
+  renderAll();
 }
 
 function setFeatureUses(idx, val) {
@@ -1306,29 +1333,67 @@ function setFeatureUses(idx, val) {
   if (!f) return;
   const max = Number(f.maxUses) || 0;
   f.curUses = Math.max(0, Math.min(max, parseInt(val, 10) || 0));
-  markDirty(); 
-  renderAll(); // <-- И тут!
+  markDirty();
+  renderAll();
 }
 
-function addFeatFromAutoCatalog(featName) {
-  const f = window.__tempFeatCatalog.find(x => x.name === featName);
-  if (!f) return;
-  const d = activeRecord.data;
-  if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
-  
-  // Создаём имя с тегами
+function buildFeatureFullName(f) {
   let fullName = f.name;
   if (f.level) fullName += ` [ур. ${f.level}]`;
   if (f.class_req && f.class_req !== 'Черта' && f.class_req !== 'Раса') fullName += ` [${f.class_req}]`;
+  if (f.subclass) fullName += ` [${f.subclass}]`;
+  return fullName;
+}
 
-  // Ищем по чистому имени, чтобы не было дублей
+function addFeatFromAutoCatalog(featName) {
+  const f = (window.__tempFeatCatalog || []).find(x => x.name === featName) || FEATURES_5E_CATALOG.find(x => x.name === featName);
+  if (!f) return;
+  const d = activeRecord.data;
+  if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
+  const fullName = buildFeatureFullName(f);
   if (d.customFeatures.some(x => x.name.replace(/\[.*?\]/g, '').trim().toLowerCase() === f.name.toLowerCase())) return;
-  
-  d.customFeatures.push({ name: fullName, desc: f.desc });
+  const maxU = Number(f.maxUses) || 0;
+  d.customFeatures.push({
+    name: fullName,
+    desc: f.desc,
+    maxUses: maxU,
+    curUses: maxU,
+    rest: f.rest || 'long'
+  });
   markDirty();
-  renderAdvancedMechanics();
+  renderAll();
   renderAutoFeaturesCatalogList();
   showToast('✨ Добавлено умение', f.name, '✓');
+}
+
+function autoSyncFeatures(d) {
+  if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
+  const eligible = getEligibleFeaturesForCharacter(d).filter(f => f.class_req !== 'Черта');
+  let addedAny = false;
+
+  eligible.forEach(f => {
+    const fullName = buildFeatureFullName(f);
+    const cleanNameTarget = f.name.replace(/\[.*?\]/g, '').trim().toLowerCase();
+    const existing = d.customFeatures.find(x => x.name.replace(/\[.*?\]/g, '').trim().toLowerCase() === cleanNameTarget);
+    const maxU = Number(f.maxUses) || 0;
+    if (!existing) {
+      d.customFeatures.push({
+        name: fullName,
+        desc: f.desc,
+        maxUses: maxU,
+        curUses: maxU,
+        rest: f.rest || 'long'
+      });
+      addedAny = true;
+    } else if (maxU > 0 && (!existing.maxUses || Number(existing.maxUses) <= 0)) {
+      existing.maxUses = maxU;
+      existing.curUses = existing.curUses !== undefined ? Number(existing.curUses) : maxU;
+      existing.rest = existing.rest || f.rest || 'long';
+      addedAny = true;
+    }
+  });
+
+  if (addedAny) markDirty();
 }
 
 const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
