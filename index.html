@@ -473,6 +473,9 @@
   .dnd5e-edit-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
   .dnd5e-check-list { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 10px; max-height: 220px; overflow-y: auto; margin: 6px 0 12px 0; padding: 8px; background: #05070a; border: 1px solid var(--border-iron); font-size: 0.78rem; }
   .dnd5e-check-lbl { display: flex; align-items: center; gap: 6px; cursor: pointer; color: var(--text-pale); }
+  .dnd5e-check-lbl.cg-auto-granted { background: rgba(53, 122, 104, 0.18); border-radius: 6px; padding: 2px 5px; margin: -2px -5px; }
+  .cg-auto-tag { font-size: 0.65rem; font-weight: 700; padding: 1px 5px; border-radius: 999px; background: rgba(226, 164, 90, 0.22); border: 1px solid rgba(226, 164, 90, 0.55); color: #ffe0a8; margin-left: auto; white-space: nowrap; }
+  .cg-prof-grant-banner { padding: 9px 12px; border-radius: 9px; background: rgba(226, 164, 90, 0.11); border: 1px solid rgba(226, 164, 90, 0.42); font-size: 0.79rem; color: #f4e2c2; margin-bottom: 12px; line-height: 1.45; }
 
   @media (max-width: 960px) {
     .mission-card { flex: 0 0 88vw; max-width: 88vw; }
@@ -1601,7 +1604,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               </div>
               <div>
                 <label class="gm-label">Подкласс / Архетип</label>
-                <select id="cgSubclass" class="gm-input" onchange="updateChargenPreview()"></select>
+                <select id="cgSubclass" class="gm-input" onchange="syncCgAutoProficiencies(); updateChargenPreview()"></select>
               </div>
             </div>
 
@@ -1692,9 +1695,10 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <!-- ШАГ 5 -->
           <div class="cg-card cg-step-pane" id="cgStep5">
             <h3>Шаг 5 из 7 • Языки, Навыки, Инструменты и 3 бонусных владения</h3>
+            <div id="cgAutoGrantsBanner" class="cg-prof-grant-banner"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-              <label class="gm-label" style="margin:0;">🗣️ Языки (Континенталь по умолчанию + выбери ровно 2 языка) *</label>
-              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 2 (+ Континенталь)</span>
+              <label class="gm-label" style="margin:0;">🗣️ Языки (Континенталь + расовые автовыбраны + выбери 2 языка) *</label>
+              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 2 (+ авто)</span>
             </div>
             <div style="padding:7px 10px; border-radius:8px; background:rgba(53,122,104,0.16); border:1px solid var(--status-fact); font-size:0.8rem; color:#c8ede2; margin-bottom:6px;">
               ✅ <b>Континенталь (Общий)</b> — автовыбран по умолчанию (известен всем на Аратее и Мардите).
@@ -1702,7 +1706,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <div class="dnd5e-check-list" id="cgLangsList" style="max-height:145px;"></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🎯 Навыки, которыми владеет персонаж (отметь хотя бы 1) *</label>
+              <label class="gm-label" style="margin:0;">🎯 Навыки персонажа (расовые отмечены автоматически + выбери от класса) *</label>
               <span id="cgSkillCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
             </div>
             <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:155px;"></div>
@@ -7433,23 +7437,23 @@ function initAll() {
 
 (function initVanguardChargenBuilder() {
   const CG_RACES = [
-    { id: 'human', name: 'Человек (обычный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0 },
-    { id: 'elf_high', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0 },
-    { id: 'elf_wood', name: 'Эльф (Лесной)', speed: 35, defaultBonuses: { dex:2, wis:1 }, hpPerLvl: 0 },
-    { id: 'elf_drow', name: 'Эльф (Дроу)', speed: 30, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0 },
-    { id: 'half_elf', name: 'Полуэльф', speed: 30, defaultBonuses: { cha:2, dex:1, con:1 }, hpPerLvl: 0 },
-    { id: 'dwarf_hill', name: 'Дварф (Холмовой, +1 ОЗ/ур.)', speed: 25, defaultBonuses: { con:2, wis:1 }, hpPerLvl: 1 },
-    { id: 'dwarf_mtn', name: 'Дварф (Горный)', speed: 25, defaultBonuses: { con:2, str:2 }, hpPerLvl: 0 },
-    { id: 'gnome_rock', name: 'Гном (Скальный)', speed: 25, defaultBonuses: { int:2, con:1 }, hpPerLvl: 0 },
-    { id: 'gnome_forest', name: 'Гном (Лесной)', speed: 25, defaultBonuses: { int:2, dex:1 }, hpPerLvl: 0 },
-    { id: 'halfling_stout', name: 'Полурослик (Коренастый)', speed: 25, defaultBonuses: { dex:2, con:1 }, hpPerLvl: 0 },
-    { id: 'halfling_light', name: 'Полурослик (Легконогий)', speed: 25, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0 },
-    { id: 'orc', name: 'Орк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
-    { id: 'half_orc', name: 'Полуорк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
-    { id: 'goliath', name: 'Голиаф', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0 },
-    { id: 'aasimar', name: 'Аасимар (VGM)', speed: 30, defaultBonuses: { cha:2, wis:1 }, hpPerLvl: 0 },
-    { id: 'tiefling', name: 'Тифлинг', speed: 30, defaultBonuses: { cha:2, int:1 }, hpPerLvl: 0 },
-    { id: 'dragonborn', name: 'Драконорожденный', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0 }
+    { id: 'human', name: 'Человек (обычный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: [], autoTools: [], skillPickHint: '' },
+    { id: 'elf_high', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'elf_wood', name: 'Эльф (Лесной)', speed: 35, defaultBonuses: { dex:2, wis:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'elf_drow', name: 'Эльф (Дроу)', speed: 30, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'half_elf', name: 'Полуэльф', speed: 30, defaultBonuses: { cha:2, dex:1, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '+2 любых навыка от расы Полуэльф' },
+    { id: 'dwarf_hill', name: 'Дварф (Холмовой, +1 ОЗ/ур.)', speed: 25, defaultBonuses: { con:2, wis:1 }, hpPerLvl: 1, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
+    { id: 'dwarf_mtn', name: 'Дварф (Горный)', speed: 25, defaultBonuses: { con:2, str:2 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
+    { id: 'gnome_rock', name: 'Гном (Скальный)', speed: 25, defaultBonuses: { int:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: 'Инструменты ремонтника (жестянщика) от расы' },
+    { id: 'gnome_forest', name: 'Гном (Лесной)', speed: 25, defaultBonuses: { int:2, dex:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: '' },
+    { id: 'halfling_stout', name: 'Полурослик (Коренастый)', speed: 25, defaultBonuses: { dex:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
+    { id: 'halfling_light', name: 'Полурослик (Легконогий)', speed: 25, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
+    { id: 'orc', name: 'Орк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
+    { id: 'half_orc', name: 'Полуорк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
+    { id: 'goliath', name: 'Голиаф', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['athletics'], autoLangs: ['Великаний'], autoTools: [], skillPickHint: '' },
+    { id: 'aasimar', name: 'Аасимар (VGM)', speed: 30, defaultBonuses: { cha:2, wis:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Небесный'], autoTools: [], skillPickHint: '' },
+    { id: 'tiefling', name: 'Тифлинг', speed: 30, defaultBonuses: { cha:2, int:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Инфернальный'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn', name: 'Драконорожденный', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' }
   ];
 
   const CG_AB_LABELS = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МДР', cha: 'ХАР' };
@@ -7517,18 +7521,18 @@ function initAll() {
   }
 
   const CG_CLASSES = [
-    { id: 'bard', name: 'Бард', hd: 8, saves: ['dex','cha'], subclasses: ['Коллегия доблести','Коллегия знаний','Коллегия мечей','Коллегия очарования','Коллегия шёпотов'] },
-    { id: 'barbarian', name: 'Варвар', hd: 12, saves: ['str','con'], subclasses: ['Путь берсерка','Путь тотемного воина','Путь буревестника','Путь предка-хранителя','Путь фанатика','Путь дикой магии','Путь зверя'] },
-    { id: 'fighter', name: 'Воин', hd: 10, saves: ['str','con'], subclasses: ['Мастер боевых искусств','Мистический рыцарь','Чемпион','Мистический лучник','Самурай','Пси-воин','Рыцарь эха'] },
-    { id: 'wizard', name: 'Волшебник', hd: 6, saves: ['int','wis'], subclasses: ['Школа Воплощения','Школа Вызова','Школа Иллюзии','Школа Некромантии','Школа Ограждения','Школа Очарования','Школа Преобразования','Школа Прорицания','Военная магия'] },
-    { id: 'druid', name: 'Друид', hd: 8, saves: ['int','wis'], subclasses: ['Круг земли','Круг луны','Круг дикого огня','Круг спор','Круг снов'] },
-    { id: 'cleric', name: 'Жрец', hd: 8, saves: ['wis','cha'], subclasses: ['Домен Бури','Домен Войны','Домен Жизни','Домен Знаний','Домен Обмана','Домен Света','Домен Упокоения','Домен Кузни'] },
-    { id: 'warlock', name: 'Колдун', hd: 8, saves: ['wis','cha'], subclasses: ['Архифея','Исчадие','Ведьмовской клинок','Небожитель','Нежить'] },
-    { id: 'monk', name: 'Монах', hd: 8, saves: ['str','dex'], subclasses: ['Путь Открытой ладони','Путь Солнечной души','Путь Кенсэя','Путь Тени','Путь Четырех Стихий','Путь Милосердия'] },
-    { id: 'paladin', name: 'Паладин', hd: 10, saves: ['wis','cha'], subclasses: ['Клятва Преданности','Клятва Древних','Клятва Мести','Клятва Короны','Клятва Искупления','Клятва Покорения','Клятва Славы'] },
-    { id: 'rogue', name: 'Плут', hd: 8, saves: ['dex','int'], subclasses: ['Убийца','Вор','Мистический ловкач','Дуэлянт','Скаут','Комбинатор','Клинок души'] },
-    { id: 'ranger', name: 'Следопыт (TCE)', hd: 10, saves: ['str','dex'], subclasses: ['Охотник','Повелитель зверей','Убийца чудовищ','Хранитель роя','Наездник на дрейке'] },
-    { id: 'sorcerer', name: 'Чародей', hd: 6, saves: ['con','cha'], subclasses: ['Наследник драконьей крови','Дикая магия','Божественная душа','Теневая магия','Штормовое колдовство'] }
+    { id: 'bard', name: 'Бард', hd: 8, saves: ['dex','cha'], skillChoices: 3, classSkills: ['all'], autoTools: ['Музыкальный инструмент'], autoLangs: [], subclasses: ['Коллегия доблести','Коллегия знаний','Коллегия мечей','Коллегия очарования','Коллегия шёпотов'] },
+    { id: 'barbarian', name: 'Варвар', hd: 12, saves: ['str','con'], skillChoices: 2, classSkills: ['animal_handling','athletics','intimidation','nature','perception','survival'], autoTools: [], autoLangs: [], subclasses: ['Путь берсерка','Путь тотемного воина','Путь буревестника','Путь предка-хранителя','Путь фанатика','Путь дикой магии','Путь зверя'] },
+    { id: 'fighter', name: 'Воин', hd: 10, saves: ['str','con'], skillChoices: 2, classSkills: ['acrobatics','animal_handling','athletics','history','insight','intimidation','perception','survival'], autoTools: [], autoLangs: [], subclasses: ['Мастер боевых искусств','Мистический рыцарь','Чемпион','Мистический лучник','Самурай','Пси-воин','Рыцарь эха'] },
+    { id: 'wizard', name: 'Волшебник', hd: 6, saves: ['int','wis'], skillChoices: 2, classSkills: ['arcana','history','insight','investigation','medicine','religion'], autoTools: [], autoLangs: [], subclasses: ['Школа Воплощения','Школа Вызова','Школа Иллюзии','Школа Некромантии','Школа Ограждения','Школа Очарования','Школа Преобразования','Школа Прорицания','Военная магия'] },
+    { id: 'druid', name: 'Друид', hd: 8, saves: ['int','wis'], skillChoices: 2, classSkills: ['arcana','animal_handling','insight','medicine','nature','perception','religion','survival'], autoTools: ['Набор травника'], autoLangs: [], subclasses: ['Круг земли','Круг луны','Круг дикого огня','Круг спор','Круг снов'] },
+    { id: 'cleric', name: 'Жрец', hd: 8, saves: ['wis','cha'], skillChoices: 2, classSkills: ['history','insight','medicine','persuasion','religion'], autoTools: [], autoLangs: [], subclasses: ['Домен Бури','Домен Войны','Домен Жизни','Домен Знаний','Домен Обмана','Домен Света','Домен Упокоения','Домен Кузни'] },
+    { id: 'warlock', name: 'Колдун', hd: 8, saves: ['wis','cha'], skillChoices: 2, classSkills: ['arcana','deception','history','intimidation','investigation','nature','religion'], autoTools: [], autoLangs: [], subclasses: ['Архифея','Исчадие','Ведьмовской клинок','Небожитель','Нежить'] },
+    { id: 'monk', name: 'Монах', hd: 8, saves: ['str','dex'], skillChoices: 2, classSkills: ['acrobatics','athletics','history','insight','religion','stealth'], autoTools: [], autoLangs: [], subclasses: ['Путь Открытой ладони','Путь Солнечной души','Путь Кенсэя','Путь Тени','Путь Четырех Стихий','Путь Милосердия'] },
+    { id: 'paladin', name: 'Паладин', hd: 10, saves: ['wis','cha'], skillChoices: 2, classSkills: ['athletics','insight','intimidation','medicine','persuasion','religion'], autoTools: [], autoLangs: [], subclasses: ['Клятва Преданности','Клятва Древних','Клятва Мести','Клятва Короны','Клятва Искупления','Клятва Покорения','Клятва Славы'] },
+    { id: 'rogue', name: 'Плут', hd: 8, saves: ['dex','int'], skillChoices: 4, classSkills: ['acrobatics','athletics','deception','insight','intimidation','investigation','perception','performance','persuasion','sleight_of_hand','stealth'], autoTools: ['Воровские инструменты'], autoLangs: [], subclasses: ['Убийца','Вор','Мистический ловкач','Дуэлянт','Скаут','Комбинатор','Клинок души'] },
+    { id: 'ranger', name: 'Следопыт (TCE)', hd: 10, saves: ['str','dex'], skillChoices: 3, classSkills: ['animal_handling','athletics','insight','investigation','nature','perception','stealth','survival'], autoTools: [], autoLangs: [], subclasses: ['Охотник','Повелитель зверей','Убийца чудовищ','Хранитель роя','Наездник на дрейке'] },
+    { id: 'sorcerer', name: 'Чародей', hd: 6, saves: ['con','cha'], skillChoices: 2, classSkills: ['arcana','deception','insight','intimidation','persuasion','religion'], autoTools: [], autoLangs: [], subclasses: ['Наследник драконьей крови','Дикая магия','Божественная душа','Теневая магия','Штормовое колдовство'] }
   ];
 
   const CG_BACKGROUNDS = [
@@ -7794,12 +7798,12 @@ function initAll() {
       return { ok: true, msg: '' };
     }
     if (stepNum === 5) {
-      const langs = document.querySelectorAll('.cg-lang-chk:checked').length;
+      const manualLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1').length;
       const skills = document.querySelectorAll('.cg-skill-chk:checked').length;
       const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
       const missing = [];
-      if (langs < 2) missing.push(`выбери 2 языка помимо Континенталя (сейчас ${langs}/2)`);
-      if (skills < 1) missing.push('отметь хотя бы 1 навык');
+      if (manualLangs < 2) missing.push(`выбери 2 дополнительных языка (сейчас ${manualLangs}/2)`);
+      if (skills < 1) missing.push('отметь навыки персонажа');
       if (bonusProfs.length < 3) missing.push('укажи 3 бонусных владения');
       if (missing.length) return { ok: false, msg: 'Для продолжения: ' + missing.join('; ') + '.' };
       return { ok: true, msg: '' };
@@ -7883,15 +7887,169 @@ function initAll() {
     window.setCgStep(currentCgStep + delta);
   };
 
+  function getCgAutoGrants() {
+    const race = CG_RACES.find(r => r.id === document.getElementById('cgRace')?.value) || CG_RACES[0];
+    const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
+    const subclass = document.getElementById('cgSubclass')?.value || '';
+    const mcEnabled = !!document.getElementById('cgMulticlassToggle')?.checked;
+    const mcId = document.getElementById('cgMcClass')?.value || '';
+    const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcId && c.id !== cls.id) || null) : null;
+
+    const skills = new Set(race.autoSkills || []);
+    const langs = new Set(race.autoLangs || []);
+    const tools = new Set([...(race.autoTools || []), ...(cls.autoTools || [])]);
+    const skillSources = {};
+    const langSources = {};
+    const toolSources = {};
+
+    (race.autoSkills || []).forEach(s => { skillSources[s] = 'Раса'; });
+    (race.autoLangs || []).forEach(l => { langSources[l] = 'Раса'; });
+    (race.autoTools || []).forEach(t => { toolSources[t] = 'Раса'; });
+    (cls.autoTools || []).forEach(t => { toolSources[t] = cls.name; });
+
+    // Subclass & multiclass automatic proficiencies
+    if (cls.id === 'cleric' && subclass === 'Домен Кузни') {
+      tools.add('Инструменты кузнеца');
+      toolSources['Инструменты кузнеца'] = 'Домен Кузни';
+    }
+    if (cls.id === 'cleric' && subclass === 'Домен Знаний') {
+      // +2 languages & +2 knowledge skills handled in hint
+    }
+    if (mcCls) {
+      if (mcCls.id === 'rogue') {
+        tools.add('Воровские инструменты');
+        toolSources['Воровские инструменты'] = 'Мультикласс: Плут';
+      }
+      if (mcCls.id === 'bard') {
+        tools.add('Музыкальный инструмент');
+        toolSources['Музыкальный инструмент'] = 'Мультикласс: Бард';
+      }
+    }
+
+    const allowedClassSkills = new Set(
+      (cls.classSkills && cls.classSkills.includes('all'))
+        ? CG_SKILLS.map(s => s.id)
+        : (cls.classSkills || [])
+    );
+    if (mcCls) {
+      if (mcCls.id === 'bard' || mcCls.id === 'ranger' || mcCls.id === 'rogue') {
+        (mcCls.classSkills || []).forEach(s => {
+          if (s === 'all') CG_SKILLS.forEach(x => allowedClassSkills.add(x.id));
+          else allowedClassSkills.add(s);
+        });
+      }
+    }
+
+    return { race, cls, subclass, mcCls, skills, langs, tools, skillSources, langSources, toolSources, allowedClassSkills };
+  }
+
+  function syncCgAutoProficiencies() {
+    const g = getCgAutoGrants();
+
+    // 1. Sync Languages (auto-check racial languages without consuming the 2 free picks)
+    document.querySelectorAll('.cg-lang-chk').forEach(chk => {
+      const val = chk.value;
+      const lbl = chk.closest('.dnd5e-check-lbl');
+      const oldTag = lbl?.querySelector('.cg-auto-tag');
+      if (oldTag) oldTag.remove();
+      if (g.langs.has(val)) {
+        chk.checked = true;
+        chk.disabled = true;
+        chk.dataset.autoGranted = '1';
+        lbl?.classList.add('cg-auto-granted');
+        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.langSources[val] || 'Авто'}</span>`);
+      } else {
+        if (chk.dataset.autoGranted === '1') {
+          chk.checked = false;
+          delete chk.dataset.autoGranted;
+        }
+        chk.disabled = false;
+        lbl?.classList.remove('cg-auto-granted');
+      }
+    });
+
+    // 2. Sync Skills (auto-check racial skills & mark recommended class skills)
+    document.querySelectorAll('.cg-skill-chk').forEach(chk => {
+      const val = chk.value;
+      const lbl = chk.closest('.dnd5e-check-lbl');
+      const oldTag = lbl?.querySelector('.cg-auto-tag');
+      if (oldTag) oldTag.remove();
+      if (g.skills.has(val)) {
+        chk.checked = true;
+        chk.disabled = true;
+        chk.dataset.autoGranted = '1';
+        lbl?.classList.add('cg-auto-granted');
+        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.skillSources[val] || 'Авто'}</span>`);
+      } else {
+        if (chk.dataset.autoGranted === '1') {
+          chk.checked = false;
+          delete chk.dataset.autoGranted;
+        }
+        chk.disabled = false;
+        lbl?.classList.remove('cg-auto-granted');
+        if (g.allowedClassSkills.has(val) && lbl) {
+          lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag" style="background:rgba(87,115,150,0.22); border-color:rgba(130,165,205,0.45); color:#c8dcf0;">${g.cls.name}</span>`);
+        }
+      }
+    });
+
+    // 3. Sync Tools (auto-check class/race tools)
+    document.querySelectorAll('.cg-tool-chk').forEach(chk => {
+      const val = chk.value;
+      const lbl = chk.closest('.dnd5e-check-lbl');
+      const oldTag = lbl?.querySelector('.cg-auto-tag');
+      if (oldTag) oldTag.remove();
+      if (g.tools.has(val)) {
+        chk.checked = true;
+        chk.disabled = true;
+        chk.dataset.autoGranted = '1';
+        lbl?.classList.add('cg-auto-granted');
+        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.toolSources[val] || 'Авто'}</span>`);
+      } else {
+        if (chk.dataset.autoGranted === '1') {
+          chk.checked = false;
+          delete chk.dataset.autoGranted;
+        }
+        chk.disabled = false;
+        lbl?.classList.remove('cg-auto-granted');
+      }
+    });
+
+    // Update language counter (counting manual picks separately from auto-granted racial languages)
+    const manualLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1');
+    const cntEl = document.getElementById('cgLangCounter');
+    const autoLangCount = 1 + g.langs.size;
+    if (cntEl) cntEl.textContent = `Выбрано: ${manualLangs.length} / 2 (+ ${autoLangCount} авто)`;
+
+    // Update banner describing auto-granted proficiencies and remaining class/race choices
+    const banner = document.getElementById('cgAutoGrantsBanner');
+    if (banner) {
+      const autoSkillNames = Array.from(g.skills).map(id => CG_SKILLS.find(s => s.id === id)?.name || id);
+      const autoLangNames = [CG_BASE_LANGUAGE, ...Array.from(g.langs)];
+      const autoToolNames = Array.from(g.tools);
+      const classSkillListNames = g.cls.classSkills.includes('all')
+        ? 'любые 3 навыка'
+        : `${g.cls.skillChoices} навыка из списка класса (${g.cls.classSkills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ')})`;
+
+      const parts = [
+        `<b>Авто-владения (${g.race.name} • ${g.cls.name}):</b>`,
+        `• <b>Языки (авто):</b> ${autoLangNames.join(', ')}`,
+        autoSkillNames.length ? `• <b>Навыки от расы (авто):</b> ${autoSkillNames.join(', ')}` : null,
+        autoToolNames.length ? `• <b>Инструменты (авто):</b> ${autoToolNames.join(', ')}` : null,
+        `• <b>Доступно выбрать от класса «${g.cls.name}»:</b> ${classSkillListNames}` + (g.race.skillPickHint ? ` + <i>${g.race.skillPickHint}</i>` : '')
+      ].filter(Boolean);
+      banner.innerHTML = parts.join('<br>');
+    }
+  }
+
   window.onCgLangToggle = function(chk) {
-    const checked = Array.from(document.querySelectorAll('.cg-lang-chk:checked'));
-    if (checked.length > 2) {
+    const manualChecked = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1');
+    if (manualChecked.length > 2) {
       chk.checked = false;
-      alert('Можно выбрать не более 2 дополнительных языков (Континенталь уже известен по умолчанию)!');
+      alert('Можно выбрать не более 2 дополнительных языков сверх Континенталя и расовых!');
       return;
     }
-    const cntEl = document.getElementById('cgLangCounter');
-    if (cntEl) cntEl.textContent = `Выбрано: ${checked.length} / 2 (+ Континенталь)`;
+    syncCgAutoProficiencies();
     window.updateChargenPreview();
   };
 
@@ -7959,6 +8117,7 @@ function initAll() {
     const race = CG_RACES.find(r => r.id === raceId) || CG_RACES[0];
     cgBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...race.defaultBonuses };
     renderPbGrid();
+    syncCgAutoProficiencies();
     window.updateChargenPreview();
   };
 
@@ -7981,6 +8140,7 @@ function initAll() {
       const primaryId = document.getElementById('cgClass')?.value || CG_CLASSES[0].id;
       populateCgMcClassOptions(primaryId);
     }
+    syncCgAutoProficiencies();
     window.updateChargenPreview();
   };
 
@@ -7995,6 +8155,7 @@ function initAll() {
       subSel.innerHTML = mcCls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
     }
     refreshCgFeatOptions();
+    syncCgAutoProficiencies();
     window.updateChargenPreview();
   };
 
@@ -8009,6 +8170,7 @@ function initAll() {
       populateCgMcClassOptions(cls.id);
     }
     refreshCgFeatOptions();
+    syncCgAutoProficiencies();
     window.updateChargenPreview();
   };
 
@@ -8332,7 +8494,7 @@ function initAll() {
         <li><b>Предыстория:</b> ${b.bg.name}</li>
         <li><b>Стартовая черта:</b> ${b.feat}</li>
         <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
-        <li><b>Языки (3):</b> ${langNames}</li>
+        <li><b>Языки (${b.langs.length}):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
         <li><b>Инструменты:</b> ${toolNames}</li>
         <li><b>3 бонусных владения:</b> ${b.bonusProfs || 'Не указаны'}</li>
