@@ -4866,7 +4866,7 @@
   },
   "warehouseStock": {
     "itm_heal_pot": {
-      "current": 9,
+      "current": 8,
       "max": 10,
       "group": "Количество Расходников",
       "name": "Зелье Лечения"
