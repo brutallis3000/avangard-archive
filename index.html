@@ -1694,7 +1694,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
           <!-- ШАГ 5 -->
           <div class="cg-card cg-step-pane" id="cgStep5">
-            <h3>Шаг 5 из 7 • Языки, Навыки, Инструменты и 3 бонусных владения</h3>
+            <h3>Шаг 5 из 7 • Языки, Навыки и Инструменты</h3>
             <div id="cgAutoGrantsBanner" class="cg-prof-grant-banner"></div>
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
               <label class="gm-label" style="margin:0;">🗣️ Языки (Континенталь + расовые автовыбраны + выбери 2 языка) *</label>
@@ -1706,19 +1706,17 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <div class="dnd5e-check-list" id="cgLangsList" style="max-height:145px;"></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🎯 Навыки персонажа (расовые отмечены автоматически + выбери от класса) *</label>
+              <label class="gm-label" style="margin:0;">🎯 Навыки персонажа (расовые отмечены автоматически + выбери от класса и бонусные) *</label>
               <span id="cgSkillCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
             </div>
             <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:155px;"></div>
 
             <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🛠️ Владение инструментами (по желанию — флажками)</label>
+              <label class="gm-label" style="margin:0;">🛠️ Владение инструментами (классовые автовыбраны + выбери флажками)</label>
               <span id="cgToolCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
             </div>
             <div class="dnd5e-check-list" id="cgToolsList" style="max-height:165px;"></div>
 
-            <label class="gm-label">✨ 3 бонусных владения (навыки, инструменты или языки сверх базы) *</label>
-            <input type="text" id="cgBonusProfs" class="gm-input" placeholder="Например: Инструменты кузнеца, Воровские инструменты, Выживание" oninput="updateChargenPreview()">
             <div id="cgWarn5" class="cg-step-warn"></div>
             <div class="cg-step-nav">
               <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
@@ -1795,19 +1793,13 @@ if (typeof window.hideAvangardSplash !== 'function') {
                 <input type="text" id="cgLinkNotesInp" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="Например: Келгар — старший брат; Краггард — бежал во время Бури" oninput="updateChargenPreview()">
               </div>
             </div>
-            <div style="padding:12px 14px; background:rgba(53, 122, 104, 0.16); border:1px solid var(--status-fact); font-size:0.84rem; line-height:1.48; color:#c8ede2; margin-bottom:12px;">
-              ✅ Персонаж полностью собран! Можешь скачать готовый <b>лист персонажа в PDF</b>, скопировать анкету текстом для Telegram или выгрузить файл <b>.JSON</b>.
+            <div style="padding:14px 16px; border-radius:12px; background:rgba(16, 54, 42, 0.32); border:1px solid #52c49b; font-size:0.84rem; line-height:1.48; color:#d8f8ec; margin-bottom:14px;">
+              ✅ <b>Персонаж полностью собран!</b> Нажми кнопку ниже, чтобы создать карточку бойца в своём <b>Личном кабинете</b> и автоматически отправить её на <b>согласование Мастеру</b> (статус: <i>«На проверке у Мастера»</i>).
             </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-publish" style="border-color:#e2a45a; color:#fff0c2; background:linear-gradient(180deg, rgba(110,58,18,0.92) 0%, rgba(54,24,8,0.96) 100%);" onclick="downloadChargenPdf()">📄 Скачать лист (.PDF)</button>
-              <button type="button" class="btn" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать текст</button>
-              <button type="button" class="btn btn-publish" onclick="downloadChargenJson()">⬇️ Скачать .JSON</button>
-              <button type="button" class="btn" onclick="copyChargenJson()">🧾 Копировать JSON</button>
-              <button type="button" class="btn btn-publish" style="border-color:#52c49b; color:#b8f5de;" onclick="saveCurrentChargenToCabinet()">☁️ В Личный кабинет</button>
-            </div>
+            <button type="button" class="btn btn-publish cg-export-btn" style="width:100%; justify-content:center; padding:12px 16px; font-size:0.9rem; letter-spacing:0.04em; border-color:#52c49b; color:#e6fff5; background:linear-gradient(180deg, rgba(22, 86, 66, 0.96) 0%, rgba(10, 42, 32, 0.98) 100%); box-shadow:0 0 22px rgba(82, 196, 155, 0.32);" onclick="saveCurrentChargenToCabinet()">⚔️ Создать персонажа и отправить на согласование Мастеру</button>
             <div class="cg-step-nav">
               <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад к закупу</button>
-              <button type="button" class="btn btn-gm gm-only" onclick="addChargenToHeroes()">⚔️ Добавить в «Бойцы и Павшие» (ГМ)</button>
+              <button type="button" class="btn btn-gm gm-only" onclick="addChargenToHeroes()">👑 Сразу в «Бойцы и Павшие» (без проверки, ГМ)</button>
             </div>
           </div>
         </div>
@@ -1838,14 +1830,15 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <ul class="dossier-list" id="cgPrevSummaryList" style="font-size:0.82rem;"></ul>
           </div>
 
-          <div style="display:flex; flex-direction:column; gap:8px; margin-top:14px;">
-            <button type="button" class="btn cg-export-btn" style="width:100%; justify-content:center; border-color:#e2a45a; color:#fff0c2; background:linear-gradient(180deg, rgba(110,58,18,0.92) 0%, rgba(54,24,8,0.96) 100%);" onclick="downloadChargenPdf()">📄 Скачать лист персонажа (.PDF)</button>
-            <button type="button" class="btn cg-export-btn" style="width:100%; justify-content:center; border-color:var(--lantern-amber); color:#f7cf99;" onclick="copyChargenSheet()">📋 Скопировать анкету (текст)</button>
-            <button type="button" class="btn btn-publish cg-export-btn" style="width:100%; justify-content:center;" onclick="downloadChargenJson()">⬇️ Скачать анкету (.JSON)</button>
-            <button type="button" class="btn cg-export-btn" style="width:100%; justify-content:center;" onclick="copyChargenJson()">🧾 Копировать JSON</button>
-            <button type="button" class="btn cg-export-btn" style="width:100%; justify-content:center; border-color:#52c49b; color:#b8f5de;" onclick="saveCurrentChargenToCabinet()">☁️ Сохранить в Личный кабинет</button>
-            <button type="button" class="btn btn-gm gm-only cg-export-btn" style="width:100%; justify-content:center;" onclick="addChargenToHeroes()">⚔️ Добавить в «Бойцы и Павшие» (ГМ)</button>
-            <button type="button" class="btn btn-blood" style="width:100%; justify-content:center;" onclick="resetChargenAll()">🔄 Очистить конструктор</button>
+          <div style="display:flex; flex-direction:column; gap:7px; margin-top:14px;">
+            <button type="button" class="btn btn-publish cg-export-btn" style="width:100%; justify-content:center; border-color:#52c49b; color:#d8f8ec;" onclick="saveCurrentChargenToCabinet()">⚔️ Создать и отправить на согласование</button>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+              <button type="button" class="btn cg-export-btn" style="justify-content:center; border-color:#e2a45a; color:#fff0c2;" onclick="downloadChargenPdf()">📄 PDF-лист</button>
+              <button type="button" class="btn cg-export-btn" style="justify-content:center;" onclick="copyChargenSheet()">📋 Текст</button>
+              <button type="button" class="btn cg-export-btn" style="justify-content:center;" onclick="downloadChargenJson()">⬇️ .JSON</button>
+              <button type="button" class="btn cg-export-btn" style="justify-content:center;" onclick="copyChargenJson()">🧾 Коп. JSON</button>
+            </div>
+            <button type="button" class="btn btn-blood" style="width:100%; justify-content:center; margin-top:2px;" onclick="resetChargenAll()">🔄 Очистить конструктор</button>
           </div>
         </aside>
       </div>
@@ -7800,11 +7793,9 @@ function initAll() {
     if (stepNum === 5) {
       const manualLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1').length;
       const skills = document.querySelectorAll('.cg-skill-chk:checked').length;
-      const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
       const missing = [];
       if (manualLangs < 2) missing.push(`выбери 2 дополнительных языка (сейчас ${manualLangs}/2)`);
       if (skills < 1) missing.push('отметь навыки персонажа');
-      if (bonusProfs.length < 3) missing.push('укажи 3 бонусных владения');
       if (missing.length) return { ok: false, msg: 'Для продолжения: ' + missing.join('; ') + '.' };
       return { ok: true, msg: '' };
     }
@@ -8306,7 +8297,7 @@ function initAll() {
     const isCustomFeat = featSelectVal.includes('Свой вариант');
     const featCustom = isCustomFeat ? (document.getElementById('cgFeatCustom')?.value || '').trim() : '';
     const feat = isCustomFeat ? (featCustom || 'Не указана') : featSelectVal;
-    const bonusProfs = (document.getElementById('cgBonusProfs')?.value || '').trim();
+    const bonusProfs = '';
     const notes = (document.getElementById('cgNotes')?.value || '').trim();
     const extraLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
     const langs = [CG_BASE_LANGUAGE, ...extraLangs.filter(l => l !== CG_BASE_LANGUAGE)];
@@ -8424,7 +8415,7 @@ function initAll() {
         skillsExp: [],
         traumas: '',
         equipment: `Стартовый закуп (${b.spentOs}/120 ОС, ост. ${b.remainingOs} ОС): ${gearSummary}`,
-        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\nИнструменты: ${b.tools && b.tools.length ? b.tools.join(', ') : 'Нет'}\n3 бонусных владения: ${b.bonusProfs}`
+        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\nИнструменты: ${b.tools && b.tools.length ? b.tools.join(', ') : 'Нет'}`
       }
     };
   }
@@ -8497,7 +8488,6 @@ function initAll() {
         <li><b>Языки (${b.langs.length}):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
         <li><b>Инструменты:</b> ${toolNames}</li>
-        <li><b>3 бонусных владения:</b> ${b.bonusProfs || 'Не указаны'}</li>
         <li><b>Стартовый закуп:</b> ${gearText}</li>
       `;
     }
@@ -8525,7 +8515,6 @@ function initAll() {
       `Спасброски: ${savesNames}`,
       `Языки (3): ${langNames}`,
       `Навыки: ${skillNames}`,
-      `3 бонусных владения: ${b.bonusProfs || '—'}`,
       ``,
       `🎒 СТАРТОВЫЙ ЗАКУП (${b.spentOs} / 120 ОС • Остаток: ${b.remainingOs} ОС):`,
       gearLines,
@@ -9123,7 +9112,7 @@ window.addChargenToHeroes = function() {
     document.getElementById('cgFeat').selectedIndex = 0;
     document.getElementById('cgFeatCustom').value = '';
     window.onCgFeatChange();
-    document.getElementById('cgBonusProfs').value = '';
+    if (document.getElementById('cgBonusProfs')) document.getElementById('cgBonusProfs').value = '';
     document.getElementById('cgNotes').value = '';
     if (document.getElementById('cgLinkNotesInp')) document.getElementById('cgLinkNotesInp').value = '';
     window.__cgSelectedLinkIds = new Set(['loc_citadel']);
@@ -9172,6 +9161,7 @@ window.addChargenToHeroes = function() {
   window.getCurrentChargenBuild = getCurrentCgBuild;
   window.buildChargenJsonObject = buildChargenJsonObject;
   window.calcArmorClassFromGear = calcArmorClassFromGear;
+  window.ensureAllStepsValidForExport = ensureAllStepsValidForExport;
 
   bootChargenUi();
 })();
@@ -9591,6 +9581,7 @@ window.addChargenToHeroes = function() {
   };
 
   window.saveCurrentChargenToCabinet = async function() {
+    if (typeof window.ensureAllStepsValidForExport === 'function' && !window.ensureAllStepsValidForExport()) return;
     const getBuildFn = typeof window.getCurrentChargenBuild === 'function'
       ? window.getCurrentChargenBuild
       : (typeof getCurrentCgBuild === 'function' ? getCurrentCgBuild : null);
@@ -9650,7 +9641,7 @@ window.addChargenToHeroes = function() {
         equipped: ['weapons'].includes(c.cat || ''),
         meta: (typeof window.classifyShopItemForSheet === 'function') ? window.classifyShopItemForSheet(c) : { kind: 'gear' }
       })),
-      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\n3 бонусных владения: ${b.bonusProfs}`,
+      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}`,
       notes: b.notes || '',
       links: (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'],
       linkNotes: (document.getElementById('cgLinkNotesInp')?.value || '').trim(),
