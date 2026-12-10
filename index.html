@@ -9108,19 +9108,25 @@ window.addChargenToHeroes = function() {
   };
 
   window.resetChargenAll = function() {
-    document.getElementById('cgName').value = '';
-    document.getElementById('cgFeat').selectedIndex = 0;
-    document.getElementById('cgFeatCustom').value = '';
+    if (document.getElementById('cgName')) document.getElementById('cgName').value = '';
+    if (document.getElementById('cgRace')) document.getElementById('cgRace').selectedIndex = 0;
+    if (document.getElementById('cgClass')) document.getElementById('cgClass').selectedIndex = 0;
+    if (document.getElementById('cgBg')) document.getElementById('cgBg').selectedIndex = 0;
+    if (typeof window.clearCgPortrait === 'function') window.clearCgPortrait();
+    if (document.getElementById('cgFeat')) document.getElementById('cgFeat').selectedIndex = 0;
+    if (document.getElementById('cgFeatCustom')) document.getElementById('cgFeatCustom').value = '';
     window.onCgFeatChange();
     if (document.getElementById('cgBonusProfs')) document.getElementById('cgBonusProfs').value = '';
-    document.getElementById('cgNotes').value = '';
+    if (document.getElementById('cgNotes')) document.getElementById('cgNotes').value = '';
     if (document.getElementById('cgLinkNotesInp')) document.getElementById('cgLinkNotesInp').value = '';
     window.__cgSelectedLinkIds = new Set(['loc_citadel']);
     if (typeof window.renderCgLinksPicker === 'function') window.renderCgLinksPicker();
     if (typeof window.renderCgSelectedLinksChips === 'function') window.renderCgSelectedLinksChips();
-    document.querySelectorAll('.cg-skill-chk, .cg-lang-chk, .cg-tool-chk').forEach(el => { el.checked = false; });
-    const cntEl = document.getElementById('cgLangCounter');
-    if (cntEl) cntEl.textContent = 'Выбрано: 0 / 2 (+ Континенталь)';
+    document.querySelectorAll('.cg-skill-chk, .cg-lang-chk, .cg-tool-chk').forEach(el => {
+      el.checked = false;
+      el.disabled = false;
+      delete el.dataset.autoGranted;
+    });
     const mcTgl = document.getElementById('cgMulticlassToggle');
     if (mcTgl) mcTgl.checked = false;
     const mcFld = document.getElementById('cgMulticlassFields');
@@ -9129,6 +9135,8 @@ window.addChargenToHeroes = function() {
     renderCgCartUI();
     window.resetCgAbilities();
     window.onCgRaceChange();
+    window.onCgClassChange();
+    window.updateChargenPreview();
     window.setCgStep(1);
   };
 
@@ -9661,8 +9669,11 @@ window.addChargenToHeroes = function() {
     }
     pcSelectedCharId = data.id;
     await loadPlayerData();
+    if (typeof window.resetChargenAll === 'function') {
+      window.resetChargenAll();
+    }
     openCabinetModal();
-    setPcBanner('ok', `Персонаж «${data.char_name}» отправлен в твой Личный кабинет и ждёт согласования Мастера!`);
+    setPcBanner('ok', `Персонаж «${data.char_name}» отправлен в твой Личный кабинет и ждёт согласования Мастера! Конструктор сброшен для нового бойца.`);
   };
 
 
