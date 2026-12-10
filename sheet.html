@@ -6,7 +6,7 @@
 <title>Боевой Лист • Архив Авангарда</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b0f17">
@@ -637,13 +637,378 @@
     border-color: #e3c77d;
   }
 
+
+  /* =====================================================================
+     AVANGARD NEXT-GEN VISUAL OVERHAUL — TYPOGRAPHY, ART, SHIMMER & FX
+     ===================================================================== */
+  html, body {
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif !important;
+    font-feature-settings: "tnum" on, "lnum" on;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1, h2, h3, h4, .gothic, .weapon-name, .spell-name, .cstat-val, .ab-mod {
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.72);
+  }
+
+  /* Ambient Canvas behind UI */
+  #fxAmbientCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.85;
+  }
+
+  /* Multi-layer Fullscreen Aura Overlays */
+  .fx-aura-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 99990;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+  }
+
+  /* 1. Concentration Aura (Electric Arcane Cyan-Violet) */
+  @keyframes concAuraPulse {
+    0%, 100% {
+      box-shadow: inset 0 0 38px 4px rgba(124, 92, 255, 0.34), inset 0 0 90px 10px rgba(56, 189, 248, 0.16);
+    }
+    50% {
+      box-shadow: inset 0 0 65px 10px rgba(56, 189, 248, 0.45), inset 0 0 130px 18px rgba(167, 139, 250, 0.28);
+    }
+  }
+  body.fx-conc .fx-aura-conc {
+    opacity: 1;
+    animation: concAuraPulse 3.2s infinite ease-in-out;
+  }
+
+  /* 2. Warlock Darkness / Eldritch Void */
+  @keyframes darknessVoidPulse {
+    0%, 100% {
+      box-shadow: inset 0 0 95px 32px rgba(4, 2, 12, 0.92), inset 0 0 180px 45px rgba(98, 32, 168, 0.36);
+      background: radial-gradient(circle at 50% 50%, transparent 48%, rgba(12, 4, 24, 0.52) 100%);
+    }
+    50% {
+      box-shadow: inset 0 0 130px 44px rgba(2, 0, 8, 0.96), inset 0 0 220px 60px rgba(139, 44, 226, 0.46);
+      background: radial-gradient(circle at 50% 50%, transparent 42%, rgba(18, 4, 34, 0.65) 100%);
+    }
+  }
+  body.fx-darkness .fx-aura-darkness {
+    opacity: 1;
+    animation: darknessVoidPulse 4s infinite ease-in-out;
+  }
+
+  /* 3. Divine / Holy Light */
+  @keyframes divineHaloPulse {
+    0%, 100% {
+      box-shadow: inset 0 0 42px 6px rgba(251, 191, 36, 0.28), inset 0 0 100px 14px rgba(254, 240, 138, 0.14);
+    }
+    50% {
+      box-shadow: inset 0 0 76px 12px rgba(251, 191, 36, 0.46), inset 0 0 140px 22px rgba(254, 240, 138, 0.22);
+    }
+  }
+  body.fx-divine .fx-aura-divine {
+    opacity: 1;
+    animation: divineHaloPulse 3.4s infinite ease-in-out;
+  }
+
+  /* 4. Haste Kinetic Aura */
+  @keyframes hastePulse {
+    0%, 100% {
+      box-shadow: inset 0 0 36px 4px rgba(45, 212, 191, 0.32), inset 0 0 85px 10px rgba(250, 204, 21, 0.16);
+    }
+    50% {
+      box-shadow: inset 0 0 70px 10px rgba(56, 189, 248, 0.48), inset 0 0 120px 16px rgba(250, 204, 21, 0.26);
+    }
+  }
+  body.fx-haste .fx-aura-haste {
+    opacity: 1;
+    animation: hastePulse 1.6s infinite ease-in-out;
+  }
+
+  /* 5. Wild Shape Emerald Nature Aura */
+  @keyframes wildShapePulse {
+    0%, 100% {
+      box-shadow: inset 0 0 45px 6px rgba(52, 211, 153, 0.28), inset 0 0 100px 14px rgba(16, 185, 129, 0.14);
+    }
+    50% {
+      box-shadow: inset 0 0 80px 12px rgba(52, 211, 153, 0.46), inset 0 0 140px 22px rgba(16, 185, 129, 0.24);
+    }
+  }
+  body.fx-wildshape .fx-aura-wildshape {
+    opacity: 1;
+    animation: wildShapePulse 3.6s infinite ease-in-out;
+  }
+
+  /* 6. Low HP Heartbeat */
+  @keyframes lowHpHeartbeat {
+    0%, 100% { box-shadow: inset 0 0 40px 6px rgba(185, 28, 28, 0.22); }
+    18% { box-shadow: inset 0 0 95px 18px rgba(220, 38, 38, 0.52); }
+    35% { box-shadow: inset 0 0 50px 8px rgba(185, 28, 28, 0.28); }
+    52% { box-shadow: inset 0 0 80px 14px rgba(220, 38, 38, 0.44); }
+  }
+  body.fx-lowhp .fx-aura-lowhp {
+    opacity: 1;
+    animation: lowHpHeartbeat 2.2s infinite ease-in-out;
+  }
+
+  /* HERO TOPBAR WITH CLASS ART BACKDROP */
+  .sheet-topbar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    overflow: hidden;
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.94) 0%, rgba(6, 9, 16, 0.97) 100%) !important;
+    border-bottom: 1px solid rgba(227, 199, 125, 0.48) !important;
+    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 232, 175, 0.14) !important;
+  }
+  .hero-art-backdrop {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    opacity: 0.48;
+  }
+  .hero-art-backdrop svg {
+    position: absolute;
+    right: -12px;
+    top: 50%;
+    transform: translateY(-50%);
+    height: 155%;
+    width: auto;
+    filter: drop-shadow(0 0 18px var(--hero-art-glow, rgba(226,164,90,0.45)));
+    opacity: 0.72;
+  }
+  .topbar-inner {
+    position: relative;
+    z-index: 2;
+  }
+
+  /* Glowing Portrait Ring */
+  @keyframes avaRingBreath {
+    0%, 100% { box-shadow: 0 0 14px rgba(226, 164, 90, 0.35), inset 0 0 8px rgba(255, 224, 168, 0.18); }
+    50% { box-shadow: 0 0 24px rgba(226, 164, 90, 0.68), inset 0 0 12px rgba(255, 224, 168, 0.32); }
+  }
+  .char-ava {
+    width: 52px !important;
+    height: 52px !important;
+    border: 2px solid #e3c77d !important;
+    animation: avaRingBreath 3.5s infinite ease-in-out;
+  }
+  .char-name-block h1 {
+    font-size: 1.24rem !important;
+    background: linear-gradient(90deg, #ffffff 0%, #f5e2ba 55%, #e2a45a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 0.04em;
+  }
+  .char-sub {
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    font-size: 0.92rem !important;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: #f3c987 !important;
+  }
+
+  /* Shimmering Liquid HP & XP Bars */
+  @keyframes barLiquidShimmer {
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(220%); }
+  }
+  .hp-bar-fill, #topXpBar {
+    position: relative;
+    overflow: hidden;
+  }
+  .hp-bar-fill::after, #topXpBar::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.32), transparent);
+    animation: barLiquidShimmer 3.4s infinite ease-in-out;
+    pointer-events: none;
+  }
+
+  /* Shimmer Sweep on Interactive Cards & Buttons */
+  .cstat-box, .ab-box, .spell-stat-box, .weapon-card, .spell-card, .btn {
+    position: relative;
+    overflow: hidden;
+  }
+  .cstat-box::after, .ab-box::after, .spell-stat-box::after, .btn-amber::after, .btn-heal::after, .btn-blood::after {
+    content: '';
+    position: absolute;
+    top: -40%;
+    left: -130%;
+    width: 75%;
+    height: 180%;
+    background: linear-gradient(115deg, transparent 15%, rgba(255, 245, 215, 0.16) 48%, rgba(255, 255, 255, 0.28) 52%, transparent 85%);
+    transform: skewX(-18deg);
+    transition: left 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+    pointer-events: none;
+  }
+  .cstat-box:hover::after, .ab-box:hover::after, .spell-stat-box:hover::after,
+  .btn-amber:hover::after, .btn-heal:hover::after, .btn-blood:hover::after {
+    left: 145%;
+  }
+
+  .cstat-box:hover, .ab-box:hover, .spell-stat-box.clickable:hover {
+    transform: translateY(-2px) scale(1.015);
+    border-color: #f3d58d !important;
+    box-shadow: 0 12px 26px rgba(0, 0, 0, 0.85), 0 0 20px rgba(227, 199, 125, 0.28) !important;
+  }
+  .cstat-box:active, .ab-box:active, .skill-row:active, .btn:active {
+    transform: scale(0.97) !important;
+  }
+
+  /* Crisp Glowing Skill Rows */
+  .skill-row {
+    transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, background 0.18s ease !important;
+  }
+  .skill-row:hover {
+    transform: translateX(3px);
+    border-color: rgba(227, 199, 125, 0.78) !important;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.65), 0 0 12px rgba(227, 199, 125, 0.16);
+  }
+
+  /* Charged Crystal Pulse for Spell Slots & Resource Pips */
+  @keyframes crystalPulse {
+    0%, 100% { filter: brightness(1); }
+    50% { filter: brightness(1.22); }
+  }
+  .slot-pip.filled, .res-pip.filled {
+    animation: crystalPulse 2.8s infinite ease-in-out;
+  }
+  .slot-pip:hover, .res-pip:hover {
+    transform: scale(1.16);
+  }
+
+  /* Quick Aura & FX Control Strip */
+  .fx-aura-strip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: linear-gradient(90deg, rgba(16, 22, 36, 0.92) 0%, rgba(22, 16, 36, 0.92) 50%, rgba(16, 22, 36, 0.92) 100%);
+    border: 1px solid rgba(227, 199, 125, 0.34);
+    border-radius: 12px;
+    padding: 7px 10px;
+    margin-bottom: 12px;
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.62), inset 0 1px 0 rgba(255, 240, 200, 0.06);
+  }
+  .fx-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    border: 1px solid rgba(87, 115, 150, 0.45);
+    background: rgba(10, 15, 26, 0.88);
+    color: var(--text-mist);
+    font-family: 'Manrope', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .fx-pill:hover {
+    color: #fff;
+    border-color: rgba(227, 199, 125, 0.75);
+    transform: translateY(-1px);
+  }
+  .fx-pill.on-rage {
+    background: linear-gradient(135deg, rgba(185, 28, 28, 0.55), rgba(88, 12, 18, 0.92));
+    border-color: #f87171;
+    color: #ffe4e6;
+    box-shadow: 0 0 14px rgba(239, 68, 68, 0.55);
+  }
+  .fx-pill.on-conc {
+    background: linear-gradient(135deg, rgba(56, 189, 248, 0.35), rgba(109, 40, 217, 0.72));
+    border-color: #7dd3fc;
+    color: #e0f2fe;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.5);
+  }
+  .fx-pill.on-darkness {
+    background: linear-gradient(135deg, rgba(88, 28, 135, 0.75), rgba(15, 7, 28, 0.96));
+    border-color: #c084fc;
+    color: #f3e8ff;
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.62);
+  }
+  .fx-pill.on-divine {
+    background: linear-gradient(135deg, rgba(217, 119, 6, 0.48), rgba(120, 53, 15, 0.85));
+    border-color: #fde047;
+    color: #fef9c3;
+    box-shadow: 0 0 16px rgba(250, 204, 21, 0.55);
+  }
+  .fx-pill.on-haste {
+    background: linear-gradient(135deg, rgba(20, 184, 166, 0.45), rgba(14, 116, 144, 0.85));
+    border-color: #5eead4;
+    color: #ccfbf1;
+    box-shadow: 0 0 14px rgba(45, 212, 191, 0.55);
+  }
+
+  /* Click Energy Burst */
+  @keyframes clickBurstAnim {
+    0% { transform: translate(-50%, -50%) scale(0.2); opacity: 0.85; }
+    100% { transform: translate(-50%, -50%) scale(2.4); opacity: 0; }
+  }
+  .fx-click-burst {
+    position: fixed;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 99999;
+    border: 2px solid var(--lantern-amber);
+    background: radial-gradient(circle, rgba(227, 199, 125, 0.42) 0%, transparent 70%);
+    animation: clickBurstAnim 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  /* Bottom Dock Glass Glow */
+  .bottom-dock {
+    background: rgba(7, 10, 18, 0.92) !important;
+    border-top: 1px solid rgba(227, 199, 125, 0.42) !important;
+    box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.85);
+  }
+  .dock-btn {
+    font-family: 'Manrope', sans-serif !important;
+    font-weight: 700 !important;
+    letter-spacing: 0.02em;
+  }
+
+  /* Better Readability on Cards & Descriptions */
+  .spell-desc, .note-sec-body, .card {
+    line-height: 1.54;
+  }
+  .card-head h2 {
+    font-size: 0.96rem !important;
+    letter-spacing: 0.07em;
+    background: linear-gradient(90deg, #ffe3a8 0%, #e2a45a 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
 </style>
 </head>
 <body>
 <div class="gothic-bg"></div>
+<canvas id="fxAmbientCanvas"></canvas>
 <div class="rage-overlay"></div>
+<div class="fx-aura-layer fx-aura-conc"></div>
+<div class="fx-aura-layer fx-aura-darkness"></div>
+<div class="fx-aura-layer fx-aura-divine"></div>
+<div class="fx-aura-layer fx-aura-haste"></div>
+<div class="fx-aura-layer fx-aura-wildshape"></div>
+<div class="fx-aura-layer fx-aura-lowhp"></div>
 
 <header class="sheet-topbar">
+  <div class="hero-art-backdrop" id="heroArtBackdrop"></div>
   <div class="topbar-inner">
     <div class="topbar-row1">
       <div class="char-id-wrap">
@@ -700,6 +1065,19 @@
       <button type="button" class="btn btn-sm btn-blood" id="rmDis" onclick="setRollMode('dis')">Помеха (2к20↓)</button>
     </div>
     <button type="button" class="btn btn-sm" onclick="openRollHistoryModal()">📜 Лог (<span id="rollLogCnt">0</span>)</button>
+  </div>
+
+  <!-- INTERACTIVE VISUAL AURAS & THEME STRIP -->
+  <div class="fx-aura-strip" id="fxAuraStrip">
+    <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
+      <span style="font-size:0.72rem; color:var(--lantern-amber); font-weight:700;">✨ Ауры:</span>
+      <button type="button" class="fx-pill" id="fxBtnRage" onclick="toggleManualAura('rage')" title="Пульсирующая аура Ярости">🔥 Ярость</button>
+      <button type="button" class="fx-pill" id="fxBtnConc" onclick="toggleManualAura('conc')" title="Электрическая аура Концентрации (или спасбросок)">🧠 Конц.</button>
+      <button type="button" class="fx-pill" id="fxBtnDarkness" onclick="toggleManualAura('darkness')" title="Мгла и Тьма колдуна">🌑 Тьма</button>
+      <button type="button" class="fx-pill" id="fxBtnDivine" onclick="toggleManualAura('divine')" title="Сияние Божественного света / Щита веры">☀️ Свет</button>
+      <button type="button" class="fx-pill" id="fxBtnHaste" onclick="toggleManualAura('haste')" title="Кинетическая аура Ускорения">⚡ Ускор.</button>
+    </div>
+    <button type="button" class="fx-pill" id="fxBtnTheme" onclick="cycleSheetTheme()" title="Переключить цветовую тему листа">🎨 Тема</button>
   </div>
 
   <!-- TAB 1: COMBAT -->
@@ -2620,6 +2998,7 @@ function renderAll() {
   renderInventory();
   renderNotesTab();
   initSwipeGestures();
+  if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
 }
 
 /* ====== INTERACTIONS ====== */
@@ -8834,6 +9213,290 @@ function executeRestAbilitiesOnly() {
   closeModal();
   showToast('🌙 Короткий отдых', 'Умения и ресурсы короткого отдыха восстановлены', '✓');
 }
+</script>
+
+<script>
+/* ====== AVANGARD NEXT-GEN VISUAL FX, CLASS HERO ART & PARTICLE ENGINE ====== */
+(function initNextGenSheetVisuals() {
+  const SHEET_THEMES = [
+    { id: '', name: 'Карнавал (Акт II)' },
+    { id: 'blood', name: 'Кровь Мардиты' },
+    { id: 'underdark', name: 'Тьма Подземья' },
+    { id: 'astral', name: 'Астрал' },
+    { id: 'forest', name: 'Лес Друида' },
+    { id: 'parchment', name: 'Пергамент' }
+  ];
+
+  // Restore saved theme
+  const savedTheme = localStorage.getItem('avangard_sheet_theme') || '';
+  if (savedTheme) document.documentElement.setAttribute('data-theme', savedTheme);
+
+  window.cycleSheetTheme = function() {
+    const cur = document.documentElement.getAttribute('data-theme') || '';
+    const idx = SHEET_THEMES.findIndex(t => t.id === cur);
+    const next = SHEET_THEMES[(idx + 1) % SHEET_THEMES.length];
+    if (next.id) document.documentElement.setAttribute('data-theme', next.id);
+    else document.documentElement.removeAttribute('data-theme');
+    localStorage.setItem('avangard_sheet_theme', next.id);
+    if (typeof showToast === 'function') showToast('🎨 Тема листа', next.name, '✨');
+    const btn = document.getElementById('fxBtnTheme');
+    if (btn) btn.textContent = '🎨 ' + next.name.split(' ')[0];
+  };
+
+  // Manual visual aura overrides (persisted in session)
+  window.__manualAuras = { rage: false, conc: false, darkness: false, divine: false, haste: false };
+
+  window.toggleManualAura = function(kind) {
+    const d = (typeof activeRecord !== 'undefined' && activeRecord) ? activeRecord.data : null;
+    if (kind === 'rage' && d && Array.isArray(d.resources)) {
+      const rIdx = d.resources.findIndex(r => r && r.toggleable && String(r.name || '').toLowerCase().includes('ярость'));
+      if (rIdx !== -1 && typeof toggleResourceActive === 'function') {
+        toggleResourceActive(rIdx);
+        return;
+      }
+    }
+    if (kind === 'conc' && d && d.concentrationSpell) {
+      if (typeof rollConcentrationSave === 'function') {
+        rollConcentrationSave();
+        return;
+      }
+    }
+    window.__manualAuras[kind] = !window.__manualAuras[kind];
+    if (d) window.updateVisualFxAndHeroArt(d);
+    const labels = {
+      rage: '🔥 Аура Ярости',
+      conc: '🧠 Аура Концентрации',
+      darkness: '🌑 Тьма Колдуна',
+      divine: '☀️ Божественный свет',
+      haste: '⚡ Ускорение'
+    };
+    if (typeof showToast === 'function') {
+      showToast(labels[kind] || '✨ Эффект', window.__manualAuras[kind] ? 'Визуальный эффект включён' : 'Эффект отключён', window.__manualAuras[kind] ? 'ON' : 'OFF');
+    }
+  };
+
+  function getClassArtSvg(d) {
+    const txt = [
+      String(d?.subtitle || ''),
+      ...(Array.isArray(d?.classes) ? d.classes.map(c => c.name) : [])
+    ].join(' ').toLowerCase();
+
+    if (txt.includes('жрец') || txt.includes('паладин')) {
+      return {
+        glow: 'rgba(251, 191, 36, 0.55)',
+        grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(251, 191, 36, 0.24), transparent 72%)',
+        svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="140" cy="70" r="52" stroke="rgba(253,224,71,0.38)" stroke-width="1.5" stroke-dasharray="4 4"/>
+          <circle cx="140" cy="70" r="36" stroke="rgba(251,191,36,0.55)" stroke-width="2"/>
+          <path d="M140 10 L146 58 L194 70 L146 82 L140 130 L134 82 L86 70 L134 58 Z" fill="rgba(251,191,36,0.22)" stroke="rgba(254,240,138,0.65)" stroke-width="1.6"/>
+          <path d="M112 42 L168 98 M168 42 L112 98" stroke="rgba(251,191,36,0.32)" stroke-width="1.5"/>
+        </svg>`
+      };
+    }
+    if (txt.includes('варвар') || txt.includes('воин')) {
+      return {
+        glow: 'rgba(239, 68, 68, 0.55)',
+        grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(220, 38, 38, 0.26), transparent 72%)',
+        svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M98 120 L182 22 M182 120 L98 22" stroke="rgba(248,113,113,0.6)" stroke-width="4" stroke-linecap="round"/>
+          <path d="M158 24 C178 24 194 40 192 58 C176 52 164 40 158 24 Z" fill="rgba(239,68,68,0.28)" stroke="rgba(252,165,165,0.65)" stroke-width="1.6"/>
+          <path d="M122 24 C102 24 86 40 88 58 C104 52 116 40 122 24 Z" fill="rgba(239,68,68,0.28)" stroke="rgba(252,165,165,0.65)" stroke-width="1.6"/>
+          <circle cx="140" cy="70" r="46" stroke="rgba(248,113,113,0.28)" stroke-width="1.5" stroke-dasharray="8 6"/>
+        </svg>`
+      };
+    }
+    if (txt.includes('колдун') || txt.includes('чарод')) {
+      return {
+        glow: 'rgba(168, 85, 247, 0.62)',
+        grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(147, 51, 234, 0.30), transparent 72%)',
+        svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="142" cy="70" r="48" stroke="rgba(192,132,252,0.42)" stroke-width="1.6"/>
+          <circle cx="142" cy="70" r="24" fill="rgba(15,5,30,0.85)" stroke="rgba(216,180,254,0.8)" stroke-width="2"/>
+          <path d="M90 70 Q142 28 194 70 Q142 112 90 70 Z" stroke="rgba(192,132,252,0.55)" stroke-width="1.8" fill="rgba(147,51,234,0.16)"/>
+          <circle cx="142" cy="70" r="8" fill="rgba(233,213,255,0.75)"/>
+        </svg>`
+      };
+    }
+    if (txt.includes('волшеб') || txt.includes('бард')) {
+      return {
+        glow: 'rgba(56, 189, 248, 0.55)',
+        grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(56, 189, 248, 0.24), transparent 72%)',
+        svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="142" cy="70" r="50" stroke="rgba(125,211,252,0.42)" stroke-width="1.5"/>
+          <polygon points="142,20 185,95 99,95" stroke="rgba(186,230,253,0.55)" stroke-width="1.5" fill="rgba(56,189,248,0.12)"/>
+          <polygon points="142,120 185,45 99,45" stroke="rgba(167,139,250,0.5)" stroke-width="1.5" fill="none"/>
+          <circle cx="142" cy="70" r="10" fill="rgba(186,230,253,0.45)"/>
+        </svg>`
+      };
+    }
+    if (txt.includes('друид') || txt.includes('следопыт')) {
+      return {
+        glow: 'rgba(52, 211, 153, 0.52)',
+        grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(16, 185, 129, 0.25), transparent 72%)',
+        svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M142 122 C110 96 106 54 142 20 C178 54 174 96 142 122 Z" fill="rgba(52,211,153,0.18)" stroke="rgba(110,231,183,0.62)" stroke-width="1.8"/>
+          <path d="M142 22 L142 120 M142 54 L162 42 M142 74 L120 60 M142 92 L160 80" stroke="rgba(167,243,208,0.55)" stroke-width="1.5"/>
+          <circle cx="142" cy="70" r="50" stroke="rgba(52,211,153,0.28)" stroke-width="1.2" stroke-dasharray="3 5"/>
+        </svg>`
+      };
+    }
+    return {
+      glow: 'rgba(226, 164, 90, 0.45)',
+      grad: 'radial-gradient(ellipse 70% 120% at 88% 40%, rgba(226, 164, 90, 0.22), transparent 72%)',
+      svg: `<svg viewBox="0 0 220 140" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M142 16 L184 44 L174 102 L142 124 L110 102 L100 44 Z" fill="rgba(226,164,90,0.14)" stroke="rgba(255,224,168,0.55)" stroke-width="1.8"/>
+        <path d="M142 28 L142 112 M114 68 L170 68" stroke="rgba(226,164,90,0.45)" stroke-width="1.6"/>
+      </svg>`
+    };
+  }
+
+  let activeParticleMode = 'default';
+
+  window.updateVisualFxAndHeroArt = function(d) {
+    if (!d) return;
+
+    // 1. Update Class Hero Art Backdrop
+    const artEl = document.getElementById('heroArtBackdrop');
+    if (artEl) {
+      const art = getClassArtSvg(d);
+      artEl.style.setProperty('--hero-art-glow', art.glow);
+      artEl.style.background = art.grad;
+      if (artEl.dataset.lastSvg !== art.svg) {
+        artEl.innerHTML = art.svg;
+        artEl.dataset.lastSvg = art.svg;
+      }
+    }
+
+    // 2. Auto-detect active effects from character state + manual toggles
+    const concStr = String(d.concentrationSpell || '').toLowerCase();
+    const condStr = (Array.isArray(d.conditions) ? d.conditions.join(' ') : '').toLowerCase();
+    const te = (d.armorState && d.armorState.tempEffects) ? d.armorState.tempEffects : {};
+
+    const rageOn = ((d.resources || []).some(r => r.toggleable && r.active)) || condStr.includes('ярост') || !!window.__manualAuras.rage;
+    const concOn = Boolean(concStr) || !!window.__manualAuras.conc;
+    const darknessOn = concStr.includes('тьма') || concStr.includes('голод хадара') || concStr.includes('мрачн') || condStr.includes('тьм') || !!window.__manualAuras.darkness;
+    const divineOn = !!te.shieldOfFaith || concStr.includes('благословение') || concStr.includes('щит веры') || concStr.includes('духовные стражи') || !!window.__manualAuras.divine;
+    const hasteOn = !!te.haste || concStr.includes('ускорение') || !!window.__manualAuras.haste;
+    const wildShapeOn = Boolean(d.wildShape);
+    const hpRatio = (Number(d.hpCurrent) || 0) / Math.max(1, Number(d.hpMax) || 1);
+    const lowHpOn = hpRatio <= 0.25;
+
+    document.body.classList.toggle('rage-mode', rageOn);
+    document.body.classList.toggle('fx-conc', concOn);
+    document.body.classList.toggle('fx-darkness', darknessOn);
+    document.body.classList.toggle('fx-divine', divineOn);
+    document.body.classList.toggle('fx-haste', hasteOn);
+    document.body.classList.toggle('fx-wildshape', wildShapeOn);
+    document.body.classList.toggle('fx-lowhp', lowHpOn);
+
+    // Update aura strip pill states
+    const bRage = document.getElementById('fxBtnRage');
+    const bConc = document.getElementById('fxBtnConc');
+    const bDark = document.getElementById('fxBtnDarkness');
+    const bDiv = document.getElementById('fxBtnDivine');
+    const bHaste = document.getElementById('fxBtnHaste');
+    if (bRage) bRage.className = 'fx-pill' + (rageOn ? ' on-rage' : '');
+    if (bConc) {
+      bConc.className = 'fx-pill' + (concOn ? ' on-conc' : '');
+      bConc.textContent = d.concentrationSpell ? ('🧠 ' + d.concentrationSpell.slice(0, 14)) : '🧠 Конц.';
+    }
+    if (bDark) bDark.className = 'fx-pill' + (darknessOn ? ' on-darkness' : '');
+    if (bDiv) bDiv.className = 'fx-pill' + (divineOn ? ' on-divine' : '');
+    if (bHaste) bHaste.className = 'fx-pill' + (hasteOn ? ' on-haste' : '');
+
+    // Priority for ambient particle theme
+    if (darknessOn) activeParticleMode = 'darkness';
+    else if (rageOn) activeParticleMode = 'rage';
+    else if (hasteOn) activeParticleMode = 'haste';
+    else if (concOn) activeParticleMode = 'conc';
+    else if (divineOn) activeParticleMode = 'divine';
+    else if (wildShapeOn) activeParticleMode = 'wildshape';
+    else activeParticleMode = 'default';
+  };
+
+  // Tactile Click Energy Burst on interactive buttons/stats
+  document.addEventListener('click', (e) => {
+    const target = e.target.closest('.cstat-box, .ab-box, .spell-stat-box.clickable, .btn-amber, .btn-heal, .btn-blood, .fx-pill');
+    if (!target) return;
+    const burst = document.createElement('div');
+    burst.className = 'fx-click-burst';
+    burst.style.left = e.clientX + 'px';
+    burst.style.top = e.clientY + 'px';
+    if (target.classList.contains('btn-blood') || target.classList.contains('on-rage')) {
+      burst.style.borderColor = '#f87171';
+    } else if (target.classList.contains('btn-heal')) {
+      burst.style.borderColor = '#4cc493';
+    } else if (target.classList.contains('on-conc')) {
+      burst.style.borderColor = '#7dd3fc';
+    } else if (target.classList.contains('on-darkness')) {
+      burst.style.borderColor = '#c084fc';
+    }
+    document.body.appendChild(burst);
+    setTimeout(() => burst.remove(), 480);
+  });
+
+  // Lightweight 60fps Ambient Particle Engine
+  const canvas = document.getElementById('fxAmbientCanvas');
+  if (canvas && canvas.getContext) {
+    const ctx = canvas.getContext('2d');
+    let w = 0, h = 0;
+    const resize = () => {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    };
+    resize();
+    window.addEventListener('resize', resize);
+
+    const COUNT = window.innerWidth < 600 ? 22 : 38;
+    const particles = Array.from({ length: COUNT }, () => ({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: 1.2 + Math.random() * 2.4,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -0.25 - Math.random() * 0.65,
+      alpha: 0.15 + Math.random() * 0.55,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    const PALETTES = {
+      default:   ['226, 164, 90', '200, 220, 240'],
+      rage:      ['239, 68, 68',  '251, 146, 60'],
+      conc:      ['56, 189, 248', '167, 139, 250'],
+      darkness:  ['147, 51, 234', '88, 28, 135'],
+      divine:    ['253, 224, 71', '251, 191, 36'],
+      haste:     ['45, 212, 191', '250, 204, 21'],
+      wildshape: ['52, 211, 153', '110, 231, 183']
+    };
+
+    function tick() {
+      ctx.clearRect(0, 0, w, h);
+      const pal = PALETTES[activeParticleMode] || PALETTES.default;
+      const speedMult = activeParticleMode === 'haste' ? 2.6 : (activeParticleMode === 'rage' ? 1.8 : 1.0);
+
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.phase += 0.025 * speedMult;
+        p.x += (p.vx + Math.sin(p.phase) * 0.25) * speedMult;
+        p.y += p.vy * speedMult;
+
+        if (p.y < -12) { p.y = h + 12; p.x = Math.random() * w; }
+        if (p.x < -12) p.x = w + 12;
+        if (p.x > w + 12) p.x = -12;
+
+        const rgb = pal[i % pal.length];
+        const a = p.alpha * (0.65 + 0.35 * Math.sin(p.phase * 1.5));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${rgb}, ${a.toFixed(3)})`;
+        ctx.shadowBlur = activeParticleMode === 'default' ? 6 : 14;
+        ctx.shadowColor = `rgba(${rgb}, 0.85)`;
+        ctx.fill();
+      }
+      requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
+  }
+})();
 </script>
 </body>
 </html>
