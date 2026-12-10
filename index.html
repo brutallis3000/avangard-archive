@@ -220,6 +220,10 @@
   .stock-badge-empty { background: rgba(207, 43, 54, 0.25); border: 1px solid var(--blood-bright); color: #ff9ea4; }
   .stock-gm-ctrls { display: inline-flex; align-items: center; gap: 4px; }
   .stock-gm-ctrls .btn { padding: 2px 7px; font-size: 0.7rem; min-height: 24px; }
+  .shop-table tr.shop-row-out td { opacity: 0.56; background: rgba(36, 10, 14, 0.28); }
+  .shop-table tr.shop-row-out:hover td { opacity: 0.85; }
+  .shop-out-pill { display: inline-flex; align-items: center; gap: 4px; padding: 1px 7px; margin-left: 6px; border-radius: 999px; font-family: 'Inter', sans-serif; font-size: 0.68rem; font-weight: 700; background: rgba(207, 43, 54, 0.24); border: 1px solid var(--blood-bright); color: #ff9ea4; vertical-align: middle; }
+  .gm-stock-toggle-btn { padding: 4px 8px !important; font-size: 0.68rem !important; min-height: 26px !important; }
   .cg-mode-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
   .cg-layout { display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 20px; align-items: start; }
   @media (max-width: 960px) { .cg-layout { grid-template-columns: 1fr; } }
@@ -1478,6 +1482,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
         <span style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.07em;">Фильтры:</span>
         <button type="button" class="btn active" id="whAvailAll" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('all', this)">Все товары</button>
         <button type="button" class="btn" id="whAvailStock" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('in_stock', this)">✅ В наличии</button>
+        <button type="button" class="btn" id="whAvailOut" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('out_of_stock', this)">❌ Закончились</button>
         <button type="button" class="btn" id="whAvailFree" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('free', this)">🎁 Бесплатные (0 ОС)</button>
         <button type="button" class="btn" id="whAvailPaid" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setShopAvailFilter('paid', this)">🪙 Платные</button>
         <select id="whMaxPriceSel" class="gm-input" style="width:auto; margin:0; padding:4px 9px; font-size:0.74rem; min-height:30px;" onchange="setShopMaxPrice(this.value)">
@@ -5344,14 +5349,53 @@ window.adjustHeroFortCharge = function(heroId, delta) {
   }
 };
 
-let shopAvailFilter = 'all'; // all | in_stock | free | paid
+let shopAvailFilter = 'all'; // all | in_stock | out_of_stock | free | paid
 let shopMaxPrice = 0;
 let shopSortMode = 'default';
 
+function isShopItemOutOfStock(itemId) {
+  const st = db.warehouseStock && db.warehouseStock[itemId];
+  if (st && typeof st.current === 'number' && st.current <= 0) return true;
+  if (db.shopOutOfStock && typeof db.shopOutOfStock === 'object' && db.shopOutOfStock[itemId]) return true;
+  return false;
+}
+
 function getShopItemStockCount(itemId) {
+  if (isShopItemOutOfStock(itemId)) return 0;
   const st = db.warehouseStock && db.warehouseStock[itemId];
   if (!st || typeof st.current !== 'number') return 999999;
   return Number(st.current) || 0;
+}
+
+function toggleShopItemOutOfStock(itemId, ev) {
+  if (ev) ev.stopPropagation();
+  if (!isGmMode) return;
+  ensureWarehouseStock();
+  if (!db.shopOutOfStock || typeof db.shopOutOfStock !== 'object') {
+    db.shopOutOfStock = {};
+  }
+
+  const st = db.warehouseStock && db.warehouseStock[itemId];
+  if (st && typeof st.current === 'number') {
+    if (st.current > 0) {
+      st.prevCurrent = st.current;
+      st.current = 0;
+      db.shopOutOfStock[itemId] = true;
+    } else {
+      st.current = Math.max(1, Number(st.prevCurrent) || Number(st.max) || 1);
+      delete db.shopOutOfStock[itemId];
+    }
+    if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
+  } else {
+    if (db.shopOutOfStock[itemId]) {
+      delete db.shopOutOfStock[itemId];
+    } else {
+      db.shopOutOfStock[itemId] = true;
+    }
+  }
+
+  saveDB();
+  renderShop();
 }
 
 function renderShop() {
@@ -5365,9 +5409,10 @@ function renderShop() {
     if (query && !(i.name + ' ' + i.desc).toLowerCase().includes(query)) return false;
 
     const price = Number(i.price) || 0;
-    const stock = getShopItemStockCount(i.id);
+    const isOut = isShopItemOutOfStock(i.id);
 
-    if (shopAvailFilter === 'in_stock' && stock <= 0) return false;
+    if (shopAvailFilter === 'in_stock' && isOut) return false;
+    if (shopAvailFilter === 'out_of_stock' && !isOut) return false;
     if (shopAvailFilter === 'free' && price > 0) return false;
     if (shopAvailFilter === 'paid' && price <= 0) return false;
     if (shopMaxPrice > 0 && price > shopMaxPrice) return false;
@@ -5390,17 +5435,25 @@ function renderShop() {
   tbody.innerHTML = items.length
     ? items.map(i => {
         const st = db.warehouseStock && db.warehouseStock[i.id] ? db.warehouseStock[i.id] : null;
-        const stockTag = st ? `<div style="margin-top:4px;">${getStockBadgeHtml(st)}</div>` : '';
-        const isOut = st && st.current <= 0;
+        const isOut = isShopItemOutOfStock(i.id);
+        const stockTag = st
+          ? `<div style="margin-top:4px;">${getStockBadgeHtml(st)}</div>`
+          : (isOut ? `<div style="margin-top:4px;"><span class="stock-badge stock-badge-empty">❌ Закончился</span></div>` : '');
+        const outPill = (!st && isOut) ? `<span class="shop-out-pill">Закончился</span>` : '';
         const addBtn = isOut
-          ? `<button class="btn btn-blood" disabled style="padding:4px 9px; font-size:0.7rem; opacity:0.55; cursor:not-allowed;" onclick="event.stopPropagation()">Нет в наличии</button>`
+          ? `<button class="btn btn-blood" disabled style="padding:4px 9px; font-size:0.7rem; opacity:0.55; cursor:not-allowed;" onclick="event.stopPropagation()">Закончился</button>`
           : `<button class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="event.stopPropagation(); addToCart('${i.id}')">+ В список</button>`;
+        const gmToggleBtn = isGmMode
+          ? (isOut
+              ? `<button type="button" class="btn btn-publish gm-stock-toggle-btn" onclick="toggleShopItemOutOfStock('${i.id}', event)" title="Вернуть товар в наличие">✅ В наличие</button>`
+              : `<button type="button" class="btn btn-blood gm-stock-toggle-btn" onclick="toggleShopItemOutOfStock('${i.id}', event)" title="Отметить, что предмет закончился на складе">❌ Закончился</button>`)
+          : '';
         return `
-        <tr>
-          <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${stockTag}</td>
+        <tr class="${isOut ? 'shop-row-out' : ''}">
+          <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${outPill}${stockTag}</td>
           <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}</td>
           <td><span class="price-badge ${i.price === 0 ? 'free' : ''}">${i.priceText}</span></td>
-          <td>${addBtn}</td>
+          <td><div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${addBtn}${gmToggleBtn}</div></td>
         </tr>`;
       }).join('')
     : `<tr><td colspan="4" style="text-align:center; padding:22px; color:var(--text-mist);">По текущим фильтрам ничего не найдено. Нажми «↺ Сброс».</td></tr>`;
@@ -5415,7 +5468,7 @@ function renderShop() {
 
 function setShopAvailFilter(mode, btn) {
   shopAvailFilter = mode;
-  ['whAvailAll', 'whAvailStock', 'whAvailFree', 'whAvailPaid'].forEach(id => {
+  ['whAvailAll', 'whAvailStock', 'whAvailOut', 'whAvailFree', 'whAvailPaid'].forEach(id => {
     document.getElementById(id)?.classList.remove('active');
   });
   if (btn) btn.classList.add('active');
@@ -5455,6 +5508,7 @@ document.getElementById('shopSearch')?.addEventListener('input', renderShop);
 function addToCart(id) {
   const item = (db.shopItems || []).find(x => x.id === id);
   if (!item) return;
+  if (typeof isShopItemOutOfStock === 'function' && isShopItemOutOfStock(id)) return;
   const existing = shopCart.find(c => c.id === id);
   if (existing) existing.qty += 1; else shopCart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
   renderCart();
@@ -6545,7 +6599,14 @@ function initAll() {
     const specHtml = sp
       ? `<div class="dossier-block" style="margin-top:12px;"><h4>Официальные характеристики (D&D 5e)</h4><ul class="dossier-list"><li><b>Источник:</b> ${sp[0]}</li><li><b>Урон / КД:</b> ${sp[1]}</li><li><b>Свойства:</b> ${sp[3]}</li><li><b>Вес:</b> ${sp[2]}</li><li><b>Правила:</b> ${sp[4]}</li></ul></div>`
       : `<div class="dossier-block" style="margin-top:12px;"><h4>Справка по складу Авангарда</h4><ul class="dossier-list"><li><b>Категория:</b> ${CATS[item.cat] || "Склад"}</li><li><b>Торговля:</b> продажа ненужного снаряжения — за полцены (1 ЗМ = 1 ОС).</li></ul></div>`;
-    content.innerHTML = `<div><div class="dossier-type">${CATS[item.cat] || "Склад"} • Мелаль Варго</div><h2 class="dossier-title" style="margin-bottom:8px;">${item.name}</h2><div style="margin-bottom:14px;"><span class="price-badge ${item.price === 0 ? 'free' : ''}">${item.priceText}</span></div><div class="dossier-block"><h4>Описание</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.15rem;">${item.desc}</p></div>${specHtml}<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;"><button class="btn" onclick="addToCart('${item.id}'); closeEntityModal();">+ В список закупа</button><button class="btn btn-blood" onclick="closeEntityModal()">Закрыть</button></div></div>`;
+    const isOutModal = typeof isShopItemOutOfStock === 'function' && isShopItemOutOfStock(item.id);
+    const modalAddBtn = isOutModal
+      ? `<button class="btn btn-blood" disabled style="opacity:0.6; cursor:not-allowed;">❌ Закончился на складе</button>`
+      : `<button class="btn" onclick="addToCart('${item.id}'); closeEntityModal();">+ В список закупа</button>`;
+    const modalGmBtn = (typeof isGmMode !== 'undefined' && isGmMode)
+      ? `<button class="btn ${isOutModal ? 'btn-publish' : 'btn-gm'}" onclick="toggleShopItemOutOfStock('${item.id}'); window.openShopItemModal('${item.id}');">${isOutModal ? '✅ Вернуть в наличие (ГМ)' : '❌ Отметить «Закончился» (ГМ)'}</button>`
+      : '';
+    content.innerHTML = `<div><div class="dossier-type">${CATS[item.cat] || "Склад"} • Мелаль Варго</div><h2 class="dossier-title" style="margin-bottom:8px;">${item.name} ${isOutModal ? '<span class="shop-out-pill">Закончился</span>' : ''}</h2><div style="margin-bottom:14px;"><span class="price-badge ${item.price === 0 ? 'free' : ''}">${item.priceText}</span></div><div class="dossier-block"><h4>Описание</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.15rem;">${item.desc}</p></div>${specHtml}<div style="margin-top:16px; display:flex; gap:10px; flex-wrap:wrap;">${modalAddBtn}${modalGmBtn}<button class="btn btn-blood" onclick="closeEntityModal()">Закрыть</button></div></div>`;
     modal.classList.add('open');
   };
 })();
