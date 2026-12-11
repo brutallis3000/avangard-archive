@@ -5305,36 +5305,7 @@
     }
   },
   "mapZones": [],
-  "webNodePositions": {
-    "npc_azalar": {
-      "x": 60,
-      "y": 448
-    },
-    "npc_verdiktor": {
-      "x": 234,
-      "y": 465
-    },
-    "loc_kraggard": {
-      "x": 1924,
-      "y": 952
-    },
-    "loc_dawnfort": {
-      "x": 1427,
-      "y": 1061
-    },
-    "npc_aristan": {
-      "x": 1829,
-      "y": 1353
-    },
-    "npc_igmung": {
-      "x": 2139,
-      "y": 420
-    },
-    "npc_valtres": {
-      "x": 1892,
-      "y": 147
-    }
-  },
+  "webNodePositions": {},
   "webThreads": [
     {
       "id": "thr_miller_heidi",
