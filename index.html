@@ -13506,25 +13506,33 @@ function renderCitadelPanorama() {
     host.appendChild(wrap);
   }
 
+ let isUpdatingEnhancers = false;
+
   function runAllEnhancers() {
-    hookEntityModal();
-    renderCitadelFundPanel();
-    renderRecordsBoard();
-    enhanceFallenCards();
-    document.querySelectorAll('.mission-card').forEach(analyzeMissionSynergy);
-    injectDestinyIntoCabinet();
+    if (isUpdatingEnhancers) return;
+    isUpdatingEnhancers = true;
+    obs.disconnect(); // ставим слежку на паузу, пока рисуем
+    try {
+      hookEntityModal();
+      renderCitadelFundPanel();
+      renderRecordsBoard();
+      enhanceFallenCards();
+      document.querySelectorAll('.mission-card').forEach(analyzeMissionSynergy);
+      injectDestinyIntoCabinet();
+    } finally {
+      obs.observe(document.body, { childList: true, subtree: true });
+      isUpdatingEnhancers = false;
+    }
   }
 
   const obs = new MutationObserver(() => {
+    if (isUpdatingEnhancers) return;
     clearTimeout(window.__avExpTimer);
-    window.__avExpTimer = setTimeout(runAllEnhancers, 90);
+    window.__avExpTimer = setTimeout(runAllEnhancers, 120);
   });
 
   window.addEventListener('load', () => {
-    setTimeout(() => {
-      runAllEnhancers();
-      obs.observe(document.body, { childList: true, subtree: true });
-    }, 350);
+    setTimeout(runAllEnhancers, 350);
   });
 })();
 </script>
