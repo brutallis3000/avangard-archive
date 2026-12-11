@@ -9231,6 +9231,61 @@ window.addChargenToHeroes = function() {
   let pcAuthTab = 'login';
   let pcBanner = { type: '', text: '' };
   let pcEditingNoteId = null;
+  let pcPendingVerifyEmail = '';
+  let pcResendCooldownUntil = 0;
+  let pcResendTimerId = null;
+  let pcAuthListenerBound = false;
+  let pcRedirectConfirmPending = false;
+
+  function getEmailRedirectUrl() {
+    try {
+      return window.location.origin + window.location.pathname;
+    } catch (_) {
+      return undefined;
+    }
+  }
+
+  function startPcResendCooldown(seconds) {
+    pcResendCooldownUntil = Date.now() + (seconds || 60) * 1000;
+    if (pcResendTimerId) clearInterval(pcResendTimerId);
+    pcResendTimerId = setInterval(() => {
+      const left = Math.ceil((pcResendCooldownUntil - Date.now()) / 1000);
+      const btn = document.getElementById('pcResendBtn');
+      if (left <= 0) {
+        clearInterval(pcResendTimerId);
+        pcResendTimerId = null;
+        pcResendCooldownUntil = 0;
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = '📨 Отправить письмо повторно';
+        }
+      } else if (btn) {
+        btn.disabled = true;
+        btn.textContent = `⏳ Повторить через ${left} сек.`;
+      }
+    }, 1000);
+  }
+
+  function formatPcAuthError(err) {
+    const raw = String((err && (err.message || err.error_description)) || err || '');
+    const low = raw.toLowerCase();
+    if (low.includes('email not confirmed')) {
+      return 'Почта ещё не подтверждена! Открой письмо от Архива (проверь папку «Спам») и перейди по ссылке, либо отправь письмо повторно ниже.';
+    }
+    if (low.includes('invalid login credentials')) {
+      return 'Неверный email или пароль.';
+    }
+    if (low.includes('user already registered')) {
+      return 'Этот email уже зарегистрирован. Переключись на вкладку «🔑 Вход».';
+    }
+    if (low.includes('rate limit') || low.includes('too many requests') || low.includes('for security purposes')) {
+      return 'Слишком частая отправка писем. Подожди минуту и попробуй снова.';
+    }
+    if (low.includes('expired') || low.includes('invalid') && low.includes('link')) {
+      return 'Ссылка подтверждения устарела или уже использована. Введи свой email ниже и нажми «Отправить письмо повторно».';
+    }
+    return 'Ошибка входа/регистрации: ' + raw;
+  }
 
   function setPcBanner(type, text) {
     pcBanner = text ? { type: type || '', text } : { type: '', text: '' };
@@ -9249,14 +9304,65 @@ window.addChargenToHeroes = function() {
     return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
 
+  function checkAuthRedirectParams() {
+    try {
+      const hashStr = (window.location.hash || '').replace(/^#/, '');
+      const searchStr = (window.location.search || '').replace(/^\?/, '');
+      const hp = new URLSearchParams(hashStr);
+      const sp = new URLSearchParams(searchStr);
+      const errDesc = hp.get('error_description') || sp.get('error_description') || hp.get('error') || sp.get('error');
+      const authType = hp.get('type') || sp.get('type') || '';
+      const hasToken = !!(hp.get('access_token') || sp.get('code'));
+      if (errDesc) {
+        pcBanner = { type: 'err', text: formatPcAuthError(errDesc) };
+        document.getElementById('cabinetModal')?.classList.add('open');
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      } else if (hasToken || authType === 'signup' || authType === 'email') {
+        pcRedirectConfirmPending = true;
+      }
+    } catch (_) {}
+  }
+
+  function bindPcAuthStateListener(client) {
+    if (pcAuthListenerBound || !client || !client.auth || typeof client.auth.onAuthStateChange !== 'function') return;
+    pcAuthListenerBound = true;
+    client.auth.onAuthStateChange(async (event, session) => {
+      if (event === 'SIGNED_IN' && session && session.user) {
+        pcUser = session.user;
+        pcPendingVerifyEmail = '';
+        if (typeof syncMasterAccessFromSession === 'function') {
+          syncMasterAccessFromSession(session);
+        }
+        if (pcRedirectConfirmPending) {
+          pcRedirectConfirmPending = false;
+          try { await loadPlayerData(); } catch (_) {}
+          pcBanner = { type: 'ok', text: '✅ Почта подтверждена! Добро пожаловать в Личный кабинет Авангарда.' };
+          document.getElementById('cabinetModal')?.classList.add('open');
+          try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+          renderCabinet();
+          syncWarehouseCharSelect();
+        }
+      }
+    });
+  }
+
   async function refreshCabinetSessionAndData() {
+    checkAuthRedirectParams();
     const client = getClient();
     if (!client) {
       renderCabinet();
       return;
     }
+    bindPcAuthStateListener(client);
     try {
       const { data: { session } } = await client.auth.getSession();
+      if (pcRedirectConfirmPending && session && session.user) {
+        pcRedirectConfirmPending = false;
+        pcPendingVerifyEmail = '';
+        pcBanner = { type: 'ok', text: '✅ Почта подтверждена! Добро пожаловать в Личный кабинет Авангарда.' };
+        document.getElementById('cabinetModal')?.classList.add('open');
+        try { window.history.replaceState(null, '', window.location.pathname); } catch (_) {}
+      }
       pcUser = session && session.user ? session.user : null;
       if (typeof syncMasterAccessFromSession === 'function') {
         syncMasterAccessFromSession(session);
@@ -9578,28 +9684,69 @@ window.addChargenToHeroes = function() {
     }
     try {
       if (pcAuthTab === 'register') {
+        const redirectUrl = getEmailRedirectUrl();
         const { data, error } = await client.auth.signUp({
           email,
           password,
-          options: { data: { player_name: playerName || email.split('@')[0] } }
+          options: {
+            data: { player_name: playerName || email.split('@')[0] },
+            ...(redirectUrl ? { emailRedirectTo: redirectUrl } : {})
+          }
         });
         if (error) throw error;
+        if (data && data.user && Array.isArray(data.user.identities) && data.user.identities.length === 0) {
+          pcAuthTab = 'login';
+          setPcBanner('err', 'Этот email уже зарегистрирован. Войди в аккаунт с помощью пароля.');
+          return;
+        }
         if (data && data.session && data.user) {
+          pcPendingVerifyEmail = '';
           pcUser = data.user;
           await loadPlayerData();
           setPcBanner('ok', 'Аккаунт создан, добро пожаловать в Авангард!');
         } else {
-          setPcBanner('ok', 'Аккаунт создан! Если включено подтверждение почты — проверь входящие или спам, либо войди.');
+          pcPendingVerifyEmail = email;
+          startPcResendCooldown(60);
+          setPcBanner('ok', `✅ Аккаунт создан! Письмо для подтверждения отправлено на ${email}. Перейди по ссылке из письма (проверь также «Спам»).`);
         }
       } else {
         const { data, error } = await client.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        pcPendingVerifyEmail = '';
         pcUser = data.user;
         await loadPlayerData();
         setPcBanner('ok', 'Успешный вход в Личный кабинет.');
       }
     } catch (e) {
-      setPcBanner('err', 'Ошибка входа/регистрации: ' + (e.message || e));
+      const msgLow = String((e && e.message) || e || '').toLowerCase();
+      if (msgLow.includes('email not confirmed')) {
+        pcPendingVerifyEmail = email;
+      }
+      setPcBanner('err', formatPcAuthError(e));
+    }
+  };
+
+  window.resendPcVerificationEmail = async function() {
+    const client = getClient();
+    const email = (pcPendingVerifyEmail || document.getElementById('pcAuthEmail')?.value || '').trim();
+    if (!client || !email) {
+      setPcBanner('err', 'Укажи email для повторной отправки письма.');
+      return;
+    }
+    if (Date.now() < pcResendCooldownUntil) return;
+    try {
+      const redirectUrl = getEmailRedirectUrl();
+      const { error } = await client.auth.resend({
+        type: 'signup',
+        email,
+        options: redirectUrl ? { emailRedirectTo: redirectUrl } : undefined
+      });
+      if (error) throw error;
+      pcPendingVerifyEmail = email;
+      startPcResendCooldown(60);
+      setPcBanner('ok', `📨 Новое письмо с подтверждением отправлено на ${email}. Проверь «Входящие» и «Спам».`);
+    } catch (e) {
+      setPcBanner('err', formatPcAuthError(e));
     }
   };
 
@@ -10227,6 +10374,16 @@ function getXpProgressInfo(d) {
 
     if (!pcUser) {
       const isReg = pcAuthTab === 'register';
+      const cdLeft = Math.max(0, Math.ceil((pcResendCooldownUntil - Date.now()) / 1000));
+      const resendBoxHtml = pcPendingVerifyEmail ? `
+        <div style="margin-top:14px; padding:11px 12px; border-radius:10px; background:rgba(226,164,90,0.09); border:1px solid rgba(226,164,90,0.45); font-size:0.8rem; color:#f4e2c2; line-height:1.45;">
+          <div>📬 Ожидаем подтверждение для <b>${esc(pcPendingVerifyEmail)}</b>.</div>
+          <div style="font-size:0.74rem; color:var(--text-mist); margin:3px 0 8px 0;">Если письма нет во «Входящих», обязательно загляни в папку «Спам».</div>
+          <button type="button" id="pcResendBtn" class="btn" style="width:100%; justify-content:center; font-size:0.74rem;" ${cdLeft > 0 ? 'disabled' : ''} onclick="resendPcVerificationEmail()">
+            ${cdLeft > 0 ? `⏳ Повторить через ${cdLeft} сек.` : '📨 Отправить письмо повторно'}
+          </button>
+        </div>
+      ` : '';
       root.innerHTML = `
         <div class="lore-hero">
           <h2>👤 Личный Кабинет Игрока</h2>
@@ -10241,11 +10398,13 @@ function getXpProgressInfo(d) {
           <form onsubmit="submitPcAuth(event)">
             ${isReg ? `<label class="gm-label">Позывной / Имя игрока</label><input type="text" id="pcAuthPlayerName" class="gm-input" placeholder="Например: Макс">` : ''}
             <label class="gm-label">Email *</label>
-            <input type="email" id="pcAuthEmail" class="gm-input" required placeholder="player@avangard.local">
+            <input type="email" id="pcAuthEmail" class="gm-input" required value="${esc(pcPendingVerifyEmail)}" placeholder="player@example.com">
             <label class="gm-label">Пароль (от 6 символов) *</label>
             <input type="password" id="pcAuthPass" class="gm-input" required minlength="6" placeholder="••••••••">
+            ${isReg ? `<div style="font-size:0.74rem; color:var(--text-mist); margin:-4px 0 10px 0; line-height:1.4;">✉️ На указанный email придёт письмо со ссылкой для подтверждения аккаунта.</div>` : ''}
             <button type="submit" class="btn btn-publish" style="width:100%; justify-content:center; margin-top:6px;">${isReg ? 'Создать кабинет' : 'Войти в кабинет'}</button>
           </form>
+          ${resendBoxHtml}
         </div>
       `;
       return;
