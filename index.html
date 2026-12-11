@@ -12802,5 +12802,686 @@ function renderCitadelPanorama() {
 })();
 
 </script>
+  <!-- ====== AVANGARD EXPANSION PACK: DESTINY, SYNERGY, CROWDFUND, MEMORIAL ====== -->
+<style>
+  /* 1. Destiny Quest Tracker */
+  .av-destiny-box {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: 12px;
+    background: linear-gradient(180deg, rgba(22, 18, 30, 0.92) 0%, rgba(9, 12, 20, 0.96) 100%);
+    border: 1px solid rgba(226, 164, 90, 0.55);
+    box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+  }
+  .av-destiny-head {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    margin-bottom: 10px; padding-bottom: 6px; border-bottom: 1px dashed rgba(226, 164, 90, 0.35);
+  }
+  .av-destiny-title {
+    font-family: 'Cinzel', serif; font-size: 0.92rem; font-weight: 700; color: var(--lantern-amber);
+  }
+  .av-destiny-checks {
+    display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px 0;
+  }
+  .av-destiny-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; font-size: 0.76rem; cursor: pointer;
+    background: rgba(8, 12, 20, 0.9); border: 1px solid var(--border-iron); color: var(--text-mist);
+    transition: all 0.16s ease; user-select: none;
+  }
+  .av-destiny-chip.done {
+    background: rgba(53, 122, 104, 0.28); border-color: var(--status-fact); color: #a8f5d5;
+  }
+  .av-destiny-done-banner {
+    padding: 8px 12px; border-radius: 9px; margin-top: 8px;
+    background: rgba(53, 122, 104, 0.22); border: 1px solid #52c49b; color: #b8f5de;
+    font-size: 0.8rem; font-weight: 600;
+  }
+
+  /* 2. Party Synergy in Missions */
+  .av-synergy-box {
+    margin-top: 10px; padding: 10px 12px; border-radius: 10px;
+    background: rgba(8, 13, 22, 0.9); border: 1px solid rgba(110, 168, 220, 0.42);
+    font-size: 0.78rem; color: #dce5f0;
+  }
+  .av-synergy-stats {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(95px, 1fr)); gap: 6px; margin: 6px 0;
+  }
+  .av-synergy-pill {
+    background: rgba(14, 21, 34, 0.92); border: 1px solid var(--border-iron); border-radius: 8px;
+    padding: 5px 7px; text-align: center;
+  }
+  .av-synergy-pill span { display: block; font-size: 0.64rem; color: var(--text-mist); text-transform: uppercase; }
+  .av-synergy-pill strong { font-family: 'Cinzel', serif; font-size: 0.92rem; color: var(--lantern-amber); }
+  .av-synergy-warn {
+    margin-top: 6px; padding: 5px 9px; border-radius: 7px;
+    background: rgba(207, 43, 54, 0.18); border: 1px solid rgba(207, 43, 54, 0.55); color: #ffb3b8;
+    font-size: 0.74rem;
+  }
+  .av-synergy-match {
+    margin-top: 6px; padding: 5px 9px; border-radius: 7px;
+    background: rgba(53, 122, 104, 0.22); border: 1px solid rgba(82, 196, 155, 0.55); color: #b8f5de;
+    font-size: 0.74rem;
+  }
+
+  /* 3. Citadel Crowdfund Panel */
+  .av-fund-card {
+    background:
+      radial-gradient(ellipse 85% 65% at 8% 10%, rgba(226, 164, 90, 0.16), transparent 62%),
+      linear-gradient(180deg, rgba(16, 20, 31, 0.92) 0%, rgba(7, 10, 16, 0.96) 100%);
+    border: 1px solid rgba(227, 199, 125, 0.52); border-radius: 16px;
+    padding: 18px 20px; margin-bottom: 18px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.84);
+  }
+  .av-fund-grid {
+    display: grid; grid-template-columns: 1.35fr 0.85fr; gap: 18px; align-items: start;
+  }
+  @media (max-width: 860px) { .av-fund-grid { grid-template-columns: 1fr; } }
+  .av-patron-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+    padding: 6px 9px; border-radius: 8px; background: rgba(6, 9, 14, 0.85);
+    border: 1px solid var(--border-iron); margin-bottom: 6px; font-size: 0.8rem;
+  }
+
+  /* 5. Memorial Candles & Records Board */
+  .av-records-board {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;
+    margin-bottom: 18px;
+  }
+  .av-record-tile {
+    background:
+      radial-gradient(circle at 100% 0%, rgba(226, 164, 90, 0.14), transparent 58%),
+      linear-gradient(180deg, rgba(14, 19, 30, 0.92) 0%, rgba(7, 10, 16, 0.96) 100%);
+    border: 1px solid rgba(227, 199, 125, 0.38); border-radius: 13px;
+    padding: 12px 14px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.72);
+  }
+  .av-record-kicker {
+    font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-mist); margin-bottom: 4px;
+  }
+  .av-record-val {
+    font-family: 'Cinzel', serif; font-size: 1.05rem; font-weight: 700; color: var(--lantern-amber);
+  }
+  .av-record-sub {
+    font-size: 0.74rem; color: #c5ced9; margin-top: 3px;
+  }
+  .av-candle-btn {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 4px 10px; border-radius: 999px; cursor: pointer;
+    background: rgba(48, 22, 14, 0.86); border: 1px solid rgba(226, 164, 90, 0.65);
+    color: #ffe0a8; font-family: 'Cinzel', serif; font-size: 0.72rem; font-weight: 700;
+    transition: all 0.18s ease; margin-top: 8px;
+  }
+  .av-candle-btn:hover {
+    background: rgba(226, 164, 90, 0.28); box-shadow: 0 0 14px rgba(226, 164, 90, 0.55); transform: translateY(-1px);
+  }
+  .av-candle-btn.lit {
+    border-color: #ffd166; box-shadow: 0 0 16px rgba(255, 209, 102, 0.55);
+  }
+</style>
+
+<script>
+(function initAvangardExpansionPack() {
+  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
+  const isGm = () => (typeof isGmMode !== 'undefined' && Boolean(isGmMode)) || document.body.classList.contains('is-gm');
+  const persistDb = () => {
+    if (typeof saveDB === 'function') {
+      try { saveDB(); } catch (_) {}
+    }
+  };
+
+  /* =========================================================================
+     1. ТРЕКЕР ЛИЧНЫХ КВЕСТОВ СУДЬБЫ (8 ПРЕДЫСТОРИЙ АВАНГАРДА)
+     ========================================================================= */
+  const DESTINY_TEMPLATES = {
+    occultist: {
+      name: 'Оккультист — «Подчинение Узлов»',
+      steps: ['Узел I (найден и изучен)', 'Ритуал с метеоритом', 'Узел II подчинен', 'Узел III / Финальный ритуал']
+    },
+    cursed: {
+      name: 'Проклятый — «Тёмное противостояние»',
+      steps: ['Источник проклятия раскрыт', 'Ритуал сдерживания I', 'Ритуал сдерживания II', 'Победа над Духом проклятия (1 на 1)']
+    },
+    noble: {
+      name: 'Благородный — «Бесценная потеря»',
+      steps: ['Первая зацепка о родственнике', 'Найден Предмет Наследия I', 'Раскрыта судьба семьи', 'Возврат утраченного наследия']
+    },
+    righteous: {
+      name: 'Праведник — «Соблюдение добродетелей»',
+      steps: ['Доблесть', 'Мудрость', 'Сострадание', 'Честь', 'Щедрость']
+    },
+    folk: {
+      name: 'Народный герой — «Легендарная судьба»',
+      steps: ['Пророчество сформулировано', 'Знамение I исполнено', 'Знамение II исполнено', 'Кульминация пророчества']
+    },
+    creator: {
+      name: 'Творец — «Создание лучшего произведения»',
+      steps: ['Замысел и вдохновение', 'Собраны истории и трагедии', 'Черновик / основа готова', 'Шедевр представлен Цитадели']
+    },
+    hunter: {
+      name: 'Охотник — «Великая охота»',
+      steps: ['Добыча I (Особый противник)', 'Добыча II (Особый противник)', 'Изучена слабость твари', 'Победа над легендарной целью']
+    },
+    criminal: {
+      name: 'Преступник — «Золотая лихорадка»',
+      steps: ['Тайник I (добыча вынесена)', 'Тайник II (крупный куш)', 'Тайник III (логово обчищено)', 'Легендарный куш выполнен']
+    }
+  };
+
+  function getDestinyStore() {
+    if (typeof db !== 'undefined' && db) {
+      if (!db.destinyQuests || typeof db.destinyQuests !== 'object') db.destinyQuests = {};
+      return db.destinyQuests;
+    }
+    try { return JSON.parse(localStorage.getItem('av_destiny_fallback') || '{}'); } catch (_) { return {}; }
+  }
+
+  function saveDestinyStore(store) {
+    if (typeof db !== 'undefined' && db) {
+      db.destinyQuests = store;
+      persistDb();
+    }
+    try { localStorage.setItem('av_destiny_fallback', JSON.stringify(store)); } catch (_) {}
+  }
+
+  function getHeroDestiny(key) {
+    const store = getDestinyStore();
+    if (!store[key]) {
+      store[key] = { bgKey: 'righteous', checked: [], note: '', completed: false, completedAt: '' };
+    }
+    return store[key];
+  }
+
+  function renderDestinyWidgetHtml(key, displayName, cabinetCharId) {
+    const q = getHeroDestiny(key);
+    const tpl = DESTINY_TEMPLATES[q.bgKey] || DESTINY_TEMPLATES.righteous;
+    const total = tpl.steps.length;
+    const doneCnt = tpl.steps.filter((_, i) => (q.checked || []).includes(i)).length;
+    const pct = q.completed ? 100 : Math.round((doneCnt / Math.max(1, total)) * 100);
+    const safeKey = esc(key);
+    const safeCab = esc(cabinetCharId || '');
+
+    const optionsHtml = Object.entries(DESTINY_TEMPLATES)
+      .map(([k, v]) => `<option value="${k}" ${q.bgKey === k ? 'selected' : ''}>${esc(v.name)}</option>`)
+      .join('');
+
+    const chipsHtml = tpl.steps.map((st, idx) => {
+      const isDone = (q.checked || []).includes(idx);
+      return `<button type="button" class="av-destiny-chip ${isDone ? 'done' : ''}" onclick="window.avToggleDestinyStep('${safeKey}', ${idx})">${isDone ? '✅' : '⬜'} ${esc(st)}</button>`;
+    }).join('');
+
+    return `
+      <div class="av-destiny-box" data-destiny-key="${safeKey}">
+        <div class="av-destiny-head">
+          <div class="av-destiny-title">🌟 Личный Квест Судьбы (3 000 XP)</div>
+          <span class="badge ${q.completed ? 'badge-fact' : 'badge-theory'}" style="margin:0;">${q.completed ? '🏆 Выполнен' : `Прогресс: ${pct}%`}</span>
+        </div>
+        <select class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.8rem;" onchange="window.avChangeDestinyBg('${safeKey}', this.value)">
+          ${optionsHtml}
+        </select>
+        <div class="progress-wrap" style="height:9px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+        <div class="av-destiny-checks">${chipsHtml}</div>
+        <input type="text" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.78rem;"
+          placeholder="Заметка по этапу судьбы (например: Узел в Мерид Поинте подчинён)..."
+          value="${esc(q.note || '')}"
+          onchange="window.avSaveDestinyNote('${safeKey}', this.value)">
+        ${q.completed
+          ? `<div class="av-destiny-done-banner">🏆 Задание судьбы завершено${q.completedAt ? ' (' + esc(q.completedAt) + ')' : ''}! Награда 3 000 XP и особая сила получены.</div>`
+          : `<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:0.72rem; color:var(--text-mist);">Отмечай этапы по ходу кампании</span>
+              <button type="button" class="btn btn-publish gm-only" style="padding:4px 10px; font-size:0.72rem; min-height:28px;"
+                onclick="window.avCompleteDestinyQuest('${safeKey}', '${esc(displayName)}', '${safeCab}')">🏆 Квест выполнен (+3 000 XP)</button>
+            </div>`
+        }
+      </div>
+    `;
+  }
+
+  window.avChangeDestinyBg = function(key, bgKey) {
+    const store = getDestinyStore();
+    const cur = getHeroDestiny(key);
+    cur.bgKey = bgKey;
+    cur.checked = [];
+    store[key] = cur;
+    saveDestinyStore(store);
+    refreshAllDestinyWidgets();
+  };
+
+  window.avToggleDestinyStep = function(key, stepIdx) {
+    const store = getDestinyStore();
+    const cur = getHeroDestiny(key);
+    const set = new Set(Array.isArray(cur.checked) ? cur.checked : []);
+    if (set.has(stepIdx)) set.delete(stepIdx); else set.add(stepIdx);
+    cur.checked = Array.from(set);
+    store[key] = cur;
+    saveDestinyStore(store);
+    refreshAllDestinyWidgets();
+  };
+
+  window.avSaveDestinyNote = function(key, val) {
+    const store = getDestinyStore();
+    const cur = getHeroDestiny(key);
+    cur.note = String(val || '').trim();
+    store[key] = cur;
+    saveDestinyStore(store);
+  };
+
+  window.avCompleteDestinyQuest = async function(key, displayName, cabinetCharId) {
+    if (!isGm()) { alert('Завершить квест и выдать 3 000 XP может только Мастер.'); return; }
+    if (!confirm(`Засчитать личный квест судьбы для «${displayName}» и выдать 3 000 XP?`)) return;
+    const store = getDestinyStore();
+    const cur = getHeroDestiny(key);
+    const tpl = DESTINY_TEMPLATES[cur.bgKey] || DESTINY_TEMPLATES.righteous;
+    cur.checked = tpl.steps.map((_, i) => i);
+    cur.completed = true;
+    cur.completedAt = new Date().toLocaleDateString('ru-RU');
+    store[key] = cur;
+    saveDestinyStore(store);
+
+    if (cabinetCharId && typeof window.adjustPcXpByGm === 'function') {
+      try { await window.adjustPcXpByGm(cabinetCharId, 3000, false); } catch (_) {}
+    } else {
+      alert(`🏆 Квест судьбы «${displayName}» отмечен выполненным! Если боец привязан к Кабинету, не забудь начислить +3 000 XP в его карточке.`);
+    }
+    refreshAllDestinyWidgets();
+  };
+
+  function refreshAllDestinyWidgets() {
+    document.querySelectorAll('.av-destiny-box[data-destiny-key]').forEach(el => {
+      const k = el.getAttribute('data-destiny-key');
+      const host = el.parentElement;
+      if (!host) return;
+      const dName = host.getAttribute('data-av-hero-name') || 'Боец';
+      const cabId = host.getAttribute('data-av-cab-id') || '';
+      el.outerHTML = renderDestinyWidgetHtml(k, dName, cabId);
+    });
+  }
+
+  /* =========================================================================
+     2. «СВОДКА ОТРЯДА» В АНОНСАХ МИССИЙ (PARTY SYNERGY)
+     ========================================================================= */
+  const HEALER_REGEX = /(жрец|паладин|друид|бард|целител|лекар)/i;
+  const DARKVISION_REGEX = /(эльф|дроу|дварф|гном|полуорк|орк|тифлинг|аасимар)/i;
+
+  function analyzeMissionSynergy(cardEl) {
+    if (!cardEl || cardEl.querySelector('.av-synergy-box')) return;
+    const rosterBox = cardEl.querySelector('.mission-roster-box');
+    if (!rosterBox) return;
+
+    const pills = Array.from(rosterBox.querySelectorAll('.roster-pill'));
+    if (!pills.length) return;
+
+    const heroes = (typeof db !== 'undefined' && Array.isArray(db.heroes)) ? db.heroes : [];
+    const matched = [];
+    pills.forEach(p => {
+      const cleanName = p.textContent.replace(/^[⚔️👤\s]+/, '').trim().toLowerCase();
+      const h = heroes.find(x => String(x.name || '').trim().toLowerCase() === cleanName);
+      if (h) matched.push(h);
+    });
+    if (!matched.length) return;
+
+    let acSum = 0, acCnt = 0, hpTotal = 0, maxPP = 10, dvCount = 0, hasHealer = false;
+    matched.forEach(h => {
+      const sh = h.dnd5e || {};
+      const roleStr = `${h.role || ''} ${h.desc || ''} ${sh.classSpec || ''}`;
+      if (HEALER_REGEX.test(roleStr)) hasHealer = true;
+      if (DARKVISION_REGEX.test(roleStr)) dvCount++;
+      const ac = Number(sh.ac) || 14;
+      acSum += ac; acCnt++;
+      hpTotal += Number(sh.hpMax) || 24;
+      const wis = Number(sh.abilities?.wis) || 10;
+      const wisMod = Math.floor((wis - 10) / 2);
+      const prof = (Array.isArray(sh.skillsProf) && sh.skillsProf.some(s => /вниман|perception/i.test(s))) ? (Number(sh.profBonus) || 2) : 0;
+      const pp = 10 + wisMod + prof;
+      if (pp > maxPP) maxPP = pp;
+    });
+
+    const avgAc = acCnt ? Math.round((acSum / acCnt) * 10) / 10 : '—';
+    const cardText = cardEl.textContent || '';
+    const tagMatches = [];
+    if (/узел|узла|узлов/i.test(cardText)) tagMatches.push('🔮 Узел (актуально для Оккультиста)');
+    if (/особ\w+\s+противник/i.test(cardText)) tagMatches.push('🏹 Особый противник (для Охотника)');
+    if (/наследи/i.test(cardText)) tagMatches.push('👑 Предмет Наследия (для Благородного)');
+    if (/проклят/i.test(cardText)) tagMatches.push('🩸 Проклятие (для Проклятого)');
+
+    const syn = document.createElement('div');
+    syn.className = 'av-synergy-box';
+    syn.innerHTML = `
+      <div style="font-family:'Cinzel',serif; font-size:0.74rem; color:#7cc4fa; text-transform:uppercase; letter-spacing:0.06em;">
+        📊 Сводка готовности отряда (${matched.length} бойц.)
+      </div>
+      <div class="av-synergy-stats">
+        <div class="av-synergy-pill"><span>Ср. КД</span><strong>${avgAc}</strong></div>
+        <div class="av-synergy-pill"><span>Сумм. ХП</span><strong>${hpTotal}</strong></div>
+        <div class="av-synergy-pill"><span>Макс. Вним.</span><strong>${maxPP}</strong></div>
+        <div class="av-synergy-pill"><span>Тёмн. зрение</span><strong>${dvCount}/${matched.length}</strong></div>
+      </div>
+      ${!hasHealer ? `<div class="av-synergy-warn">⚠️ В отряде нет профильного хила — берите Зелья Лечения у Варго!</div>` : ''}
+      ${tagMatches.length ? `<div class="av-synergy-match">🎯 Совпадения по тегам: ${tagMatches.join(' • ')}</div>` : ''}
+    `;
+    rosterBox.insertAdjacentElement('afterend', syn);
+  }
+
+  /* =========================================================================
+     3. КАССА СТРОИТЕЛЬСТВА ЦИТАДЕЛИ (КРАУДФАНДИНГ ЗА ОС)
+     ========================================================================= */
+  function ensureCitadelFund() {
+    if (typeof db === 'undefined' || !db) return null;
+    if (!db.citadelFund || typeof db.citadelFund !== 'object') {
+      db.citadelFund = {
+        title: 'Командный Пункт — 4-й Ранг',
+        desc: 'Скидываемся на расширение штаба Второй Экспедиции и усиление снабжения.',
+        targetOs: 3500,
+        collectedOs: 1975,
+        donations: [
+          { heroName: 'Келгар Бранд', amount: 400, date: '07.10.2026' },
+          { heroName: 'Мемория Лайтвуд', amount: 75, date: '07.10.2026' },
+          { heroName: 'Тирия', amount: 32, date: '07.10.2026' }
+        ]
+      };
+    }
+    return db.citadelFund;
+  }
+
+  function renderCitadelFundPanel() {
+    const tabBld = document.getElementById('tab-buildings');
+    const bldGrid = document.getElementById('buildingsGrid');
+    if (!tabBld || !bldGrid) return;
+    const fund = ensureCitadelFund();
+    if (!fund) return;
+
+    let panel = document.getElementById('avCitadelFundPanel');
+    if (!panel) {
+      panel = document.createElement('div');
+      panel.id = 'avCitadelFundPanel';
+      panel.className = 'av-fund-card';
+      bldGrid.parentNode.insertBefore(panel, bldGrid);
+    }
+
+    const pct = Math.min(100, Math.round(((Number(fund.collectedOs) || 0) / Math.max(1, Number(fund.targetOs) || 1)) * 100));
+    const rem = Math.max(0, (Number(fund.targetOs) || 0) - (Number(fund.collectedOs) || 0));
+
+    // Aggregate top patrons
+    const totals = {};
+    (fund.donations || []).forEach(d => {
+      const nm = String(d.heroName || 'Боец').trim();
+      totals[nm] = (totals[nm] || 0) + (Number(d.amount) || 0);
+    });
+    const topPatrons = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5);
+
+    const aliveHeroes = (db.heroes || []).filter(h => h.status !== 'fallen');
+    const heroOpts = aliveHeroes.map(h => `<option value="${esc(h.name)}">⚔️ ${esc(h.name)}</option>`).join('');
+
+    panel.innerHTML = `
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
+        <div>
+          <div style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">🪙 Касса Строительства Цитадели</div>
+          <h3 style="color:var(--moon-silver); font-size:1.18rem; margin:2px 0;">🏗️ ${esc(fund.title)}</h3>
+          <div style="font-size:0.8rem; color:var(--text-mist);">${esc(fund.desc || '')}</div>
+        </div>
+        <button type="button" class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="window.avEditCitadelFundGm()">⚙️ Изменить цель (ГМ)</button>
+      </div>
+
+      <div class="av-fund-grid">
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.86rem; margin-bottom:4px;">
+            <span>Собрано: <strong style="color:var(--lantern-amber); font-family:'Cinzel',serif;">${Number(fund.collectedOs).toLocaleString('ru-RU')} ОС</strong></span>
+            <span>Цель: <strong style="color:var(--moon-silver); font-family:'Cinzel',serif;">${Number(fund.targetOs).toLocaleString('ru-RU')} ОС</strong> (${pct}%)</span>
+          </div>
+          <div class="progress-wrap" style="height:12px;"><div class="progress-fill" style="width:${pct}%;"></div></div>
+          <div style="font-size:0.76rem; color:var(--text-mist); margin-bottom:12px;">
+            ${rem > 0 ? `Осталось собрать ещё <b>${rem.toLocaleString('ru-RU')} ОС</b>.` : '🎉 <b>Цель достигнута! Можно запускать стройку!</b>'}
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+            <select id="avFundHeroSel" class="gm-input" style="margin:0; width:auto; min-width:190px; padding:6px 10px; font-size:0.8rem;">
+              ${heroOpts}
+            </select>
+            <input type="number" id="avFundAmountInp" class="gm-input" min="1" step="1" value="25" style="margin:0; width:88px; padding:6px 8px; font-size:0.82rem; text-align:center;">
+            <button type="button" class="btn btn-publish" style="padding:6px 12px; font-size:0.76rem;" onclick="window.avDonateToCitadelFund()">🪙 Внести ОС</button>
+            <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" onclick="document.getElementById('avFundAmountInp').value=50; window.avDonateToCitadelFund();">+50</button>
+            <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" onclick="document.getElementById('avFundAmountInp').value=100; window.avDonateToCitadelFund();">+100</button>
+          </div>
+        </div>
+
+        <div>
+          <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); text-transform:uppercase; margin-bottom:8px;">🏆 Главные меценаты Авангарда</div>
+          ${topPatrons.length
+            ? topPatrons.map(([nm, sum], idx) => `
+              <div class="av-patron-row">
+                <span>${idx === 0 ? '🥇' : idx === 1 ? '🥈' : idx === 2 ? '🥉' : '🪙'} ${esc(nm)}</span>
+                <strong style="color:var(--lantern-amber); font-family:'Cinzel',serif;">${sum.toLocaleString('ru-RU')} ОС</strong>
+              </div>`).join('')
+            : '<div style="font-size:0.78rem; color:var(--text-mist);">Взносов пока нет — стань первым меценатом!</div>'
+          }
+        </div>
+      </div>
+    `;
+  }
+
+  window.avDonateToCitadelFund = function() {
+    const fund = ensureCitadelFund();
+    if (!fund) return;
+    const heroName = document.getElementById('avFundHeroSel')?.value || 'Боец Авангарда';
+    const amt = Math.max(1, Math.floor(Number(document.getElementById('avFundAmountInp')?.value) || 0));
+    if (!amt) return;
+    fund.collectedOs = (Number(fund.collectedOs) || 0) + amt;
+    if (!Array.isArray(fund.donations)) fund.donations = [];
+    fund.donations.unshift({ heroName, amount: amt, date: new Date().toLocaleDateString('ru-RU') });
+    persistDb();
+    renderCitadelFundPanel();
+    renderRecordsBoard();
+  };
+
+  window.avEditCitadelFundGm = function() {
+    if (!isGm()) return;
+    const fund = ensureCitadelFund();
+    if (!fund) return;
+    const t = prompt('Название стройки / сбора:', fund.title || '');
+    if (t === null) return;
+    const goal = prompt('Целевая сумма в ОС:', String(fund.targetOs || 1500));
+    if (goal === null) return;
+    const cur = prompt('Уже собрано ОС:', String(fund.collectedOs || 0));
+    if (cur === null) return;
+    fund.title = t.trim() || fund.title;
+    fund.targetOs = Math.max(1, parseInt(goal, 10) || fund.targetOs);
+    fund.collectedOs = Math.max(0, parseInt(cur, 10) || 0);
+    persistDb();
+    renderCitadelFundPanel();
+  };
+
+  /* =========================================================================
+     5. СТЕНА ПАМЯТИ ПАВШИХ (СВЕЧИ) И ДОСКА РЕКОРДОВ КАМПАНИИ
+     ========================================================================= */
+  function getCandleCount(heroId) {
+    if (typeof db !== 'undefined' && db && db.memorialCandles && db.memorialCandles[heroId]) {
+      return Number(db.memorialCandles[heroId]) || 0;
+    }
+    try {
+      const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
+      return Number(m[heroId]) || 0;
+    } catch (_) { return 0; }
+  }
+
+  window.avLightCandle = function(heroId, btnEl, ev) {
+    if (ev) ev.stopPropagation();
+    const cur = getCandleCount(heroId) + 1;
+    if (typeof db !== 'undefined' && db) {
+      if (!db.memorialCandles || typeof db.memorialCandles !== 'object') db.memorialCandles = {};
+      db.memorialCandles[heroId] = cur;
+      persistDb();
+    }
+    try {
+      const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
+      m[heroId] = cur;
+      localStorage.setItem('av_memorial_candles', JSON.stringify(m));
+    } catch (_) {}
+
+    if (btnEl) {
+      btnEl.classList.add('lit');
+      btnEl.innerHTML = `🕯️ Свеча горит (${cur})`;
+    }
+  };
+
+  function renderRecordsBoard() {
+    const heroesGrid = document.getElementById('heroesGrid');
+    if (!heroesGrid || typeof db === 'undefined' || !db) return;
+
+    let board = document.getElementById('avRecordsBoard');
+    if (!board) {
+      board = document.createElement('div');
+      board.id = 'avRecordsBoard';
+      board.className = 'av-records-board';
+      heroesGrid.parentNode.insertBefore(board, heroesGrid);
+    }
+
+    const heroes = Array.isArray(db.heroes) ? db.heroes : [];
+    const alive = heroes.filter(h => h.status !== 'fallen');
+    const fallen = heroes.filter(h => h.status === 'fallen');
+    const chronicle = Array.isArray(db.chronicle) ? db.chronicle : [];
+
+    // Find most veteran alive hero by chronicle mentions
+    let topVet = { name: '—', cnt: 0 };
+    alive.forEach(h => {
+      const firstWord = String(h.name || '').split(/\s+/)[0].toLowerCase();
+      if (firstWord.length < 3) return;
+      const cnt = chronicle.filter(c => (`${c.squad || ''} ${c.text || ''}`).toLowerCase().includes(firstWord)).length;
+      if (cnt > topVet.cnt) topVet = { name: h.name, cnt };
+    });
+
+    // Top patron from Citadel Fund
+    const fund = ensureCitadelFund();
+    let topPatron = { name: '—', sum: 0 };
+    if (fund && Array.isArray(fund.donations)) {
+      const map = {};
+      fund.donations.forEach(d => { map[d.heroName] = (map[d.heroName] || 0) + (Number(d.amount) || 0); });
+      Object.entries(map).forEach(([nm, sum]) => { if (sum > topPatron.sum) topPatron = { name: nm, sum }; });
+    }
+
+    const builtCnt = (db.buildings || []).filter(b => b.status === 'active').length;
+    const totalBld = (db.buildings || []).length || 13;
+
+    board.innerHTML = `
+      <div class="av-record-tile">
+        <div class="av-record-kicker">⚔️ Самый живучий ветеран</div>
+        <div class="av-record-val">${esc(topVet.name)}</div>
+        <div class="av-record-sub">Упоминаний в Хронике: <b>${topVet.cnt}</b> вылазок</div>
+      </div>
+      <div class="av-record-tile">
+        <div class="av-record-kicker">🕯️ Цена Второй Экспедиции</div>
+        <div class="av-record-val">${alive.length} в строю • ${fallen.length} пали</div>
+        <div class="av-record-sub">Записей в летописи: <b>${chronicle.length}</b></div>
+      </div>
+      <div class="av-record-tile">
+        <div class="av-record-kicker">🏆 Главный меценат Цитадели</div>
+        <div class="av-record-val">${esc(topPatron.name)}</div>
+        <div class="av-record-sub">Вложено в стройку: <b>${topPatron.sum.toLocaleString('ru-RU')} ОС</b></div>
+      </div>
+      <div class="av-record-tile">
+        <div class="av-record-kicker">🏰 Мощь Цитадели</div>
+        <div class="av-record-val">${builtCnt} из ${totalBld} построек</div>
+        <div class="av-record-sub">Казна: <b>${Number(db.citadelState?.capitalOs || 7500).toLocaleString('ru-RU')} ОС</b></div>
+      </div>
+    `;
+  }
+
+  function enhanceFallenCards() {
+    const grid = document.getElementById('heroesGrid');
+    if (!grid || typeof db === 'undefined') return;
+    const fallenHeroes = (db.heroes || []).filter(h => h.status === 'fallen');
+    grid.querySelectorAll('.entity-card.fallen').forEach(card => {
+      if (card.querySelector('.av-candle-btn')) return;
+      const titleEl = card.querySelector('h3');
+      if (!titleEl) return;
+      const h = fallenHeroes.find(x => x.name === titleEl.textContent.trim());
+      if (!h) return;
+      const cnt = getCandleCount(h.id);
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'av-candle-btn' + (cnt > 0 ? ' lit' : '');
+      btn.innerHTML = `🕯️ Зажечь свечу (${cnt})`;
+      btn.onclick = (e) => window.avLightCandle(h.id, btn, e);
+      card.appendChild(btn);
+    });
+  }
+
+  /* =========================================================================
+     ИНТЕГРАЦИЯ В СУЩЕСТВУЮЩИЕ ОКНА И ВКЛАДКИ (БЕЗ ПОЛОМКИ ОСНОВНОГО КОДА)
+     ========================================================================= */
+  function hookEntityModal() {
+    if (typeof window.openEntityModal !== 'function' || window.openEntityModal.__avWrapped) return;
+    const origOpen = window.openEntityModal;
+    window.openEntityModal = function(id) {
+      const res = origOpen.apply(this, arguments);
+      try {
+        const hero = (typeof db !== 'undefined' && Array.isArray(db.heroes))
+          ? db.heroes.find(h => h.id === id)
+          : null;
+        if (hero) {
+          const loreHost = document.getElementById('heroLoreOriginalBlock') || document.getElementById('entityModalContent');
+          if (loreHost && !loreHost.querySelector('.av-destiny-box')) {
+            loreHost.setAttribute('data-av-hero-name', hero.name || '');
+            loreHost.setAttribute('data-av-cab-id', hero.cabinetCharId || '');
+            const wrap = document.createElement('div');
+            wrap.innerHTML = renderDestinyWidgetHtml(hero.id, hero.name, hero.cabinetCharId || '');
+            loreHost.appendChild(wrap.firstElementChild);
+
+            if (hero.status === 'fallen') {
+              const cnt = getCandleCount(hero.id);
+              const cBtn = document.createElement('button');
+              cBtn.type = 'button';
+              cBtn.className = 'av-candle-btn' + (cnt > 0 ? ' lit' : '');
+              cBtn.style.marginTop = '12px';
+              cBtn.innerHTML = `🕯️ Зажечь свечу памяти (${cnt})`;
+              cBtn.onclick = (e) => window.avLightCandle(hero.id, cBtn, e);
+              loreHost.appendChild(cBtn);
+            }
+          }
+        }
+      } catch (_) {}
+      return res;
+    };
+    window.openEntityModal.__avWrapped = true;
+  }
+
+  function injectDestinyIntoCabinet() {
+    const pcRoot = document.getElementById('pcRoot');
+    if (!pcRoot || pcRoot.querySelector('.av-destiny-box')) return;
+    const nameInp = document.getElementById('pcInpCharName');
+    if (!nameInp) return;
+    const charName = nameInp.value.trim();
+    if (!charName) return;
+
+    const key = 'cab_' + charName.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_');
+    const host = nameInp.closest('.cg-card') || nameInp.parentElement;
+    if (!host) return;
+    const wrap = document.createElement('div');
+    wrap.setAttribute('data-av-hero-name', charName);
+    wrap.innerHTML = renderDestinyWidgetHtml(key, charName, '');
+    host.appendChild(wrap);
+  }
+
+  function runAllEnhancers() {
+    hookEntityModal();
+    renderCitadelFundPanel();
+    renderRecordsBoard();
+    enhanceFallenCards();
+    document.querySelectorAll('.mission-card').forEach(analyzeMissionSynergy);
+    injectDestinyIntoCabinet();
+  }
+
+  const obs = new MutationObserver(() => {
+    clearTimeout(window.__avExpTimer);
+    window.__avExpTimer = setTimeout(runAllEnhancers, 90);
+  });
+
+  window.addEventListener('load', () => {
+    setTimeout(() => {
+      runAllEnhancers();
+      obs.observe(document.body, { childList: true, subtree: true });
+    }, 350);
+  });
+})();
+</script>
+<!-- ====== /AVANGARD EXPANSION PACK ====== -->
 </body>
 </html>
