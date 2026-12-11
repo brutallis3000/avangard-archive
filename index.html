@@ -13322,6 +13322,7 @@ function renderCitadelPanorama() {
     }
   };
 
+ /* === РЕДАКТИРУЕМАЯ ДОСКА РЕКОРДОВ (ГМ) === */
   function renderRecordsBoard() {
     const heroesGrid = document.getElementById('heroesGrid');
     if (!heroesGrid || typeof db === 'undefined' || !db) return;
@@ -13339,7 +13340,7 @@ function renderCitadelPanorama() {
     const fallen = heroes.filter(h => h.status === 'fallen');
     const chronicle = Array.isArray(db.chronicle) ? db.chronicle : [];
 
-    // Find most veteran alive hero by chronicle mentions
+    // Авто-расчёт по умолчанию
     let topVet = { name: '—', cnt: 0 };
     alive.forEach(h => {
       const firstWord = String(h.name || '').split(/\s+/)[0].toLowerCase();
@@ -13348,7 +13349,6 @@ function renderCitadelPanorama() {
       if (cnt > topVet.cnt) topVet = { name: h.name, cnt };
     });
 
-    // Top patron from Citadel Fund
     const fund = ensureCitadelFund();
     let topPatron = { name: '—', sum: 0 };
     if (fund && Array.isArray(fund.donations)) {
@@ -13360,29 +13360,75 @@ function renderCitadelPanorama() {
     const builtCnt = (db.buildings || []).filter(b => b.status === 'active').length;
     const totalBld = (db.buildings || []).length || 13;
 
-    board.innerHTML = `
-      <div class="av-record-tile">
-        <div class="av-record-kicker">⚔️ Самый живучий ветеран</div>
-        <div class="av-record-val">${esc(topVet.name)}</div>
-        <div class="av-record-sub">Упоминаний в Хронике: <b>${topVet.cnt}</b> вылазок</div>
-      </div>
-      <div class="av-record-tile">
-        <div class="av-record-kicker">🕯️ Цена Второй Экспедиции</div>
-        <div class="av-record-val">${alive.length} в строю • ${fallen.length} пали</div>
-        <div class="av-record-sub">Записей в летописи: <b>${chronicle.length}</b></div>
-      </div>
-      <div class="av-record-tile">
-        <div class="av-record-kicker">🏆 Главный меценат Цитадели</div>
-        <div class="av-record-val">${esc(topPatron.name)}</div>
-        <div class="av-record-sub">Вложено в стройку: <b>${topPatron.sum.toLocaleString('ru-RU')} ОС</b></div>
-      </div>
-      <div class="av-record-tile">
-        <div class="av-record-kicker">🏰 Мощь Цитадели</div>
-        <div class="av-record-val">${builtCnt} из ${totalBld} построек</div>
-        <div class="av-record-sub">Казна: <b>${Number(db.citadelState?.capitalOs || 7500).toLocaleString('ru-RU')} ОС</b></div>
-      </div>
-    `;
+    const autoTiles = [
+      {
+        id: 'vet',
+        kicker: '⚔️ Самый живучий ветеран',
+        val: topVet.name,
+        sub: `Упоминаний в Хронике: ${topVet.cnt} вылазок`
+      },
+      {
+        id: 'price',
+        kicker: '🕯️ Цена Второй Экспедиции',
+        val: `${alive.length} в строю • ${fallen.length} пали`,
+        sub: `Записей в летописи: ${chronicle.length}`
+      },
+      {
+        id: 'patron',
+        kicker: '🏆 Главный меценат Цитадели',
+        val: topPatron.name,
+        sub: `Вложено в стройку: ${topPatron.sum.toLocaleString('ru-RU')} ОС`
+      },
+      {
+        id: 'power',
+        kicker: '🏰 Мощь Цитадели',
+        val: `${builtCnt} из ${totalBld} построек`,
+        sub: `Казна: ${Number(db.citadelState?.capitalOs || 7500).toLocaleString('ru-RU')} ОС`
+      }
+    ];
+
+    const overrides = (db.recordsOverrides && typeof db.recordsOverrides === 'object') ? db.recordsOverrides : {};
+
+    board.innerHTML = autoTiles.map(t => {
+      const ov = overrides[t.id] || {};
+      const kicker = ov.kicker ? ov.kicker : t.kicker;
+      const val = ov.val ? ov.val : t.val;
+      const sub = ov.sub ? ov.sub : t.sub;
+      return `
+        <div class="av-record-tile" style="position:relative;">
+          <button type="button" class="btn btn-gm gm-only"
+            title="Редактировать карточку (ГМ)"
+            style="position:absolute; top:8px; right:8px; padding:2px 7px; min-height:24px; font-size:0.7rem;"
+            onclick="window.avEditRecordTile('${t.id}')">✏️</button>
+          <div class="av-record-kicker" style="padding-right:34px;">${esc(kicker)}</div>
+          <div class="av-record-val">${esc(val)}</div>
+          <div class="av-record-sub">${esc(sub)}</div>
+        </div>
+      `;
+    }).join('');
   }
+
+  window.avEditRecordTile = function(tileId) {
+    if (!isGm()) return;
+    if (!db.recordsOverrides || typeof db.recordsOverrides !== 'object') db.recordsOverrides = {};
+    const cur = db.recordsOverrides[tileId] || {};
+
+    const newKicker = prompt('Заголовок карточки (оставь пустым для авто):', cur.kicker || '');
+    if (newKicker === null) return;
+    const newVal = prompt('Главное значение (крупным золотым шрифтом, пусто = авто):', cur.val || '');
+    if (newVal === null) return;
+    const newSub = prompt('Нижняя подпись (пусто = авто):', cur.sub || '');
+    if (newSub === null) return;
+
+    const k = newKicker.trim(), v = newVal.trim(), s = newSub.trim();
+    if (!k && !v && !s) {
+      delete db.recordsOverrides[tileId];
+    } else {
+      db.recordsOverrides[tileId] = { kicker: k, val: v, sub: s };
+    }
+    persistDb();
+    renderRecordsBoard();
+  };
 
   function enhanceFallenCards() {
     const grid = document.getElementById('heroesGrid');
