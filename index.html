@@ -3697,6 +3697,7 @@ function safeWriteDbStorage(key, jsonStr) {
 }
 
 function saveDB() {
+  db._updatedAt = Date.now();
   safeWriteDbStorage('avangard_mardita_db_v30', JSON.stringify(db));
   hasUnsavedGitHubChanges = true;
   try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
@@ -5329,6 +5330,7 @@ function refreshCards() {
   if (typeof window.renderMissions === 'function') window.renderMissions();
   if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
+  if (typeof window.renderMemorialWall === 'function') window.renderMemorialWall();
 }
 
 const DEFAULT_WAREHOUSE_STOCK = [
@@ -6755,6 +6757,7 @@ async function publishDbToGitHub() {
     }
 
     const commitMsg = (document.getElementById('ghCommitMsgInput')?.value || '').trim() || 'Обновление базы Архива Авангарда';
+    db._updatedAt = Date.now();
     const prettyJson = JSON.stringify(db, null, 2);
     const bodyPayload = {
       message: commitMsg,
@@ -6778,6 +6781,7 @@ async function publishDbToGitHub() {
     safeWriteDbStorage('avangard_mardita_db_v30', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
+    try { localStorage.setItem('avangard_gh_last_pub_ts', String(db._updatedAt)); } catch (_) {}
     updatePublishButtonBadge();
 
     setGhStatus('ok', '🎉 <b>Готово!</b> Изменения успешно записаны в <code>' + cfg.path + '</code> на GitHub.<br>Через 30–40 секунд обновление появится на живом сайте для всех игроков.');
@@ -6797,7 +6801,13 @@ async function syncServerDbOnBoot() {
     serverBaseDb = remoteData;
 
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
-    if (!isDirty) {
+    const lastPubTs = Number(localStorage.getItem('avangard_gh_last_pub_ts') || 0);
+    const localTs = Number(db && db._updatedAt || 0);
+    const remoteTs = Number(remoteData._updatedAt || 0);
+    const recentlyPublished = lastPubTs > 0 && (Date.now() - lastPubTs) < 180000;
+    const remoteIsStale = (localTs > 0 && remoteTs < localTs) || (recentlyPublished && remoteTs < lastPubTs);
+
+    if (!isDirty && !remoteIsStale) {
       db = JSON.parse(JSON.stringify(remoteData));
       safeWriteDbStorage('avangard_mardita_db_v30', JSON.stringify(db));
       initAll();
@@ -14085,6 +14095,19 @@ function renderCitadelPanorama() {
   function ensurePlaquesStore() {
     if (typeof db === 'undefined' || !db) return {};
     if (!db.memorialPlaques || typeof db.memorialPlaques !== 'object') db.memorialPlaques = {};
+    // Подстраховка: если после публикации GitHub Pages ещё не обновился и вернул пустой объект, подхватываем локальный бэкап
+    if (Object.keys(db.memorialPlaques).length === 0) {
+      try {
+        const bak = JSON.parse(localStorage.getItem('av_memorial_plaques_bak') || '{}');
+        if (bak && typeof bak === 'object' && Object.keys(bak).length > 0) {
+          const lastPubTs = Number(localStorage.getItem('avangard_gh_last_pub_ts') || 0);
+          const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
+          if (isDirty || (lastPubTs > 0 && (Date.now() - lastPubTs) < 300000)) {
+            db.memorialPlaques = bak;
+          }
+        }
+      } catch (_) {}
+    }
     return db.memorialPlaques;
   }
 
@@ -14218,6 +14241,7 @@ function renderCitadelPanorama() {
       if (!label) { delete store[slotId]; }
       else { store[slotId] = { label, heroId, date, epitaph }; }
     }
+    try { localStorage.setItem('av_memorial_plaques_bak', JSON.stringify(store)); } catch (_) {}
     if (typeof saveDB === 'function') saveDB();
     window.closeMemorialModal();
     renderMemorialWall();
