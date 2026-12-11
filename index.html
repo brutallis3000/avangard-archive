@@ -148,10 +148,10 @@
   .map-pin.danger .pin-icon { border-color: rgba(235, 95, 108, 0.48); color: #ffdfe2; background: radial-gradient(circle at 35% 25%, rgba(84, 18, 26, 0.94) 0%, rgba(12, 4, 6, 0.97) 100%); box-shadow: 0 6px 16px rgba(0, 0, 0, 0.99), 0 0 14px rgba(224, 58, 72, 0.45), inset 0 1px 1px rgba(255, 190, 196, 0.28); }
   .map-pin.ally .pin-icon { border-color: rgba(170, 202, 235, 0.45); color: #f0f6fc; background: radial-gradient(circle at 35% 25%, rgba(34, 54, 78, 0.94) 0%, rgba(7, 10, 16, 0.97) 100%); box-shadow: 0 6px 14px rgba(0, 0, 0, 0.98), 0 0 13px rgba(155, 192, 230, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.28); }
   .map-pin.selected .pin-icon { border-color: rgba(245, 205, 138, 0.85); color: #ffffff; box-shadow: 0 0 18px rgba(226, 164, 90, 0.72), 0 8px 18px rgba(0, 0, 0, 0.99); }
-  .pin-label { margin-top: 0; background: rgba(6, 8, 12, 0.90); border: 1px solid rgba(185, 200, 218, 0.34); color: #e6edf5; font-family: 'Cinzel', serif; font-size: 0.65rem; font-weight: 700; letter-spacing: 0.04em; padding: 3px 9px; white-space: nowrap; text-shadow: 0 1px 4px #000, 0 0 8px #000; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.92); transition: transform 0.16s ease, color 0.16s ease, border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease; }
-  .map-pin.danger .pin-label { border-color: rgba(224, 58, 72, 0.55); color: #ffd0d4; background: rgba(24, 8, 12, 0.90); }
-  .map-pin.ally .pin-label { border-color: rgba(155, 192, 230, 0.5); color: #e1eefb; background: rgba(10, 18, 28, 0.90); }
-  .map-pin:hover .pin-label, .map-pin.selected .pin-label { transform: scale(1.08); background: rgba(12, 16, 24, 0.97); color: #f5cf96; border-color: rgba(226, 164, 90, 0.85); box-shadow: 0 0 14px rgba(226, 164, 90, 0.45), 0 6px 16px rgba(0, 0, 0, 0.98); }
+  .pin-label { margin-top: 4px; background: rgba(6, 8, 12, 0.88); border: 1px solid rgba(185, 200, 218, 0.28); color: #e6edf5; font-family: 'Cinzel', serif; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.04em; padding: 1px 6px; white-space: nowrap; text-shadow: 0 1px 4px #000, 0 0 8px #000; transition: color 0.16s ease, border-color 0.16s ease, background 0.16s ease; }
+  .map-pin.danger .pin-label { border-color: rgba(224, 58, 72, 0.45); color: #ffd0d4; }
+  .map-pin.ally .pin-label { border-color: rgba(155, 192, 230, 0.4); color: #e1eefb; }
+  .map-pin:hover .pin-label, .map-pin.selected .pin-label { background: rgba(12, 16, 24, 0.96); color: #f5cf96; border-color: rgba(226, 164, 90, 0.75); }
   .quick-spots { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 10px; }
 
   .dossier-panel { background: var(--bg-card); backdrop-filter: blur(8px); border: 1px solid var(--border-moon); box-shadow: 0 12px 40px rgba(0,0,0,0.85); padding: 20px; position: sticky; top: 120px; max-height: calc(100vh - 140px); overflow-y: auto; }
@@ -188,7 +188,7 @@
   .card-thumb { width: 62px; height: 76px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.5rem; color: var(--text-mist); }
   .card-thumb.wide-thumb { width: 84px; height: 64px; }
   .entity-card.fallen .card-thumb { border-color: var(--blood-bright); filter: grayscale(0.45); }
-  .card-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .entity-card h3 { font-size: 1.06rem; color: var(--moon-silver); margin-bottom: 4px; line-height: 1.25; }
   .entity-card.fallen h3 { color: #eb8a90; }
   .entity-sub { font-size: 0.77rem; color: var(--lantern-amber); line-height: 1.35; }
@@ -272,10 +272,10 @@
   .cg-shop-cart { background: rgba(6, 9, 14, 0.9); border: 1px solid var(--border-moon); padding: 10px 12px; margin-bottom: 10px; }
   .cg-portrait-box { display: flex; gap: 14px; align-items: center; padding: 12px; background: rgba(6, 9, 14, 0.86); border: 1px solid var(--border-iron); margin: 10px 0 12px 0; flex-wrap: wrap; }
   .cg-portrait-thumb { width: 72px; height: 90px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.8rem; color: var(--text-mist); }
-  .cg-portrait-thumb img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .cg-portrait-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .cg-prev-head { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; }
   .cg-prev-portrait { width: 62px; height: 78px; flex-shrink: 0; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1b2536, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.5rem; color: var(--text-mist); }
-  .cg-prev-portrait img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .cg-prev-portrait img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
   .step-card { background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); border-left: 3px solid var(--lantern-amber); padding: 18px 20px; margin-bottom: 14px; }
   .step-num { font-family: 'Cinzel', serif; font-size: 0.76rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.12em; margin-bottom: 4px; }
@@ -335,7 +335,7 @@
   .pc-char-item:hover { border-color: var(--border-moon); background: rgba(18, 25, 38, 0.9); }
   .pc-char-item.active { border-color: var(--lantern-amber); background: rgba(46, 32, 13, 0.65); box-shadow: 0 0 14px rgba(226, 164, 90, 0.22); }
   .pc-mini-ava { width: 42px; height: 52px; flex-shrink: 0; border: 1px solid var(--border-iron); background: #090d14; display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.15rem; }
-  .pc-mini-ava img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .pc-mini-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .pc-tracker-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .pc-tracker-card { background: rgba(6, 9, 14, 0.88); border: 1px solid var(--border-iron); padding: 10px; text-align: center; }
   .pc-tracker-card span { display: block; font-size: 0.68rem; color: var(--text-mist); text-transform: uppercase; margin-bottom: 4px; }
@@ -363,10 +363,10 @@
   .apoc-score-num { font-family: 'Cinzel', serif; font-size: 2.4rem; font-weight: 900; color: #ff6b72; text-shadow: 0 0 20px rgba(207, 43, 54, 0.75); line-height: 1; }
   .char-modal-grid { display: grid; grid-template-columns: 240px 1fr; gap: 22px; align-items: start; }
   @media (max-width: 720px) { .char-modal-grid { grid-template-columns: 1fr; gap: 14px; } }
-  .portrait-frame { width: 100%; max-width: 260px; margin: 0 auto; aspect-ratio: auto; height: auto; min-height: 220px; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 25%, #1d283a 0%, #05070b 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; box-shadow: 0 8px 25px rgba(0,0,0,0.9); }
-  .portrait-frame.building-frame { aspect-ratio: auto; min-height: 180px; max-width: 320px; }
+  .portrait-frame { width: 100%; max-width: 260px; margin: 0 auto; aspect-ratio: 3 / 4; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 25%, #1d283a 0%, #05070b 100%); display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; position: relative; box-shadow: 0 8px 25px rgba(0,0,0,0.9); }
+  .portrait-frame.building-frame { aspect-ratio: 4 / 3; max-width: 320px; }
   .fallen-modal .portrait-frame { border-color: var(--blood-bright); }
-  .portrait-frame img { width: 100%; height: auto; max-height: 460px; object-fit: contain; display: block; }
+  .portrait-frame img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .portrait-placeholder { text-align: center; padding: 16px; color: var(--text-mist); }
   .portrait-placeholder .big-ico { font-size: 3rem; margin-bottom: 8px; opacity: 0.75; }
   .portrait-controls { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; max-width: 260px; margin-left: auto; margin-right: auto; }
@@ -402,7 +402,7 @@
   .web-node.dimmed { opacity: 0.28; }
   .web-node.highlighted { opacity: 1; z-index: 12; }
   .web-node-ring { width: 58px; height: 58px; border-radius: 50%; border: 2px solid var(--border-moon); background: radial-gradient(circle at 35% 30%, #222f44, #070a10); box-shadow: 0 6px 18px rgba(0, 0, 0, 0.96), 0 0 14px rgba(164, 198, 235, 0.22); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.45rem; transition: border-color 0.2s, box-shadow 0.2s; }
-  .web-node-ring img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; }
+  .web-node-ring img { width: 100%; height: 100%; object-fit: cover; }
   .web-node.center-node { width: 165px; z-index: 5; }
   .web-node.center-node .web-node-ring { width: 82px; height: 82px; border-width: 3px; border-color: var(--lantern-amber); box-shadow: 0 0 28px rgba(226, 164, 90, 0.45), 0 10px 25px rgba(0, 0, 0, 0.98); font-size: 2rem; }
   .web-node.dead-node .web-node-ring { border-color: var(--blood-bright); box-shadow: 0 0 16px rgba(207, 43, 54, 0.45); }
@@ -815,7 +815,7 @@
   .rp-msg.is-pinned { border-color: var(--lantern-amber); box-shadow: 0 0 16px rgba(226, 164, 90, 0.18); }
   .rp-ava { width: 48px; height: 58px; flex-shrink: 0; border-radius: 10px; border: 1px solid var(--border-moon); background: radial-gradient(circle at 50% 30%, #1f2b40, #06080d); display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.35rem; color: var(--moon-silver); }
   .rp-msg.is-npc .rp-ava { border-color: var(--lantern-amber); }
-  .rp-ava img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .rp-ava img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .rp-msg-body { flex: 1; min-width: 0; }
   .rp-msg-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 6px; margin-bottom: 4px; }
   .rp-sender { font-family: 'Cinzel', serif; font-size: 0.94rem; font-weight: 700; color: var(--moon-silver); }
@@ -1101,7 +1101,7 @@
     box-shadow: 0 8px 22px rgba(0, 0, 0, 0.96), 0 0 14px rgba(164, 198, 235, 0.2);
     display: flex; align-items: center; justify-content: center; overflow: hidden; font-size: 1.65rem;
   }
-  .gweb-ring img { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .gweb-ring img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .gweb-node.kind-loc .gweb-ring { border-radius: 14px; border-color: #6ea8dc; }
   .gweb-node.kind-hero .gweb-ring { border-color: #6fd3a8; }
   .gweb-node.kind-npc .gweb-ring { border-color: var(--lantern-amber); }
@@ -4818,7 +4818,7 @@ function renderPins() {
     const pin = document.createElement('div');
     pin.className = `map-pin ${loc.status}`;
     pin.style.left = loc.x + '%'; pin.style.top = loc.y + '%';
-    pin.innerHTML = `<div class="pin-label">${loc.name}</div>`;
+    pin.innerHTML = `<div class="pin-icon">${getGothicPinSvg(loc)}</div><div class="pin-label">${loc.name}</div>`;
     pin.addEventListener('mousedown', (e) => {
       if (!editPinsMode || !isGmMode || !mapCanvas) return;
       e.stopPropagation();
@@ -9127,539 +9127,7 @@ function initAll() {
     win.document.write(`<!DOCTYPE html><html lang="ru"><head><meta charset="UTF-8"><title>${escapePdfHtml(title)}</title>
       <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
       <style>@page{size:A4;margin:8mm;} body{margin:0;padding:12px;background:#faf7f0;} @media print{body{padding:0;}}</style>
-      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script>
-<!-- ====== MEMORIAL WALL TAB (СТЕНА ПАМЯТИ • ЖИВОЙ МОНУМЕНТ) ====== -->
-<style>
-  .memorial-stage-card {
-    background: var(--bg-card);
-    backdrop-filter: blur(8px);
-    border: 1px solid rgba(227, 199, 125, 0.5);
-    border-radius: 16px;
-    padding: 14px;
-    margin-bottom: 18px;
-    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.94), inset 0 1px 0 rgba(255, 240, 200, 0.08);
-  }
-  .memorial-stage-head {
-    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
-    margin-bottom: 12px;
-  }
-  .memorial-wrap {
-    position: relative;
-    width: 100%;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid var(--border-moon);
-    background: #05070c;
-    box-shadow: 0 16px 46px rgba(0, 0, 0, 0.96);
-    user-select: none;
-  }
-  .memorial-wrap img.memorial-bg-img {
-    width: 100%;
-    height: auto;
-    display: block;
-    pointer-events: none;
-  }
-
-  /* === LIVING ATMOSPHERIC VFX === */
-  .memorial-fx-layer {
-    position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; overflow: hidden;
-  }
-  .memorial-wrap.vfx-paused .memorial-fx-layer * {
-    animation-play-state: paused !important;
-  }
-
-  /* 1. Twilight Clouds in the Background Arch */
-  .memorial-clouds-layer {
-    z-index: 4;
-    -webkit-mask-image: radial-gradient(ellipse 30% 42% at 50% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 58%, rgba(0,0,0,0) 100%);
-    mask-image: radial-gradient(ellipse 30% 42% at 50% 18%, rgba(0,0,0,1) 0%, rgba(0,0,0,0.8) 58%, rgba(0,0,0,0) 100%);
-  }
-  .memorial-cloud {
-    position: absolute; border-radius: 50%; filter: blur(18px); will-change: transform, opacity;
-  }
-  .memorial-cloud-1 {
-    left: 16%; top: -4%; width: 42%; height: 24%;
-    background: radial-gradient(ellipse at 50% 50%, rgba(255, 198, 138, 0.28) 0%, rgba(160, 120, 96, 0.14) 55%, transparent 78%);
-    mix-blend-mode: screen;
-    animation: memorialCloudDrift 26s linear infinite;
-  }
-  .memorial-cloud-2 {
-    left: 24%; top: 4%; width: 46%; height: 26%;
-    background: radial-gradient(ellipse at 50% 50%, rgba(12, 10, 18, 0.52) 0%, rgba(24, 18, 28, 0.25) 55%, transparent 78%);
-    animation: memorialCloudDrift 36s linear -12s infinite;
-  }
-  @keyframes memorialCloudDrift {
-    0%   { transform: translateX(-30%) scaleX(1); opacity: 0; }
-    15%  { opacity: 0.9; }
-    85%  { opacity: 0.85; }
-    100% { transform: translateX(70%) scaleX(1.1); opacity: 0; }
-  }
-
-  /* 2. Dynamic Flickering Firelight Shadows & Hall Vignette */
-  .memorial-shadows-layer {
-    z-index: 6;
-    background:
-      radial-gradient(ellipse 72% 72% at 50% 52%, transparent 46%, rgba(4, 3, 6, 0.62) 100%),
-      radial-gradient(circle at 36.6% 42.8%, rgba(255, 152, 58, 0.14) 0%, transparent 26%),
-      radial-gradient(circle at 63.6% 43.3%, rgba(255, 152, 58, 0.14) 0%, transparent 26%);
-    animation: memorialShadowBreath 2.7s ease-in-out infinite alternate;
-    will-change: opacity;
-  }
-  @keyframes memorialShadowBreath {
-    0%   { opacity: 0.72; }
-    35%  { opacity: 0.96; }
-    68%  { opacity: 0.78; }
-    100% { opacity: 1.00; }
-  }
-
-  /* 3. Flickering Braziers, Torches & Candle Clusters */
-  .memorial-fire-layer {
-    z-index: 8;
-    mix-blend-mode: screen;
-  }
-  .memorial-brazier-glow {
-    position: absolute; transform: translate(-50%, -50%); border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 240, 178, 0.92) 0%, rgba(255, 148, 42, 0.56) 36%, rgba(215, 76, 18, 0.18) 68%, transparent 82%);
-    filter: blur(4px);
-    animation: memorialFireFlicker 1.65s ease-in-out infinite alternate;
-    will-change: transform, opacity;
-  }
-  .memorial-brazier-glow.main { width: 10.5%; height: 17.5%; }
-  .memorial-brazier-glow.torch { width: 5.5%; height: 9.5%; filter: blur(3px); }
-  .memorial-brazier-glow.candle { width: 6.5%; height: 9.0%; filter: blur(5px); opacity: 0.7; }
-  .memorial-brazier-glow.v2 { animation-duration: 1.35s; animation-delay: -0.4s; }
-  .memorial-brazier-glow.v3 { animation-duration: 1.95s; animation-delay: -0.9s; }
-  .memorial-brazier-glow.v4 { animation-duration: 1.50s; animation-delay: -1.2s; }
-  .memorial-brazier-glow.v5 { animation-duration: 2.15s; animation-delay: -0.7s; }
-
-  @keyframes memorialFireFlicker {
-    0%   { opacity: 0.56; transform: translate(-50%, -50%) scale(0.90); }
-    28%  { opacity: 0.95; transform: translate(-50%, -53%) scale(1.10); }
-    58%  { opacity: 0.68; transform: translate(-50%, -49%) scale(0.96); }
-    82%  { opacity: 1.00; transform: translate(-50%, -54%) scale(1.15); }
-    100% { opacity: 0.78; transform: translate(-50%, -51%) scale(1.03); }
-  }
-
-  /* 4. Rising Glowing Embers & Sparks */
-  .memorial-embers-layer {
-    z-index: 9;
-    mix-blend-mode: screen;
-  }
-  .memorial-ember {
-    position: absolute; width: 3px; height: 3px; border-radius: 50%;
-    background: radial-gradient(circle, #fff8d6 0%, #ff9d3b 60%, transparent 100%);
-    box-shadow: 0 0 7px rgba(255, 168, 66, 0.95);
-    opacity: 0;
-    animation: memorialEmberRise 5.2s ease-out infinite;
-    will-change: transform, opacity;
-  }
-  @keyframes memorialEmberRise {
-    0%   { opacity: 0; transform: translate(0, 0) scale(0.6); }
-    15%  { opacity: 0.95; }
-    75%  { opacity: 0.55; }
-    100% { opacity: 0; transform: translate(16px, -85px) scale(0.2); }
-  }
-
-  /* 5. Low Floor Mist */
-  .memorial-mist-layer {
-    z-index: 7;
-    background: linear-gradient(0deg, rgba(16, 12, 18, 0.52) 0%, rgba(226, 152, 74, 0.08) 12%, transparent 24%);
-    animation: memorialMistShift 12s ease-in-out infinite alternate;
-  }
-  @keyframes memorialMistShift {
-    0%   { transform: translateX(-1.5%); opacity: 0.65; }
-    100% { transform: translateX(1.5%);  opacity: 0.95; }
-  }
-
-  /* === 42 ENGRAVABLE BRASS PLAQUES === */
-  .memorial-plaques-layer {
-    position: absolute; inset: 0; width: 100%; height: 100%; z-index: 20;
-  }
-  .memorial-slot {
-    position: absolute;
-    transform: translate(-50%, -50%);
-    width: 2.85%;
-    height: 2.85%;
-    border: none;
-    background: transparent;
-    padding: 0 1px;
-    border-radius: 3px;
-    cursor: default;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    overflow: hidden;
-    transition: transform 0.16s ease, box-shadow 0.16s ease, background 0.16s ease, border-color 0.16s ease;
-  }
-  .memorial-slot.filled {
-    cursor: pointer;
-    background: linear-gradient(180deg, rgba(44, 30, 14, 0.72) 0%, rgba(22, 14, 7, 0.86) 100%);
-    border: 1px solid rgba(236, 188, 108, 0.72);
-    box-shadow: inset 0 1px 2px rgba(255, 224, 150, 0.3), 0 0 8px rgba(226, 164, 90, 0.22);
-  }
-  .memorial-slot.filled:hover {
-    transform: translate(-50%, -50%) scale(1.38);
-    z-index: 40;
-    border-color: #fff2cc;
-    background: linear-gradient(180deg, rgba(64, 42, 18, 0.96) 0%, rgba(24, 15, 7, 0.98) 100%);
-    box-shadow: 0 0 18px rgba(255, 209, 102, 0.85), 0 6px 18px rgba(0, 0, 0, 0.96);
-  }
-  .memorial-slot-text {
-    font-family: 'Cinzel', serif;
-    font-size: clamp(0.32rem, 0.46vw, 0.56rem);
-    font-weight: 700;
-    line-height: 1.05;
-    color: #ffe5ad;
-    text-shadow: 0 1px 3px #000, 0 0 6px #000;
-    word-break: break-word;
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .memorial-wrap.engrave-mode .memorial-slot {
-    cursor: pointer;
-  }
-  .memorial-wrap.engrave-mode .memorial-slot:not(.filled) {
-    border: 1px dashed rgba(255, 214, 130, 0.58);
-    background: rgba(226, 164, 90, 0.12);
-  }
-  .memorial-wrap.engrave-mode .memorial-slot:not(.filled):hover {
-    transform: translate(-50%, -50%) scale(1.25);
-    z-index: 35;
-    border-style: solid;
-    border-color: #52c49b;
-    background: rgba(82, 196, 155, 0.28);
-    box-shadow: 0 0 14px rgba(82, 196, 155, 0.7);
-  }
-  .memorial-wrap.engrave-mode .memorial-slot:not(.filled)::after {
-    content: "+";
-    color: rgba(255, 232, 178, 0.85);
-    font-size: clamp(0.45rem, 0.7vw, 0.78rem);
-    font-weight: 900;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .memorial-fx-layer * { animation: none !important; }
-  }
-</style>
-
-<script>
-(function initLivingMemorialWall() {
-  const esc = (s) => String(s ?? '').replace(/[&<>"']/g, m => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[m]));
-  const isGm = () => (typeof isGmMode !== 'undefined' && Boolean(isGmMode)) || document.body.classList.contains('is-gm');
-
-  // 42 откалиброванные плашки прямо по бронзовым табличкам арта (x%, y%)
-  const MEMORIAL_SLOTS = [];
-  const UPPER_ROWS_Y = [62.1, 67.7, 73.2];
-  const UPPER_COLS_X = [30.8, 34.0, 37.2, 40.5, 43.7, 56.3, 59.6, 63.1, 66.5, 69.8];
-  let sIdx = 1;
-  UPPER_ROWS_Y.forEach((y, rIdx) => {
-    UPPER_COLS_X.forEach((x, cIdx) => {
-      MEMORIAL_SLOTS.push({ id: `p_${rIdx + 1}_${cIdx + 1}`, num: sIdx++, x, y });
-    });
-  });
-  const ROW4_COLS_X = [29.9, 33.3, 36.8, 40.8, 44.3, 48.6, 52.8, 56.2, 60.0, 64.0, 68.4, 72.3];
-  ROW4_COLS_X.forEach((x, cIdx) => {
-    MEMORIAL_SLOTS.push({ id: `p_4_${cIdx + 1}`, num: sIdx++, x, y: 80.5 });
-  });
-
-  let engraveMode = false;
-  let vfxPaused = false;
-
-  function ensureMemorialTab() {
-    const nav = document.getElementById('mainNav');
-    const main = document.querySelector('main');
-    if (!nav || !main) return;
-
-    if (!nav.querySelector('[data-tab="memorial"]')) {
-      const btn = document.createElement('button');
-      btn.className = 'nav-tab';
-      btn.dataset.tab = 'memorial';
-      btn.innerHTML = '🕯️ Стена Памяти';
-      btn.addEventListener('click', () => {
-        if (typeof switchTab === 'function') switchTab('memorial');
-        renderMemorialWall();
-      });
-      const heroesTab = nav.querySelector('[data-tab="heroes"]');
-      if (heroesTab && heroesTab.nextSibling) nav.insertBefore(btn, heroesTab.nextSibling);
-      else nav.appendChild(btn);
-    }
-
-    if (!document.getElementById('tab-memorial')) {
-      const sec = document.createElement('section');
-      sec.id = 'tab-memorial';
-      sec.className = 'section';
-      sec.innerHTML = `
-        <div class="lore-hero">
-          <h2>🕯️ Стена Памяти Павших Авангардцев</h2>
-          <p class="lore-font" style="color:#c5ced9;"><i>«Павшим авангардцам. Их путь окончен. Их дело продолжается.»</i> — Нажми на любую выгравированную табличку на монументе, чтобы прочесть эпитафию, зажечь свечу или открыть досье павшего.</p>
-        </div>
-
-        <div class="memorial-stage-card">
-          <div class="memorial-stage-head">
-            <div>
-              <strong style="font-family:'Cinzel',serif; color:var(--lantern-amber); font-size:0.98rem;">🏛️ Монумент Павших Второй Экспедиции</strong>
-              <span id="memorialStatsSub" style="font-size:0.78rem; color:var(--text-mist); margin-left:8px;"></span>
-            </div>
-            <div style="display:flex; gap:6px; flex-wrap:wrap;">
-              <button type="button" class="btn btn-gm gm-only" id="btnMemorialEngrave" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="window.toggleMemorialEngrave()">✏️ Режим гравировки (ГМ)</button>
-              <button type="button" class="btn" id="btnMemorialVfx" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="window.toggleMemorialVfx()">🔥 Эффекты: ВКЛ</button>
-            </div>
-          </div>
-
-          <div class="memorial-wrap" id="memorialWrap">
-            <img id="memorialBgImg" class="memorial-bg-img" src="./memorial-wall.jpg" alt="Стена Памяти Авангарда">
-
-            <!-- Облака в проёме арки -->
-            <div class="memorial-fx-layer memorial-clouds-layer" aria-hidden="true">
-              <div class="memorial-cloud memorial-cloud-1"></div>
-              <div class="memorial-cloud memorial-cloud-2"></div>
-            </div>
-
-            <!-- Дышащие тени и виньетка зала -->
-            <div class="memorial-fx-layer memorial-shadows-layer" aria-hidden="true"></div>
-
-            <!-- Приземный туман у пола -->
-            <div class="memorial-fx-layer memorial-mist-layer" aria-hidden="true"></div>
-
-            <!-- Огонь в жаровнях, факелах и свечах -->
-            <div class="memorial-fx-layer memorial-fire-layer" aria-hidden="true">
-              <div class="memorial-brazier-glow main" style="left:36.6%; top:42.8%;"></div>
-              <div class="memorial-brazier-glow main v2" style="left:63.6%; top:43.3%;"></div>
-              <div class="memorial-brazier-glow torch v3" style="left:21.1%; top:35.6%;"></div>
-              <div class="memorial-brazier-glow torch v4" style="left:79.5%; top:35.6%;"></div>
-              <div class="memorial-brazier-glow torch v2" style="left:15.8%; top:45.1%;"></div>
-              <div class="memorial-brazier-glow torch v5" style="left:85.1%; top:45.1%;"></div>
-              <div class="memorial-brazier-glow torch v4" style="left:21.3%; top:57.5%;"></div>
-              <div class="memorial-brazier-glow torch v3" style="left:80.3%; top:57.5%;"></div>
-              <div class="memorial-brazier-glow torch v5" style="left:7.2%;  top:70.0%;"></div>
-              <div class="memorial-brazier-glow torch v2" style="left:92.9%; top:71.0%;"></div>
-              <div class="memorial-brazier-glow candle v3" style="left:27.0%; top:52.0%;"></div>
-              <div class="memorial-brazier-glow candle v4" style="left:74.0%; top:52.0%;"></div>
-              <div class="memorial-brazier-glow candle v5" style="left:23.0%; top:65.5%;"></div>
-              <div class="memorial-brazier-glow candle v2" style="left:78.5%; top:65.5%;"></div>
-            </div>
-
-            <!-- Летящие вверх искры от жаровен -->
-            <div class="memorial-fx-layer memorial-embers-layer" aria-hidden="true">
-              <span class="memorial-ember" style="left:35.8%; top:41%; animation-delay:-0.5s; animation-duration:4.6s;"></span>
-              <span class="memorial-ember" style="left:37.2%; top:42%; animation-delay:-2.1s; animation-duration:5.8s;"></span>
-              <span class="memorial-ember" style="left:36.4%; top:40%; animation-delay:-3.7s; animation-duration:4.9s;"></span>
-              <span class="memorial-ember" style="left:62.8%; top:41%; animation-delay:-1.2s; animation-duration:5.1s;"></span>
-              <span class="memorial-ember" style="left:64.2%; top:42%; animation-delay:-2.9s; animation-duration:4.5s;"></span>
-              <span class="memorial-ember" style="left:63.5%; top:40%; animation-delay:-4.1s; animation-duration:6.0s;"></span>
-              <span class="memorial-ember" style="left:21.2%; top:35%; animation-delay:-1.8s; animation-duration:5.5s;"></span>
-              <span class="memorial-ember" style="left:79.4%; top:35%; animation-delay:-3.2s; animation-duration:5.3s;"></span>
-            </div>
-
-            <!-- 42 таблички -->
-            <div class="memorial-plaques-layer" id="memorialPlaquesLayer"></div>
-          </div>
-        </div>
-      `;
-      main.appendChild(sec);
-    }
-  }
-
-  function ensurePlaquesStore() {
-    if (typeof db === 'undefined' || !db) return {};
-    if (!db.memorialPlaques || typeof db.memorialPlaques !== 'object') db.memorialPlaques = {};
-    return db.memorialPlaques;
-  }
-
-  function openMemorialModal(kicker, title, bodyHtml) {
-    let modal = document.getElementById('avMemorialModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'avMemorialModal';
-      modal.className = 'modal-backdrop';
-      modal.onclick = (e) => { if (e.target === modal) window.closeMemorialModal(); };
-      document.body.appendChild(modal);
-    }
-    modal.innerHTML = `
-      <div class="modal-box" style="max-width:540px;">
-        <div class="modal-sticky-bar">
-          <span style="font-size:0.74rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">${esc(kicker)}</span>
-          <button type="button" class="modal-close-btn" onclick="window.closeMemorialModal()">✕ Закрыть</button>
-        </div>
-        <h3 style="color:var(--moon-silver); margin-bottom:12px; font-size:1.18rem;">${esc(title)}</h3>
-        ${bodyHtml}
-      </div>
-    `;
-    modal.classList.add('open');
-  }
-
-  window.closeMemorialModal = function() {
-    const m = document.getElementById('avMemorialModal');
-    if (m) m.classList.remove('open');
-  };
-
-  window.toggleMemorialEngrave = function() {
-    if (!isGm()) return;
-    engraveMode = !engraveMode;
-    const btn = document.getElementById('btnMemorialEngrave');
-    if (btn) {
-      btn.classList.toggle('active', engraveMode);
-      btn.textContent = engraveMode ? '✅ Готово (гравировка)' : '✏️ Режим гравировки (ГМ)';
-    }
-    renderMemorialWall();
-  };
-
-  window.toggleMemorialVfx = function() {
-    vfxPaused = !vfxPaused;
-    const wrap = document.getElementById('memorialWrap');
-    const btn = document.getElementById('btnMemorialVfx');
-    if (wrap) wrap.classList.toggle('vfx-paused', vfxPaused);
-    if (btn) btn.textContent = vfxPaused ? '🔥 Эффекты: ВЫКЛ' : '🔥 Эффекты: ВКЛ';
-  };
-
-  window.openPlaqueEditor = function(slotId, slotNum) {
-    if (!isGm()) return;
-    const store = ensurePlaquesStore();
-    const cur = store[slotId] || { label: '', heroId: '', date: '', epitaph: '' };
-    const fallen = (db.heroes || []).filter(h => h.status === 'fallen');
-    const opts = '<option value="">— Без привязки (ручная надпись) —</option>' +
-      fallen.map(h => `<option value="${esc(h.id)}" ${cur.heroId === h.id ? 'selected' : ''}>🕯️ ${esc(h.name)}</option>`).join('');
-
-    openMemorialModal(
-      `👑 Гравировка Мастера • Табличка №${slotNum}`,
-      `✏️ Надпись на табличке №${slotNum}`,
-      `
-        <label class="gm-label">Привязать к павшему из Архива (опционально)</label>
-        <select id="memEdHeroSel" class="gm-input" onchange="window.onMemEdHeroPick(this.value)">
-          ${opts}
-        </select>
-
-        <label class="gm-label">Текст на самой табличке (коротко, 1–2 слова)</label>
-        <input type="text" id="memEdLabel" class="gm-input" value="${esc(cur.label || '')}" placeholder="Например: Ингвар Улгорд">
-
-        <label class="gm-label">Дата гибели / подпись</label>
-        <input type="text" id="memEdDate" class="gm-input" value="${esc(cur.date || '')}" placeholder="Например: Пал 11.09.2026 • Пасть Шибайлы">
-
-        <label class="gm-label">Эпитафия / последние слова</label>
-        <textarea id="memEdEpitaph" class="gm-input" style="height:90px;" placeholder="Погиб при срыве ритуала Шибайлы...">${esc(cur.epitaph || '')}</textarea>
-
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--border-iron);">
-          <button type="button" class="btn btn-blood" onclick="window.savePlaqueEdit('${esc(slotId)}', true)">🗑️ Очистить табличку</button>
-          <div style="display:flex; gap:8px;">
-            <button type="button" class="btn" onclick="window.closeMemorialModal()">Отмена</button>
-            <button type="button" class="btn btn-publish" onclick="window.savePlaqueEdit('${esc(slotId)}', false)">💾 Выгравировать</button>
-          </div>
-        </div>
-      `
-    );
-  };
-
-  window.onMemEdHeroPick = function(heroId) {
-    if (!heroId || typeof db === 'undefined') return;
-    const h = (db.heroes || []).find(x => x.id === heroId);
-    if (!h) return;
-    const lbl = document.getElementById('memEdLabel');
-    const dt = document.getElementById('memEdDate');
-    const ep = document.getElementById('memEdEpitaph');
-    if (lbl && !lbl.value.trim()) lbl.value = String(h.name || '').split(' ').slice(0, 2).join(' ');
-    if (dt && !dt.value.trim()) dt.value = h.role || '';
-    if (ep && !ep.value.trim()) ep.value = h.desc || '';
-  };
-
-  window.savePlaqueEdit = function(slotId, clearIt) {
-    if (!isGm()) return;
-    const store = ensurePlaquesStore();
-    if (clearIt) {
-      delete store[slotId];
-    } else {
-      const label = (document.getElementById('memEdLabel')?.value || '').trim();
-      const heroId = (document.getElementById('memEdHeroSel')?.value || '').trim();
-      const date = (document.getElementById('memEdDate')?.value || '').trim();
-      const epitaph = (document.getElementById('memEdEpitaph')?.value || '').trim();
-      if (!label) { delete store[slotId]; }
-      else { store[slotId] = { label, heroId, date, epitaph }; }
-    }
-    if (typeof saveDB === 'function') saveDB();
-    window.closeMemorialModal();
-    renderMemorialWall();
-  };
-
-  window.openPlaqueTribute = function(slotId, slotNum) {
-    const store = ensurePlaquesStore();
-    const p = store[slotId];
-    if (!p) return;
-    const hero = p.heroId ? (db.heroes || []).find(x => x.id === p.heroId) : null;
-    const candleKey = p.heroId || ('plaque_' + slotId);
-    const candles = Number(db.memorialCandles?.[candleKey] || 0);
-
-    openMemorialModal(
-      `🕯️ Стена Памяти • Табличка №${slotNum}`,
-      hero ? hero.name : p.label,
-      `
-        ${p.date ? `<div style="font-size:0.82rem; color:var(--lantern-amber); margin-bottom:10px;">${esc(p.date)}</div>` : ''}
-        ${p.epitaph ? `<p class="lore-font" style="color:#e6edf5; margin-bottom:14px;">${esc(p.epitaph)}</p>` : ''}
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border-iron);">
-          <button type="button" class="av-candle-btn ${candles > 0 ? 'lit' : ''}" style="margin:0;" onclick="window.avLightCandle && window.avLightCandle('${esc(candleKey)}', this, event)">🕯️ Зажечь свечу (${candles})</button>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${hero ? `<button type="button" class="btn" onclick="window.closeMemorialModal(); openEntityModal('${esc(hero.id)}')">📜 Открыть досье</button>` : ''}
-            <button type="button" class="btn btn-gm gm-only" onclick="window.openPlaqueEditor('${esc(slotId)}', ${slotNum})">✏️ Редактировать (ГМ)</button>
-          </div>
-        </div>
-      `
-    );
-  };
-
-  function renderMemorialWall() {
-    ensureMemorialTab();
-    if (typeof db === 'undefined' || !db) return;
-
-    const wrap = document.getElementById('memorialWrap');
-    const layer = document.getElementById('memorialPlaquesLayer');
-    const subEl = document.getElementById('memorialStatsSub');
-    if (!wrap || !layer) return;
-
-    wrap.classList.toggle('engrave-mode', engraveMode && isGm());
-    const store = ensurePlaquesStore();
-    const filledCnt = Object.keys(store).length;
-    if (subEl) subEl.textContent = `Выгравировано табличек: ${filledCnt} из ${MEMORIAL_SLOTS.length}`;
-
-    layer.innerHTML = '';
-    MEMORIAL_SLOTS.forEach(slot => {
-      const data = store[slot.id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'memorial-slot' + (data ? ' filled' : '');
-      btn.style.left = slot.x + '%';
-      btn.style.top = slot.y + '%';
-
-      if (data) {
-        btn.title = `${data.label}${data.date ? ' • ' + data.date : ''}`;
-        btn.innerHTML = `<span class="memorial-slot-text">${esc(data.label)}</span>`;
-        btn.onclick = () => {
-          if (engraveMode && isGm()) window.openPlaqueEditor(slot.id, slot.num);
-          else window.openPlaqueTribute(slot.id, slot.num);
-        };
-      } else {
-        btn.title = engraveMode && isGm() ? `Табличка №${slot.num} (клик — выгравировать)` : '';
-        btn.onclick = () => {
-          if (engraveMode && isGm()) window.openPlaqueEditor(slot.id, slot.num);
-        };
-      }
-      layer.appendChild(btn);
-    });
-  }
-
-  window.renderMemorialWall = renderMemorialWall;
-
-  window.addEventListener('load', () => {
-    setTimeout(() => {
-      ensureMemorialTab();
-      renderMemorialWall();
-    }, 450);
-  });
-})();
-</script>
-<!-- ====== /MEMORIAL WALL TAB ====== -->
-
-</body></html>`);
+      </head><body>${markup}<script>window.onload=function(){setTimeout(function(){window.print();},350);};<\/script></body></html>`);
     win.document.close();
   }
 
