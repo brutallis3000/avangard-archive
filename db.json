@@ -5305,7 +5305,12 @@
     }
   },
   "mapZones": [],
-  "webNodePositions": {},
+  "webNodePositions": {
+    "loc_rattling": {
+      "x": 1392,
+      "y": 942
+    }
+  },
   "webThreads": [
     {
       "id": "thr_miller_heidi",
@@ -5488,6 +5493,34 @@
       "to": "god_kegador",
       "note": "Первый сын Кегадора",
       "author": "Игрок"
+    },
+    {
+      "id": "thr_mxiwamd0",
+      "from": "hero_elenvar",
+      "to": "hero_juan",
+      "note": "Хуан ценой своей жизни спас Эленвара от смерти",
+      "author": "Мастер"
+    },
+    {
+      "id": "thr_mxiwjt9w",
+      "from": "hero_juan",
+      "to": "loc_three_pines",
+      "note": "Вылазка на охоту на Розана",
+      "author": "Мастер"
+    },
+    {
+      "id": "thr_mxiwlg7l",
+      "from": "hero_juan",
+      "to": "hero_mortimer",
+      "note": "Вместе охотились на Розана",
+      "author": "Мастер"
+    },
+    {
+      "id": "thr_mxiwm8jo",
+      "from": "hero_juan",
+      "to": "hero_richard",
+      "note": "Вместе охотились на Розана, Дик очень любил анекдоты Хуана",
+      "author": "Мастер"
     }
   ],
   "citadelHotspots": [
