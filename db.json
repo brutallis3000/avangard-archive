@@ -6384,6 +6384,41 @@
       "note": "",
       "completed": false,
       "completedAt": ""
+    },
+    "hero_kaskar": {
+      "bgKey": "righteous",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
+    },
+    "hero_ragnar": {
+      "bgKey": "righteous",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
     }
+  },
+  "memorialCandles": {
+    "hero_ierahim": 1,
+    "hero_ada": 1,
+    "hero_thorn": 2,
+    "hero_tiria": 1,
+    "hero_eorin": 1,
+    "hero_nikki": 1,
+    "hero_juan": 1,
+    "hero_marie": 1,
+    "hero_richard": 1,
+    "hero_zoran": 1,
+    "hero_kselorin": 1,
+    "hero_kaskar": 1,
+    "hero_ragnar": 1,
+    "hero_luceriel": 1,
+    "hero_rozan": 1,
+    "hero_ingvar": 1,
+    "hero_rudra": 1,
+    "hero_mirgrob": 1,
+    "hero_meri": 1
   }
 }
