@@ -1157,6 +1157,155 @@
   .citadel-panorama-wrap img {
     width: 100%; height: auto; display: block; user-select: none;
   }
+  /* === LIVING ANIMATED CITADEL PANORAMA (SUNBEAMS, CLOUDS, SMOKE, SEA, FIRE) === */
+  .citadel-fx-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; overflow: hidden;
+  }
+
+  /* 1. MOVING CLOUDS */
+  .citadel-clouds-layer {
+    z-index: 6;
+    -webkit-mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 24%, rgba(0,0,0,0.35) 36%, rgba(0,0,0,0) 46%);
+    mask-image: linear-gradient(180deg, rgba(0,0,0,1) 0%, rgba(0,0,0,0.92) 24%, rgba(0,0,0,0.35) 36%, rgba(0,0,0,0) 46%);
+  }
+  .citadel-cloud {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(16px);
+    will-change: transform, opacity;
+  }
+  .citadel-cloud-lit-1 {
+    left: -18%; top: -4%; width: 48%; height: 26%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 232, 184, 0.30) 0%, rgba(190, 206, 228, 0.16) 48%, transparent 74%);
+    mix-blend-mode: screen;
+    animation: citadelCloudDriftRight 28s linear infinite;
+  }
+  .citadel-cloud-lit-2 {
+    left: 22%; top: 1%; width: 44%; height: 22%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 220, 165, 0.24) 0%, rgba(168, 190, 218, 0.14) 50%, transparent 75%);
+    mix-blend-mode: screen;
+    animation: citadelCloudDriftRight 38s linear -14s infinite;
+  }
+  .citadel-cloud-dark-1 {
+    left: -15%; top: -2%; width: 52%; height: 28%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(8, 11, 18, 0.56) 0%, rgba(14, 18, 28, 0.30) 52%, transparent 76%);
+    animation: citadelCloudDriftRight 34s linear -8s infinite;
+  }
+  .citadel-cloud-dark-2 {
+    left: 40%; top: -5%; width: 50%; height: 26%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(6, 9, 16, 0.52) 0%, rgba(15, 20, 32, 0.26) 54%, transparent 78%);
+    animation: citadelCloudDriftRight 44s linear -22s infinite;
+  }
+  @keyframes citadelCloudDriftRight {
+    0%   { transform: translateX(-28%) translateY(0px) scaleX(1.0); opacity: 0; }
+    12%  { opacity: 0.92; }
+    85%  { opacity: 0.88; }
+    100% { transform: translateX(125%) translateY(6px) scaleX(1.12); opacity: 0; }
+  }
+
+  /* 2. SEA, ROLLING WAVES & WATERFALLS */
+  .citadel-sea-layer {
+    z-index: 7;
+  }
+  .citadel-sea-region {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    clip-path: polygon(0% 56%, 15% 60%, 22% 70%, 35% 76%, 45% 81%, 54% 87%, 58% 100%, 0% 100%);
+    -webkit-clip-path: polygon(0% 56%, 15% 60%, 22% 70%, 35% 76%, 45% 81%, 54% 87%, 58% 100%, 0% 100%);
+    overflow: hidden;
+  }
+  .citadel-sea-swell {
+    position: absolute; left: -12%; top: 56%; width: 78%; height: 48%;
+    background:
+      repeating-linear-gradient(
+        -12deg,
+        rgba(190, 224, 255, 0.0) 0px,
+        rgba(190, 224, 255, 0.0) 14px,
+        rgba(208, 234, 255, 0.16) 19px,
+        rgba(255, 245, 224, 0.24) 22px,
+        rgba(170, 210, 245, 0.08) 26px,
+        rgba(190, 224, 255, 0.0) 34px
+      );
+    mix-blend-mode: screen;
+    filter: blur(2.2px);
+    animation: citadelSeaSwellMove 6.8s ease-in-out infinite;
+    will-change: transform, opacity;
+  }
+  .citadel-sea-swell-2 {
+    position: absolute; left: -8%; top: 62%; width: 72%; height: 42%;
+    background:
+      repeating-linear-gradient(
+        -6deg,
+        rgba(165, 208, 245, 0.0) 0px,
+        rgba(165, 208, 245, 0.0) 20px,
+        rgba(235, 246, 255, 0.18) 25px,
+        rgba(165, 208, 245, 0.0) 32px
+      );
+    mix-blend-mode: screen;
+    filter: blur(3px);
+    animation: citadelSeaSwellMove2 9.2s ease-in-out -3.1s infinite;
+    will-change: transform, opacity;
+  }
+  .citadel-sea-glint {
+    position: absolute; border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 50%, rgba(255, 232, 180, 0.58) 0%, rgba(190, 226, 255, 0.24) 45%, transparent 75%);
+    mix-blend-mode: screen;
+    filter: blur(3px);
+    animation: citadelWaterGlint 4.2s ease-in-out infinite alternate;
+  }
+  .citadel-sea-glint.g1 { left: 10%; top: 84%; width: 14%; height: 4.5%; animation-delay: -0.5s; }
+  .citadel-sea-glint.g2 { left: 24%; top: 82%; width: 12%; height: 4%; animation-delay: -1.8s; animation-duration: 3.6s; }
+  .citadel-sea-glint.g3 { left: 31%; top: 91%; width: 15%; height: 5%; animation-delay: -2.9s; animation-duration: 5.1s; }
+  .citadel-sea-glint.g4 { left: 5%;  top: 73%; width: 11%; height: 3.5%; animation-delay: -1.1s; animation-duration: 4.7s; }
+  .citadel-sea-glint.g5 { left: 41%; top: 94%; width: 12%; height: 4%; animation-delay: -3.4s; animation-duration: 3.9s; }
+  .citadel-sea-mist {
+    position: absolute; left: -6%; bottom: -4%; width: 58%; height: 24%;
+    background: radial-gradient(ellipse at 40% 70%, rgba(198, 220, 242, 0.24) 0%, rgba(156, 186, 216, 0.10) 52%, transparent 76%);
+    filter: blur(12px);
+    mix-blend-mode: screen;
+    animation: citadelMistDriftSea 11s ease-in-out infinite alternate;
+  }
+  .citadel-waterfall {
+    position: absolute;
+    background: repeating-linear-gradient(
+      180deg,
+      rgba(225, 242, 255, 0.05) 0px,
+      rgba(225, 242, 255, 0.45) 10px,
+      rgba(170, 215, 250, 0.14) 20px,
+      rgba(225, 242, 255, 0.05) 30px
+    );
+    background-size: 100% 30px;
+    mix-blend-mode: screen;
+    filter: blur(1.4px);
+    border-radius: 40%;
+    animation: citadelWaterfallFlow 1.3s linear infinite;
+  }
+  .citadel-waterfall.wf-right { left: 95.2%; top: 31.5%; width: 2.3%; height: 17%; opacity: 0.72; }
+  .citadel-waterfall.wf-left  { left: 7.3%;  top: 47.5%; width: 1.6%; height: 13%; opacity: 0.55; animation-duration: 1.6s; }
+  @keyframes citadelSeaSwellMove {
+    0%   { transform: translate(-2%, 2%) scaleY(0.96); opacity: 0.42; }
+    50%  { transform: translate(3.2%, -1.8%) scaleY(1.06); opacity: 0.82; }
+    100% { transform: translate(-2%, 2%) scaleY(0.96); opacity: 0.42; }
+  }
+  @keyframes citadelSeaSwellMove2 {
+    0%   { transform: translate(2.5%, -1.2%) scaleY(1.04); opacity: 0.35; }
+    50%  { transform: translate(-2.8%, 2.2%) scaleY(0.95); opacity: 0.72; }
+    100% { transform: translate(2.5%, -1.2%) scaleY(1.04); opacity: 0.35; }
+  }
+  @keyframes citadelWaterGlint {
+    0%   { opacity: 0.22; transform: translateX(-6px) scaleX(0.9); }
+    100% { opacity: 0.78; transform: translateX(8px) scaleX(1.14); }
+  }
+  @keyframes citadelMistDriftSea {
+    0%   { transform: translate(-3%, 2%) scale(0.98); opacity: 0.45; }
+    100% { transform: translate(5%, -3%) scale(1.06); opacity: 0.78; }
+  }
+  @keyframes citadelWaterfallFlow {
+    0%   { background-position: 0 0; }
+    100% { background-position: 0 30px; }
+  }
+
+  /* 3. BRIGHTER, MORE VISIBLE ANIMATED SUNBEAMS */
   .citadel-sunbeams-layer {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 8; overflow: hidden;
@@ -1165,17 +1314,17 @@
   .citadel-sun-core {
     position: absolute;
     left: 34.8%; top: 8.8%;
-    width: 34%; height: 38%;
+    width: 40%; height: 44%;
     transform: translate(-50%, -50%);
     background: radial-gradient(
       ellipse at 50% 45%,
-      rgba(255, 246, 218, 0.62) 0%,
-      rgba(250, 198, 114, 0.28) 32%,
-      rgba(226, 152, 68, 0.09) 62%,
+      rgba(255, 250, 228, 0.92) 0%,
+      rgba(255, 210, 126, 0.52) 28%,
+      rgba(235, 162, 72, 0.20) 58%,
       rgba(226, 152, 68, 0) 100%
     );
     filter: blur(8px);
-    animation: citadelSunCorePulse 8.5s ease-in-out infinite alternate;
+    animation: citadelSunCorePulse 6.8s ease-in-out infinite alternate;
     will-change: opacity, transform;
   }
   .citadel-sunbeams-svg {
@@ -1188,69 +1337,144 @@
     will-change: opacity, transform;
   }
   .citadel-ray-fan {
-    animation: citadelRayFanBreath 12s ease-in-out infinite alternate;
+    animation: citadelRayFanBreath 9.5s ease-in-out infinite alternate;
   }
   .citadel-ray-1 {
-    animation: citadelRayShimmerA 7.6s ease-in-out -1.2s infinite alternate;
+    animation: citadelRayShimmerA 6.4s ease-in-out -1.2s infinite alternate;
   }
   .citadel-ray-2 {
-    animation: citadelRayShimmerB 9.4s ease-in-out -3.8s infinite alternate;
+    animation: citadelRayShimmerB 7.8s ease-in-out -3.8s infinite alternate;
   }
   .citadel-ray-3 {
-    animation: citadelRayShimmerA 8.8s ease-in-out -5.1s infinite alternate;
+    animation: citadelRayShimmerA 7.2s ease-in-out -5.1s infinite alternate;
   }
   .citadel-ray-4 {
-    animation: citadelRayShimmerB 11.2s ease-in-out -2.4s infinite alternate;
+    animation: citadelRayShimmerB 8.9s ease-in-out -2.4s infinite alternate;
   }
   .citadel-ray-5 {
-    animation: citadelRayShimmerA 10.5s ease-in-out -6.3s infinite alternate;
+    animation: citadelRayShimmerA 8.1s ease-in-out -6.3s infinite alternate;
   }
   .citadel-sun-motes {
     position: absolute; inset: 0; pointer-events: none;
   }
   .citadel-mote {
     position: absolute;
-    width: 3px; height: 3px; border-radius: 50%;
-    background: radial-gradient(circle, #fff8dc 0%, rgba(255, 210, 125, 0.55) 60%, transparent 100%);
-    box-shadow: 0 0 6px rgba(255, 224, 150, 0.85);
+    width: 3.5px; height: 3.5px; border-radius: 50%;
+    background: radial-gradient(circle, #fffbe8 0%, rgba(255, 214, 130, 0.72) 55%, transparent 100%);
+    box-shadow: 0 0 8px rgba(255, 224, 150, 0.95);
     opacity: 0;
-    animation: citadelMoteDrift 11s ease-in-out infinite;
+    animation: citadelMoteDrift 9.5s ease-in-out infinite;
     will-change: transform, opacity;
   }
-  .citadel-mote.m1 { left: 32%; top: 13%; animation-duration: 9.5s;  animation-delay: -1.5s; }
-  .citadel-mote.m2 { left: 28%; top: 18%; animation-duration: 12.2s; animation-delay: -4.2s; width: 2.5px; height: 2.5px; }
-  .citadel-mote.m3 { left: 35%; top: 16%; animation-duration: 10.8s; animation-delay: -6.7s; }
-  .citadel-mote.m4 { left: 24%; top: 24%; animation-duration: 13.5s; animation-delay: -2.8s; width: 2px; height: 2px; }
-  .citadel-mote.m5 { left: 31%; top: 23%; animation-duration: 11.4s; animation-delay: -8.1s; }
-  .citadel-mote.m6 { left: 26%; top: 30%; animation-duration: 10.2s; animation-delay: -5.4s; width: 2.5px; height: 2.5px; }
+  .citadel-mote.m1 { left: 32%; top: 12%; animation-duration: 8.5s;  animation-delay: -1.5s; }
+  .citadel-mote.m2 { left: 28%; top: 17%; animation-duration: 10.6s; animation-delay: -4.2s; width: 3px; height: 3px; }
+  .citadel-mote.m3 { left: 35%; top: 15%; animation-duration: 9.2s;  animation-delay: -6.7s; }
+  .citadel-mote.m4 { left: 24%; top: 23%; animation-duration: 11.5s; animation-delay: -2.8s; width: 2.5px; height: 2.5px; }
+  .citadel-mote.m5 { left: 31%; top: 22%; animation-duration: 10.1s; animation-delay: -8.1s; }
+  .citadel-mote.m6 { left: 26%; top: 29%; animation-duration: 8.8s;  animation-delay: -5.4s; width: 3px; height: 3px; }
+  .citadel-mote.m7 { left: 36%; top: 21%; animation-duration: 9.8s;  animation-delay: -3.3s; width: 2.5px; height: 2.5px; }
+  .citadel-mote.m8 { left: 21%; top: 19%; animation-duration: 11.2s; animation-delay: -7.0s; width: 3px; height: 3px; }
   @keyframes citadelSunCorePulse {
-    0%   { opacity: 0.55; transform: translate(-50%, -50%) scale(0.95); }
-    50%  { opacity: 0.92; transform: translate(-50%, -50%) scale(1.06); }
-    100% { opacity: 0.68; transform: translate(-50%, -50%) scale(1.00); }
+    0%   { opacity: 0.72; transform: translate(-50%, -50%) scale(0.95); }
+    50%  { opacity: 1.00; transform: translate(-50%, -50%) scale(1.10); }
+    100% { opacity: 0.80; transform: translate(-50%, -50%) scale(1.01); }
   }
   @keyframes citadelRayFanBreath {
-    0%   { opacity: 0.34; transform: rotate(-0.8deg) scale(0.98); }
-    50%  { opacity: 0.68; transform: rotate(0.7deg)  scale(1.03); }
-    100% { opacity: 0.44; transform: rotate(-0.3deg) scale(1.00); }
+    0%   { opacity: 0.48; transform: rotate(-1.2deg) scale(0.98); }
+    50%  { opacity: 0.90; transform: rotate(1.1deg)  scale(1.05); }
+    100% { opacity: 0.60; transform: rotate(-0.4deg) scale(1.01); }
   }
   @keyframes citadelRayShimmerA {
-    0%   { opacity: 0.20; transform: rotate(-1.1deg) scaleY(0.96); }
-    45%  { opacity: 0.78; transform: rotate(0.5deg)  scaleY(1.04); }
-    100% { opacity: 0.38; transform: rotate(1.0deg)  scaleY(1.01); }
+    0%   { opacity: 0.32; transform: rotate(-1.6deg) scaleY(0.96); }
+    45%  { opacity: 0.96; transform: rotate(0.9deg)  scaleY(1.06); }
+    100% { opacity: 0.50; transform: rotate(1.4deg)  scaleY(1.02); }
   }
   @keyframes citadelRayShimmerB {
-    0%   { opacity: 0.72; transform: rotate(0.9deg)  scaleY(1.03); }
-    55%  { opacity: 0.22; transform: rotate(-0.7deg) scaleY(0.95); }
-    100% { opacity: 0.62; transform: rotate(0.3deg)  scaleY(1.02); }
+    0%   { opacity: 0.92; transform: rotate(1.3deg)  scaleY(1.05); }
+    55%  { opacity: 0.34; transform: rotate(-1.1deg) scaleY(0.95); }
+    100% { opacity: 0.78; transform: rotate(0.6deg)  scaleY(1.03); }
   }
   @keyframes citadelMoteDrift {
     0%   { opacity: 0;    transform: translate(0, 0) scale(0.7); }
-    20%  { opacity: 0.68; }
-    75%  { opacity: 0.42; }
-    100% { opacity: 0;    transform: translate(-32px, 46px) scale(1.1); }
+    20%  { opacity: 0.88; }
+    75%  { opacity: 0.55; }
+    100% { opacity: 0;    transform: translate(-38px, 52px) scale(1.15); }
   }
+
+  /* 4. CHIMNEY SMOKE */
+  .citadel-smoke-layer {
+    z-index: 9;
+  }
+  .citadel-chimney {
+    position: absolute;
+    width: 0; height: 0;
+  }
+  .citadel-smoke-puff {
+    position: absolute;
+    left: -10px; top: -10px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(226, 236, 248, 0.52) 0%, rgba(182, 198, 218, 0.24) 48%, transparent 74%);
+    filter: blur(4px);
+    opacity: 0;
+    animation: citadelSmokeRise 6.2s ease-out infinite;
+    will-change: transform, opacity;
+  }
+  .citadel-smoke-puff.p2 { animation-delay: -2.1s; animation-duration: 6.8s; }
+  .citadel-smoke-puff.p3 { animation-delay: -4.3s; animation-duration: 7.4s; }
+  @keyframes citadelSmokeRise {
+    0%   { opacity: 0;    transform: translate(0px, 0px) scale(0.45); }
+    16%  { opacity: 0.62; }
+    65%  { opacity: 0.30; }
+    100% { opacity: 0;    transform: translate(24px, -48px) scale(2.35); }
+  }
+
+  /* 5. BRIDGE BRAZIERS FIRE & CENTRAL STAR GLOW */
+  .citadel-embers-layer {
+    z-index: 9;
+    mix-blend-mode: screen;
+  }
+  .citadel-fire-glow {
+    position: absolute;
+    width: 3.6%; height: 5.2%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 224, 130, 0.78) 0%, rgba(255, 130, 38, 0.38) 45%, transparent 75%);
+    filter: blur(3px);
+    animation: citadelFireFlicker 1.9s ease-in-out infinite alternate;
+  }
+  .citadel-fire-glow.f2 { animation-duration: 1.5s; animation-delay: -0.6s; }
+  .citadel-fire-glow.f3 { animation-duration: 2.2s; animation-delay: -1.1s; }
+  .citadel-fire-glow.f4 { animation-duration: 1.7s; animation-delay: -0.3s; }
+  .citadel-fire-glow.f5 { animation-duration: 2.0s; animation-delay: -0.9s; }
+  .citadel-star-glow {
+    position: absolute;
+    left: 54.2%; top: 39.2%;
+    width: 5.5%; height: 9%;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 245, 200, 0.85) 0%, rgba(242, 188, 88, 0.38) 40%, transparent 72%);
+    filter: blur(3px);
+    animation: citadelStarPulse 3.8s ease-in-out infinite alternate;
+  }
+  @keyframes citadelFireFlicker {
+    0%   { opacity: 0.55; transform: translate(-50%, -50%) scale(0.88); }
+    35%  { opacity: 0.95; transform: translate(-50%, -53%) scale(1.12); }
+    70%  { opacity: 0.68; transform: translate(-50%, -49%) scale(0.95); }
+    100% { opacity: 1.00; transform: translate(-50%, -54%) scale(1.16); }
+  }
+  @keyframes citadelStarPulse {
+    0%   { opacity: 0.45; transform: translate(-50%, -50%) scale(0.86); }
+    100% { opacity: 0.96; transform: translate(-50%, -50%) scale(1.18); }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .citadel-sun-core, .citadel-ray, .citadel-mote { animation: none !important; }
+    .citadel-sun-core, .citadel-ray, .citadel-mote,
+    .citadel-cloud, .citadel-sea-swell, .citadel-sea-swell-2,
+    .citadel-sea-glint, .citadel-sea-mist, .citadel-waterfall,
+    .citadel-smoke-puff, .citadel-fire-glow, .citadel-star-glow {
+      animation: none !important;
+    }
   }
   .citadel-glow-wrap {
     position: absolute; inset: 0; width: 100%; height: 100%;
@@ -1540,34 +1764,54 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
       <div class="citadel-panorama-wrap" id="citadelPanoramaWrap">
         <img id="citadelPanoramaImg" src="./citadel-panorama.jpg" alt="Панорама Цитадели Авангарда">
+        <div class="citadel-fx-layer citadel-clouds-layer" aria-hidden="true">
+          <div class="citadel-cloud citadel-cloud-dark-1"></div>
+          <div class="citadel-cloud citadel-cloud-lit-1"></div>
+          <div class="citadel-cloud citadel-cloud-dark-2"></div>
+          <div class="citadel-cloud citadel-cloud-lit-2"></div>
+        </div>
+        <div class="citadel-fx-layer citadel-sea-layer" aria-hidden="true">
+          <div class="citadel-sea-region">
+            <div class="citadel-sea-swell"></div>
+            <div class="citadel-sea-swell-2"></div>
+            <div class="citadel-sea-glint g1"></div>
+            <div class="citadel-sea-glint g2"></div>
+            <div class="citadel-sea-glint g3"></div>
+            <div class="citadel-sea-glint g4"></div>
+            <div class="citadel-sea-glint g5"></div>
+            <div class="citadel-sea-mist"></div>
+          </div>
+          <div class="citadel-waterfall wf-right"></div>
+          <div class="citadel-waterfall wf-left"></div>
+        </div>
         <div class="citadel-sunbeams-layer" aria-hidden="true">
           <div class="citadel-sun-core"></div>
           <svg class="citadel-sunbeams-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
             <defs>
-              <linearGradient id="citadelRayGradMain" x1="35%" y1="6%" x2="21%" y2="52%" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fff5d6" stop-opacity="0.72" />
-                <stop offset="34%" stop-color="#ffd282" stop-opacity="0.38" />
-                <stop offset="72%" stop-color="#e59f47" stop-opacity="0.11" />
+              <linearGradient id="citadelRayGradMain" x1="35%" y1="6%" x2="20%" y2="54%" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff9e2" stop-opacity="0.95" />
+                <stop offset="32%" stop-color="#ffd98a" stop-opacity="0.58" />
+                <stop offset="68%" stop-color="#ebaa4d" stop-opacity="0.22" />
                 <stop offset="100%" stop-color="#e59f47" stop-opacity="0" />
               </linearGradient>
-              <linearGradient id="citadelRayGradSoft" x1="35%" y1="8%" x2="30%" y2="50%" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stop-color="#fff0c4" stop-opacity="0.56" />
-                <stop offset="42%" stop-color="#f0b660" stop-opacity="0.22" />
+              <linearGradient id="citadelRayGradSoft" x1="35%" y1="7%" x2="28%" y2="54%" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff4d2" stop-opacity="0.78" />
+                <stop offset="40%" stop-color="#f5be66" stop-opacity="0.34" />
                 <stop offset="100%" stop-color="#e2a45a" stop-opacity="0" />
               </linearGradient>
               <filter id="citadelRayBlur" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="1.3" />
+                <feGaussianBlur stdDeviation="1.15" />
               </filter>
               <filter id="citadelRayBlurSoft" x="-20%" y="-20%" width="140%" height="140%">
-                <feGaussianBlur stdDeviation="2.4" />
+                <feGaussianBlur stdDeviation="2.2" />
               </filter>
             </defs>
-            <polygon class="citadel-ray citadel-ray-fan" points="31.0,6.0 39.0,9.0 36.5,52.0 13.0,44.0" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlurSoft)" />
-            <polygon class="citadel-ray citadel-ray-1" points="32.2,7.5 34.4,8.5 21.5,41.5 15.5,38.0" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
-            <polygon class="citadel-ray citadel-ray-2" points="33.8,8.0 36.2,9.0 27.5,46.0 21.2,43.0" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
-            <polygon class="citadel-ray citadel-ray-3" points="35.2,9.0 37.3,10.2 33.2,44.5 27.8,43.0" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
-            <polygon class="citadel-ray citadel-ray-4" points="36.6,10.2 38.5,11.5 39.2,40.5 34.8,40.0" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlur)" />
-            <polygon class="citadel-ray citadel-ray-5" points="30.5,8.5 32.4,9.5 14.5,33.0 10.5,29.5" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlur)" />
+            <polygon class="citadel-ray citadel-ray-fan" points="30.0,5.0 39.5,8.5 38.0,56.0 11.0,46.0" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlurSoft)" />
+            <polygon class="citadel-ray citadel-ray-1" points="32.0,7.0 34.5,8.2 21.0,44.0 14.5,40.0" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
+            <polygon class="citadel-ray citadel-ray-2" points="33.6,7.5 36.4,8.8 27.5,49.5 20.5,46.0" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
+            <polygon class="citadel-ray citadel-ray-3" points="35.1,8.6 37.5,10.0 33.8,47.5 27.5,45.5" fill="url(#citadelRayGradMain)" filter="url(#citadelRayBlur)" />
+            <polygon class="citadel-ray citadel-ray-4" points="36.6,9.8 38.8,11.2 40.0,43.0 34.8,42.0" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlur)" />
+            <polygon class="citadel-ray citadel-ray-5" points="30.2,8.0 32.4,9.2 13.5,35.5 9.2,31.5" fill="url(#citadelRayGradSoft)" filter="url(#citadelRayBlur)" />
           </svg>
           <div class="citadel-sun-motes">
             <span class="citadel-mote m1"></span>
@@ -1576,7 +1820,28 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <span class="citadel-mote m4"></span>
             <span class="citadel-mote m5"></span>
             <span class="citadel-mote m6"></span>
+            <span class="citadel-mote m7"></span>
+            <span class="citadel-mote m8"></span>
           </div>
+        </div>
+        <div class="citadel-fx-layer citadel-smoke-layer" aria-hidden="true">
+          <div class="citadel-chimney" style="left:38.5%; top:36.2%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:41.9%; top:35.8%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:58.6%; top:32.0%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:64.2%; top:32.2%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:83.3%; top:29.8%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:88.8%; top:42.5%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span><span class="citadel-smoke-puff p3"></span></div>
+          <div class="citadel-chimney" style="left:34.2%; top:46.2%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span></div>
+          <div class="citadel-chimney" style="left:67.8%; top:45.8%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span></div>
+          <div class="citadel-chimney" style="left:26.2%; top:71.2%;"><span class="citadel-smoke-puff"></span><span class="citadel-smoke-puff p2"></span></div>
+        </div>
+        <div class="citadel-fx-layer citadel-embers-layer" aria-hidden="true">
+          <div class="citadel-star-glow"></div>
+          <div class="citadel-fire-glow" style="left:60.8%; top:80.0%;"></div>
+          <div class="citadel-fire-glow f2" style="left:69.8%; top:87.2%;"></div>
+          <div class="citadel-fire-glow f3" style="left:70.3%; top:78.2%;"></div>
+          <div class="citadel-fire-glow f4" style="left:77.2%; top:81.2%;"></div>
+          <div class="citadel-fire-glow f5" style="left:83.5%; top:87.8%;"></div>
         </div>
         <div class="citadel-glow-wrap" id="citadelGlowWrap" aria-hidden="true">
           <img id="citadelGlowImg" class="citadel-glow-img" src="./citadel-panorama.jpg" alt="">
