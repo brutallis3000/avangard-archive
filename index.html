@@ -13408,26 +13408,82 @@ function renderCitadelPanorama() {
     }).join('');
   }
 
+  /* === ВНУТРЕННЯЯ СТИЛЬНАЯ МОДАЛКА ДЛЯ РЕДАКТИРОВАНИЯ === */
+  function openAvModal(kicker, title, bodyHtml) {
+    let modal = document.getElementById('avCustomEditModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.id = 'avCustomEditModal';
+      modal.className = 'modal-backdrop';
+      modal.onclick = (e) => { if (e.target === modal) window.closeAvModal(); };
+      document.body.appendChild(modal);
+    }
+    modal.innerHTML = `
+      <div class="modal-box" style="max-width:520px;">
+        <div class="modal-sticky-bar">
+          <span style="font-size:0.74rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">${esc(kicker)}</span>
+          <button type="button" class="modal-close-btn" onclick="window.closeAvModal()">✕ Закрыть</button>
+        </div>
+        <h3 style="color:var(--moon-silver); margin-bottom:14px; font-size:1.15rem;">${esc(title)}</h3>
+        ${bodyHtml}
+      </div>
+    `;
+    modal.classList.add('open');
+  }
+
+  window.closeAvModal = function() {
+    const modal = document.getElementById('avCustomEditModal');
+    if (modal) modal.classList.remove('open');
+  };
+
   window.avEditRecordTile = function(tileId) {
     if (!isGm()) return;
     if (!db.recordsOverrides || typeof db.recordsOverrides !== 'object') db.recordsOverrides = {};
     const cur = db.recordsOverrides[tileId] || {};
 
-    const newKicker = prompt('Заголовок карточки (оставь пустым для авто):', cur.kicker || '');
-    if (newKicker === null) return;
-    const newVal = prompt('Главное значение (крупным золотым шрифтом, пусто = авто):', cur.val || '');
-    if (newVal === null) return;
-    const newSub = prompt('Нижняя подпись (пусто = авто):', cur.sub || '');
-    if (newSub === null) return;
+    openAvModal(
+      '👑 Редактор Мастера • Доска Рекордов',
+      '✏️ Редактирование карточки рекорда',
+      `
+        <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px; line-height:1.4;">
+          Оставь любое поле пустым, чтобы оно снова считалось автоматически из базы.
+        </p>
+        <label class="gm-label">Заголовок карточки (мелкий верхний текст)</label>
+        <input type="text" id="avRecInpKicker" class="gm-input" value="${esc(cur.kicker || '')}" placeholder="Например: ⚔️ Самый живучий ветеран">
 
-    const k = newKicker.trim(), v = newVal.trim(), s = newSub.trim();
-    if (!k && !v && !s) {
+        <label class="gm-label">Главное значение (крупным золотым шрифтом)</label>
+        <input type="text" id="avRecInpVal" class="gm-input" value="${esc(cur.val || '')}" placeholder="Например: Келгар Бранд">
+
+        <label class="gm-label">Нижняя подпись</label>
+        <input type="text" id="avRecInpSub" class="gm-input" value="${esc(cur.sub || '')}" placeholder="Например: Упоминаний в Хронике: 15 вылазок">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-top:14px; padding-top:12px; border-top:1px solid var(--border-iron);">
+          <button type="button" class="btn btn-blood" onclick="window.avSaveRecordTile('${esc(tileId)}', true)">↺ Вернуть авто</button>
+          <div style="display:flex; gap:8px;">
+            <button type="button" class="btn" onclick="window.closeAvModal()">Отмена</button>
+            <button type="button" class="btn btn-publish" onclick="window.avSaveRecordTile('${esc(tileId)}', false)">💾 Сохранить</button>
+          </div>
+        </div>
+      `
+    );
+  };
+
+  window.avSaveRecordTile = function(tileId, resetToAuto) {
+    if (!isGm()) return;
+    if (!db.recordsOverrides || typeof db.recordsOverrides !== 'object') db.recordsOverrides = {};
+
+    if (resetToAuto) {
       delete db.recordsOverrides[tileId];
     } else {
-      db.recordsOverrides[tileId] = { kicker: k, val: v, sub: s };
+      const k = (document.getElementById('avRecInpKicker')?.value || '').trim();
+      const v = (document.getElementById('avRecInpVal')?.value || '').trim();
+      const s = (document.getElementById('avRecInpSub')?.value || '').trim();
+      if (!k && !v && !s) delete db.recordsOverrides[tileId];
+      else db.recordsOverrides[tileId] = { kicker: k, val: v, sub: s };
     }
     persistDb();
     renderRecordsBoard();
+    window.closeAvModal();
   };
 
   function enhanceFallenCards() {
