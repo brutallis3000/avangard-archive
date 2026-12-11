@@ -3699,8 +3699,10 @@ function safeWriteDbStorage(key, jsonStr) {
 function saveDB() {
   db._updatedAt = Date.now();
   safeWriteDbStorage('avangard_mardita_db_v30', JSON.stringify(db));
-  hasUnsavedGitHubChanges = true;
-  try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
+  if (typeof isGmMode !== 'undefined' && isGmMode) {
+    hasUnsavedGitHubChanges = true;
+    try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
+  }
   updatePublishButtonBadge();
 }
 
@@ -13317,33 +13319,141 @@ function renderCitadelPanorama() {
   /* =========================================================================
      5. СТЕНА ПАМЯТИ ПАВШИХ (СВЕЧИ) И ДОСКА РЕКОРДОВ КАМПАНИИ
      ========================================================================= */
-  function getCandleCount(heroId) {
+  const cloudCandlesMap = (window.__avCloudCandles = window.__avCloudCandles || {});
+  let cloudCandlesLoaded = false;
+
+  function getMyLitMap() {
+    try { return JSON.parse(localStorage.getItem('av_my_lit_candles') || '{}') || {}; }
+    catch (_) { return {}; }
+  }
+  function hasLitCandle(heroId) {
+    return Boolean(getMyLitMap()[heroId]);
+  }
+  function markCandleLit(heroId) {
+    try {
+      const m = getMyLitMap();
+      m[heroId] = 1;
+      localStorage.setItem('av_my_lit_candles', JSON.stringify(m));
+    } catch (_) {}
+  }
+
+  function getBaseDbCandleCount(heroId) {
     if (typeof db !== 'undefined' && db && db.memorialCandles && db.memorialCandles[heroId]) {
       return Number(db.memorialCandles[heroId]) || 0;
     }
-    try {
-      const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
-      return Number(m[heroId]) || 0;
-    } catch (_) { return 0; }
+    return 0;
   }
 
-  window.avLightCandle = function(heroId, btnEl, ev) {
-    if (ev) ev.stopPropagation();
-    const cur = getCandleCount(heroId) + 1;
-    if (typeof db !== 'undefined' && db) {
-      if (!db.memorialCandles || typeof db.memorialCandles !== 'object') db.memorialCandles = {};
-      db.memorialCandles[heroId] = cur;
-      persistDb();
-    }
+  function getCandleCount(heroId) {
+    const cloudVal = Number(cloudCandlesMap[heroId] || 0);
+    const dbVal = getBaseDbCandleCount(heroId);
+    let localVal = 0;
     try {
       const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
-      m[heroId] = cur;
+      localVal = Number(m[heroId]) || 0;
+    } catch (_) {}
+    return Math.max(cloudVal, dbVal, localVal);
+  }
+
+  function syncCandleButtonsUI(targetHeroId) {
+    const sel = targetHeroId
+      ? `.av-candle-btn[data-candle-hero="${CSS.escape(targetHeroId)}"]`
+      : '.av-candle-btn[data-candle-hero]';
+    document.querySelectorAll(sel).forEach(btn => {
+      const hid = btn.getAttribute('data-candle-hero');
+      if (!hid) return;
+      const cnt = getCandleCount(hid);
+      const mine = hasLitCandle(hid);
+      const isModalLbl = btn.getAttribute('data-candle-modal') === '1';
+      btn.classList.toggle('lit', mine || cnt > 0);
+      if (mine) {
+        btn.innerHTML = `🕯️ Свеча горит (${cnt})`;
+        btn.title = 'Вы уже зажгли свечу памяти для этого героя';
+      } else {
+        btn.innerHTML = isModalLbl ? `🕯️ Зажечь свечу памяти (${cnt})` : `🕯️ Зажечь свечу (${cnt})`;
+      }
+    });
+  }
+
+  async function loadCloudCandles() {
+    const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+    if (!sb) return;
+    try {
+      const { data, error } = await sb.from('memorial_candles').select('hero_id, candle_count');
+      if (error || !Array.isArray(data)) return;
+      data.forEach(row => {
+        if (row && row.hero_id) cloudCandlesMap[row.hero_id] = Number(row.candle_count) || 0;
+      });
+      cloudCandlesLoaded = true;
+      syncCandleButtonsUI();
+    } catch (_) {}
+  }
+
+  function subscribeCloudCandles() {
+    const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+    if (!sb || typeof sb.channel !== 'function' || window.__avCandlesSub) return;
+    try {
+      window.__avCandlesSub = sb
+        .channel('av_memorial_candles_live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'memorial_candles' }, (payload) => {
+          const row = payload && payload.new;
+          if (row && row.hero_id) {
+            cloudCandlesMap[row.hero_id] = Number(row.candle_count) || 0;
+            syncCandleButtonsUI(row.hero_id);
+          }
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  window.avGetCandleCount = getCandleCount;
+  window.avHasLitCandle = hasLitCandle;
+  window.avLoadCloudCandles = loadCloudCandles;
+
+  window.avLightCandle = async function(heroId, btnEl, ev) {
+    if (ev) ev.stopPropagation();
+    if (!heroId) return;
+
+    // Лимит: 1 свеча на одного павшего с одного браузера
+    if (hasLitCandle(heroId)) {
+      syncCandleButtonsUI(heroId);
+      return;
+    }
+
+    const prevCount = getCandleCount(heroId);
+    const optimistic = prevCount + 1;
+    markCandleLit(heroId);
+    cloudCandlesMap[heroId] = optimistic;
+
+    try {
+      const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
+      m[heroId] = optimistic;
       localStorage.setItem('av_memorial_candles', JSON.stringify(m));
     } catch (_) {}
 
-    if (btnEl) {
-      btnEl.classList.add('lit');
-      btnEl.innerHTML = `🕯️ Свеча горит (${cur})`;
+    if (btnEl && !btnEl.getAttribute('data-candle-hero')) {
+      btnEl.setAttribute('data-candle-hero', heroId);
+    }
+    syncCandleButtonsUI(heroId);
+
+    // Атомарно увеличиваем общий счётчик в Supabase (не трогая saveDB / avangard_gh_dirty)
+    const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+    if (sb && typeof sb.rpc === 'function') {
+      try {
+        const { data, error } = await sb.rpc('light_memorial_candle', {
+          p_hero_id: heroId,
+          p_base_count: getBaseDbCandleCount(heroId)
+        });
+        if (!error && typeof data === 'number') {
+          cloudCandlesMap[heroId] = data;
+          try {
+            const m = JSON.parse(localStorage.getItem('av_memorial_candles') || '{}');
+            m[heroId] = data;
+            localStorage.setItem('av_memorial_candles', JSON.stringify(m));
+          } catch (_) {}
+          syncCandleButtonsUI(heroId);
+        }
+      } catch (_) {}
     }
   };
 
@@ -13522,10 +13632,13 @@ function renderCitadelPanorama() {
       const h = fallenHeroes.find(x => x.name === titleEl.textContent.trim());
       if (!h) return;
       const cnt = getCandleCount(h.id);
+      const mine = hasLitCandle(h.id);
       const btn = document.createElement('button');
       btn.type = 'button';
-      btn.className = 'av-candle-btn' + (cnt > 0 ? ' lit' : '');
-      btn.innerHTML = `🕯️ Зажечь свечу (${cnt})`;
+      btn.setAttribute('data-candle-hero', h.id);
+      btn.className = 'av-candle-btn' + ((mine || cnt > 0) ? ' lit' : '');
+      btn.innerHTML = mine ? `🕯️ Свеча горит (${cnt})` : `🕯️ Зажечь свечу (${cnt})`;
+      if (mine) btn.title = 'Вы уже зажгли свечу памяти для этого героя';
       btn.onclick = (e) => window.avLightCandle(h.id, btn, e);
       card.appendChild(btn);
     });
@@ -13554,11 +13667,15 @@ function renderCitadelPanorama() {
 
             if (hero.status === 'fallen') {
               const cnt = getCandleCount(hero.id);
+              const mine = hasLitCandle(hero.id);
               const cBtn = document.createElement('button');
               cBtn.type = 'button';
-              cBtn.className = 'av-candle-btn' + (cnt > 0 ? ' lit' : '');
+              cBtn.setAttribute('data-candle-hero', hero.id);
+              cBtn.setAttribute('data-candle-modal', '1');
+              cBtn.className = 'av-candle-btn' + ((mine || cnt > 0) ? ' lit' : '');
               cBtn.style.marginTop = '12px';
-              cBtn.innerHTML = `🕯️ Зажечь свечу памяти (${cnt})`;
+              cBtn.innerHTML = mine ? `🕯️ Свеча горит (${cnt})` : `🕯️ Зажечь свечу памяти (${cnt})`;
+              if (mine) cBtn.title = 'Вы уже зажгли свечу памяти для этого героя';
               cBtn.onclick = (e) => window.avLightCandle(hero.id, cBtn, e);
               loreHost.appendChild(cBtn);
             }
@@ -13613,7 +13730,11 @@ function renderCitadelPanorama() {
   });
 
   window.addEventListener('load', () => {
-    setTimeout(runAllEnhancers, 350);
+    setTimeout(() => {
+      runAllEnhancers();
+      loadCloudCandles();
+      subscribeCloudCandles();
+    }, 350);
   });
 })();
 </script>
@@ -14253,7 +14374,10 @@ function renderCitadelPanorama() {
     if (!p) return;
     const hero = p.heroId ? (db.heroes || []).find(x => x.id === p.heroId) : null;
     const candleKey = p.heroId || ('plaque_' + slotId);
-    const candles = Number(db.memorialCandles?.[candleKey] || 0);
+    const candles = (typeof window.avGetCandleCount === 'function')
+      ? window.avGetCandleCount(candleKey)
+      : Number(db.memorialCandles?.[candleKey] || 0);
+    const litByMe = (typeof window.avHasLitCandle === 'function') ? window.avHasLitCandle(candleKey) : false;
 
     openMemorialModal(
       `🕯️ Стена Памяти • Табличка №${slotNum}`,
@@ -14262,7 +14386,7 @@ function renderCitadelPanorama() {
         ${p.date ? `<div style="font-size:0.82rem; color:var(--lantern-amber); margin-bottom:10px;">${esc(p.date)}</div>` : ''}
         ${p.epitaph ? `<p class="lore-font" style="color:#e6edf5; margin-bottom:14px;">${esc(p.epitaph)}</p>` : ''}
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; padding-top:10px; border-top:1px solid var(--border-iron);">
-          <button type="button" class="av-candle-btn ${candles > 0 ? 'lit' : ''}" style="margin:0;" onclick="window.avLightCandle && window.avLightCandle('${esc(candleKey)}', this, event)">🕯️ Зажечь свечу (${candles})</button>
+          <button type="button" class="av-candle-btn ${(litByMe || candles > 0) ? 'lit' : ''}" data-candle-hero="${esc(candleKey)}" style="margin:0;" onclick="window.avLightCandle && window.avLightCandle('${esc(candleKey)}', this, event)">${litByMe ? `🕯️ Свеча горит (${candles})` : `🕯️ Зажечь свечу (${candles})`}</button>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
             ${hero ? `<button type="button" class="btn" onclick="window.closeMemorialModal(); openEntityModal('${esc(hero.id)}')">📜 Открыть досье</button>` : ''}
             <button type="button" class="btn btn-gm gm-only" onclick="window.openPlaqueEditor('${esc(slotId)}', ${slotNum})">✏️ Редактировать (ГМ)</button>
