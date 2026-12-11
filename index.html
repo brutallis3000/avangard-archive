@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=24.4').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.0').catch(() => {});
     });
   }
 </script>
@@ -1245,7 +1245,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
 <div class="mobile-top-bar">
   <button class="btn" id="openMobileDrawer" style="padding:7px 11px;">☰ Меню</button>
   <div class="mobile-bar-title" style="display:flex; align-items:center; gap:7px;"><img src="./icon-192.png?v=3" alt="" style="width:24px; height:24px; border-radius:4px; object-fit:contain; background:#000;"><span>Архив Авангарда</span></div>
-  <button class="btn btn-blood" id="mobileApocBtn" onclick="openApocalypseModal()" style="padding:6px 9px; font-size:0.72rem;">☄️ 469</button>
+  <button class="btn btn-blood" id="mobileApocBtn" onclick="openApocalypseModal()" style="padding:6px 9px; font-size:0.72rem;">☄️ 405</button>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
 
@@ -1258,7 +1258,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v24.4 • 01.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.0 • 11.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
@@ -1274,8 +1274,8 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
     </div>
     <div class="status-strip">
-      <div class="status-pill danger" id="statusJeyraPill" onclick="openEntityModal('npc_jeyra')"><div><span class="label">Статус Леди Джейры</span><br><strong id="statusJeyraVal">В БУРЕ АРГИСА (29.11)</strong></div><span>🕯️</span></div>
-      <div class="status-pill danger" onclick="openApocalypseModal()"><div><span class="label">Угроза Мардиты • Счётчик</span><br><strong><span id="apocHeaderPhase">ТИРАНИЯ</span> • <span id="apocHeaderVal">469</span> ОА</strong></div><span>☄️</span></div>
+      <div class="status-pill danger" id="statusJeyraPill" onclick="openEntityModal('npc_jeyra')"><div><span class="label">Статус Леди Джейры</span><br><strong id="statusJeyraVal">В ЦИТАДЕЛИ (11.12)</strong></div><span>🕯️</span></div>
+      <div class="status-pill danger" onclick="openApocalypseModal()"><div><span class="label">Угроза Мардиты • Счётчик</span><br><strong><span id="apocHeaderPhase">ТИРАНИЯ</span> • <span id="apocHeaderVal">405</span> ОА</strong></div><span>☄️</span></div>
       <div class="status-pill" onclick="switchTab('warehouse')"><div><span class="label">Капитал • Склад Варго</span><br><strong><span id="statusCapitalVal">7 500 ОС</span> • Прайс ➔</strong></div><span>🪙</span></div>
       <div class="status-pill" onclick="openClearViewNpcs()"><div><span class="label">Рыцари Ясного Взора</span><br><strong><span id="statusClearviewVal">9 из 12 ЖИВЫ (3 пали)</span> ➔</strong></div><span>👁️</span></div>
       <div class="status-pill" onclick="switchTab('buildings')"><div><span class="label">Постройки Цитадели (<span id="statusBuildingsCnt">13</span>)</span><br><strong><span id="statusBuildingsVal">КП 3 Ранг • Лаз. 2</span> ➔</strong></div><span>🏰</span></div>
@@ -2293,6 +2293,42 @@ const FALLBACK_DB = {"apocalypseScore": 469, "citadelState": {"jeyraStatus": "В
 
 <script>
 const FULL_CHRONICLE_DETAILS = {
+  "10.12.2026__Очищение Краггарда: гибель Азалара Штайна и трёх героев": {
+    task: "Штурмовать укреплённые шахты Краггарда, сорвать ритуал мага Азалара Штайна и освободить заложников.",
+    notes: [
+      "Ники Гринлиф добыла 4 пакета разведданных и карту шахт; отряд (Китун, Ривер Марксон, Иерахим Терн, Ники Гринлиф, Рудра) прошёл через боковой вход, пока Атлин Меллинвер вела отвлекающий бой.",
+      "В ритуальном зале Азалар Штайн вытягивал жизни из заложников в десятки картин ради оживления Ладрона; часть пленных удалось отбить и эвакуировать через перевербованных бандитов.",
+      "Азалар обрушил «Огненную стену», «Телекинез», «Молнию» и «Огненный шар»: Рудру затянуло в картину, а Ники Гринлиф и Иерахим Терн погибли."
+    ],
+    outcome: "Ривер Марксон поднял Китуна и последней ячейкой применил на Азаларе заклинание «Сон» — маг сорвался с моста в пропасть и погиб. Ритуал сорван."
+  },
+  "10.12.2026__По берегам подземных рек: логово Гелларда, Торн и жертва Ады": {
+    task: "Найти обходной путь за Перламутровую Завесу по подземной реке и по возможности уничтожить обелиск.",
+    notes: [
+      "Перед спуском Торн в третий раз коснулся Белого Дерева: кожа покрылась хитином, память и личность угасли, и к концу миссии он окончательно стал шелкопрядом.",
+      "За плотиной из костей у Багрового озера найдены 10 труб 7–15-летней давности; через неисправную трубу отряд проник в ангар с конвейером тел пропавших разведчиков и производством некроматонов.",
+      "Трёхметровый некроматон Геллард ввёл Сестре Цикады чёрную заразу, способную поражать живых, и при погоне утащил Торна в Багровое озеро. Чтобы спасти пленную Нюкту, Ада Фейбл вышла из укрытия и пожертвовала собой."
+    ],
+    outcome: "Подтверждена подготовка нападения на Цитадель и заражение реки; Торн и Ада Фейбл погибли, остальные бойцы вернулись с разведданными."
+  },
+  "07.12.2026__Предательство доктора Миллера и убийство Маршала Хэйди": {
+    task: "Помочь вернувшейся из Аргиса Леди Джейре справиться с последствиями пережитого.",
+    notes: [
+      "Люциус и Эйден предложили направить доктора Фулько Миллера к Леди Джейре; Маршал Разведки Хольтер Хэйди лично пришёл за врачом и повёл его к саду богини.",
+      "В пустой галерее у покоев Джейры (где распустили почётный караул) Миллер пробил грудь Хэйди новым металлическим протезом от Келгара Бранда и размозжил череп тростью.",
+      "Белая сова Хэйди по имени Жемчужина растворилась туманом; Миллер ушёл вглубь Цитадели и нанёс тяжёлый удар по крепости и Маршалам."
+    ],
+    outcome: "Маршал Разведки Хольтер Хэйди погиб, остальные Маршалы в тяжёлом состоянии (Леди Джейра пытается их спасти), доктор Миллер объявлен предателем."
+  },
+  "06.12.2026__Завершение «Тирании»: зачистка Аргиса и возвращение Леди Джейры": {
+    task: "Спасти Леди Джейру из охваченного фиолетовой Бурей Аргиса и ликвидировать Рыцарей Ясного Взора.",
+    notes: [
+      "Келгар сумел пробить Бурю «Посланием» и услышать обрывки голосов отряда; Лиссиль в одиночку отправилась на выручку брату и товарищам.",
+      "Люциус сошёлся лицом к лицу с Тризаром Книжником (чей клинок направлял ладрон, притворявшийся Первым Солнцем). Лиссиль погибла от сферической овцы, но Леди Джейра воскресила её, вдохновив отряд.",
+      "Рыцари в Аргисе (Тризар, Румаль) ликвидированы, деревня зачищена, личность Леди Джейры стабилизирована."
+    ],
+    outcome: "Событие «Тирания» официально завершено! Все шестеро пропавших, Лиссиль и Леди Джейра вернулись в Цитадель."
+  },
   "30.11.2026__Освобождение Мерид Поинта и гибель Хуберта": {
     task: "Обезвредить магический узел в Мерид Поинте, защитить мирных жителей и выбить силы Ордена Кегадора и коменданта Маркуса из порта.",
     notes: [
