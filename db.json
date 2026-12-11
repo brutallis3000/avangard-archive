@@ -6363,5 +6363,21 @@
       "sub": "На модерации"
     }
   },
-  "memorialPlaques": {}
+  "memorialPlaques": {
+    "p_1_1": {
+      "label": "Бенедикт Своллоу",
+      "heroId": "hero_benedict",
+      "date": "Чародей / Колдун • Пал 15.11.2026",
+      "epitaph": "Брат Ричарда Своллоу, владелец проклятого молота сэра Дорбана. Пал в бою с Искадзиллой."
+    }
+  },
+  "destinyQuests": {
+    "cab_хер_моржовый": {
+      "bgKey": "righteous",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
+    }
+  }
 }
