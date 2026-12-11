@@ -6546,6 +6546,12 @@
       "heroId": "hero_mirgrob",
       "date": "Боец Авангарда • Пал в «Тирания V: Наступление»",
       "epitaph": "Пал в бою у аванпоста «Мантикора-Северный» от руки исполинского сэра Мэритана Ясного."
+    },
+    "p_1_2": {
+      "label": "Ингвар Улгорд",
+      "heroId": "hero_ingvar",
+      "date": "Друид Круга Земли • Пал 11.09.2026",
+      "epitaph": "Погиб при срыве ритуала Шибайлы."
     }
   },
   "destinyQuests": {
@@ -6564,6 +6570,13 @@
       "completedAt": ""
     },
     "hero_ragnar": {
+      "bgKey": "righteous",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
+    },
+    "hero_ingvar": {
       "bgKey": "righteous",
       "checked": [],
       "note": "",
