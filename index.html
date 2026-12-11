@@ -1157,6 +1157,55 @@
   .citadel-panorama-wrap img {
     width: 100%; height: auto; display: block; user-select: none;
   }
+  .citadel-contours-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 12; overflow: visible;
+  }
+  .citadel-contour-poly {
+    fill: rgba(226, 164, 90, 0.0);
+    stroke: rgba(255, 224, 150, 0.0);
+    stroke-width: 0.36;
+    stroke-linejoin: round;
+    stroke-linecap: round;
+    transition: fill 0.22s ease, stroke 0.22s ease, filter 0.22s ease, opacity 0.22s ease;
+    pointer-events: auto;
+    cursor: pointer;
+  }
+  .citadel-contour-poly.unbuilt-contour {
+    stroke-dasharray: 1.1 0.7;
+  }
+  .citadel-contour-poly.is-active,
+  .citadel-contour-poly:hover {
+    fill: rgba(235, 178, 88, 0.22);
+    stroke: #ffe59e;
+    filter: drop-shadow(0 0 8px rgba(255, 208, 112, 0.95)) drop-shadow(0 0 18px rgba(226, 164, 90, 0.65));
+  }
+  .citadel-contour-poly.unbuilt-contour.is-active,
+  .citadel-contour-poly.unbuilt-contour:hover {
+    fill: rgba(140, 188, 240, 0.20);
+    stroke: #b8dcff;
+    filter: drop-shadow(0 0 8px rgba(140, 188, 240, 0.9));
+  }
+  .citadel-panorama-wrap.editing-spots .citadel-contour-poly {
+    fill: rgba(226, 164, 90, 0.14);
+    stroke: rgba(255, 224, 150, 0.72);
+  }
+  .citadel-panorama-wrap.editing-spots .citadel-contour-poly.is-active {
+    fill: rgba(82, 196, 155, 0.25);
+    stroke: #7ff5c8;
+  }
+  .citadel-vertex-handle {
+    fill: #0b0f17;
+    stroke: #ffe0a8;
+    stroke-width: 0.28;
+    cursor: grab;
+    pointer-events: auto;
+    transition: r 0.12s ease, fill 0.12s ease;
+  }
+  .citadel-vertex-handle:hover {
+    fill: #52c49b;
+    stroke: #ffffff;
+  }
   .citadel-badge-btn {
     position: absolute; transform: translate(-50%, -50%);
     cursor: pointer; z-index: 25; pointer-events: auto;
@@ -1378,6 +1427,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
       <div class="citadel-panorama-wrap" id="citadelPanoramaWrap">
         <img id="citadelPanoramaImg" src="./citadel-panorama.jpg" alt="Панорама Цитадели Авангарда">
+        <svg class="citadel-contours-svg" id="citadelContoursSvg" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
         <div id="citadelHotspotsLayer"></div>
       </div>
     </div>
@@ -12148,29 +12198,65 @@ const CITADEL_BADGE_SVGS = {
   bld_training:  '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/></svg>'
 };
 
+const DEFAULT_CITADEL_POLYGONS = {
+  bld_command:   [[36.5,24.5],[38.0,15.0],[42.5,10.5],[45.5,6.0],[49.0,10.5],[53.5,8.5],[57.0,14.5],[60.5,19.0],[58.0,25.5],[46.0,26.0]],
+  bld_church:    [[13.5,39.5],[14.8,24.0],[17.8,14.5],[20.5,23.5],[24.5,27.0],[25.2,39.5]],
+  bld_library:   [[55.0,42.5],[55.8,33.5],[60.5,31.0],[65.5,33.5],[66.5,42.5]],
+  bld_workshops: [[30.5,47.0],[31.8,38.5],[36.5,36.2],[42.0,39.0],[42.5,47.5]],
+  bld_alchemy:   [[70.5,45.5],[71.5,36.5],[74.5,31.5],[78.8,31.5],[81.8,36.5],[82.5,45.5]],
+  bld_armory:    [[21.5,52.0],[22.5,44.5],[27.0,42.5],[31.5,44.8],[32.0,52.0]],
+  bld_tavern:    [[63.0,58.5],[64.0,50.5],[69.5,48.0],[75.5,50.5],[76.2,58.5]],
+  bld_infirmary: [[81.5,62.0],[82.5,51.0],[87.5,46.0],[92.5,51.0],[93.5,62.0]],
+  bld_arsenal:   [[24.5,61.5],[25.5,53.5],[30.5,51.5],[35.8,53.8],[36.2,61.5]],
+  bld_intel:     [[37.5,64.0],[38.5,56.0],[43.8,54.0],[48.8,56.2],[49.2,64.0]],
+  bld_garrison:  [[44.5,78.5],[45.5,63.5],[51.5,62.5],[54.5,66.0],[62.5,66.0],[65.5,62.5],[71.5,63.5],[72.5,78.5]],
+  bld_farms:     [[77.0,87.5],[78.5,74.5],[84.5,69.5],[91.5,73.5],[93.0,87.5]]
+};
+
 const DEFAULT_CITADEL_HOTSPOTS = [
-  { bldId: 'bld_command',   label: 'Командный Пункт',          x: 56.2, y: 14.3 },
-  { bldId: 'bld_church',    label: 'Церковь',                  x: 18.8, y: 27.6 },
-  { bldId: 'bld_library',   label: 'Библиотека Свитков',       x: 63.3, y: 27.2 },
-  { bldId: 'bld_workshops', label: 'Мастерская',               x: 36.2, y: 34.4 },
-  { bldId: 'bld_alchemy',   label: 'Алхимическая Лаборатория', x: 82.8, y: 38.0 },
-  { bldId: 'bld_armory',    label: 'Латный двор',              x: 26.8, y: 46.1 },
-  { bldId: 'bld_tavern',    label: 'Таверна',                  x: 71.8, y: 51.0 },
-  { bldId: 'bld_infirmary', label: 'Лазарет',                  x: 87.3, y: 52.8 },
-  { bldId: 'bld_arsenal',   label: 'Арсенал',                  x: 31.2, y: 58.1 },
-  { bldId: 'bld_intel',     label: 'Ставка Разведки',          x: 45.4, y: 59.5 },
-  { bldId: 'bld_garrison',  label: 'Гарнизон',                 x: 61.5, y: 66.2 },
-  { bldId: 'bld_farms',     label: 'Фермы',                    x: 86.2, y: 86.8 },
+  { bldId: 'bld_command',   label: 'Командный Пункт',          x: 56.2, y: 14.3, poly: DEFAULT_CITADEL_POLYGONS.bld_command },
+  { bldId: 'bld_church',    label: 'Церковь',                  x: 18.8, y: 27.6, poly: DEFAULT_CITADEL_POLYGONS.bld_church },
+  { bldId: 'bld_library',   label: 'Библиотека Свитков',       x: 63.3, y: 27.2, poly: DEFAULT_CITADEL_POLYGONS.bld_library },
+  { bldId: 'bld_workshops', label: 'Мастерская',               x: 36.2, y: 34.4, poly: DEFAULT_CITADEL_POLYGONS.bld_workshops },
+  { bldId: 'bld_alchemy',   label: 'Алхимическая Лаборатория', x: 82.8, y: 38.0, poly: DEFAULT_CITADEL_POLYGONS.bld_alchemy },
+  { bldId: 'bld_armory',    label: 'Латный двор',              x: 26.8, y: 46.1, poly: DEFAULT_CITADEL_POLYGONS.bld_armory },
+  { bldId: 'bld_tavern',    label: 'Таверна',                  x: 71.8, y: 51.0, poly: DEFAULT_CITADEL_POLYGONS.bld_tavern },
+  { bldId: 'bld_infirmary', label: 'Лазарет',                  x: 87.3, y: 52.8, poly: DEFAULT_CITADEL_POLYGONS.bld_infirmary },
+  { bldId: 'bld_arsenal',   label: 'Арсенал',                  x: 31.2, y: 58.1, poly: DEFAULT_CITADEL_POLYGONS.bld_arsenal },
+  { bldId: 'bld_intel',     label: 'Ставка Разведки',          x: 45.4, y: 59.5, poly: DEFAULT_CITADEL_POLYGONS.bld_intel },
+  { bldId: 'bld_garrison',  label: 'Гарнизон',                 x: 61.5, y: 66.2, poly: DEFAULT_CITADEL_POLYGONS.bld_garrison },
+  { bldId: 'bld_farms',     label: 'Фермы',                    x: 86.2, y: 86.8, poly: DEFAULT_CITADEL_POLYGONS.bld_farms },
   { bldId: 'bld_training',  label: 'Тренировочный центр',      x: 56.0, y: 44.5 }
 ];
 
 let citadelSpotsEditMode = false;
+let citadelHoveredBldId = null;
 
 function ensureCitadelHotspots() {
   if (!Array.isArray(db.citadelHotspots) || !db.citadelHotspots.length) {
-    db.citadelHotspots = DEFAULT_CITADEL_HOTSPOTS.map(s => ({ ...s }));
+    db.citadelHotspots = DEFAULT_CITADEL_HOTSPOTS.map(s => ({
+      ...s,
+      poly: s.poly ? s.poly.map(pt => [...pt]) : undefined
+    }));
   }
+  db.citadelHotspots.forEach(s => {
+    if (!Array.isArray(s.poly) && DEFAULT_CITADEL_POLYGONS[s.bldId]) {
+      s.poly = DEFAULT_CITADEL_POLYGONS[s.bldId].map(pt => [...pt]);
+    }
+  });
   return db.citadelHotspots;
+}
+
+function highlightCitadelBuilding(bldId) {
+  citadelHoveredBldId = bldId || null;
+  document.querySelectorAll('#citadelContoursSvg .citadel-contour-poly').forEach(el => {
+    el.classList.toggle('is-active', !!bldId && el.dataset.bldId === bldId);
+  });
+  document.querySelectorAll('#citadelHotspotsLayer .citadel-badge-btn').forEach(el => {
+    const match = !!bldId && el.dataset.bldId === bldId;
+    el.style.borderColor = match ? '#fff2cc' : '';
+    el.style.boxShadow = match ? '0 0 24px rgba(226, 164, 90, 0.92), 0 10px 24px rgba(0, 0, 0, 0.98)' : '';
+  });
 }
 
 function toggleCitadelSpotsEdit() {
@@ -12196,6 +12282,7 @@ function changeCitadelPanoramaUrl() {
 
 function renderCitadelPanorama() {
   const layer = document.getElementById('citadelHotspotsLayer');
+  const svgLayer = document.getElementById('citadelContoursSvg');
   const imgEl = document.getElementById('citadelPanoramaImg');
   const wrapEl = document.getElementById('citadelPanoramaWrap');
   if (wrapEl) wrapEl.classList.toggle('editing-spots', !!citadelSpotsEditMode);
@@ -12206,6 +12293,9 @@ function renderCitadelPanorama() {
 
   const spots = ensureCitadelHotspots();
   layer.innerHTML = '';
+  if (svgLayer) svgLayer.innerHTML = '';
+
+  const SVG_NS = 'http://www.w3.org/2000/svg';
 
   spots.forEach((spot) => {
     const bld = (db.buildings || []).find(b => b.id === spot.bldId);
@@ -12213,9 +12303,100 @@ function renderCitadelPanorama() {
     const rankShort = bld && bld.rank ? (bld.rank.match(/^(\d+-й\s*Ранг)/i)?.[1] || (isUnbuilt ? 'План' : '')) : '';
     const svgHtml = CITADEL_BADGE_SVGS[spot.bldId] || CITADEL_BADGE_SVGS.bld_garrison;
 
+    // 1. Render glowing building contour polygon
+    let polyEl = null;
+    if (svgLayer && Array.isArray(spot.poly) && spot.poly.length >= 3) {
+      polyEl = document.createElementNS(SVG_NS, 'polygon');
+      polyEl.setAttribute('points', spot.poly.map(pt => `${pt[0]},${pt[1]}`).join(' '));
+      polyEl.setAttribute('class', 'citadel-contour-poly' + (isUnbuilt ? ' unbuilt-contour' : '') + (citadelHoveredBldId === spot.bldId ? ' is-active' : ''));
+      polyEl.dataset.bldId = spot.bldId;
+      polyEl.addEventListener('mouseenter', () => highlightCitadelBuilding(spot.bldId));
+      polyEl.addEventListener('mouseleave', () => highlightCitadelBuilding(null));
+      polyEl.addEventListener('click', (ev) => {
+        ev.stopPropagation();
+        if (citadelSpotsEditMode && isGmMode) {
+          highlightCitadelBuilding(spot.bldId);
+          return;
+        }
+        openEntityModal(spot.bldId);
+      });
+      svgLayer.appendChild(polyEl);
+
+      // In GM edit mode: draggable contour vertices + double-click to add/remove vertex
+      if (citadelSpotsEditMode && isGmMode) {
+        polyEl.addEventListener('dblclick', (ev) => {
+          ev.preventDefault();
+          ev.stopPropagation();
+          const wrap = document.getElementById('citadelPanoramaWrap');
+          if (!wrap) return;
+          const rect = wrap.getBoundingClientRect();
+          const nx = Math.round(Math.max(1, Math.min(99, ((ev.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+          const ny = Math.round(Math.max(1, Math.min(99, ((ev.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+          // Insert point near closest edge
+          let bestIdx = spot.poly.length;
+          let bestDist = Infinity;
+          for (let i = 0; i < spot.poly.length; i++) {
+            const a = spot.poly[i];
+            const b = spot.poly[(i + 1) % spot.poly.length];
+            const mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2;
+            const d = Math.hypot(nx - mx, ny - my);
+            if (d < bestDist) { bestDist = d; bestIdx = i + 1; }
+          }
+          spot.poly.splice(bestIdx, 0, [nx, ny]);
+          saveDB();
+          renderCitadelPanorama();
+        });
+
+        spot.poly.forEach((pt, vIdx) => {
+          const dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('cx', pt[0]);
+          dot.setAttribute('cy', pt[1]);
+          dot.setAttribute('r', '0.75');
+          dot.setAttribute('class', 'citadel-vertex-handle');
+          dot.title = 'Тяни вершину контура (правый клик — удалить точку)';
+          dot.addEventListener('contextmenu', (ev) => {
+            ev.preventDefault();
+            ev.stopPropagation();
+            if (spot.poly.length > 3) {
+              spot.poly.splice(vIdx, 1);
+              saveDB();
+              renderCitadelPanorama();
+            }
+          });
+          dot.addEventListener('mousedown', (ev) => {
+            if (ev.button !== 0) return;
+            ev.preventDefault();
+            ev.stopPropagation();
+            const wrap = document.getElementById('citadelPanoramaWrap');
+            if (!wrap) return;
+            const rect = wrap.getBoundingClientRect();
+            const onMove = (mEv) => {
+              const nx = Math.round(Math.max(1, Math.min(99, ((mEv.clientX - rect.left) / rect.width) * 100)) * 10) / 10;
+              const ny = Math.round(Math.max(1, Math.min(99, ((mEv.clientY - rect.top) / rect.height) * 100)) * 10) / 10;
+              pt[0] = nx;
+              pt[1] = ny;
+              dot.setAttribute('cx', nx);
+              dot.setAttribute('cy', ny);
+              if (polyEl) polyEl.setAttribute('points', spot.poly.map(p => `${p[0]},${p[1]}`).join(' '));
+            };
+            const onUp = () => {
+              window.removeEventListener('mousemove', onMove);
+              window.removeEventListener('mouseup', onUp);
+              saveDB();
+            };
+            window.addEventListener('mousemove', onMove);
+            window.addEventListener('mouseup', onUp);
+          });
+          svgLayer.appendChild(dot);
+        });
+      }
+    }
+
+    // 2. Render interactive pill badge
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'citadel-badge-btn' + (isUnbuilt ? ' unbuilt-spot' : '');
+    btn.dataset.bldId = spot.bldId;
     btn.style.left = spot.x + '%';
     btn.style.top = spot.y + '%';
     btn.title = bld ? `${bld.name} — ${bld.rank}` : spot.label;
@@ -12225,6 +12406,11 @@ function renderCitadelPanorama() {
       ${rankShort ? `<span class="citadel-badge-rank">${rankShort}</span>` : ''}
       ${citadelSpotsEditMode ? `<span class="citadel-hotspot-coords">${spot.x.toFixed(1)}%, ${spot.y.toFixed(1)}%</span>` : ''}
     `;
+
+    btn.addEventListener('mouseenter', () => highlightCitadelBuilding(spot.bldId));
+    btn.addEventListener('mouseleave', () => highlightCitadelBuilding(null));
+    btn.addEventListener('focus', () => highlightCitadelBuilding(spot.bldId));
+    btn.addEventListener('blur', () => highlightCitadelBuilding(null));
 
     btn.addEventListener('mousedown', (ev) => {
       if (!citadelSpotsEditMode || !isGmMode || ev.button !== 0) return;
