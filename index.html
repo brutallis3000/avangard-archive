@@ -1059,11 +1059,11 @@
   .grand-web-stage.panning { cursor: grabbing; }
   .grand-web-world {
     position: absolute; left: 0; top: 0; width: 2200px; height: 1600px;
-    transform-origin: 0 0; will-change: transform;
+    transform-origin: 0 0; will-change: transform; overflow: visible;
   }
   .grand-web-svg {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 1;
+    pointer-events: none; z-index: 1; overflow: visible;
   }
   .gweb-line {
     stroke: rgba(148, 178, 214, 0.24); stroke-width: 2;
@@ -11409,12 +11409,12 @@ function buildGrandWebLayout(entities) {
           const nx = dx / dist;
           const ny = dy / dist;
           if (!savedPos[idA]) {
-            a.x = Math.max(90, Math.min(2110, Math.round(a.x - nx * push)));
-            a.y = Math.max(90, Math.min(1510, Math.round(a.y - ny * push)));
+            a.x = Math.round(a.x - nx * push);
+            a.y = Math.round(a.y - ny * push);
           }
           if (!savedPos[idB]) {
-            b.x = Math.max(90, Math.min(2110, Math.round(b.x + nx * push)));
-            b.y = Math.max(90, Math.min(1510, Math.round(b.y + ny * push)));
+            b.x = Math.round(b.x + nx * push);
+            b.y = Math.round(b.y + ny * push);
           }
         }
       }
@@ -11440,7 +11440,7 @@ function applyGrandWebTransform() {
 function zoomGrandWeb(delta) {
   const stage = document.getElementById('grandWebStage');
   const prevScale = gwebScale;
-  gwebScale = Math.max(0.28, Math.min(1.85, Math.round((gwebScale + delta) * 100) / 100));
+  gwebScale = Math.max(0.15, Math.min(2.0, Math.round((gwebScale + delta) * 100) / 100));
   if (stage) {
     const cx = stage.clientWidth / 2;
     const cy = stage.clientHeight / 2;
@@ -11729,25 +11729,12 @@ function renderGrandWeb() {
       const origY = p.y;
       const savedMap = ensureWebNodePositions();
 
-      const onNodeMove = (mEv) => {
-        const dx = (mEv.clientX - startX) / gwebScale;
-        const dy = (mEv.clientY - startY) / gwebScale;
-        if (Math.hypot(dx, dy) > 4) movedNode = true;
-        p.x = Math.max(60, Math.min(2140, Math.round(origX + dx)));
-        p.y = Math.max(60, Math.min(1540, Math.round(origY + dy)));
-        node.style.left = p.x + 'px';
-        node.style.top = p.y + 'px';
-
-        const pairs = lineElsByPair.get(ent.id) || [];
-        // Update all lines connected to ent.id
-      };
-
       const onNodeMoveFull = (mEv) => {
         const dx = (mEv.clientX - startX) / gwebScale;
         const dy = (mEv.clientY - startY) / gwebScale;
         if (Math.hypot(dx, dy) > 4) movedNode = true;
-        p.x = Math.max(60, Math.min(2140, Math.round(origX + dx)));
-        p.y = Math.max(60, Math.min(1540, Math.round(origY + dy)));
+        p.x = Math.round(origX + dx);
+        p.y = Math.round(origY + dy);
         node.style.left = p.x + 'px';
         node.style.top = p.y + 'px';
 
