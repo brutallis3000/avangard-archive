@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.24').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.25').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.24 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.25 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -17817,7 +17817,7 @@ function renderCitadelPanorama() {
     const oldDrift = preserveRatio ? drift.slice() : null;
     const oldBack = preserveRatio ? backDrift.slice() : null;
     buckets = Math.max(40, Math.ceil(width / BUCKET_PX) + 2);
-    maxDrift = width < 768 ? 28 : 46;
+    maxDrift = width < 768 ? 42 : 74;
     drift = new Float32Array(buckets);
     backDrift = new Float32Array(buckets);
 
@@ -17825,13 +17825,23 @@ function renderCitadelPanorama() {
       for (let i = 0; i < buckets; i++) {
         const srcIdx = Math.min(oldDrift.length - 1, Math.floor((i / buckets) * oldDrift.length));
         drift[i] = Math.min(maxDrift, oldDrift[srcIdx]);
-        backDrift[i] = Math.min(maxDrift * 1.12, oldBack[srcIdx]);
+        backDrift[i] = Math.min(maxDrift * 1.18, oldBack[srcIdx]);
       }
     } else {
+      // Объёмные волнистые сугробики сразу на старте (выше по краям, мягкие холмы по всей ширине)
+      const scale = width < 768 ? 0.58 : 1.0;
       for (let i = 0; i < buckets; i++) {
-        const t = i / buckets;
-        drift[i] = 3.5 + Math.sin(t * Math.PI * 5.0) * 1.8 + Math.sin(t * Math.PI * 11.0 + 1.2) * 0.9;
-        backDrift[i] = 5.5 + Math.sin(t * Math.PI * 4.0 + 0.9) * 2.4 + Math.cos(t * Math.PI * 9.0) * 1.1;
+        const t = i / (buckets - 1);
+        const edgeBoost = Math.pow(Math.abs(t - 0.5) * 2, 2.2) * 18 * scale;
+        const hill1 = Math.sin(t * Math.PI * 5.0 - 0.4) * 9.5 * scale;
+        const hill2 = Math.sin(t * Math.PI * 11.0 + 1.3) * 4.5 * scale;
+        const hill3 = Math.cos(t * Math.PI * 17.0 + 0.7) * 2.0 * scale;
+        drift[i] = Math.max(8 * scale, 16 * scale + edgeBoost + hill1 + hill2 + hill3);
+
+        const bEdge = Math.pow(Math.abs(t - 0.5) * 2, 1.8) * 22 * scale;
+        const bHill1 = Math.cos(t * Math.PI * 4.0 + 0.8) * 12.0 * scale;
+        const bHill2 = Math.sin(t * Math.PI * 9.0 + 2.1) * 5.5 * scale;
+        backDrift[i] = Math.max(12 * scale, 24 * scale + bEdge + bHill1 + bHill2);
       }
     }
   }
@@ -17874,30 +17884,45 @@ function renderCitadelPanorama() {
 
   function addSnowAt(x, r) {
     const center = Math.max(0, Math.min(buckets - 1, Math.round(x / BUCKET_PX)));
-    const spread = Math.max(2, Math.round(r * 1.4));
-    const amount = r * 0.22;
+    const spread = Math.max(4, Math.round(r * 2.4));
+    const amount = r * 0.42;
     for (let dx = -spread; dx <= spread; dx++) {
       const idx = center + dx;
       if (idx < 0 || idx >= buckets) continue;
       const w = Math.cos((dx / (spread + 1)) * (Math.PI * 0.5));
       drift[idx] = Math.min(maxDrift, drift[idx] + amount * w * w);
-      if (Math.random() < 0.35) {
+      if (Math.random() < 0.4) {
         backDrift[idx] = Math.min(maxDrift * 1.18, backDrift[idx] + amount * 0.55 * w * w);
       }
     }
   }
 
   function relaxDrifts() {
-    for (let i = 1; i < buckets - 1; i++) {
-      const avg = (drift[i - 1] + drift[i] * 6 + drift[i + 1]) / 8;
-      drift[i] = avg;
-      const avgB = (backDrift[i - 1] + backDrift[i] * 8 + backDrift[i + 1]) / 10;
-      backDrift[i] = avgB;
+    // Осыпание только при слишком крутом склоне (угол естественного откоса), чтобы холмы НЕ сплющивались в полоску
+    const maxSlope = 1.45;
+    for (let i = 0; i < buckets - 1; i++) {
+      const diff = drift[i] - drift[i + 1];
+      if (diff > maxSlope) {
+        const move = (diff - maxSlope) * 0.35;
+        drift[i] -= move;
+        drift[i + 1] += move;
+      } else if (diff < -maxSlope) {
+        const move = (-diff - maxSlope) * 0.35;
+        drift[i] += move;
+        drift[i + 1] -= move;
+      }
+
+      const diffB = backDrift[i] - backDrift[i + 1];
+      if (diffB > maxSlope) {
+        const moveB = (diffB - maxSlope) * 0.35;
+        backDrift[i] -= moveB;
+        backDrift[i + 1] += moveB;
+      } else if (diffB < -maxSlope) {
+        const moveB = (-diffB - maxSlope) * 0.35;
+        backDrift[i] += moveB;
+        backDrift[i + 1] -= moveB;
+      }
     }
-    drift[0] = drift[1];
-    drift[buckets - 1] = drift[buckets - 2];
-    backDrift[0] = backDrift[1];
-    backDrift[buckets - 1] = backDrift[buckets - 2];
   }
 
   function drawDriftLayer(arr, fillGrad, strokeColor) {
@@ -17935,7 +17960,7 @@ function renderCitadelPanorama() {
         }
       }
       ctx.strokeStyle = strokeColor;
-      ctx.lineWidth = 1.25;
+      ctx.lineWidth = 1.4;
       ctx.stroke();
     }
   }
