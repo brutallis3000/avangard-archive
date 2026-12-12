@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.23').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.24').catch(() => {});
     });
   }
 </script>
@@ -1714,6 +1714,22 @@
     transition: background-color 99999s ease-in-out 0s;
     caret-color: var(--text-pale);
   }
+
+  /* === WINTER SNOWFALL & SNOWDRIFTS (NEW YEAR VIBE) === */
+  #avangardSnowCanvas {
+    position: fixed;
+    inset: 0;
+    width: 100vw;
+    height: 100vh;
+    pointer-events: none;
+    z-index: 9950;
+  }
+  .btn-snow-on {
+    border-color: #9ed8ff !important;
+    color: #dff3ff !important;
+    background: linear-gradient(180deg, rgba(22, 48, 74, 0.90) 0%, rgba(10, 22, 36, 0.95) 100%) !important;
+    box-shadow: 0 0 14px rgba(158, 216, 255, 0.30) !important;
+  }
 </style>
 </head>
 <body>
@@ -1749,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.23 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.24 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -1757,6 +1773,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
         <button class="btn" id="btnHeaderCabinet" onclick="openCabinetModal()">👤 Кабинет</button>
+        <button type="button" class="btn btn-snow-on" id="btnToggleSnow" onclick="toggleAvangardSnow()" title="Включить или выключить новогодний снег и сугробы">❄️ Снег</button>
         <button class="btn btn-gm gm-only" onclick="openCitadelSummaryEditor()">⚙️ Сводка</button>
         <button class="btn btn-publish gm-only" id="btnPublishGitHub" onclick="openGitHubPublishModal()">🚀 Опубликовать на сайт</button>
         <label class="btn gm-only" style="cursor:pointer;">🖼️ Карта<input type="file" id="mapUpload" accept="image/*" style="display:none;"></label>
@@ -17766,6 +17783,269 @@ function renderCitadelPanorama() {
     setTimeout(clearRogue, 600);
     setTimeout(clearRogue, 1400);
   });
+})();
+</script>
+
+<canvas id="avangardSnowCanvas" aria-hidden="true"></canvas>
+<script>
+(function initAvangardWinterSnow() {
+  const STORAGE_KEY = 'avangard_winter_snow_v1';
+  const canvas = document.getElementById('avangardSnowCanvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  let enabled = localStorage.getItem(STORAGE_KEY) !== '0';
+  let width = 0, height = 0, dpr = 1;
+  let rafId = null;
+  let flakes = [];
+  let drift = [];
+  let backDrift = [];
+  const BUCKET_PX = 4;
+  let buckets = 0;
+  let maxDrift = 46;
+  let windPhase = 0;
+
+  function updateToggleBtn() {
+    const btn = document.getElementById('btnToggleSnow');
+    if (!btn) return;
+    btn.classList.toggle('btn-snow-on', enabled);
+    btn.innerHTML = enabled ? '❄️ Снег' : '❄️ Снег (выкл)';
+  }
+
+  function initDrifts(preserveRatio = false) {
+    const oldDrift = preserveRatio ? drift.slice() : null;
+    const oldBack = preserveRatio ? backDrift.slice() : null;
+    buckets = Math.max(40, Math.ceil(width / BUCKET_PX) + 2);
+    maxDrift = width < 768 ? 28 : 46;
+    drift = new Float32Array(buckets);
+    backDrift = new Float32Array(buckets);
+
+    if (oldDrift && oldDrift.length > 2) {
+      for (let i = 0; i < buckets; i++) {
+        const srcIdx = Math.min(oldDrift.length - 1, Math.floor((i / buckets) * oldDrift.length));
+        drift[i] = Math.min(maxDrift, oldDrift[srcIdx]);
+        backDrift[i] = Math.min(maxDrift * 1.12, oldBack[srcIdx]);
+      }
+    } else {
+      for (let i = 0; i < buckets; i++) {
+        const t = i / buckets;
+        drift[i] = 3.5 + Math.sin(t * Math.PI * 5.0) * 1.8 + Math.sin(t * Math.PI * 11.0 + 1.2) * 0.9;
+        backDrift[i] = 5.5 + Math.sin(t * Math.PI * 4.0 + 0.9) * 2.4 + Math.cos(t * Math.PI * 9.0) * 1.1;
+      }
+    }
+  }
+
+  function makeFlake(randomY = false) {
+    const r = 1.1 + Math.random() * 2.9;
+    const speedFactor = 0.45 + (r / 4.0) * 0.95;
+    return {
+      x: Math.random() * width,
+      y: randomY ? Math.random() * height : -8 - Math.random() * 40,
+      r,
+      vy: (0.45 + Math.random() * 0.85) * speedFactor,
+      vx: (Math.random() - 0.5) * 0.35,
+      swayAmp: 0.25 + Math.random() * 0.65,
+      swaySpeed: 0.008 + Math.random() * 0.018,
+      phase: Math.random() * Math.PI * 2,
+      alpha: 0.45 + Math.random() * 0.50,
+      crystal: r > 2.8 && Math.random() > 0.45
+    };
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    width = window.innerWidth;
+    height = window.innerHeight;
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    const targetCount = width < 768 ? 55 : Math.min(130, Math.floor(width / 12));
+    initDrifts(drift.length > 0);
+    if (!flakes.length) {
+      for (let i = 0; i < targetCount; i++) flakes.push(makeFlake(true));
+    } else if (flakes.length < targetCount) {
+      while (flakes.length < targetCount) flakes.push(makeFlake(true));
+    } else if (flakes.length > targetCount) {
+      flakes.length = targetCount;
+    }
+  }
+
+  function addSnowAt(x, r) {
+    const center = Math.max(0, Math.min(buckets - 1, Math.round(x / BUCKET_PX)));
+    const spread = Math.max(2, Math.round(r * 1.4));
+    const amount = r * 0.22;
+    for (let dx = -spread; dx <= spread; dx++) {
+      const idx = center + dx;
+      if (idx < 0 || idx >= buckets) continue;
+      const w = Math.cos((dx / (spread + 1)) * (Math.PI * 0.5));
+      drift[idx] = Math.min(maxDrift, drift[idx] + amount * w * w);
+      if (Math.random() < 0.35) {
+        backDrift[idx] = Math.min(maxDrift * 1.18, backDrift[idx] + amount * 0.55 * w * w);
+      }
+    }
+  }
+
+  function relaxDrifts() {
+    for (let i = 1; i < buckets - 1; i++) {
+      const avg = (drift[i - 1] + drift[i] * 6 + drift[i + 1]) / 8;
+      drift[i] = avg;
+      const avgB = (backDrift[i - 1] + backDrift[i] * 8 + backDrift[i + 1]) / 10;
+      backDrift[i] = avgB;
+    }
+    drift[0] = drift[1];
+    drift[buckets - 1] = drift[buckets - 2];
+    backDrift[0] = backDrift[1];
+    backDrift[buckets - 1] = backDrift[buckets - 2];
+  }
+
+  function drawDriftLayer(arr, fillGrad, strokeColor) {
+    ctx.beginPath();
+    ctx.moveTo(0, height);
+    for (let i = 0; i < buckets; i++) {
+      const px = i * BUCKET_PX;
+      const py = height - arr[i];
+      if (i === 0) {
+        ctx.lineTo(px, py);
+      } else {
+        const prevX = (i - 1) * BUCKET_PX;
+        const prevY = height - arr[i - 1];
+        const midX = (prevX + px) * 0.5;
+        const midY = (prevY + py) * 0.5;
+        ctx.quadraticCurveTo(prevX, prevY, midX, midY);
+      }
+    }
+    ctx.lineTo(width, height - arr[buckets - 1]);
+    ctx.lineTo(width, height);
+    ctx.closePath();
+    ctx.fillStyle = fillGrad;
+    ctx.fill();
+
+    if (strokeColor) {
+      ctx.beginPath();
+      for (let i = 0; i < buckets; i++) {
+        const px = i * BUCKET_PX;
+        const py = height - arr[i];
+        if (i === 0) ctx.moveTo(px, py);
+        else {
+          const prevX = (i - 1) * BUCKET_PX;
+          const prevY = height - arr[i - 1];
+          ctx.quadraticCurveTo(prevX, prevY, (prevX + px) * 0.5, (prevY + py) * 0.5);
+        }
+      }
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.25;
+      ctx.stroke();
+    }
+  }
+
+  function drawCrystal(x, y, r, alpha) {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.strokeStyle = `rgba(232, 245, 255, ${alpha.toFixed(2)})`;
+    ctx.lineWidth = 0.85;
+    for (let a = 0; a < 3; a++) {
+      const ang = (a * Math.PI) / 3;
+      const cx = Math.cos(ang) * r;
+      const cy = Math.sin(ang) * r;
+      ctx.beginPath();
+      ctx.moveTo(-cx, -cy);
+      ctx.lineTo(cx, cy);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  let frameTick = 0;
+  function render() {
+    if (!enabled) return;
+    if (document.hidden) {
+      rafId = requestAnimationFrame(render);
+      return;
+    }
+
+    ctx.clearRect(0, 0, width, height);
+    windPhase += 0.006;
+    const globalWind = Math.sin(windPhase) * 0.28;
+
+    for (let i = 0; i < flakes.length; i++) {
+      const f = flakes[i];
+      f.phase += f.swaySpeed;
+      f.x += f.vx + globalWind + Math.sin(f.phase) * f.swayAmp;
+      f.y += f.vy;
+
+      if (f.x < -10) f.x = width + 8;
+      if (f.x > width + 10) f.x = -8;
+
+      const bIdx = Math.max(0, Math.min(buckets - 1, Math.round(f.x / BUCKET_PX)));
+      const groundY = height - drift[bIdx] + 2;
+
+      if (f.y >= groundY) {
+        addSnowAt(f.x, f.r);
+        flakes[i] = makeFlake(false);
+        continue;
+      }
+
+      if (f.crystal) {
+        drawCrystal(f.x, f.y, f.r * 1.25, f.alpha);
+      } else {
+        ctx.beginPath();
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(230, 243, 255, ${f.alpha.toFixed(2)})`;
+        ctx.fill();
+      }
+    }
+
+    frameTick++;
+    if (frameTick % 2 === 0) relaxDrifts();
+
+    const backGrad = ctx.createLinearGradient(0, height - maxDrift - 10, 0, height);
+    backGrad.addColorStop(0, 'rgba(148, 186, 224, 0.42)');
+    backGrad.addColorStop(1, 'rgba(92, 126, 166, 0.58)');
+    drawDriftLayer(backDrift, backGrad, 'rgba(205, 232, 255, 0.28)');
+
+    const frontGrad = ctx.createLinearGradient(0, height - maxDrift, 0, height);
+    frontGrad.addColorStop(0, 'rgba(234, 246, 255, 0.88)');
+    frontGrad.addColorStop(0.55, 'rgba(196, 220, 244, 0.82)');
+    frontGrad.addColorStop(1, 'rgba(150, 182, 214, 0.86)');
+    drawDriftLayer(drift, frontGrad, 'rgba(255, 255, 255, 0.72)');
+
+    rafId = requestAnimationFrame(render);
+  }
+
+  function start() {
+    canvas.style.display = 'block';
+    resize();
+    if (rafId) cancelAnimationFrame(rafId);
+    rafId = requestAnimationFrame(render);
+    updateToggleBtn();
+  }
+
+  function stop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = null;
+    }
+    ctx.clearRect(0, 0, width, height);
+    canvas.style.display = 'none';
+    updateToggleBtn();
+  }
+
+  window.toggleAvangardSnow = function() {
+    enabled = !enabled;
+    try { localStorage.setItem(STORAGE_KEY, enabled ? '1' : '0'); } catch (_) {}
+    if (enabled) start();
+    else stop();
+  };
+
+  window.addEventListener('resize', () => {
+    if (enabled) resize();
+  });
+
+  updateToggleBtn();
+  if (enabled) start();
+  else stop();
 })();
 </script>
 </body>
