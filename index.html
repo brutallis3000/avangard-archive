@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.15').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.16').catch(() => {});
     });
   }
 </script>
@@ -1749,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.15 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.16 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2549,14 +2549,19 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
   <section id="tab-lore" class="section">
     <div class="lore-hero">
-      <h2>Памятка Новобранца Второй Экспедиции</h2>
-      <p class="lore-font" style="color:#c5ced9; margin-bottom:10px;">Добро пожаловать в <b>Авангард</b>, боец. Ты вступаешь в ряды <b>Второй Экспедиции</b> на острове <b>Мардита</b> — земле на востоке, скрытой за стеной штормов и искажений. Полгода назад чудовищная Буря отрезала крепость-порт <b>Цитадель</b> от Большой земли и изменила сам остров, а месяц назад шторм стих, оставив нас один на один с угрозами Мардиты.</p>
-      <p class="lore-font" style="color:var(--lantern-amber);">Помощи с материка ждать не приходится: нам предстоит выстоять, разобраться с расколом среди поселений и фанатиков, противостоять осквернённым Рыцарям Ясного Взора и удержать остров от новой катастрофы. Наш девиз: <i>«Из осколков обретаем целое»</i>.</p>
+      <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+        <h2 style="margin:0;">Памятка Новобранца Второй Экспедиции</h2>
+        <button type="button" id="gmLoreEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleLoreEdit()">✏️ Редактировать</button>
+      </div>
+      <div id="lore-intro" class="lore-card-body">
+        <p class="lore-font" style="color:#c5ced9; margin-bottom:10px;">Добро пожаловать в <b>Авангард</b>, боец. Ты вступаешь в ряды <b>Второй Экспедиции</b> на острове <b>Мардита</b> — земле на востоке, скрытой за стеной штормов и искажений. Полгода назад чудовищная Буря отрезала крепость-порт <b>Цитадель</b> от Большой земли и изменила сам остров, а месяц назад шторм стих, оставив нас один на один с угрозами Мардиты.</p>
+        <p class="lore-font" style="color:var(--lantern-amber);">Помощи с материка ждать не приходится: нам предстоит выстоять, разобраться с расколом среди поселений и фанатиков, противостоять осквернённым Рыцарям Ясного Взора и удержать остров от новой катастрофы. Наш девиз: <i>«Из осколков обретаем целое»</i>.</p>
+      </div>
     </div>
     <div class="lore-grid">
       <div class="lore-box">
         <h3>⏳ Летопись Аратеи и Падения Богов</h3>
-        <ul class="dossier-list">
+        <div id="lore-aratea" class="lore-card-body"><ul class="dossier-list">
           <li><b>~10 000 лет назад (Сотворение мира):</b> Посреди холода и мрака древняя забытая сила слепила из пыли и праха отживших миров кокон, и под светом тусклой звезды зародился наш мир.</li>
           <li><b>~7 500 лет назад (Эпоха дикости и титанов):</b> Миром правят хаос, дикость, ярость и непредсказуемая магия. По земле бродили гигантские существа и титаны, а первые расы зарождались из ветра, земли, воды и огня, пытаясь выжить в суровых испытаниях.</li>
           <li><b>~5 000 лет назад (Рассвет и Аратея):</b> В небе вспыхнуло Второе Солнце — <b>Кегадор</b>. Он избрал ставленников из смертных, велел очистить земли от угрозы титанов и дичи, даровал людям знания и храмы, а своё царство назвал <b>Аратеей</b>.</li>
@@ -2565,11 +2570,11 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <li><b>~800 лет назад (Война Ладронов):</b> Маги похитили из Тумбарии кости павшего Вольмина, выковали из них оружие, способное убивать богов, и начали охоту на избранников Кегадора и их потомков, вытягивая их магию. Этих архимагов прозвали <b>Ладронами</b>.</li>
           <li><b>~350 лет назад (Крах):</b> Охота на богов закончилась катастрофой: большинство богов погибло или было искалечено, а Ладроны, поглотившие божественные сердца, в основном гибли с образованием гигантских аномальных зон либо мутировали в чудовищ. Природа начала захватывать земли, поля превратились в болота, а <b>Кегадор</b> перестал отвечать на молитвы.</li>
           <li><b>300 лет назад (Новая Аратея):</b> Выжившие основали <b>Новую Аратея</b>, ведя войну с остатками Ладронов, дикой природой и аномалиями, а уцелевшие боги попытались спасти мир.</li>
-        </ul>
+        </ul></div>
       </div>
       <div class="lore-box">
         <h3>⛵ Освоение Мардиты и Кризис Второй Экспедиции</h3>
-        <ul class="dossier-list">
+        <div id="lore-mardita" class="lore-card-body"><ul class="dossier-list">
           <li><b>5 лет назад:</b> В древних текстах маги Новой Аратеи нашли упоминания о <b>Мардите</b> — ограждённой штормами восточной земле, а мореходы подтвердили наличие крупного острова за штормовым барьером.</li>
           <li><b>3 года назад:</b> На Мардиту отправилась <b>Первая Экспедиция</b> и начала возводить на побережье крепость-порт <b>Цитадель</b>.</li>
           <li><b>2 года назад:</b> Строительство Цитадели завершилось — она стала главным опорным пунктом и портом на острове. Начались колонизация, освоение земель и первые контакты с местными жителями.</li>
@@ -2577,7 +2582,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <li><b>~1 месяц назад:</b> Буря стихла, стало ясно, что рассчитывать приходится на собственные силы, и началась активная работа <b>Второй Экспедиции (Авангарда)</b> под началом Маршалов.</li>
           <li><b>Актуальная обстановка («Тирания», 469 ОА):</b> Над Рубежом Первопроходцев сгустились тёмно-фиолетовые облака, растёт Счётчик Апокалипсиса (469 ОА), а в поселениях и колониях обострились конфликты — от захваченного Краггарда и Долвика до тревог вокруг Форта Рассветный и аномалий острова.</li>
           <li><b>Событие 25.11.2026:</b> Младшая богиня <b>Леди Джейра</b>, чьи силы истощились от воскрешений и привели к жёсткому правилу «жизнь за жизнь», покинула Цитадель — без её возвращения её чудеса воскрешения и исцеления недоступны.</li>
-        </ul>
+        </ul></div>
       </div>
     </div>
   </section>
@@ -3512,6 +3517,7 @@ function refreshAllViewsForRole() {
   if (typeof window.renderMissions === 'function') window.renderMissions();
   if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
+  if (typeof renderLoreFromDB === 'function') renderLoreFromDB();
   try { if (typeof syncRpSendersList === 'function') { populateRpNpcOptions(); syncRpSendersList(); } } catch (_) {}
 }
 
@@ -6456,6 +6462,7 @@ function refreshCards() {
   if (typeof window.renderMissions === 'function') window.renderMissions();
   if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
+  if (typeof renderLoreFromDB === 'function') renderLoreFromDB();
   if (typeof window.renderMemorialWall === 'function') window.renderMemorialWall();
 }
 
@@ -8292,6 +8299,7 @@ function initAll() {
   if (typeof window.renderMissions === 'function') window.renderMissions();
   if (typeof renderPantheon === 'function') renderPantheon(currentPantheonFilter);
   if (typeof renderRulesFromDB === 'function') renderRulesFromDB();
+  if (typeof renderLoreFromDB === 'function') renderLoreFromDB();
 }
 </script>
 
@@ -13873,6 +13881,66 @@ function renderRulesFromDB() {
   Object.keys(db.codexRules).forEach(id => {
     const el = document.getElementById(id);
     if (el) el.innerHTML = db.codexRules[id];
+  });
+}
+
+let isLoreEditing = false;
+
+function toggleLoreEdit() {
+  if (!isGmMode) return;
+  isLoreEditing = !isLoreEditing;
+  const btn = document.getElementById('gmLoreEditBtn');
+  const bodies = document.querySelectorAll('.lore-card-body');
+
+  if (isLoreEditing) {
+    if (btn) {
+      btn.innerHTML = '💾 Сохранить';
+      btn.classList.replace('btn-amber', 'btn-heal');
+    }
+    bodies.forEach(b => {
+      b.contentEditable = "true";
+      b.style.border = "1px dashed var(--lantern-amber)";
+      b.style.padding = "8px";
+      b.style.borderRadius = "6px";
+      b.style.backgroundColor = "rgba(18,25,39,0.6)";
+    });
+  } else {
+    if (btn) {
+      btn.innerHTML = '✏️ Редактировать';
+      btn.classList.replace('btn-heal', 'btn-amber');
+    }
+    bodies.forEach(b => {
+      b.contentEditable = "false";
+      b.style.border = "none";
+      b.style.padding = "0";
+      b.style.backgroundColor = "transparent";
+    });
+    saveLoreToDB();
+  }
+}
+
+function saveLoreToDB() {
+  if (!isGmMode) return;
+  const loreData = {};
+  document.querySelectorAll('.lore-card-body').forEach(b => {
+    if (b.id) loreData[b.id] = b.innerHTML.trim();
+  });
+
+  db.worldLore = loreData;
+  if (typeof saveDB === 'function') saveDB();
+
+  if (typeof showToast === 'function') {
+    showToast('💾 Лор Мира обновлён', 'Изменения в разделе «Лор Мира» сохранены в базу.', '✓');
+  } else {
+    alert('Изменения в разделе «Лор Мира» сохранены в базу.');
+  }
+}
+
+function renderLoreFromDB() {
+  if (!db || !db.worldLore) return;
+  Object.keys(db.worldLore).forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.innerHTML = db.worldLore[id];
   });
 }
 
