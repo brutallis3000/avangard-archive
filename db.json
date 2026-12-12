@@ -6624,6 +6624,13 @@
       "note": "",
       "completed": false,
       "completedAt": ""
+    },
+    "hero_kelgar": {
+      "bgKey": "explorer",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
     }
   },
   "memorialCandles": {
@@ -6648,5 +6655,5 @@
     "hero_meri": 1,
     "hero_benedict": 2
   },
-  "_updatedAt": 1797081316139
+  "_updatedAt": 1797082511433
 }
