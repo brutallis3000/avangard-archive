@@ -7,7 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;900&family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+<script src="https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js';document.head.appendChild(s);"></script>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#0b0f17">
 <meta name="mobile-web-app-capable" content="yes">
@@ -2520,7 +2520,7 @@ async function bootSheet() {
     const { data: { session } } = await client.auth.getSession();
     user = session && session.user ? session.user : null;
     const uEmail = (user && user.email) ? String(user.email).trim().toLowerCase() : '';
-    isGmMode = (uEmail === 'mddudin@mail.ru');
+    isGmMode = ['mddudin@mail.ru', 'mddudin@yandex.ru', 'alexanderpin4eg@mail.ru'].includes(uEmail);
     if (isGmMode) {
       sessionStorage.setItem('avangard_gm_mode', '1');
       localStorage.setItem('avangard_gm_auth_email', uEmail);
@@ -2590,6 +2590,7 @@ function switchCharacter(charId) {
   history.replaceState(null, '', url.toString());
   renderAll();
   markSaved();
+  checkAutoOpenLevelUp();
 }
 
 async function saveSheetToCloud() {
@@ -3028,7 +3029,7 @@ function renderAll() {
         const mBonus = Number(w.magicBonus) || 0;
         const applyGwm = powerAttack && !isSwWpn;
         const atkBonus = abMod + (w.prof ? pb : 0) + mBonus + (applyGwm ? -5 : 0);
-        const rageDmg = (rageActive && !isSwWpn && useAb === 'str') ? 2 : 0;
+        const rageDmg = (rageActive && !isSwWpn && useAb === 'str') ? getRageDmgBonus(d) : 0;
         const dmgFlat = abMod + mBonus + rageDmg + (applyGwm ? 10 : 0);
         const dmgStr = `${w.dmg}${dmgFlat !== 0 ? (dmgFlat > 0 ? '+' + dmgFlat : '−' + Math.abs(dmgFlat)) : ''}`;
         return `
@@ -3772,13 +3773,23 @@ function rollWeaponAttack(idx) {
   rollD20Check(bonus, `${isSwWpn ? '🔮' : '⚔️'} Атака: ${w.name}${applyGwm ? ' (−5/+10)' : ''}`);
 }
 
+function getRageDmgBonus(d) {
+  const parsed = parseCharacterClasses(d);
+  const barb = parsed.find(c => String(c.name || '').toLowerCase().includes('варвар'));
+  const bLvl = barb ? (Number(barb.level) || 1) : (Number(d.level) || 1);
+  return bLvl >= 16 ? 4 : (bLvl >= 9 ? 3 : 2);
+}
+
 function rollWeaponDamage(idx) {
   const d = activeRecord.data;
   const w = d.weapons[idx];
   if (!w) return;
+  const isSwWpn = w.id === 'spell_spiritual_weapon' || !!w.isSpellWeapon;
+  const useAb = isSwWpn ? (d.spellAbility || w.ab || 'wis') : (w.ab || 'str');
   const rageActive = (d.resources || []).some(r => r.toggleable && r.active);
-  const rageDmg = (rageActive && (w.ab || 'str') === 'str') ? 2 : 0;
-  const flat = calcMod(d.abilities[w.ab || 'str']) + (Number(w.magicBonus) || 0) + rageDmg + (powerAttack ? 10 : 0);
+  const applyGwm = powerAttack && !isSwWpn;
+  const rageDmg = (rageActive && !isSwWpn && useAb === 'str') ? getRageDmgBonus(d) : 0;
+  const flat = calcMod(d.abilities[useAb]) + (Number(w.magicBonus) || 0) + rageDmg + (applyGwm ? 10 : 0);
   rollFormula(w.dmg || '1d6', `💥 Урон (${w.dmgType || 'физ.'}): ${w.name}`, flat);
 }
 
@@ -3940,24 +3951,7 @@ function stepSheetFortCharge(delta) {
 }
 
 /* ====== RESTS & OS ====== */
-function doShortRest() {
-  if (!confirm('Провести Короткий отдых? Восстановятся ресурсы с пометкой «Кор. отдых».')) return;
-  (activeRecord.data.resources || []).forEach(r => {
-    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
-  });
-  (activeRecord.data.customFeatures || []).forEach(f => {
-    if (f.maxUses > 0 && f.rest === 'short') f.curUses = f.maxUses;
-  
-  });
-  if (activeRecord.data.pactSlots && activeRecord.data.pactSlots.max > 0) {
-    activeRecord.data.pactSlots.cur = activeRecord.data.pactSlots.max;
-  }
-  if (activeRecord.data.supDice && activeRecord.data.supDice.max > 0) {
-    activeRecord.data.supDice.cur = activeRecord.data.supDice.max;
-  }
-  markDirty(); renderAll();
-  showToast('🌙 Короткий отдых', 'Ресурсы короткого отдыха восстановлены', '✓');
-}
+/* doShortRest реализован в блоке короткого отдыха с выбором костей хитов */
 
 function doLongRest() {
   if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
@@ -4285,19 +4279,7 @@ function buildSlotsForPreset(type, level) {
 function autoCalcSpellSlots(d) {
   if (d.spellSlotsMode === 'manual') return;
 
-  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
-  if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '').toLowerCase();
-    const p = sub.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./);
-        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
-      });
-    } else {
-      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
-    }
-  }
+  let parsedClasses = parseCharacterClasses(d);
 
   let isMulticlass = parsedClasses.length > 1;
   let effLvl = 0;
@@ -7152,19 +7134,7 @@ function computeHpCalc(d) {
   let total = 0;
   let parts = [];
   
-  let parsedClasses = d.classes && d.classes.length ? d.classes : [];
-  if (!parsedClasses.length) {
-    const sub = String(d.subtitle || '').toLowerCase();
-    const p = sub.split('/');
-    if (p.length > 1) {
-      p.forEach(x => {
-        const m = x.match(/(\d+)\s*ур\./);
-        parsedClasses.push({ name: x.trim(), level: m ? parseInt(m[1], 10) : 1 });
-      });
-    } else {
-      parsedClasses.push({ name: sub, level: Number(d.level) || 1 });
-    }
-  }
+  let parsedClasses = parseCharacterClasses(d);
 
   let isFirst = true;
   let draconicLvl = 0;
@@ -7205,9 +7175,10 @@ function computeHpCalc(d) {
     total += b;
     parts.push(`Стойкий (+${b})`);
   }
-  if ((d.subtitle || '').toLowerCase().includes('холмовой дварф') || (d.subtitle || '').toLowerCase().includes('дварф холмов')) {
+  const subLow = String(d.subtitle || '').toLowerCase();
+  if (subLow.includes('холмовой дварф') || subLow.includes('дварф холмов') || (subLow.includes('дварф') && subLow.includes('холмов'))) {
     total += totalLvl;
-    parts.push(`Дварф холмов (+${totalLvl})`);
+    parts.push(`Холмовой дварф (+${totalLvl})`);
   }
   if (draconicLvl > 0) {
     total += draconicLvl;
@@ -9651,93 +9622,94 @@ async function submitWhModalOrder() {
 
 window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 window.addEventListener('load', bootSheet);
-  function doShortRest() {
-  const d = activeRecord.data;
-  const maxLvl = d.level || 1;
-  
-  // Инициализируем кости хитов в ресурсах, если их еще не было
-  let hdRes = (d.resources || []).find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
-  if (!hdRes) {
-    hdRes = { id: 'res_hd', name: 'Кости хитов', cur: maxLvl, max: maxLvl, rest: 'long', toggleable: false, desc: 'Тратятся на коротком отдыхе для восстановления ОЗ.' };
-    if (!Array.isArray(d.resources)) d.resources = [];
-    d.resources.push(hdRes);
-  }
+  function restoreShortRestAbilities(d) {
+  (d.resources || []).forEach(r => {
+    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
+  });
+  (d.customFeatures || []).forEach(f => {
+    if (Number(f.maxUses) > 0 && f.rest === 'short') f.curUses = Number(f.maxUses);
+  });
+  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
+  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+}
 
+function doShortRest() {
+  const d = activeRecord.data;
+  ensureHitDiceResources(d);
+  const hdPools = (d.resources || []).filter(r => r && (r.isHitDice || String(r.id || '').startsWith('res_hd_')));
   const conMod = calcMod(d.abilities.con);
-  const hitDieSize = d.hitDieSize || 8; // По умолчанию к8, если не задано иное
+
+  const poolRows = hdPools.map(r => {
+    const die = Number(r.hdDie) || 8;
+    const avail = Math.max(0, Number(r.cur) || 0);
+    const maxV = Math.max(1, Number(r.max) || 1);
+    const safeId = esc(r.id);
+    return `
+      <div style="padding:9px 10px; border-radius:8px; background:rgba(12,15,20,0.75); border:1px solid var(--border-iron); margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; font-size:0.8rem; margin-bottom:6px;">
+          <strong style="color:var(--moon-silver);">🎲 ${esc(r.name)}</strong>
+          <span style="color:var(--lantern-amber); font-weight:700;">${avail} / ${maxV}</span>
+        </div>
+        ${avail > 0 ? `
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="number" id="shortRestCnt_${safeId}" class="inp" min="1" max="${avail}" value="1" style="width:76px; text-align:center; font-weight:700;">
+          <button type="button" class="btn btn-amber" style="flex:1;" onclick="executeShortRestSpend('${safeId}', ${die}, ${conMod})">🎲 Потратить к${die} (${fmtMod(conMod)} ТЕЛ)</button>
+        </div>` : `<div style="font-size:0.74rem; color:var(--text-mist);">Костей этого типа не осталось (восст. на длинном отдыхе).</div>`}
+      </div>`;
+  }).join('');
 
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">🌙 Короткий отдых</h3>
-    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:12px;">
-      Доступно костей хитов: <b>${hdRes.cur} / ${hdRes.max}</b> (ур. ${maxLvl}).<br>
-      Модификатор Телосложения: <b>${fmtMod(conMod)}</b> к каждому броску.
+    <p style="font-size:0.78rem; color:var(--text-mist); margin-bottom:10px;">
+      Текущие хиты: <b>${d.hpCurrent} / ${d.hpMax}</b> • Мод. Телосложения: <b>${fmtMod(conMod)}</b> к каждой кости (минимум 1 ОЗ).
     </p>
-
-    <div style="margin-bottom:12px;">
-      <label class="lbl">Сколько костей хитов хотите потратить?</label>
-      <div style="display:flex; gap:6px; align-items:center; margin-top:6px;">
-        <input type="number" id="shortRestHdCount" class="inp" min="1" max="${Math.max(1, hdRes.cur)}" value="1" style="text-align:center; font-weight:700;">
-        <button type="button" class="btn btn-amber" onclick="executeShortRestSpend(${hitDieSize}, ${conMod})">🎲 Бросить и восстановить ОЗ</button>
-      </div>
-    </div>
-
+    ${poolRows}
     <div style="padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35); margin-top:10px;">
-      <p style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Также по кнопке ниже можно просто обновить способности короткого отдыха (всплеск действий, дыхание и т.д.):</p>
-      <button type="button" class="btn" style="width:100%;" onclick="executeRestAbilitiesOnly()">⚡ Обновить только умения (без костей)</button>
+      <p style="font-size:0.74rem; color:var(--text-mist); margin-bottom:8px;">Или просто обнови ресурсы и умения короткого отдыха без траты костей хитов:</p>
+      <button type="button" class="btn" style="width:100%;" onclick="executeRestAbilitiesOnly()">⚡ Обновить только умения и ресурсы</button>
     </div>
-
     <div style="margin-top:14px; text-align:right;">
       <button type="button" class="btn btn-blood" onclick="closeModal()">Закрыть</button>
     </div>
   `);
 }
 
-function executeShortRestSpend(dieSides, conMod) {
+function executeShortRestSpend(resId, dieSides, conMod) {
   const d = activeRecord.data;
-  const countInp = document.getElementById('shortRestHdCount');
+  const countInp = document.getElementById('shortRestCnt_' + resId);
   const cnt = Math.max(1, parseInt(countInp?.value || '1', 10) || 1);
-  
-  let hdRes = d.resources.find(r => r.id === 'res_hd' || r.name.toLowerCase().includes('кости хитов'));
-  if (!hdRes || hdRes.cur < cnt) {
+  const hdRes = (d.resources || []).find(r => r && r.id === resId);
+  if (!hdRes || (Number(hdRes.cur) || 0) < cnt) {
     alert('Недостаточно доступных костей хитов!');
     return;
   }
 
   hdRes.cur -= cnt;
-  
   let totalHeal = 0;
-  let rolls = [];
+  const rolls = [];
   for (let i = 0; i < cnt; i++) {
     const r = Math.floor(Math.random() * dieSides) + 1;
     rolls.push(r);
-    totalHeal += Math.max(1, r + conMod); // Правило 5e: минимум 1 хит за кость с учетом конст
+    totalHeal += Math.max(1, r + conMod);
   }
 
-  d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + totalHeal);
-  
-  // Восстанавливаем ресурсы короткого отдыха
-  d.resources.forEach(r => {
-    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
-  });
-  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
-  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
+  d.hpCurrent = Math.min(d.hpMax, (Number(d.hpCurrent) || 0) + totalHeal);
+  if (d.hpCurrent > 0) d.deathSaves = { succ: 0, fail: 0 };
 
+  restoreShortRestAbilities(d);
   markDirty();
   renderAll();
   closeModal();
 
-  showToast('🌙 Короткий отдых завершён', `Потрачено костей: ${cnt} (броски: [${rolls.join(', ')}] + ТЕЛ ${fmtMod(conMod)}). Восстановлено: ${totalHeal} ОЗ`, `+${totalHeal}`);
-  pushEventLog('🌙 Отдых', `Короткий отдых: потрачено ${cnt} кост. хитов, исцелено ${totalHeal} ОЗ.`);
+  showToast('🌙 Короткий отдых завершён', `Кости: ${cnt}к${dieSides} [${rolls.join(', ')}] + ТЕЛ ${fmtMod(conMod)} ➔ +${totalHeal} ОЗ`, `+${totalHeal}`);
+  if (typeof pushEventLog === 'function') {
+    pushEventLog('🌙 Отдых', `Короткий отдых: потрачено ${cnt}к${dieSides}, исцелено ${totalHeal} ОЗ.`);
+  }
 }
 
 function executeRestAbilitiesOnly() {
   const d = activeRecord.data;
-  (d.resources || []).forEach(r => {
-    if (r.rest === 'short') { r.cur = r.max; r.active = false; }
-  });
-  if (d.pactSlots && d.pactSlots.max > 0) d.pactSlots.cur = d.pactSlots.max;
-  if (d.supDice && d.supDice.max > 0) d.supDice.cur = d.supDice.max;
-
+  restoreShortRestAbilities(d);
   markDirty();
   renderAll();
   closeModal();
