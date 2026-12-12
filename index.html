@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.27').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.28').catch(() => {});
     });
   }
 </script>
@@ -75,7 +75,7 @@
   .mobile-drawer-head { display: none; justify-content: space-between; align-items: center; padding-bottom: 10px; margin-bottom: 12px; border-bottom: 1px solid var(--border-moon); }
 
   .app-chrome { position: sticky; top: 0; z-index: 100; }
-  header { background: linear-gradient(180deg, rgba(8, 12, 19, 0.88) 0%, rgba(6, 9, 14, 0.84) 100%); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-moon); box-shadow: 0 10px 35px rgba(0, 0, 0, 0.85); padding: 14px 24px; }
+  header { position: relative; z-index: 20; background: linear-gradient(180deg, rgba(8, 12, 19, 0.88) 0%, rgba(6, 9, 14, 0.84) 100%); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-moon); box-shadow: 0 10px 35px rgba(0, 0, 0, 0.85); padding: 14px 24px; }
   .header-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 14px; margin-bottom: 12px; }
   .brand { display: flex; align-items: center; gap: 14px; }
   .brand-crest { width: 40px; height: 40px; flex-shrink: 0; border: 1px solid var(--moon-silver); background: radial-gradient(circle, #182334 0%, #070a10 100%); display: flex; align-items: center; justify-content: center; font-size: 1.25rem; box-shadow: 0 0 16px var(--moon-glow), inset 0 0 10px rgba(0,0,0,0.9); transform: rotate(45deg); }
@@ -86,7 +86,7 @@
   .search-box { position: relative; display: flex; gap: 8px; align-items: center; flex: 1; max-width: 440px; }
   .search-box input { width: 100%; background: rgba(5, 7, 11, 0.86); border: 1px solid var(--border-iron); color: var(--text-pale); padding: 8px 14px; font-size: 0.88rem; outline: none; transition: all 0.2s; }
   .search-box input:focus { border-color: var(--moon-silver); box-shadow: 0 0 12px var(--moon-glow); }
-  .search-results-dropdown { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: rgba(11, 15, 23, 0.96); border: 1px solid var(--border-moon); box-shadow: 0 16px 45px rgba(0, 0, 0, 0.98); max-height: 360px; overflow-y: auto; z-index: 300; }
+  .search-results-dropdown { display: none; position: absolute; top: calc(100% + 6px); left: 0; right: 0; background: rgba(11, 15, 23, 0.96); border: 1px solid var(--border-moon); box-shadow: 0 16px 45px rgba(0, 0, 0, 0.98); max-height: 360px; overflow-y: auto; z-index: 500; }
   .search-results-dropdown.open { display: block; }
   .search-hit { padding: 10px 14px; border-bottom: 1px solid rgba(31, 43, 61, 0.7); cursor: pointer; transition: background 0.15s; }
   .search-hit:last-child { border-bottom: none; }
@@ -119,7 +119,7 @@
   .status-pill strong { color: var(--moon-silver); font-family: 'Cinzel', serif; font-size: 0.82rem; }
   .status-pill.danger strong { color: #f27980; }
 
-  nav { display: flex; flex-wrap: wrap; gap: 4px; background: rgba(6, 9, 14, 0.88); backdrop-filter: blur(8px); padding: 8px 24px; border-bottom: 1px solid var(--border-iron); }
+  nav { position: relative; z-index: 10; display: flex; flex-wrap: wrap; gap: 4px; background: rgba(6, 9, 14, 0.88); backdrop-filter: blur(8px); padding: 8px 24px; border-bottom: 1px solid var(--border-iron); }
   .nav-tab { background: transparent; border: 1px solid transparent; color: var(--text-mist); padding: 8px 13px; font-family: 'Cinzel', serif; font-size: 0.78rem; font-weight: 700; cursor: pointer; transition: all 0.2s; text-align: left; }
   .nav-tab:hover { color: var(--text-pale); background: rgba(184, 205, 227, 0.08); }
   .nav-tab.active { color: var(--lantern-amber); border-color: rgba(217, 155, 82, 0.55); background: rgba(217, 155, 82, 0.14); box-shadow: inset 0 0 14px rgba(217, 155, 82, 0.08); }
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.27 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.28 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
