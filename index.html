@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.5').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.6').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.5 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.6 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2089,6 +2089,11 @@ if (typeof window.hideAvangardSplash !== 'function') {
                 <label class="gm-label">Раса (12 разрешённых)</label>
                 <select id="cgRace" class="gm-input" onchange="onCgRaceChange()"></select>
               </div>
+            </div>
+            <div id="cgHighElfCantripWrap" style="display:none; margin:2px 0 12px 0; padding:10px 12px; border-radius:10px; background:rgba(109, 89, 168, 0.14); border:1px solid rgba(157, 134, 232, 0.55);">
+              <label class="gm-label" style="color:#d5c7ff; margin-bottom:4px;">✨ Расовый заговор Высшего эльфа (список Волшебника • базовая хар-ка: Интеллект)</label>
+              <select id="cgHighElfCantrip" class="gm-input" style="margin:0 0 4px 0;" onchange="updateChargenPreview()"></select>
+              <div style="font-size:0.74rem; color:var(--text-mist);">Выбранный заговор автоматически попадёт в Книгу заклинаний Боевого листа (даже для немагического класса).</div>
             </div>
             <label class="gm-label" style="margin-top:4px;">Портрет персонажа (необязательно — попадёт в PDF-лист)</label>
             <div class="cg-portrait-box">
@@ -8146,6 +8151,38 @@ function initAll() {
 })();
 
 (function initVanguardChargenBuilder() {
+  const CG_WIZARD_CANTRIPS = [
+    { name:'Огненный снаряд', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'огонь', src:'PHB', desc:'Дальнобойная атака заклинанием. Наносит 1к10 урона огнём (2к10 на 5 ур.). Поджигает горючие предметы.' },
+    { name:'Луч холода', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'холод', src:'PHB', desc:'Дальнобойная атака: 1к8 урона холодом и скорость цели снижается на 10 фт. до вашего след. хода.' },
+    { name:'Погребальный звон', level:0, classes:['cleric','warlock','wizard'], school:'Некромантия', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d12', dmgType:'некротика', src:'XGE', desc:'Спасбросок Мудрости или 1к8 урона некротикой (1к12, если у цели не полные хиты).' },
+    { name:'Волшебная рука', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Вызов', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спектральная парящая рука, способная открывать двери, переносить до 10 фунтов и проверять ловушки.' },
+    { name:'Малая иллюзия', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Иллюзия', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Создаёт звук или неподвижный иллюзорный образ объекта (до 5 фт.) на 1 минуту.' },
+    { name:'Фокусы', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Преобразование', time:'1 действие', range:'10 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Малый магический трюк: искра, чистка одежды, изменение вкуса, символ на поверхности или крошечная безделушка.' },
+    { name:'Свет', level:0, classes:['bard','cleric','sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Предмет испускает яркий свет в радиусе 20 фт. и тусклый ещё на 20 фт. на 1 час.' },
+    { name:'Сообщение', level:0, classes:['bard','sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Шёпотом передаёте сообщение существу (оно может ответить шёпотом); проходит сквозь тонкие преграды.' },
+    { name:'Починка', level:0, classes:['bard','cleric','druid','sorcerer','wizard'], school:'Преобразование', time:'1 минута', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Чинит один разрыв или трещину в предмете размером не более 1 фута.' },
+    { name:'Громовой клинок', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'звук', src:'TCE', desc:'Рукопашная атака оружием; если цель добровольно сдвинется до вашего след. хода — получает 1к8 урона звуком.' },
+    { name:'Клинок зелёного пламени', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'огонь', src:'TCE', desc:'Рукопашная атака оружием; зелёное пламя перескакивает на второе существо в 5 фт. (урон = мод. заклинателя).' },
+    { name:'Леденящее прикосновение', level:0, classes:['sorcerer','warlock','wizard'], school:'Некромантия', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'некротика', src:'PHB', desc:'Дальнобойная атака: 1к8 некротики, цель не может восстанавливать хиты до начала вашего след. хода.' },
+    { name:'Электрошок', level:0, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'молния', src:'PHB', desc:'Рукопашная атака (преим. против цели в металле): 1к8 молнии, цель лишается реакций до своего хода.' },
+    { name:'Брызги кислоты', level:0, classes:['sorcerer','wizard'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'кислота', src:'PHB', desc:'1–2 цели в 5 фт. друг от друга: спас. Ловкости или 1к6 урона кислотой.' },
+    { name:'Расщепление разума', level:0, classes:['sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'психический', src:'TCE', desc:'Спасбросок Интеллекта или 1к6 психического урона и −1к4 к следующему спасброску цели.' },
+    { name:'Защита от оружия', level:0, classes:['bard','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'До конца следующего хода получаете сопротивление дробящему, колющему и рубящему урону от атак оружием.' }
+  ];
+
+  function populateCgHighElfCantrips() {
+    const sel = document.getElementById('cgHighElfCantrip');
+    if (!sel) return;
+    sel.innerHTML = CG_WIZARD_CANTRIPS.map(sp =>
+      `<option value="${sp.name}">${sp.name} (${sp.school}${sp.dmg ? ' • ' + sp.dmg + ' ' + sp.dmgType : ''})</option>`
+    ).join('');
+  }
+
+  function toggleCgHighElfCantripUi(raceId) {
+    const wrap = document.getElementById('cgHighElfCantripWrap');
+    if (wrap) wrap.style.display = (raceId === 'elf_high') ? '' : 'none';
+  }
+
   const CG_RACES = [
     { id: 'human', name: 'Человек (обычный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: [], autoTools: [], skillPickHint: '' },
     { id: 'elf_high', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
@@ -8847,6 +8884,7 @@ function initAll() {
     const raceId = document.getElementById('cgRace')?.value;
     const race = CG_RACES.find(r => r.id === raceId) || CG_RACES[0];
     cgBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...race.defaultBonuses };
+    toggleCgHighElfCantripUi(race.id);
     renderPbGrid();
     syncCgAutoProficiencies();
     window.updateChargenPreview();
@@ -9089,10 +9127,29 @@ function initAll() {
 
     const featCheck = evaluateFeatEligibility(feat, { race, cls, subclass, mcCls, mcSubclass });
 
+    let racialCantrip = null;
+    const racialSpells = [];
+    if (race.id === 'elf_high') {
+      const selName = document.getElementById('cgHighElfCantrip')?.value || CG_WIZARD_CANTRIPS[0].name;
+      racialCantrip = CG_WIZARD_CANTRIPS.find(s => s.name === selName) || CG_WIZARD_CANTRIPS[0];
+      racialSpells.push({ ...racialCantrip, id: 'sp_racial_highelf', prepared: true, racial: true, src: 'Высший эльф (ИНТ)' });
+    } else if (race.id === 'elf_drow') {
+      racialSpells.push({ id: 'sp_racial_drow_lights', name: 'Пляшущие огоньки', level: 0, classes: ['bard','sorcerer','wizard'], school: 'Воплощение', time: '1 действие', range: '120 фт.', conc: true, ritual: false, attack: false, dmg: '', dmgType: '', src: 'Дроу (ХАР)', desc: 'До 4 светящихся огоньков (тусклый свет 10 фт.), можно перемещать бонусным действием.', prepared: true, racial: true });
+    } else if (race.id === 'gnome_forest') {
+      const mi = CG_WIZARD_CANTRIPS.find(s => s.name === 'Малая иллюзия');
+      if (mi) racialSpells.push({ ...mi, id: 'sp_racial_fgnome', prepared: true, racial: true, src: 'Лесной гном (ИНТ)' });
+    } else if (race.id === 'tiefling') {
+      racialSpells.push({ id: 'sp_racial_tiefling', name: 'Чудотворство', level: 0, classes: ['cleric'], school: 'Преобразование', time: '1 действие', range: '30 фт.', conc: false, ritual: false, attack: false, dmg: '', dmgType: '', src: 'Тифлинг (ХАР)', desc: 'Малое чудо: громовой голос, дрожь земли, изменение цвета глаз или распахивание окон.', prepared: true, racial: true });
+    } else if (race.id === 'aasimar') {
+      const lt = CG_WIZARD_CANTRIPS.find(s => s.name === 'Свет');
+      if (lt) racialSpells.push({ ...lt, id: 'sp_racial_aasimar', prepared: true, racial: true, src: 'Аасимар (ХАР)' });
+    }
+
     return {
       name, rawName, portrait: cgPortraitData, race, cls, subclass,
       mcEnabled, mcCls, mcSplit, mcSubclass, mcCheck, classLabel,
       bg, feat, featCheck, langs, extraLangs, tools, bonusProfs, notes, skills, totals, mods,
+      racialCantrip, racialSpells,
       hpLvl3: effectiveHp3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs
     };
   }
@@ -9139,6 +9196,7 @@ function initAll() {
         remainingOs: b.remainingOs,
         items: b.gear.map(c => ({ id: c.id, name: c.name, qty: c.qty, unitPrice: c.price, totalPrice: roundOs(c.price * c.qty) }))
       },
+      racialSpells: Array.isArray(b.racialSpells) ? b.racialSpells : [],
       notes: b.notes,
       dnd5eSheet: {
         classSpec: `${b.classLabel} (${b.race.name})`,
@@ -9224,6 +9282,7 @@ function initAll() {
       sumList.innerHTML = `
         <li><b>Предыстория:</b> ${b.bg.name}</li>
         <li><b>Стартовая черта:</b> ${b.feat}</li>
+        ${b.racialSpells && b.racialSpells.length ? `<li><b>Расовый заговор:</b> ${b.racialSpells.map(s => `${s.name} (${s.src})`).join(', ')}</li>` : ''}
         <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
         <li><b>Языки (${b.langs.length}):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
@@ -9903,6 +9962,8 @@ window.addChargenToHeroes = function() {
   window.resetChargenAll = function() {
     if (document.getElementById('cgName')) document.getElementById('cgName').value = '';
     if (document.getElementById('cgRace')) document.getElementById('cgRace').selectedIndex = 0;
+    if (document.getElementById('cgHighElfCantrip')) document.getElementById('cgHighElfCantrip').selectedIndex = 0;
+    toggleCgHighElfCantripUi(CG_RACES[0].id);
     if (document.getElementById('cgClass')) document.getElementById('cgClass').selectedIndex = 0;
     if (document.getElementById('cgBg')) document.getElementById('cgBg').selectedIndex = 0;
     if (typeof window.clearCgPortrait === 'function') window.clearCgPortrait();
@@ -9934,6 +9995,7 @@ window.addChargenToHeroes = function() {
   };
 
   function bootChargenUi() {
+    populateCgHighElfCantrips();
     const raceSel = document.getElementById('cgRace');
     const clsSel = document.getElementById('cgClass');
     const bgSel = document.getElementById('cgBg');
@@ -10672,7 +10734,8 @@ window.addChargenToHeroes = function() {
         equipped: ['weapons'].includes(c.cat || ''),
         meta: (typeof window.classifyShopItemForSheet === 'function') ? window.classifyShopItemForSheet(c) : { kind: 'gear' }
       })),
-      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}`,
+      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}${b.racialSpells && b.racialSpells.length ? '\nРасовый заговор: ' + b.racialSpells.map(s => `${s.name} (${s.src})`).join(', ') : ''}`,
+      spells: Array.isArray(b.racialSpells) && b.racialSpells.length ? b.racialSpells.map(s => ({ ...s })) : [],
       notes: b.notes || '',
       links: (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'],
       linkNotes: (document.getElementById('cgLinkNotesInp')?.value || '').trim(),
