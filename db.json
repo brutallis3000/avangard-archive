@@ -5427,6 +5427,10 @@
     "hero_benedict": {
       "x": 1469,
       "y": 1176
+    },
+    "hero_finn": {
+      "x": 1313,
+      "y": 1199
     }
   },
   "webThreads": [
@@ -6631,6 +6635,13 @@
       "note": "",
       "completed": false,
       "completedAt": ""
+    },
+    "hero_1797080476263": {
+      "bgKey": "occultist",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
     }
   },
   "memorialCandles": {
@@ -6655,5 +6666,5 @@
     "hero_meri": 1,
     "hero_benedict": 2
   },
-  "_updatedAt": 1797082511433
+  "_updatedAt": 1797084860861
 }
