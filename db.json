@@ -5336,6 +5336,10 @@
     "loc_kisar": {
       "x": 1164,
       "y": 583
+    },
+    "hero_benedict": {
+      "x": 1469,
+      "y": 1176
     }
   },
   "webThreads": [
@@ -6550,5 +6554,5 @@
     "hero_meri": 1,
     "hero_benedict": 2
   },
-  "_updatedAt": 1797066506779
+  "_updatedAt": 1797066727654
 }
