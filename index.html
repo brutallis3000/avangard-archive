@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.3').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.4').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.3 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.4 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -13029,10 +13029,15 @@ function renderCitadelPanorama() {
   let anyDestroyed = warehouseDestroyed;
 
   const CITADEL_FIRE_ANCHORS = {
-    bld_command:   [55.8, 17.2],
-    bld_alchemy:   [78.5, 34.8],
-    bld_infirmary: [88.3, 51.8],
-    bld_library:   [63.3, 37.2]
+    bld_command:   [
+      [40.8, 20.4, false],
+      [48.2, 16.8, true],
+      [55.8, 17.2, true],
+      [63.4, 17.8, false],
+      [73.4, 19.0, true]
+    ],
+    bld_alchemy:   [[78.5, 34.8, true]],
+    bld_infirmary: [[88.3, 51.8, true]]
   };
 
   const addFireAndSmoke = (cx, cy, heavy = true) => {
@@ -13086,11 +13091,15 @@ function renderCitadelPanorama() {
         if (pt[1] < minY) minY = pt[1];
         if (pt[1] > maxY) maxY = pt[1];
       });
-      const anchor = CITADEL_FIRE_ANCHORS[spot.bldId];
-      const cx = anchor ? anchor[0] : Math.round(((minX + maxX) / 2) * 10) / 10;
-      const cy = anchor ? anchor[1] : Math.round((((minY + maxY) / 2) + 1.6) * 10) / 10;
+      const customAnchors = CITADEL_FIRE_ANCHORS[spot.bldId];
+      const fallbackX = Math.round(((minX + maxX) / 2) * 10) / 10;
+      const fallbackY = Math.round((((minY + maxY) / 2) + 1.6) * 10) / 10;
+      const fireList = Array.isArray(customAnchors) && customAnchors.length
+        ? customAnchors
+        : [[fallbackX, fallbackY, isDestroyed]];
 
       if (isDestroyed) {
+        const [cx, cy] = fireList[0];
         const crack = document.createElementNS(SVG_NS, 'polyline');
         const cPts = [
           [cx - 1.8, cy - 2.0],
@@ -13101,10 +13110,10 @@ function renderCitadelPanorama() {
         crack.setAttribute('points', cPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
         crack.setAttribute('class', 'citadel-ruin-crack');
         destSvg.appendChild(crack);
-        addFireAndSmoke(cx, cy, true);
-      } else {
-        addFireAndSmoke(cx, cy, false);
       }
+      fireList.forEach(([fx, fy, fHeavy]) => {
+        addFireAndSmoke(fx, fy, typeof fHeavy === 'boolean' ? fHeavy : isDestroyed);
+      });
     }
     const svgHtml = CITADEL_BADGE_SVGS[spot.bldId] || CITADEL_BADGE_SVGS.bld_garrison;
 
@@ -13262,9 +13271,8 @@ function renderCitadelPanorama() {
   });
 
   if (warehouseDestroyed) {
-    // Разрушенный Склад у гавани (ровно на причальных постройках) и повреждённое крыло Архива
+    // Разрушенный Склад у гавани (ровно на причальных постройках); Библиотека Свитков не пострадала
     addFireAndSmoke(26.2, 78.8, true);
-    addFireAndSmoke(63.3, 37.2, false);
   }
   if (wrapEl) wrapEl.classList.toggle('citadel-crisis-mode', anyDestroyed);
   if (anyDestroyed && destFx) {
