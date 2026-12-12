@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.11').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.12').catch(() => {});
     });
   }
 </script>
@@ -1417,6 +1417,41 @@
   .citadel-destruction-fx {
     z-index: 12;
   }
+  .citadel-panorama-wrap.editing-fx {
+    cursor: crosshair !important;
+    border-color: var(--blood-bright) !important;
+    box-shadow: 0 0 26px rgba(207, 43, 54, 0.42), 0 12px 35px rgba(0, 0, 0, 0.92) !important;
+  }
+  .citadel-panorama-wrap.editing-fx .citadel-badge-btn,
+  .citadel-panorama-wrap.editing-fx .citadel-contour-poly {
+    pointer-events: none !important;
+    opacity: 0.45;
+  }
+  .citadel-fx-edit-bar {
+    display: none; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 12px; margin-bottom: 10px; border-radius: 10px;
+    background: linear-gradient(90deg, rgba(64, 16, 22, 0.92) 0%, rgba(22, 14, 18, 0.96) 100%);
+    border: 1px solid rgba(235, 86, 98, 0.72); color: #ffd4d7; font-size: 0.76rem;
+  }
+  .citadel-fx-edit-bar.show { display: flex; }
+  .citadel-fx-gm-handle {
+    position: absolute; transform: translate(-50%, -50%); z-index: 40;
+    pointer-events: auto; cursor: grab; user-select: none;
+    display: inline-flex; align-items: center; gap: 3px;
+    padding: 2px 6px; border-radius: 999px;
+    background: rgba(14, 10, 14, 0.92); border: 1.5px solid #ff8a90;
+    color: #ffe0a8; font-size: 0.68rem; font-weight: 700;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.95), 0 0 10px rgba(207, 43, 54, 0.5);
+    white-space: nowrap;
+  }
+  .citadel-fx-gm-handle:active { cursor: grabbing; border-color: #fff; }
+  .citadel-fx-gm-btn {
+    background: rgba(255, 255, 255, 0.1); border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff; border-radius: 50%; width: 17px; height: 17px;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 0.62rem; cursor: pointer; padding: 0; line-height: 1;
+  }
+  .citadel-fx-gm-btn:hover { background: var(--blood-bright); border-color: #fff; }
   .citadel-ruin-fire-core {
     position: absolute;
     transform: translate(-50%, -58%);
@@ -1708,7 +1743,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.11 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.12 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -1813,8 +1848,25 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <span style="font-size:0.76rem; color:var(--text-mist); margin-left:8px;">Кликай на значки построек прямо на панораме Цитадели</span>
         </div>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn btn-blood gm-only" id="btnEditCitadelFx" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleCitadelFxEdit()">🔥 Огонь и разрушения (ГМ)</button>
           <button type="button" class="btn gm-only" id="btnEditCitadelSpots" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleCitadelSpotsEdit()">📍 Двигать точки (ГМ)</button>
           <button type="button" class="btn gm-only" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="changeCitadelPanoramaUrl()">🖼️ Сменить арт</button>
+        </div>
+      </div>
+      <div class="citadel-fx-edit-bar" id="citadelFxEditBar">
+        <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <span><b>🔥 Редактор разрушений:</b> клик по карте добавит эффект, маркеры можно тянуть, менять тип (🔄) или удалять (✕):</span>
+          <select id="citadelFxTypeSel" class="gm-input" style="width:auto; margin:0; padding:3px 8px; font-size:0.74rem; min-height:26px;">
+            <option value="heavy">🔥 Сильный пожар + дым</option>
+            <option value="light">🕯️ Малый огонь</option>
+            <option value="smoke">💨 Только дым</option>
+            <option value="crack">⚡ Трещина / руина</option>
+          </select>
+        </div>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" class="btn" style="padding:3px 8px; font-size:0.7rem; min-height:26px;" onclick="resetCitadelFxFromBuildings()">↺ Авто по статусам</button>
+          <button type="button" class="btn btn-blood" style="padding:3px 8px; font-size:0.7rem; min-height:26px;" onclick="clearAllCitadelFx()">🧹 Убрать всё</button>
+          <button type="button" class="btn btn-publish" style="padding:3px 9px; font-size:0.7rem; min-height:26px;" onclick="toggleCitadelFxEdit()">✅ Готово</button>
         </div>
       </div>
       <div class="citadel-panorama-wrap" id="citadelPanoramaWrap">
@@ -14301,9 +14353,132 @@ function highlightCitadelBuilding(bldId) {
   });
 }
 
+let citadelFxEditMode = false;
+
+function buildDefaultCitadelFireFx() {
+  const res = [];
+  const isDest = (b) => {
+    if (!b) return false;
+    const txt = (String(b.rank || '') + ' ' + String(b.desc || '')).toLowerCase();
+    return txt.includes('уничтожен') || txt.includes('разрушен');
+  };
+  const isDmg = (b) => {
+    if (!b || isDest(b)) return false;
+    const txt = String(b.rank || '').toLowerCase();
+    return txt.includes('пострадал') || txt.includes('поврежд');
+  };
+  const ANCHORS = {
+    bld_command: [
+      [40.8, 20.4, 'light'],
+      [48.2, 16.8, 'heavy'],
+      [55.8, 17.2, 'heavy'],
+      [63.4, 17.8, 'light'],
+      [73.4, 19.0, 'heavy']
+    ],
+    bld_alchemy:   [[78.5, 34.8, 'heavy']],
+    bld_infirmary: [[88.3, 51.8, 'heavy']]
+  };
+  const spots = ensureCitadelHotspots();
+  let seq = 1;
+  spots.forEach(spot => {
+    const bld = (db.buildings || []).find(b => b.id === spot.bldId);
+    if (!isDest(bld) && !isDmg(bld)) return;
+    const list = ANCHORS[spot.bldId];
+    if (Array.isArray(list) && list.length) {
+      list.forEach(([x, y, type]) => {
+        res.push({ id: 'fx_' + (seq++), x, y, type });
+      });
+    } else if (Array.isArray(spot.poly) && spot.poly.length >= 3) {
+      let minX = 100, maxX = 0, minY = 100, maxY = 0;
+      spot.poly.forEach(pt => {
+        if (pt[0] < minX) minX = pt[0];
+        if (pt[0] > maxX) maxX = pt[0];
+        if (pt[1] < minY) minY = pt[1];
+        if (pt[1] > maxY) maxY = pt[1];
+      });
+      res.push({
+        id: 'fx_' + (seq++),
+        x: Math.round(((minX + maxX) / 2) * 10) / 10,
+        y: Math.round((((minY + maxY) / 2) + 1.6) * 10) / 10,
+        type: isDest(bld) ? 'heavy' : 'light'
+      });
+    }
+  });
+  if (db && db.citadelState && db.citadelState.warehouseDestroyed) {
+    res.push({ id: 'fx_wh', x: 26.2, y: 78.8, type: 'heavy' });
+  }
+  return res;
+}
+
+function ensureCitadelFireFx() {
+  if (!Array.isArray(db.citadelFireFx)) {
+    db.citadelFireFx = buildDefaultCitadelFireFx();
+  }
+  return db.citadelFireFx;
+}
+
+function toggleCitadelFxEdit() {
+  if (!isGmMode) return;
+  citadelFxEditMode = !citadelFxEditMode;
+  if (citadelFxEditMode && citadelSpotsEditMode) {
+    citadelSpotsEditMode = false;
+    const sBtn = document.getElementById('btnEditCitadelSpots');
+    if (sBtn) { sBtn.classList.remove('active'); sBtn.textContent = '📍 Двигать точки (ГМ)'; }
+  }
+  const btn = document.getElementById('btnEditCitadelFx');
+  if (btn) {
+    btn.classList.toggle('active', citadelFxEditMode);
+    btn.textContent = citadelFxEditMode ? '✅ Готово (эффекты)' : '🔥 Огонь и разрушения (ГМ)';
+  }
+  const bar = document.getElementById('citadelFxEditBar');
+  if (bar) bar.classList.toggle('show', citadelFxEditMode);
+  renderCitadelPanorama();
+}
+
+function clearAllCitadelFx() {
+  if (!isGmMode) return;
+  if (!confirm('Убрать все эффекты огня, дыма и трещин с панорамы Цитадели?')) return;
+  db.citadelFireFx = [];
+  saveDB();
+  renderCitadelPanorama();
+}
+
+function resetCitadelFxFromBuildings() {
+  if (!isGmMode) return;
+  db.citadelFireFx = buildDefaultCitadelFireFx();
+  saveDB();
+  renderCitadelPanorama();
+}
+
+function cycleCitadelFxType(fxId) {
+  if (!isGmMode) return;
+  const list = ensureCitadelFireFx();
+  const item = list.find(x => x.id === fxId);
+  if (!item) return;
+  const order = ['heavy', 'light', 'smoke', 'crack'];
+  const curIdx = order.indexOf(item.type || 'heavy');
+  item.type = order[(curIdx + 1) % order.length];
+  saveDB();
+  renderCitadelPanorama();
+}
+
+function removeCitadelFx(fxId) {
+  if (!isGmMode) return;
+  db.citadelFireFx = ensureCitadelFireFx().filter(x => x.id !== fxId);
+  saveDB();
+  renderCitadelPanorama();
+}
+
 function toggleCitadelSpotsEdit() {
   if (!isGmMode) return;
   citadelSpotsEditMode = !citadelSpotsEditMode;
+  if (citadelSpotsEditMode && citadelFxEditMode) {
+    citadelFxEditMode = false;
+    const fBtn = document.getElementById('btnEditCitadelFx');
+    if (fBtn) { fBtn.classList.remove('active'); fBtn.textContent = '🔥 Огонь и разрушения (ГМ)'; }
+    const fBar = document.getElementById('citadelFxEditBar');
+    if (fBar) fBar.classList.remove('show');
+  }
   const btn = document.getElementById('btnEditCitadelSpots');
   if (btn) {
     btn.classList.toggle('active', citadelSpotsEditMode);
@@ -14327,7 +14502,26 @@ function renderCitadelPanorama() {
   const svgLayer = document.getElementById('citadelContoursSvg');
   const imgEl = document.getElementById('citadelPanoramaImg');
   const wrapEl = document.getElementById('citadelPanoramaWrap');
-  if (wrapEl) wrapEl.classList.toggle('editing-spots', !!citadelSpotsEditMode);
+  if (wrapEl) {
+    wrapEl.classList.toggle('editing-spots', !!citadelSpotsEditMode);
+    wrapEl.classList.toggle('editing-fx', !!citadelFxEditMode);
+    if (!wrapEl.dataset.fxClickBound) {
+      wrapEl.dataset.fxClickBound = '1';
+      wrapEl.addEventListener('click', (ev) => {
+        if (!isGmMode || !citadelFxEditMode) return;
+        if (ev.target.closest('.citadel-fx-gm-handle')) return;
+        const rect = wrapEl.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = Math.max(2, Math.min(98, Math.round(((ev.clientX - rect.left) / rect.width) * 1000) / 10));
+        const ny = Math.max(4, Math.min(96, Math.round(((ev.clientY - rect.top) / rect.height) * 1000) / 10));
+        const selType = document.getElementById('citadelFxTypeSel')?.value || 'heavy';
+        const list = ensureCitadelFireFx();
+        list.push({ id: 'fx_' + Date.now() + '_' + Math.floor(Math.random() * 100), x: nx, y: ny, type: selType });
+        saveDB();
+        renderCitadelPanorama();
+      });
+    }
+  }
   if (!layer) return;
   const glowImgEl = document.getElementById('citadelGlowImg');
   if (imgEl && db.citadelPanoramaImg) {
@@ -14418,36 +14612,7 @@ function renderCitadelPanorama() {
       rPoly.setAttribute('class', isDestroyed ? 'citadel-ruin-scorch' : 'citadel-ruin-damaged');
       destSvg.appendChild(rPoly);
 
-      let minX = 100, maxX = 0, minY = 100, maxY = 0;
-      spot.poly.forEach(pt => {
-        if (pt[0] < minX) minX = pt[0];
-        if (pt[0] > maxX) maxX = pt[0];
-        if (pt[1] < minY) minY = pt[1];
-        if (pt[1] > maxY) maxY = pt[1];
-      });
-      const customAnchors = CITADEL_FIRE_ANCHORS[spot.bldId];
-      const fallbackX = Math.round(((minX + maxX) / 2) * 10) / 10;
-      const fallbackY = Math.round((((minY + maxY) / 2) + 1.6) * 10) / 10;
-      const fireList = Array.isArray(customAnchors) && customAnchors.length
-        ? customAnchors
-        : [[fallbackX, fallbackY, isDestroyed]];
-
-      if (isDestroyed) {
-        const [cx, cy] = fireList[0];
-        const crack = document.createElementNS(SVG_NS, 'polyline');
-        const cPts = [
-          [cx - 1.8, cy - 2.0],
-          [cx - 0.4, cy - 0.2],
-          [cx + 0.8, cy - 0.9],
-          [cx + 1.6, cy + 1.5]
-        ];
-        crack.setAttribute('points', cPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
-        crack.setAttribute('class', 'citadel-ruin-crack');
-        destSvg.appendChild(crack);
-      }
-      fireList.forEach(([fx, fy, fHeavy]) => {
-        addFireAndSmoke(fx, fy, typeof fHeavy === 'boolean' ? fHeavy : isDestroyed);
-      });
+      // Очаги огня, дыма и трещин теперь рендерятся из db.citadelFireFx ниже (с полным ГМ-редактором)
     }
     const svgHtml = CITADEL_BADGE_SVGS[spot.bldId] || CITADEL_BADGE_SVGS.bld_garrison;
 
@@ -14604,10 +14769,74 @@ function renderCitadelPanorama() {
     layer.appendChild(btn);
   });
 
-  if (warehouseDestroyed) {
-    // Разрушенный Склад у гавани (ровно на причальных постройках); Библиотека Свитков не пострадала
-    addFireAndSmoke(26.2, 78.8, true);
-  }
+  const fireFxList = ensureCitadelFireFx();
+  const typeIcons = { heavy: '🔥', light: '🕯️', smoke: '💨', crack: '⚡' };
+  fireFxList.forEach((fx) => {
+    const cx = Number(fx.x) || 50;
+    const cy = Number(fx.y) || 50;
+    const fType = fx.type || 'heavy';
+    if (fType === 'heavy' || fType === 'light') {
+      addFireAndSmoke(cx, cy, fType === 'heavy');
+    } else if (fType === 'smoke' && destFx) {
+      const smoke = document.createElement('div');
+      smoke.className = 'citadel-ruin-smoke-src';
+      smoke.style.cssText = `left:${cx}%; top:${cy}%;`;
+      smoke.innerHTML = `<span class="citadel-ruin-smoke-puff"></span><span class="citadel-ruin-smoke-puff p2"></span>`;
+      destFx.appendChild(smoke);
+    }
+    if ((fType === 'heavy' || fType === 'crack') && destSvg) {
+      const crack = document.createElementNS(SVG_NS, 'polyline');
+      const cPts = [
+        [cx - 1.8, cy - 2.0],
+        [cx - 0.4, cy - 0.2],
+        [cx + 0.8, cy - 0.9],
+        [cx + 1.6, cy + 1.5]
+      ];
+      crack.setAttribute('points', cPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+      crack.setAttribute('class', 'citadel-ruin-crack');
+      destSvg.appendChild(crack);
+    }
+
+    if (isGmMode && citadelFxEditMode && destFx) {
+      const handle = document.createElement('div');
+      handle.className = 'citadel-fx-gm-handle';
+      handle.style.left = cx + '%';
+      handle.style.top = cy + '%';
+      handle.innerHTML = `
+        <span title="Тяни мышкой">${typeIcons[fType] || '🔥'}</span>
+        <button type="button" class="citadel-fx-gm-btn" title="Сменить тип эффекта" onclick="event.stopPropagation(); cycleCitadelFxType('${fx.id}')">🔄</button>
+        <button type="button" class="citadel-fx-gm-btn" title="Удалить эффект" onclick="event.stopPropagation(); removeCitadelFx('${fx.id}')">✕</button>
+      `;
+      handle.addEventListener('mousedown', (ev) => {
+        if (ev.target.closest('button')) return;
+        ev.preventDefault();
+        ev.stopPropagation();
+        const rect = wrapEl.getBoundingClientRect();
+        let moved = false;
+        const onMove = (mv) => {
+          moved = true;
+          const nx = Math.max(2, Math.min(98, Math.round(((mv.clientX - rect.left) / rect.width) * 1000) / 10));
+          const ny = Math.max(4, Math.min(96, Math.round(((mv.clientY - rect.top) / rect.height) * 1000) / 10));
+          fx.x = nx;
+          fx.y = ny;
+          handle.style.left = nx + '%';
+          handle.style.top = ny + '%';
+        };
+        const onUp = () => {
+          window.removeEventListener('mousemove', onMove);
+          window.removeEventListener('mouseup', onUp);
+          if (moved) {
+            saveDB();
+            renderCitadelPanorama();
+          }
+        };
+        window.addEventListener('mousemove', onMove);
+        window.addEventListener('mouseup', onUp);
+      });
+      destFx.appendChild(handle);
+    }
+  });
+  if (fireFxList.length > 0) anyDestroyed = true;
   if (wrapEl) wrapEl.classList.toggle('citadel-crisis-mode', anyDestroyed);
   if (anyDestroyed && destFx) {
     const ashCoords = [
