@@ -5384,6 +5384,10 @@
     "loc_rattling": {
       "x": 1392,
       "y": 942
+    },
+    "loc_kisar": {
+      "x": 1164,
+      "y": 583
     }
   },
   "webThreads": [
@@ -6582,15 +6586,22 @@
       "note": "",
       "completed": false,
       "completedAt": ""
+    },
+    "cab_милфаил": {
+      "bgKey": "righteous",
+      "checked": [],
+      "note": "",
+      "completed": false,
+      "completedAt": ""
     }
   },
   "memorialCandles": {
-    "hero_ierahim": 1,
-    "hero_ada": 1,
-    "hero_thorn": 2,
+    "hero_ierahim": 2,
+    "hero_ada": 2,
+    "hero_thorn": 3,
     "hero_tiria": 1,
     "hero_eorin": 1,
-    "hero_nikki": 1,
+    "hero_nikki": 2,
     "hero_juan": 1,
     "hero_marie": 1,
     "hero_richard": 1,
@@ -6603,6 +6614,8 @@
     "hero_ingvar": 1,
     "hero_rudra": 1,
     "hero_mirgrob": 1,
-    "hero_meri": 1
-  }
+    "hero_meri": 1,
+    "hero_benedict": 2
+  },
+  "_updatedAt": 1797062211509
 }
