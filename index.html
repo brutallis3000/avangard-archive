@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.25').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.26').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.25 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.26 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -17799,12 +17799,20 @@ function renderCitadelPanorama() {
   let width = 0, height = 0, dpr = 1;
   let rafId = null;
   let flakes = [];
+  let spray = [];
   let drift = [];
   let backDrift = [];
   const BUCKET_PX = 4;
   let buckets = 0;
-  let maxDrift = 46;
+  let maxDrift = 74;
   let windPhase = 0;
+
+  let lastPtrX = null;
+  let lastPtrY = null;
+  let ptrX = -9999;
+  let ptrY = -9999;
+  let ptrVx = 0;
+  let ptrVy = 0;
 
   function updateToggleBtn() {
     const btn = document.getElementById('btnToggleSnow');
@@ -17828,7 +17836,6 @@ function renderCitadelPanorama() {
         backDrift[i] = Math.min(maxDrift * 1.18, oldBack[srcIdx]);
       }
     } else {
-      // Объёмные волнистые сугробики сразу на старте (выше по краям, мягкие холмы по всей ширине)
       const scale = width < 768 ? 0.58 : 1.0;
       for (let i = 0; i < buckets; i++) {
         const t = i / (buckets - 1);
@@ -17862,6 +17869,152 @@ function renderCitadelPanorama() {
       crystal: r > 2.8 && Math.random() > 0.45
     };
   }
+
+  function spawnSpray(x, y, vxBase, count) {
+    for (let i = 0; i < count; i++) {
+      if (spray.length >= 140) spray.shift();
+      spray.push({
+        x: x + (Math.random() - 0.5) * 22,
+        y: y - Math.random() * 10,
+        vx: vxBase * (0.28 + Math.random() * 0.45) + (Math.random() - 0.5) * 2.6,
+        vy: -(1.4 + Math.random() * 3.4),
+        r: 1.2 + Math.random() * 2.4,
+        alpha: 0.65 + Math.random() * 0.35,
+        life: 0.85 + Math.random() * 0.55
+      });
+    }
+  }
+
+  function shovelSnowAt(x, y, dx, dy, powerBoost = 1) {
+    if (!enabled || !buckets) return;
+    const center = Math.max(0, Math.min(buckets - 1, Math.round(x / BUCKET_PX)));
+    const localMax = Math.max(drift[center] || 0, backDrift[center] || 0);
+    // Проверяем, задел ли курсор зону сугробов
+    if (y < height - localMax - 22) return;
+
+    const speed = Math.hypot(dx, dy);
+    const radiusPx = Math.min(54, (24 + speed * 0.45) * powerBoost);
+    const spread = Math.max(4, Math.round(radiusPx / BUCKET_PX));
+    const targetDepth = Math.max(0, height - y - 4);
+    const dir = Math.abs(dx) > 1.2 ? Math.sign(dx) : 0;
+
+    let totalScoopedFront = 0;
+    let totalScoopedBack = 0;
+
+    for (let i = -spread; i <= spread; i++) {
+      const idx = center + i;
+      if (idx < 0 || idx >= buckets) continue;
+      const norm = i / (spread + 0.5);
+      const w = Math.cos(norm * Math.PI * 0.5);
+      const scoopStrength = (0.35 + Math.min(0.6, speed * 0.035)) * w * w * powerBoost;
+
+      const desiredFront = Math.min(drift[idx], targetDepth + Math.abs(norm) * 8);
+      if (drift[idx] > desiredFront) {
+        const cut = (drift[idx] - desiredFront) * Math.min(1, scoopStrength + 0.35);
+        drift[idx] = Math.max(0, drift[idx] - cut);
+        totalScoopedFront += cut;
+      }
+
+      const desiredBack = Math.min(backDrift[idx], targetDepth + 4 + Math.abs(norm) * 10);
+      if (backDrift[idx] > desiredBack) {
+        const cutB = (backDrift[idx] - desiredBack) * Math.min(1, scoopStrength * 0.8 + 0.25);
+        backDrift[idx] = Math.max(0, backDrift[idx] - cutB);
+        totalScoopedBack += cutB;
+      }
+    }
+
+    // Перекидываем часть сгребённого снега в сторону движения мышки (образуется вал/бугорок), часть улетает брызгами!
+    const pushFactor = 0.62;
+    if (totalScoopedFront > 0.3 || totalScoopedBack > 0.3) {
+      const pileSpread = Math.max(3, Math.round(spread * 0.7));
+      const pileCenter = dir !== 0
+        ? Math.max(0, Math.min(buckets - 1, center + dir * (spread + 2)))
+        : null;
+
+      if (pileCenter !== null) {
+        for (let j = -pileSpread; j <= pileSpread; j++) {
+          const pIdx = pileCenter + j;
+          if (pIdx < 0 || pIdx >= buckets) continue;
+          const pw = Math.cos((j / (pileSpread + 1)) * Math.PI * 0.5);
+          const normWeight = (pw * pw) / (pileSpread * 1.15);
+          drift[pIdx] = Math.min(maxDrift * 1.35, drift[pIdx] + totalScoopedFront * pushFactor * normWeight);
+          backDrift[pIdx] = Math.min(maxDrift * 1.45, backDrift[pIdx] + totalScoopedBack * pushFactor * normWeight);
+        }
+      } else {
+        // Если просто опустили мышку вниз — раскидываем снег по бокам
+        for (const side of [-1, 1]) {
+          const sideCenter = Math.max(0, Math.min(buckets - 1, center + side * (spread + 1)));
+          for (let j = -2; j <= 2; j++) {
+            const pIdx = sideCenter + j;
+            if (pIdx < 0 || pIdx >= buckets) continue;
+            const pw = 1 - Math.abs(j) / 3;
+            drift[pIdx] = Math.min(maxDrift * 1.3, drift[pIdx] + totalScoopedFront * 0.22 * pw);
+            backDrift[pIdx] = Math.min(maxDrift * 1.4, backDrift[pIdx] + totalScoopedBack * 0.22 * pw);
+          }
+        }
+      }
+
+      const puffCount = Math.min(10, Math.max(2, Math.round((totalScoopedFront + totalScoopedBack) * 0.22)));
+      spawnSpray(x, Math.min(height - 4, y + 6), Math.max(-10, Math.min(10, dx * 0.45)), puffCount);
+    }
+  }
+
+  function handlePointerMove(x, y, isPressed) {
+    if (!enabled) return;
+    if (lastPtrX === null) {
+      lastPtrX = x;
+      lastPtrY = y;
+    }
+    const dx = x - lastPtrX;
+    const dy = y - lastPtrY;
+    ptrX = x;
+    ptrY = y;
+    ptrVx = dx;
+    ptrVy = dy;
+
+    // Если мышь пролетела быстро, интерполируем шаги, чтобы не было «дырок» при сгребании
+    const dist = Math.hypot(dx, dy);
+    const steps = Math.min(8, Math.max(1, Math.ceil(dist / 14)));
+    const boost = isPressed ? 1.35 : 1.0;
+    for (let s = 1; s <= steps; s++) {
+      const ix = lastPtrX + (dx * s) / steps;
+      const iy = lastPtrY + (dy * s) / steps;
+      shovelSnowAt(ix, iy, dx / steps, dy / steps, boost);
+    }
+
+    lastPtrX = x;
+    lastPtrY = y;
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    handlePointerMove(e.clientX, e.clientY, e.buttons === 1);
+  }, { passive: true });
+
+  window.addEventListener('mouseleave', () => {
+    lastPtrX = null;
+    lastPtrY = null;
+    ptrX = -9999;
+    ptrY = -9999;
+  }, { passive: true });
+
+  window.addEventListener('touchstart', (e) => {
+    if (!enabled || !e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    lastPtrX = t.clientX;
+    lastPtrY = t.clientY;
+    shovelSnowAt(t.clientX, t.clientY, 0, 4, 1.2);
+  }, { passive: true });
+
+  window.addEventListener('touchmove', (e) => {
+    if (!enabled || !e.touches || !e.touches.length) return;
+    const t = e.touches[0];
+    handlePointerMove(t.clientX, t.clientY, true);
+  }, { passive: true });
+
+  window.addEventListener('touchend', () => {
+    lastPtrX = null;
+    lastPtrY = null;
+  }, { passive: true });
 
   function resize() {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -17898,7 +18051,6 @@ function renderCitadelPanorama() {
   }
 
   function relaxDrifts() {
-    // Осыпание только при слишком крутом склоне (угол естественного откоса), чтобы холмы НЕ сплющивались в полоску
     const maxSlope = 1.45;
     for (let i = 0; i < buckets - 1; i++) {
       const diff = drift[i] - drift[i + 1];
@@ -17993,10 +18145,23 @@ function renderCitadelPanorama() {
     ctx.clearRect(0, 0, width, height);
     windPhase += 0.006;
     const globalWind = Math.sin(windPhase) * 0.28;
+    ptrVx *= 0.82;
+    ptrVy *= 0.82;
 
+    // 1. Падающие снежинки (+ лёгкий поток воздуха от курсора)
     for (let i = 0; i < flakes.length; i++) {
       const f = flakes[i];
       f.phase += f.swaySpeed;
+
+      const ddx = f.x - ptrX;
+      const ddy = f.y - ptrY;
+      const d2 = ddx * ddx + ddy * ddy;
+      if (d2 < 3600 && d2 > 1) {
+        const force = (1 - Math.sqrt(d2) / 60) * 0.45;
+        f.x += (ddx / Math.sqrt(d2)) * force * 2.2 + ptrVx * force * 0.18;
+        f.y += (ddy / Math.sqrt(d2)) * force * 1.1;
+      }
+
       f.x += f.vx + globalWind + Math.sin(f.phase) * f.swayAmp;
       f.y += f.vy;
 
@@ -18022,19 +18187,39 @@ function renderCitadelPanorama() {
       }
     }
 
+    // 2. Разлетающиеся снежные брызги при расчистке
+    for (let i = spray.length - 1; i >= 0; i--) {
+      const p = spray[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.14;
+      p.vx *= 0.97;
+      p.life -= 0.022;
+
+      if (p.life <= 0 || p.y > height + 4) {
+        spray.splice(i, 1);
+        continue;
+      }
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(240, 249, 255, ${(p.alpha * Math.min(1, p.life)).toFixed(2)})`;
+      ctx.fill();
+    }
+
     frameTick++;
     if (frameTick % 2 === 0) relaxDrifts();
 
-    const backGrad = ctx.createLinearGradient(0, height - maxDrift - 10, 0, height);
+    // 3. Отрисовка двух слоёв сугробов
+    const backGrad = ctx.createLinearGradient(0, height - maxDrift - 16, 0, height);
     backGrad.addColorStop(0, 'rgba(148, 186, 224, 0.42)');
     backGrad.addColorStop(1, 'rgba(92, 126, 166, 0.58)');
     drawDriftLayer(backDrift, backGrad, 'rgba(205, 232, 255, 0.28)');
 
-    const frontGrad = ctx.createLinearGradient(0, height - maxDrift, 0, height);
-    frontGrad.addColorStop(0, 'rgba(234, 246, 255, 0.88)');
-    frontGrad.addColorStop(0.55, 'rgba(196, 220, 244, 0.82)');
-    frontGrad.addColorStop(1, 'rgba(150, 182, 214, 0.86)');
-    drawDriftLayer(drift, frontGrad, 'rgba(255, 255, 255, 0.72)');
+    const frontGrad = ctx.createLinearGradient(0, height - maxDrift - 8, 0, height);
+    frontGrad.addColorStop(0, 'rgba(234, 246, 255, 0.90)');
+    frontGrad.addColorStop(0.55, 'rgba(196, 220, 244, 0.84)');
+    frontGrad.addColorStop(1, 'rgba(150, 182, 214, 0.88)');
+    drawDriftLayer(drift, frontGrad, 'rgba(255, 255, 255, 0.76)');
 
     rafId = requestAnimationFrame(render);
   }
@@ -18052,6 +18237,7 @@ function renderCitadelPanorama() {
       cancelAnimationFrame(rafId);
       rafId = null;
     }
+    spray.length = 0;
     ctx.clearRect(0, 0, width, height);
     canvas.style.display = 'none';
     updateToggleBtn();
