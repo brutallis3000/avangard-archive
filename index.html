@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.14').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.15').catch(() => {});
     });
   }
 </script>
@@ -1749,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.14 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.15 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -3657,7 +3657,37 @@ function ensureBuildingVoteState() {
   return db.buildingVote;
 }
 
+function getBuildingVoteCandidateList() {
+  const seen = new Set();
+  const list = [];
+  const addHero = (name, tag) => {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    const key = clean.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    list.push({ name: clean, tag: tag || '' });
+  };
+
+  if (typeof pcCharacters !== 'undefined' && Array.isArray(pcCharacters)) {
+    pcCharacters.forEach(c => {
+      if (c && c.char_name) addHero(c.char_name, 'Кабинет');
+    });
+  }
+  (db.heroes || []).filter(h => h && h.status !== 'fallen').forEach(h => {
+    addHero(h.name, 'В строю');
+  });
+  return list;
+}
+
 function getCurrentVoterIdentity() {
+  const savedSel = (localStorage.getItem('avangard_voter_selected_hero') || '').trim();
+  if (savedSel) {
+    return {
+      key: 'hero_' + savedSel.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_'),
+      name: savedSel
+    };
+  }
   if (typeof pcUser !== 'undefined' && pcUser && pcUser.id) {
     let heroName = '';
     if (typeof pcCharacters !== 'undefined' && Array.isArray(pcCharacters)) {
@@ -3665,19 +3695,44 @@ function getCurrentVoterIdentity() {
         || pcCharacters.find(c => c.user_id === pcUser.id);
       if (myChar && myChar.char_name) heroName = myChar.char_name;
     }
-    const emailNick = (pcUser.email || '').split('@')[0];
+    if (heroName) {
+      return {
+        key: 'hero_' + heroName.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_'),
+        name: heroName
+      };
+    }
+  }
+  const list = getBuildingVoteCandidateList();
+  if (list.length) {
     return {
-      key: 'u_' + pcUser.id,
-      name: heroName || (pcUser.user_metadata?.display_name) || emailNick || 'Боец'
+      key: 'hero_' + list[0].name.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_'),
+      name: list[0].name
     };
   }
-  let guestId = localStorage.getItem('avangard_voter_guest_id');
-  if (!guestId) {
-    guestId = 'g_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
-    localStorage.setItem('avangard_voter_guest_id', guestId);
+  return { key: '', name: '' };
+}
+
+function onBuildingVoterSelectChange(val) {
+  const clean = String(val || '').trim();
+  if (clean === '__custom__') {
+    const inp = document.getElementById('bvCustomVoterWrap');
+    if (inp) inp.style.display = 'flex';
+    return;
   }
-  const guestName = localStorage.getItem('avangard_voter_guest_name') || '';
-  return { key: guestId, name: guestName };
+  const inp = document.getElementById('bvCustomVoterWrap');
+  if (inp) inp.style.display = 'none';
+  if (clean) {
+    localStorage.setItem('avangard_voter_selected_hero', clean);
+  }
+  renderBuildingVoteModalContent();
+}
+
+function applyCustomBuildingVoterName() {
+  const el = document.getElementById('bvCustomVoterInput');
+  const nm = String(el?.value || '').trim();
+  if (!nm) return;
+  localStorage.setItem('avangard_voter_selected_hero', nm);
+  renderBuildingVoteModalContent();
 }
 
 function getBuildingVoteTallies() {
@@ -3810,6 +3865,8 @@ function setCitadelCapitalExact() {
   openCitadelCapitalModal();
 }
 
+let __bvCloudOnline = false;
+
 async function syncBuildingVotesFromCloud() {
   try {
     const client = (typeof ensureSupabaseReady === 'function') ? ensureSupabaseReady() : null;
@@ -3820,6 +3877,7 @@ async function syncBuildingVotesFromCloud() {
       .select('*')
       .eq('round_id', bv.roundId);
     if (error || !Array.isArray(data)) return;
+    __bvCloudOnline = true;
     bv.votes = data.map(r => ({
       voterKey: r.voter_key,
       voterName: r.voter_name || 'Боец',
@@ -3834,13 +3892,14 @@ async function pushMyBuildingVoteToCloud(voterKey, voterName, buildingIds) {
     const client = (typeof ensureSupabaseReady === 'function') ? ensureSupabaseReady() : null;
     if (!client) return;
     const bv = ensureBuildingVoteState();
-    await client.from('citadel_building_votes').upsert({
+    const { error } = await client.from('citadel_building_votes').upsert({
       round_id: bv.roundId,
       voter_key: voterKey,
       voter_name: voterName,
       building_ids: buildingIds,
       updated_at: new Date().toISOString()
     }, { onConflict: 'round_id,voter_key' });
+    if (!error) __bvCloudOnline = true;
   } catch (_) {}
 }
 
@@ -3865,6 +3924,8 @@ function renderBuildingVoteModalContent() {
   const cap = Number(cs.capitalOs) || 0;
   const maxC = getBuildingVoteMaxChoices();
   const me = getCurrentVoterIdentity();
+  const candidates = getBuildingVoteCandidateList();
+  const hasMeInList = candidates.some(c => c.name.toLowerCase() === (me.name || '').toLowerCase());
   const myEntry = (bv.votes || []).find(v => v.voterKey === me.key);
   const mySelected = new Set(myEntry && Array.isArray(myEntry.buildingIds) ? myEntry.buildingIds : []);
   const { counts, votersByBld, totalBallots } = getBuildingVoteTallies();
@@ -3873,6 +3934,12 @@ function renderBuildingVoteModalContent() {
   const blds = [...(db.buildings || [])].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
   const escFn = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 
+  const voterOptsHtml = [
+    ...candidates.map(c => `<option value="${escFn(c.name)}" ${c.name.toLowerCase() === (me.name || '').toLowerCase() ? 'selected' : ''}>⚔️ ${escFn(c.name)}${c.tag ? ' (' + escFn(c.tag) + ')' : ''}</option>`),
+    (!hasMeInList && me.name) ? `<option value="${escFn(me.name)}" selected>⚔️ ${escFn(me.name)}</option>` : '',
+    `<option value="__custom__">✏️ Вписать другое имя бойца...</option>`
+  ].join('');
+
   const rowsHtml = blds.map((b, idx) => {
     const cnt = counts[b.id] || 0;
     const pct = totalVotesCast > 0 ? Math.round((cnt / totalVotesCast) * 100) : 0;
@@ -3880,6 +3947,11 @@ function renderBuildingVoteModalContent() {
     const isLeader = cnt > 0 && idx < maxC;
     const votersList = votersByBld[b.id] || [];
     const btnLabel = isMine ? '✓ Ваш голос' : (bv.closed ? 'Закрыто' : '+ Голосовать');
+    const voterChips = votersList.length
+      ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">
+           ${votersList.map(vn => `<span class="badge badge-fact" style="margin:0; font-size:0.66rem; text-transform:none; background:rgba(53,122,104,0.22); border-color:rgba(82,196,155,0.55); color:#c8f7e6;">⚔️ ${escFn(vn)}</span>`).join('')}
+         </div>`
+      : '';
     return `
       <div style="padding:10px 12px; border-radius:10px; border:1px solid ${isMine ? '#52c49b' : (isLeader ? 'var(--lantern-amber)' : 'var(--border-iron)')}; background:${isMine ? 'rgba(16,54,42,0.32)' : 'rgba(6,10,16,0.88)'}; margin-bottom:8px;">
         <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
@@ -3894,10 +3966,31 @@ function renderBuildingVoteModalContent() {
             <button type="button" class="btn ${isMine ? 'btn-publish' : ''}" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" ${bv.closed ? 'disabled' : ''} onclick="toggleBuildingVote('${b.id}')">${btnLabel}</button>
           </div>
         </div>
-        <div class="progress-wrap" style="height:6px; margin:7px 0 4px 0;"><div class="progress-fill" style="width:${pct}%; background:${isLeader ? 'linear-gradient(90deg, #357a68, #52c49b)' : ''};"></div></div>
-        ${votersList.length ? `<div style="font-size:0.7rem; color:var(--text-mist);">Проголосовали: ${escFn(votersList.join(', '))}</div>` : ''}
+        <div class="progress-wrap" style="height:6px; margin:7px 0 2px 0;"><div class="progress-fill" style="width:${pct}%; background:${isLeader ? 'linear-gradient(90deg, #357a68, #52c49b)' : ''};"></div></div>
+        ${voterChips}
       </div>`;
   }).join('');
+
+  const activeBallots = (bv.votes || []).filter(v => v && Array.isArray(v.buildingIds) && v.buildingIds.length);
+  const openLogHtml = `
+    <div style="margin-top:14px; padding:12px 14px; border-radius:12px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron);">
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+        <strong style="font-family:'Cinzel',serif; font-size:0.84rem; color:var(--lantern-amber);">📋 Открытый протокол голосования (${activeBallots.length})</strong>
+        <button type="button" class="btn" style="padding:3px 9px; font-size:0.7rem; min-height:24px;" onclick="openBuildingVoteModal()">🔄 Обновить голоса</button>
+      </div>
+      ${activeBallots.length
+        ? activeBallots.map(v => {
+            const bNames = v.buildingIds.map(bid => {
+              const b = (db.buildings || []).find(x => x.id === bid);
+              return b ? `${b.icon || '🏰'} ${b.name}` : bid;
+            }).join('  •  ');
+            return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 0; border-bottom:1px dashed rgba(87,115,150,0.25); font-size:0.8rem; flex-wrap:wrap;">
+              <strong style="color:var(--moon-silver);">⚔️ ${escFn(v.voterName || 'Боец')}</strong>
+              <span style="color:#c8f7e6;">${escFn(bNames)}</span>
+            </div>`;
+          }).join('')
+        : '<div style="font-size:0.78rem; color:var(--text-mist);">Пока никто не проголосовал — будь первым!</div>'}
+    </div>`;
 
   const gmPanel = isGmMode ? `
     <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(46,32,13,0.45); border:1px solid rgba(226,164,90,0.5); display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between;">
@@ -3911,18 +4004,37 @@ function renderBuildingVoteModalContent() {
 
   content.innerHTML = `
     <div>
-      <div class="dossier-type">🗳️ Еженедельное голосование Цитадели</div>
+      <div class="dossier-type">🗳️ Открытое еженедельное голосование Цитадели ${__bvCloudOnline ? '• ☁️ Онлайн' : ''}</div>
       <h2 class="dossier-title" style="margin-bottom:8px;">${escFn(bv.title || 'Голосование за постройку недели')}</h2>
+
       <div style="padding:10px 14px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid ${maxC === 2 ? '#52c49b' : 'var(--lantern-amber)'}; margin-bottom:12px; font-size:0.82rem; line-height:1.45; color:#dce5f0;">
-        🪙 <b>Капитал Цитадели:</b> <span style="color:var(--lantern-amber); font-weight:700;">${fmtSpaceNum(cap)} ОС</span><br>
-        ${maxC === 2
-          ? '✅ Капитал <b>свыше 10 000 ОС</b> — на этой неделе можно построить <b>2 постройки</b>! Каждый игрок может отдать <b>2 голоса</b>.'
-          : '📌 Капитал <b>до 10 000 ОС</b> — на этой неделе строится <b>1 постройка</b>. Каждый игрок может отдать <b>1 голос</b>.'}
-        <div style="margin-top:4px; font-size:0.75rem; color:var(--text-mist);">
-          Твой выбор: <b style="color:#8cd4c0;">${mySelected.size} / ${maxC}</b> • Всего проголосовало игроков: <b>${totalBallots}</b> ${bv.closed ? '• <b style="color:#ff9ea4;">ГОЛОСОВАНИЕ ЗАКРЫТО</b>' : ''}
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+          <div>
+            🪙 <b>Капитал Цитадели:</b> <span style="color:var(--lantern-amber); font-weight:700;">${fmtSpaceNum(cap)} ОС</span><br>
+            ${maxC === 2
+              ? '✅ Свыше 10 000 ОС — строятся <b>2 постройки</b> (у каждого бойца <b>2 голоса</b>).'
+              : '📌 До 10 000 ОС — строится <b>1 постройка</b> (у каждого бойца <b>1 голос</b>).'}
+          </div>
+          <div style="text-align:right; font-size:0.76rem; color:var(--text-mist);">
+            Голосов отдано: <b style="color:#8cd4c0;">${mySelected.size} / ${maxC}</b><br>
+            Участников: <b>${totalBallots}</b> ${bv.closed ? '• <b style="color:#ff9ea4;">ЗАКРЫТО</b>' : ''}
+          </div>
+        </div>
+
+        <div style="padding-top:8px; border-top:1px dashed rgba(87,115,150,0.35);">
+          <label class="gm-label" style="margin-bottom:4px; font-size:0.7rem;">⚔️ Выбери своего бойца из списка:</label>
+          <select id="bvVoterSelect" class="gm-input" style="margin:0;" onchange="onBuildingVoterSelectChange(this.value)">
+            ${voterOptsHtml}
+          </select>
+          <div id="bvCustomVoterWrap" style="display:none; gap:6px; margin-top:6px;">
+            <input type="text" id="bvCustomVoterInput" class="gm-input" style="margin:0; flex:1;" placeholder="Впиши имя бойца..." onkeydown="if(event.key==='Enter') applyCustomBuildingVoterName()">
+            <button type="button" class="btn btn-publish" onclick="applyCustomBuildingVoterName()">ОК</button>
+          </div>
         </div>
       </div>
+
       ${rowsHtml}
+      ${openLogHtml}
       ${gmPanel}
     </div>
   `;
@@ -3933,11 +4045,9 @@ async function toggleBuildingVote(bldId) {
   if (bv.closed) return;
   const maxC = getBuildingVoteMaxChoices();
   const me = getCurrentVoterIdentity();
-  if (!me.name) {
-    const nm = prompt('Введи имя твоего бойца для голосования:', '');
-    if (!nm || !nm.trim()) return;
-    me.name = nm.trim();
-    localStorage.setItem('avangard_voter_guest_name', me.name);
+  if (!me.name || !me.key) {
+    alert('Выбери своего бойца в выпадающем списке сверху!');
+    return;
   }
 
   let entry = bv.votes.find(v => v.voterKey === me.key);
