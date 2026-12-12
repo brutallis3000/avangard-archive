@@ -1516,6 +1516,21 @@
     .citadel-badge-rank { display: none; }
   }
 
+
+  /* === ANTI-AUTOFILL & DARK AUTOFILL POLISH === */
+  .av-masked-secret {
+    -webkit-text-security: disc;
+    text-security: disc;
+  }
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus {
+    -webkit-text-fill-color: var(--text-pale) !important;
+    -webkit-box-shadow: 0 0 0 1000px #05070a inset !important;
+    box-shadow: 0 0 0 1000px #05070a inset !important;
+    transition: background-color 99999s ease-in-out 0s;
+    caret-color: var(--text-pale);
+  }
 </style>
 </head>
 <body>
@@ -1554,7 +1569,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
         <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.0 • 11.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
-        <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам...">
+        <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
         <div class="search-results-dropdown" id="searchDropdown"></div>
       </div>
       <div style="display:flex; gap:8px; flex-wrap:wrap;">
@@ -1757,7 +1772,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
         <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d4+1', '⚗️ Прирост зелий (1к4+1)')">⚗️ Зелья (1к4+1)</button>
         <button type="button" class="btn dice-btn" onclick="runQuickDice(this, '1d100', 'Процентник (1к100)')">🎯 1к100</button>
         <div style="display:flex; gap:6px; align-items:center; margin-left:auto;">
-          <input type="text" id="customDiceInput" placeholder="напр. 1d20+5" style="width:125px; margin:0; padding:6px 10px; font-size:0.82rem;" class="gm-input" onkeydown="if(event.key==='Enter') rollCustomDice()">
+          <input type="text" id="customDiceInput" placeholder="напр. 1d20+5" style="width:125px; margin:0; padding:6px 10px; font-size:0.82rem;" class="gm-input" onkeydown="if(event.key==='Enter') rollCustomDice()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
           <button type="button" class="btn dice-btn" onclick="rollCustomDice(this)">Бросить</button>
         </div>
       </div>
@@ -1779,7 +1794,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" onclick="filterShop('scrolls', this)">📜 Свитки</button>
       <button class="btn" onclick="filterShop('gear', this)">🎒 Снаряжение</button>
       <button class="btn" onclick="filterShop('services', this)">🛡️ Услуги и Трофеи</button>
-      <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:240px;">
+      <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:240px;" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
     </div>
     <div id="warehouseStockPanel" class="stock-panel"></div>
         <div id="armorFortificationPanel" class="stock-panel" style="border-left:3px solid var(--lantern-amber);">
@@ -1832,7 +1847,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <div style="display:grid; grid-template-columns:1fr auto; gap:10px; align-items:end; flex-wrap:wrap;">
         <div>
           <label class="gm-label">Название предмета (опционально)</label>
-          <input type="text" id="afCustomName" class="gm-input" style="margin:0;" placeholder="Например: Кираса / Латы / Щит" oninput="updateArmorFortCalc()">
+          <input type="text" id="afCustomName" class="gm-input" style="margin:0;" placeholder="Например: Кираса / Латы / Щит" oninput="updateArmorFortCalc()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
         </div>
         <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
           <button type="button" id="afAddCartBtn" type="button" class="btn" onclick="addArmorFortToCart()">➕ В калькулятор</button>
@@ -1928,7 +1943,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <div class="cg-grid-2">
               <div>
                 <label class="gm-label">Имя персонажа *</label>
-                <input type="text" id="cgName" class="gm-input" placeholder="Например: Торвальд Железный" oninput="updateChargenPreview()">
+                <input type="text" id="cgName" class="gm-input" placeholder="Например: Торвальд Железный" oninput="updateChargenPreview()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
               </div>
               <div>
                 <label class="gm-label">Раса (12 разрешённых)</label>
@@ -2109,7 +2124,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('alchemy', this)">🧪 Алхимия</button>
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('workshop', this)">💣 Мастерская</button>
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('scrolls', this)">📜 Свитки</button>
-              <input type="text" id="cgShopSearch" placeholder="Поиск товара..." oninput="renderCgShopList()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; font-size:0.8rem; flex:1; min-width:150px;">
+              <input type="text" id="cgShopSearch" placeholder="Поиск товара..." oninput="renderCgShopList()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; font-size:0.8rem; flex:1; min-width:150px;" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
             </div>
 
             <div class="cg-shop-list" id="cgShopList"></div>
@@ -2147,13 +2162,13 @@ if (typeof window.hideAvangardSplash !== 'function') {
                 <button type="button" class="btn btn-sm" data-lcat="pantheon" onclick="setCgLinkCat('pantheon', this)">☀️ Боги</button>
                 <button type="button" class="btn btn-sm" data-lcat="buildings" onclick="setCgLinkCat('buildings', this)">🏰 Постройки</button>
               </div>
-              <input type="text" id="cgLinksSearch" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.8rem;" placeholder="Поиск по имени или месту (напр. Келгар, Краггард, Варго)..." oninput="renderCgLinksPicker()">
+              <input type="text" id="cgLinksSearch" class="gm-input" style="margin:0 0 8px 0; padding:6px 10px; font-size:0.8rem;" placeholder="Поиск по имени или месту (напр. Келгар, Краггард, Варго)..." oninput="renderCgLinksPicker()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
               <div id="cgLinksPickerList" style="max-height:175px; overflow-y:auto; border:1px solid var(--border-iron); border-radius:9px; background:rgba(4,6,10,0.92);"></div>
               <div style="margin-top:8px;">
                 <div style="font-size:0.7rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:5px;">Активные связи персонажа:</div>
                 <div id="cgSelectedLinksChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
                 <label class="gm-label" style="margin:6px 0 3px 0; font-size:0.7rem;">Краткие пометки о связях (необязательно — попадут в описание)</label>
-                <input type="text" id="cgLinkNotesInp" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="Например: Келгар — старший брат; Краггард — бежал во время Бури" oninput="updateChargenPreview()">
+                <input type="text" id="cgLinkNotesInp" class="gm-input" style="margin:0; padding:6px 10px; font-size:0.8rem;" placeholder="Например: Келгар — старший брат; Краггард — бежал во время Бури" oninput="updateChargenPreview()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
               </div>
             </div>
             <div style="padding:14px 16px; border-radius:12px; background:rgba(16, 54, 42, 0.32); border:1px solid #52c49b; font-size:0.84rem; line-height:1.48; color:#d8f8ec; margin-bottom:14px;">
@@ -2432,14 +2447,14 @@ if (typeof window.hideAvangardSplash !== 'function') {
           </div>
 
           <div id="rpNpcSelectWrap" style="display:none;">
-            <input type="text" id="rpNpcFilterInp" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.78rem;" placeholder="Быстрый поиск НПС / Бога..." oninput="populateRpNpcOptions()">
+            <input type="text" id="rpNpcFilterInp" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.78rem;" placeholder="Быстрый поиск НПС / Бога..." oninput="populateRpNpcOptions()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
             <select id="rpNpcSelect" class="gm-input" style="margin:0 0 8px 0; font-size:0.82rem;" onchange="onRpSenderChange()"></select>
           </div>
 
           <div id="rpCustomNpcWrap" style="display:none;">
-            <input type="text" id="rpCustomName" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Имя НПС (напр. Трактирщик Бром)" oninput="onRpSenderChange()">
-            <input type="text" id="rpCustomRole" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Должность / описание" oninput="onRpSenderChange()">
-            <input type="text" id="rpCustomAvatar" class="gm-input" style="margin:0 0 8px 0; padding:6px 9px; font-size:0.78rem;" placeholder="URL аватарки (необязательно)" oninput="onRpSenderChange()">
+            <input type="text" id="rpCustomName" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Имя НПС (напр. Трактирщик Бром)" oninput="onRpSenderChange()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
+            <input type="text" id="rpCustomRole" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Должность / описание" oninput="onRpSenderChange()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
+            <input type="text" id="rpCustomAvatar" class="gm-input" style="margin:0 0 8px 0; padding:6px 9px; font-size:0.78rem;" placeholder="URL аватарки (необязательно)" oninput="onRpSenderChange()" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
           </div>
 
           <div class="rp-sender-preview" id="rpSenderPreview"></div>
@@ -2494,7 +2509,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
         <button type="button" class="btn" id="gwebCatLoc" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('loc', this)">🗺️ Местности</button>
         <button type="button" class="btn" id="gwebCatBld" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('bld', this)">🏰 Постройки</button>
         <button type="button" class="btn" id="gwebCatGod" style="padding:4px 10px; font-size:0.72rem; min-height:30px;" onclick="setGrandWebCategory('god', this)">☀️ Боги</button>
-        <input type="text" id="gwebSearchInp" placeholder="Найти персонажа или место..." oninput="renderGrandWeb()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; border-radius:9px; font-size:0.78rem; min-width:170px; height:30px;">
+        <input type="text" id="gwebSearchInp" placeholder="Найти персонажа или место..." oninput="renderGrandWeb()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; border-radius:9px; font-size:0.78rem; min-width:170px; height:30px;" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
       </div>
 
       <div style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
@@ -2619,27 +2634,27 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
       <div>
         <label class="gm-label">Владелец GitHub (Owner)</label>
-        <input type="text" id="ghOwnerInput" class="gm-input" value="brutallis3000">
+        <input type="text" id="ghOwnerInput" class="gm-input" value="brutallis3000" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
       </div>
       <div>
         <label class="gm-label">Репозиторий (Repo)</label>
-        <input type="text" id="ghRepoInput" class="gm-input" value="avangard-archive">
+        <input type="text" id="ghRepoInput" class="gm-input" value="avangard-archive" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
       </div>
       <div>
         <label class="gm-label">Ветка (Branch)</label>
-        <input type="text" id="ghBranchInput" class="gm-input" value="main">
+        <input type="text" id="ghBranchInput" class="gm-input" value="main" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
       </div>
       <div>
         <label class="gm-label">Файл базы</label>
-        <input type="text" id="ghPathInput" class="gm-input" value="db.json">
+        <input type="text" id="ghPathInput" class="gm-input" value="db.json" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
       </div>
     </div>
 
     <label class="gm-label">Персональный токен GitHub (Fine-grained PAT с правом Contents: Read &amp; write)</label>
-    <input type="password" id="ghTokenInput" class="gm-input" placeholder="github_pat_...">
+    <input type="text" id="ghTokenInput" class="gm-input av-masked-secret" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-lpignore="true" data-1p-ignore="true" data-form-type="other" placeholder="github_pat_...">
 
     <label class="gm-label">Комментарий к обновлению (необязательно)</label>
-    <input type="text" id="ghCommitMsgInput" class="gm-input" value="Обновление базы Архива Авангарда">
+    <input type="text" id="ghCommitMsgInput" class="gm-input" value="Обновление базы Архива Авангарда" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
 
     <div id="ghPublishStatus" class="gh-publish-status"></div>
 
@@ -14587,5 +14602,31 @@ function renderCitadelPanorama() {
 })();
 </script>
 <!-- ====== /MEMORIAL WALL TAB ====== -->
+
+<script>
+(function preventRogueAutofill() {
+  const NO_AUTOFILL_IDS = [
+    'globalSearch', 'shopSearch', 'afCustomName', 'cgShopSearch',
+    'cgLinksSearch', 'rpNpcFilterInp', 'gwebSearchInp', 'customDiceInput'
+  ];
+  function clearRogue() {
+    NO_AUTOFILL_IDS.forEach(id => {
+      const el = document.getElementById(id);
+      if (!el || document.activeElement === el) return;
+      try {
+        if (el.matches(':-webkit-autofill') || el.matches(':autofill')) {
+          el.value = '';
+          el.dispatchEvent(new Event('input', { bubbles: true }));
+        }
+      } catch (_) {}
+    });
+  }
+  window.addEventListener('load', () => {
+    setTimeout(clearRogue, 150);
+    setTimeout(clearRogue, 600);
+    setTimeout(clearRogue, 1400);
+  });
+})();
+</script>
 </body>
 </html>
