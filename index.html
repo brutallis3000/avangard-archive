@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.12').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.13').catch(() => {});
     });
   }
 </script>
@@ -1570,6 +1570,12 @@
       drop-shadow(0 0 12px rgba(120, 178, 240, 0.72))
       drop-shadow(0 0 24px rgba(90, 145, 220, 0.42));
   }
+  .citadel-glow-wrap.is-destroyed {
+    filter:
+      drop-shadow(0 0 3px rgba(255, 165, 165, 0.92))
+      drop-shadow(0 0 12px rgba(235, 72, 82, 0.78))
+      drop-shadow(0 0 24px rgba(207, 43, 54, 0.52));
+  }
   .citadel-glow-img {
     width: 100%; height: 100%; display: block; object-fit: cover;
     filter: brightness(1.36) contrast(1.06) saturate(1.22);
@@ -1743,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.12 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.13 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -5771,7 +5777,26 @@ function openEntityEditor(id) {
         </div>
       </div>`;
   } else if (cat === 'bld') {
-    statusSelect = `<label class="gm-label">Статус постройки</label><select id="gmEditBldStatus" class="gm-input"><option value="active" ${item.status === 'active' ? 'selected' : ''}>🏰 Построено</option><option value="unbuilt" ${item.status === 'unbuilt' ? 'selected' : ''}>📐 В планах</option></select>`;
+    const pStyle = item.panoramaStyle || 'auto';
+    statusSelect = `
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Статус постройки</label>
+          <select id="gmEditBldStatus" class="gm-input">
+            <option value="active" ${item.status === 'active' ? 'selected' : ''}>🏰 Построено</option>
+            <option value="unbuilt" ${item.status === 'unbuilt' ? 'selected' : ''}>📐 В планах</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Цвет значка и свечения на панораме</label>
+          <select id="gmEditBldPanoStyle" class="gm-input">
+            <option value="auto" ${pStyle === 'auto' ? 'selected' : ''}>⚙️ Авто (по статусу и рангу)</option>
+            <option value="gold" ${pStyle === 'gold' ? 'selected' : ''}>🟡 Золотой (как обычно)</option>
+            <option value="red" ${pStyle === 'red' ? 'selected' : ''}>🔴 Красный (уничтожен)</option>
+            <option value="blue" ${pStyle === 'blue' ? 'selected' : ''}>🔵 Синий (в планах)</option>
+          </select>
+        </div>
+      </div>`;
   }
 
   const linksEditorHtml = (cat === 'god' || cat === 'npc') ? buildGmLinksEditorHtml(item.links || [], id) : '';
@@ -5825,6 +5850,8 @@ function saveEntityEdit(id) {
     item.rank = newSub;
     const bSt = document.getElementById('gmEditBldStatus')?.value;
     if (bSt) item.status = bSt;
+    const bPs = document.getElementById('gmEditBldPanoStyle')?.value;
+    if (bPs) item.panoramaStyle = bPs;
   } else if (cat === 'god') {
     item.statusTag = newSub;
     const gSt = document.getElementById('gmEditGodStatus')?.value;
@@ -14336,7 +14363,11 @@ function highlightCitadelBuilding(bldId) {
       const clipStr = 'polygon(' + activeSpot.poly.map(pt => `${pt[0]}% ${pt[1]}%`).join(', ') + ')';
       glowImg.style.clipPath = clipStr;
       glowImg.style.webkitClipPath = clipStr;
-      glowWrap.classList.toggle('is-unbuilt', !!(activeBld && activeBld.status === 'unbuilt'));
+      const pStyle = activeBld?.panoramaStyle || 'auto';
+      const isBlueGlow = pStyle === 'blue' || (pStyle === 'auto' && activeBld && activeBld.status === 'unbuilt');
+      const isRedGlow = pStyle === 'red';
+      glowWrap.classList.toggle('is-unbuilt', !!isBlueGlow);
+      glowWrap.classList.toggle('is-destroyed', !!isRedGlow);
       glowWrap.classList.add('is-active');
     } else {
       glowWrap.classList.remove('is-active');
@@ -14544,11 +14575,14 @@ function renderCitadelPanorama() {
 
   const isBuildingDestroyed = (b) => {
     if (!b) return false;
-    const txt = (String(b.rank || '') + ' ' + String(b.desc || '')).toLowerCase();
+    if (b.panoramaStyle === 'gold' || b.panoramaStyle === 'blue') return false;
+    if (b.panoramaStyle === 'red') return true;
+    const txt = String(b.rank || '').toLowerCase();
     return txt.includes('уничтожен') || txt.includes('разрушен');
   };
   const isBuildingDamaged = (b) => {
     if (!b || isBuildingDestroyed(b)) return false;
+    if (b.panoramaStyle === 'gold' || b.panoramaStyle === 'blue') return false;
     const txt = String(b.rank || '').toLowerCase();
     return txt.includes('пострадал') || txt.includes('поврежд');
   };
@@ -14601,7 +14635,8 @@ function renderCitadelPanorama() {
     const isDestroyed = isBuildingDestroyed(bld);
     const isDamaged = isBuildingDamaged(bld);
     if (isDestroyed || isDamaged) anyDestroyed = true;
-    const isUnbuilt = bld && bld.status === 'unbuilt' && !isDestroyed;
+    const pStyle = bld?.panoramaStyle || 'auto';
+    const isUnbuilt = pStyle === 'blue' || (pStyle === 'auto' && bld && bld.status === 'unbuilt' && !isDestroyed);
     const rankShort = isDestroyed
       ? '🔥 Уничтожен'
       : (bld && bld.rank ? (bld.rank.match(/^(\d+-й\s*Ранг)/i)?.[1] || (isUnbuilt ? 'План' : '')) : '');
