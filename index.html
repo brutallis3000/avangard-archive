@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.8').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.9').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.8 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.9 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2511,7 +2511,20 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
   <section id="tab-pantheon" class="section">
     <div class="lore-hero"><h2>Божественная Составляющая Мира и Пантеон Аратеи</h2><div class="axiom-grid"><div class="axiom-card"><strong>☀️ Бог</strong>Ставленник Кегадора или дитя богов.</div><div class="axiom-card"><strong>🕯️ Смертный</strong>Тот, чей век конечен, а силы ограничены.</div><div class="axiom-card"><strong>🌫️ Эхо</strong>Остаточный след силы мёртвого бога.</div><div class="axiom-card"><strong>🩸 Ладроны</strong>Похитившие божественную силу через убийство богов.</div></div></div>
-    <div class="filter-bar"><button class="btn active" onclick="filterPantheon('all', this)">Все</button><button class="btn" onclick="filterPantheon('major', this)">☀️ Пантеон</button><button class="btn" onclick="filterPantheon('mardita', this)">🕯️ Культы Мардиты</button><button class="btn btn-blood" onclick="filterPantheon('fallen_god', this)">💀 Погибшие / Сбежавшие</button></div>
+    <div class="filter-bar" id="pantheonFilterBar">
+      <button class="btn active" data-god-filter="all" onclick="filterPantheon('all', this)">Все</button>
+      <button class="btn" data-god-filter="major" onclick="filterPantheon('major', this)">☀️ Пантеон</button>
+      <button class="btn" data-god-filter="mardita" onclick="filterPantheon('mardita', this)">🕯️ Культы Мардиты</button>
+      <button class="btn btn-blood" data-god-filter="fallen_god" onclick="filterPantheon('fallen_god', this)">💀 Погибшие / Сбежавшие</button>
+      <button type="button" class="btn btn-gm gm-only" style="margin-left:auto;" onclick="openCreateGodModal()">➕ Добавить бога</button>
+    </div>
+    <div class="filter-sub-bar" id="pantheonLifeFilterBar">
+      <span style="font-size:0.74rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.08em; margin-right:4px;">Статус:</span>
+      <button class="btn active" data-god-life="all" onclick="filterPantheonLife('all', this)" style="padding:4px 10px; font-size:0.72rem;">Все статусы</button>
+      <button class="btn" data-god-life="alive" onclick="filterPantheonLife('alive', this)" style="padding:4px 10px; font-size:0.72rem;">☀️ Живы (<span id="godAliveCnt">0</span>)</button>
+      <button class="btn btn-blood" data-god-life="dead" onclick="filterPantheonLife('dead', this)" style="padding:4px 10px; font-size:0.72rem;">💀 Мертвы (<span id="godDeadCnt">0</span>)</button>
+      <button class="btn btn-gm" data-god-life="missing" onclick="filterPantheonLife('missing', this)" style="padding:4px 10px; font-size:0.72rem;">🕯️ Пропали (<span id="godMissingCnt">0</span>)</button>
+    </div>
     <div class="cards-grid" id="pantheonGrid"></div>
   </section>
 
@@ -2528,6 +2541,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" data-npc-filter="order" onclick="filterNpcs('order', this)">🔥 Орден Кегадора</button>
       <button class="btn" data-npc-filter="enemy" onclick="filterNpcs('enemy', this)">⚠️ Прочие враги</button>
       <button class="btn" data-npc-filter="local" onclick="filterNpcs('local', this)">🌲 Местные</button>
+      <button type="button" class="btn btn-gm gm-only" style="margin-left:auto;" onclick="openCreateNpcModal()">➕ Добавить НПС</button>
     </div>
     <div class="filter-sub-bar" id="npcsLifeFilterBar">
       <span style="font-size:0.74rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.08em; margin-right:4px;">Статус:</span>
@@ -3489,6 +3503,7 @@ let currentHeroesFilter = 'all';
 let currentNpcsFilter = 'all';
 let currentNpcLifeFilter = 'all';
 let currentPantheonFilter = 'all';
+let currentPantheonLifeFilter = 'all';
 let currentBuildingsFilter = 'all';
 let currentShopFilter = 'all';
 let currentSecretsFilter = 'all';
@@ -5067,6 +5082,22 @@ function getNpcStatusBadgeHtml(status) {
   return '<span class="npc-status-pill npc-status-alive">⚔️ Жив</span>';
 }
 
+function getGodLifeStatus(g) {
+  if (!g) return 'alive';
+  if (g.godStatus === 'dead' || g.godStatus === 'missing' || g.godStatus === 'alive') return g.godStatus;
+  const hay = ((g.name || '') + ' ' + (g.statusTag || '')).toLowerCase();
+  if ((g.name || '').startsWith('💀') || /мёртв|мертв|погиб|уничтожен|пал|убит/.test(hay)) return 'dead';
+  if (/сбежал|пропал|исчез|неизвестен|утрачен|в буре|похищен/.test(hay)) return 'missing';
+  if (g.group === 'fallen_god') return 'dead';
+  return 'alive';
+}
+
+function getGodStatusBadgeHtml(status) {
+  if (status === 'dead') return '<span class="npc-status-pill npc-status-dead">💀 Мёртв</span>';
+  if (status === 'missing') return '<span class="npc-status-pill npc-status-missing">🕯️ Пропал</span>';
+  return '<span class="npc-status-pill npc-status-alive">☀️ Жив</span>';
+}
+
 function getEntityCategory(id) {
   if ((db.locations || []).some(x => x.id === id)) return 'loc';
   if ((db.buildings || []).some(x => x.id === id)) return 'bld';
@@ -5231,7 +5262,8 @@ function openEntityModal(id) {
   box.classList.remove('city-hub-box', 'danger-hub');
   const displayName = item.name || item.title || '';
   const npcSt = cat === 'npc' ? getNpcLifeStatus(item) : null;
-  const isFallen = item.status === 'fallen' || item.group === 'fallen_god' || npcSt === 'dead';
+  const godSt = cat === 'god' ? getGodLifeStatus(item) : null;
+  const isFallen = item.status === 'fallen' || godSt === 'dead' || npcSt === 'dead';
   box.classList.toggle('fallen-modal', isFallen);
 
   const fallbackIcon = item.icon || (cat === 'quest' ? '📜' : (cat === 'god' ? '☀️' : (isFallen ? '🕯️' : (cat === 'hero' ? '⚔️' : '👤'))));
@@ -5286,10 +5318,13 @@ function openEntityModal(id) {
           <div style="display:flex; gap:6px; flex-wrap:wrap;">
             <button class="btn btn-gm gm-only" onclick="openEntityEditor('${id}')">✏️ Редактировать</button>
             ${cat === 'hero' ? `<button class="btn btn-blood gm-only" onclick="deleteHeroFromArchive('${id}')">🗑️ Удалить</button>` : ''}
+            ${cat === 'god' ? `<button class="btn btn-blood gm-only" onclick="deleteGodFromArchive('${id}')">🗑️ Удалить</button>` : ''}
+            ${cat === 'npc' ? `<button class="btn btn-blood gm-only" onclick="deleteNpcFromArchive('${id}')">🗑️ Удалить</button>` : ''}
             ${cat === 'hero' ? (typeof window.getHeroModalActionBtnHtml === 'function' ? window.getHeroModalActionBtnHtml('${id}') : `<button class="btn btn-blood gm-only" onclick="toggleHeroVisibility('${id}')">🙈 Скрыть героя</button>`) : ''}
           </div>
         </div>
         ${cat === 'npc' ? `<div style="margin-bottom:8px;">${getNpcStatusBadgeHtml(npcSt)}</div>` : ''}
+        ${cat === 'god' ? `<div style="margin-bottom:8px;">${getGodStatusBadgeHtml(godSt)}</div>` : ''}
         <div style="font-size:0.86rem; color:var(--lantern-amber); margin-bottom:14px; font-weight:500;">${cat === 'hero' ? formatHeroRoleForArchive(item.role, item.dnd5e?.level) : (item.rank || item.role || item.statusTag || item.status || '')}</div>
         ${quoteHtml}
         <div class="dossier-block"><h4>Общая сводка</h4><p class="lore-font" style="color:var(--text-pale); font-size:1.18rem; white-space:pre-line;">${item.desc || item.summary || ''}</p></div>
@@ -5304,6 +5339,294 @@ function openEntityModal(id) {
   if (typeof id === 'string' && id.startsWith('hero_') && typeof window.injectHero5eIntoModal === 'function') {
     window.injectHero5eIntoModal(id);
   }
+}
+
+window.__gmEditorLinks = [];
+
+function getAllLinkableArchiveEntities(excludeId = '') {
+  const res = [];
+  const pushArr = (arr, tag) => {
+    (arr || []).forEach(x => {
+      if (!x || !x.id || x.id === excludeId) return;
+      res.push({ id: x.id, label: x.name || x.title || x.id, tag });
+    });
+  };
+  pushArr(db.locations, 'Локация');
+  pushArr(db.npcs, 'НПС');
+  pushArr(db.heroes, 'Боец');
+  pushArr(db.pantheon, 'Пантеон');
+  pushArr(db.buildings, 'Постройка');
+  pushArr(db.secrets, 'Тайна');
+  return res;
+}
+
+function buildGmLinksEditorHtml(selectedIds, excludeId = '') {
+  window.__gmEditorLinks = Array.isArray(selectedIds) ? [...new Set(selectedIds)] : [];
+  window.__gmEditorExcludeId = excludeId || '';
+  return `
+    <div style="margin:10px 0 12px 0; padding:10px 12px; border-radius:10px; background:rgba(6,10,16,0.9); border:1px solid var(--border-iron);">
+      <label class="gm-label" style="margin:0 0 6px 0;">🔗 Связанные нити (локации, НПС, бойцы, боги, постройки)</label>
+      <div id="gmLinksSelectedChips" style="display:flex; flex-wrap:wrap; gap:5px; margin-bottom:8px;"></div>
+      <input type="text" id="gmLinksSearchInp" class="gm-input" style="margin:0 0 6px 0; padding:6px 9px; font-size:0.8rem;" placeholder="Поиск связи по имени или локации..." oninput="renderGmLinksPickerList()" autocomplete="off">
+      <div id="gmLinksPickerList" style="max-height:130px; overflow-y:auto; border:1px solid var(--border-iron); border-radius:8px; background:rgba(4,6,10,0.92);"></div>
+    </div>`;
+}
+
+function renderGmLinksPickerList() {
+  const chipsEl = document.getElementById('gmLinksSelectedChips');
+  const listEl = document.getElementById('gmLinksPickerList');
+  if (!chipsEl || !listEl) return;
+  const escFn = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const all = getAllLinkableArchiveEntities(window.__gmEditorExcludeId || '');
+  const selSet = new Set(window.__gmEditorLinks || []);
+
+  chipsEl.innerHTML = window.__gmEditorLinks.length
+    ? window.__gmEditorLinks.map(lid => {
+        const found = all.find(x => x.id === lid) || findEntityById(lid);
+        const nm = found ? (found.label || found.name || found.title || lid) : lid;
+        return `<span class="tag-link" style="margin:0; border-color:var(--lantern-amber); color:#ffe0a8;" onclick="toggleGmEditorLink('${escFn(lid)}')" title="Нажми, чтобы убрать">${escFn(nm)} ✕</span>`;
+      }).join('')
+    : '<span style="font-size:0.74rem; color:var(--text-mist);">Связей пока нет — выбери ниже.</span>';
+
+  const q = (document.getElementById('gmLinksSearchInp')?.value || '').trim().toLowerCase();
+  const filtered = all.filter(x => !q || x.label.toLowerCase().includes(q) || x.tag.toLowerCase().includes(q)).slice(0, 35);
+  listEl.innerHTML = filtered.length
+    ? filtered.map(x => {
+        const on = selSet.has(x.id);
+        return `<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; padding:5px 8px; border-bottom:1px solid rgba(38,53,74,0.45); font-size:0.78rem; cursor:pointer; background:${on ? 'rgba(53,122,104,0.2)' : 'transparent'};" onclick="toggleGmEditorLink('${escFn(x.id)}')">
+          <span style="color:${on ? '#8cd4c0' : 'var(--text-pale)'};">${on ? '✓ ' : '+ '}${escFn(x.label)}</span>
+          <span style="font-size:0.66rem; color:var(--lantern-amber);">${escFn(x.tag)}</span>
+        </div>`;
+      }).join('')
+    : '<div style="padding:8px; font-size:0.76rem; color:var(--text-mist);">Ничего не найдено.</div>';
+}
+
+function toggleGmEditorLink(lid) {
+  if (!Array.isArray(window.__gmEditorLinks)) window.__gmEditorLinks = [];
+  const idx = window.__gmEditorLinks.indexOf(lid);
+  if (idx !== -1) window.__gmEditorLinks.splice(idx, 1);
+  else window.__gmEditorLinks.push(lid);
+  renderGmLinksPickerList();
+}
+
+function deleteGodFromArchive(godId) {
+  if (!isGmMode) return;
+  if (!Array.isArray(db.pantheon)) return;
+  const g = db.pantheon.find(x => String(x.id) === String(godId));
+  if (!g) return;
+  if (!confirm(`Удалить божество «${g.name}» из Пантеона?`)) return;
+  db.pantheon = db.pantheon.filter(x => String(x.id) !== String(godId));
+  saveDB();
+  refreshCards();
+  closeEntityModal();
+}
+
+function deleteNpcFromArchive(npcId) {
+  if (!isGmMode) return;
+  if (!Array.isArray(db.npcs)) return;
+  const n = db.npcs.find(x => String(x.id) === String(npcId));
+  if (!n) return;
+  if (!confirm(`Удалить НПС «${n.name}» из Архива?`)) return;
+  db.npcs = db.npcs.filter(x => String(x.id) !== String(npcId));
+  saveDB();
+  refreshCards();
+  closeEntityModal();
+}
+
+function openCreateGodModal() {
+  if (!isGmMode) return;
+  const modal = document.getElementById('entityModal');
+  const box = document.getElementById('entityModalBox');
+  const content = document.getElementById('entityModalContent');
+  if (!modal || !content) return;
+  if (box) box.classList.remove('city-hub-box', 'danger-hub', 'fallen-modal');
+
+  content.innerHTML = `
+    <div>
+      <div class="dossier-type">👑 Режим Мастера • Пантеон и Религия</div>
+      <h2 class="dossier-title" style="margin-bottom:14px;">☀️ Добавить новое божество</h2>
+      <label class="gm-label">Имя божества *</label>
+      <input type="text" id="gmNewGodName" class="gm-input" placeholder="Например: Асурия, Хранительница Заката">
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Статус (Жив / Мёртв / Пропал)</label>
+          <select id="gmNewGodStatus" class="gm-input">
+            <option value="alive">☀️ Жив</option>
+            <option value="dead">💀 Мёртв</option>
+            <option value="missing">🕯️ Пропал</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Раздел Пантеона</label>
+          <select id="gmNewGodGroup" class="gm-input">
+            <option value="major">☀️ Основной Пантеон</option>
+            <option value="mardita">🕯️ Культы Мардиты</option>
+            <option value="fallen_god">💀 Погибшие / Сбежавшие</option>
+          </select>
+        </div>
+      </div>
+      <label class="gm-label">Подпись статуса (видна на карточке)</label>
+      <input type="text" id="gmNewGodStatusTag" class="gm-input" placeholder="Например: Почитаем в Авангарде / жив, тяжело ранен">
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Сфера влияния / Домены</label>
+          <input type="text" id="gmNewGodDomain" class="gm-input" placeholder="Например: Домен Света, Домен Жизни">
+        </div>
+        <div>
+          <label class="gm-label">Священный символ</label>
+          <input type="text" id="gmNewGodSymbol" class="gm-input" placeholder="Например: Сияющее золотое солнце">
+        </div>
+      </div>
+      <label class="gm-label">URL портрета (необязательно — можно загрузить позже в карточке)</label>
+      <input type="text" id="gmNewGodImg" class="gm-input" placeholder="https://...">
+      <label class="gm-label">Цитата / Девиз (необязательно)</label>
+      <input type="text" id="gmNewGodQuote" class="gm-input" placeholder="Священное изречение...">
+      <label class="gm-label">Краткая сводка</label>
+      <textarea id="gmNewGodDesc" style="height:95px;" placeholder="Описание божества, его роли в мире и культа..."></textarea>
+      <label class="gm-label">Подробные пункты досье (каждый пункт с новой строки)</label>
+      <textarea id="gmNewGodDetails" style="height:110px;" placeholder="Заповеди, легенды, известные храмы..."></textarea>
+      ${buildGmLinksEditorHtml([], '')}
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+        <button class="btn btn-publish" onclick="createNewGod()">➕ Создать божество</button>
+        <button class="btn btn-blood" onclick="closeEntityModal()">Отмена</button>
+      </div>
+    </div>
+  `;
+  renderGmLinksPickerList();
+  modal.classList.add('open');
+}
+
+function createNewGod() {
+  if (!isGmMode) return;
+  const rawName = (document.getElementById('gmNewGodName')?.value || '').trim();
+  if (!rawName) { alert('Укажи имя божества!'); return; }
+  const godStatus = document.getElementById('gmNewGodStatus')?.value || 'alive';
+  const group = document.getElementById('gmNewGodGroup')?.value || 'major';
+  const defaultTag = godStatus === 'dead' ? 'Мёртв' : (godStatus === 'missing' ? 'Пропал / Неизвестен' : 'Почитаем в Аратее');
+  const statusTag = (document.getElementById('gmNewGodStatusTag')?.value || '').trim() || defaultTag;
+  const domain = (document.getElementById('gmNewGodDomain')?.value || '').trim() || '—';
+  const symbol = (document.getElementById('gmNewGodSymbol')?.value || '').trim() || '—';
+  const img = (document.getElementById('gmNewGodImg')?.value || '').trim();
+  const quote = (document.getElementById('gmNewGodQuote')?.value || '').trim();
+  const desc = (document.getElementById('gmNewGodDesc')?.value || '').trim();
+  const details = (document.getElementById('gmNewGodDetails')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+  if (!Array.isArray(db.pantheon)) db.pantheon = [];
+  const newGod = {
+    id: 'god_' + Date.now(),
+    name: rawName,
+    group,
+    godStatus,
+    statusTag,
+    img,
+    domain,
+    symbol,
+    quote,
+    desc,
+    details,
+    links: [...(window.__gmEditorLinks || [])]
+  };
+  db.pantheon.unshift(newGod);
+  saveDB();
+  refreshCards();
+  openEntityModal(newGod.id);
+}
+
+function openCreateNpcModal() {
+  if (!isGmMode) return;
+  const modal = document.getElementById('entityModal');
+  const box = document.getElementById('entityModalBox');
+  const content = document.getElementById('entityModalContent');
+  if (!modal || !content) return;
+  if (box) box.classList.remove('city-hub-box', 'danger-hub', 'fallen-modal');
+
+  content.innerHTML = `
+    <div>
+      <div class="dossier-type">👑 Режим Мастера • База НПС</div>
+      <h2 class="dossier-title" style="margin-bottom:14px;">👤 Добавить нового НПС</h2>
+      <label class="gm-label">Имя НПС *</label>
+      <input type="text" id="gmNewNpcName" class="gm-input" placeholder="Например: Капитан Гаррик">
+      <label class="gm-label">Роль / Должность / Статус</label>
+      <input type="text" id="gmNewNpcRole" class="gm-input" placeholder="Например: Командир разведотряда Цитадели">
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Статус (Жив / Мёртв / Пропал)</label>
+          <select id="gmNewNpcStatus" class="gm-input">
+            <option value="alive">⚔️ Жив</option>
+            <option value="dead">💀 Мёртв</option>
+            <option value="missing">🕯️ Пропал</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Фракция / Группа</label>
+          <select id="gmNewNpcGroup" class="gm-input">
+            <option value="citadel">🏰 Цитадель</option>
+            <option value="order">🔥 Орден Кегадора</option>
+            <option value="enemy">⚠️ Враги</option>
+            <option value="local">🌲 Местные</option>
+          </select>
+        </div>
+      </div>
+      <label class="dnd5e-check-lbl" style="margin:0 0 12px 0; padding:7px 10px; border-radius:8px; background:rgba(207,43,54,0.1); border:1px solid rgba(207,43,54,0.35);">
+        <input type="checkbox" id="gmNewNpcClearview">
+        <span>👁️ Относится к Рыцарям Ясного Взора (добавить тег <code>clearview</code>)</span>
+      </label>
+      <label class="gm-label">URL портрета (необязательно — можно загрузить позже в карточке)</label>
+      <input type="text" id="gmNewNpcImg" class="gm-input" placeholder="https://...">
+      <label class="gm-label">Цитата персонажа (необязательно)</label>
+      <input type="text" id="gmNewNpcQuote" class="gm-input" placeholder="Характерная фраза...">
+      <label class="gm-label">Краткая сводка (видна на общей плитке)</label>
+      <textarea id="gmNewNpcDesc" style="height:95px;" placeholder="Краткое описание НПС, его мотивы и роль в кампании..."></textarea>
+      <label class="gm-label">Подробные пункты досье (каждый пункт с новой строки)</label>
+      <textarea id="gmNewNpcDetails" style="height:110px;" placeholder="Внешность, тайны, отношения с отрядом..."></textarea>
+      ${buildGmLinksEditorHtml([], '')}
+      <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
+        <button class="btn btn-publish" onclick="createNewNpc()">➕ Создать НПС</button>
+        <button class="btn btn-blood" onclick="closeEntityModal()">Отмена</button>
+      </div>
+    </div>
+  `;
+  renderGmLinksPickerList();
+  modal.classList.add('open');
+}
+
+function createNewNpc() {
+  if (!isGmMode) return;
+  const rawName = (document.getElementById('gmNewNpcName')?.value || '').trim();
+  if (!rawName) { alert('Укажи имя НПС!'); return; }
+  const role = (document.getElementById('gmNewNpcRole')?.value || '').trim() || 'Житель Мардиты';
+  const npcStatus = document.getElementById('gmNewNpcStatus')?.value || 'alive';
+  const group = document.getElementById('gmNewNpcGroup')?.value || 'local';
+  const isClearview = !!document.getElementById('gmNewNpcClearview')?.checked;
+  const img = (document.getElementById('gmNewNpcImg')?.value || '').trim();
+  const quote = (document.getElementById('gmNewNpcQuote')?.value || '').trim();
+  const desc = (document.getElementById('gmNewNpcDesc')?.value || '').trim();
+  const details = (document.getElementById('gmNewNpcDetails')?.value || '').split('\n').map(s => s.trim()).filter(Boolean);
+
+  const cleanName = rawName.replace(/^💀\s*/, '');
+  const finalName = npcStatus === 'dead' ? ('💀 ' + cleanName) : cleanName;
+  const tags = [];
+  if (isClearview) tags.push('clearview');
+  if (group === 'enemy' || isClearview) tags.push('enemy');
+
+  if (!Array.isArray(db.npcs)) db.npcs = [];
+  const newNpc = {
+    id: 'npc_' + Date.now(),
+    name: finalName,
+    group: isClearview ? 'enemy' : group,
+    tags: [...new Set(tags)],
+    role,
+    npcStatus,
+    img,
+    quote,
+    desc,
+    details,
+    links: [...(window.__gmEditorLinks || [])]
+  };
+  db.npcs.unshift(newNpc);
+  saveDB();
+  refreshCards();
+  openEntityModal(newNpc.id);
 }
 
 function openEntityEditor(id) {
@@ -5328,13 +5651,72 @@ function openEntityEditor(id) {
     : '';
 
   const curNpcSt = cat === 'npc' ? getNpcLifeStatus(item) : 'alive';
-  let statusSelect = cat === 'hero'
-    ? `<label class="gm-label">Статус бойца</label><select id="gmEditHeroStatus" class="gm-input"><option value="alive" ${item.status === 'alive' ? 'selected' : ''}>⚔️ В строю (Жив)</option><option value="fallen" ${item.status === 'fallen' ? 'selected' : ''}>🕯️ Стена Памяти (Пал)</option></select>`
-    : (cat === 'npc'
-      ? `<label class="gm-label">Статус НПС</label><select id="gmEditNpcStatus" class="gm-input"><option value="alive" ${curNpcSt === 'alive' ? 'selected' : ''}>⚔️ Жив</option><option value="dead" ${curNpcSt === 'dead' ? 'selected' : ''}>💀 Мёртв</option><option value="missing" ${curNpcSt === 'missing' ? 'selected' : ''}>🕯️ Пропал</option></select>`
-      : (cat === 'bld'
-        ? `<label class="gm-label">Статус постройки</label><select id="gmEditBldStatus" class="gm-input"><option value="active" ${item.status === 'active' ? 'selected' : ''}>🏰 Построено</option><option value="unbuilt" ${item.status === 'unbuilt' ? 'selected' : ''}>📐 В планах</option></select>`
-        : ''));
+  const curGodSt = cat === 'god' ? getGodLifeStatus(item) : 'alive';
+  const isClearview = cat === 'npc' && Array.isArray(item.tags) && item.tags.includes('clearview');
+
+  let statusSelect = '';
+  if (cat === 'hero') {
+    statusSelect = `<label class="gm-label">Статус бойца</label><select id="gmEditHeroStatus" class="gm-input"><option value="alive" ${item.status === 'alive' ? 'selected' : ''}>⚔️ В строю (Жив)</option><option value="fallen" ${item.status === 'fallen' ? 'selected' : ''}>🕯️ Стена Памяти (Пал)</option></select>`;
+  } else if (cat === 'npc') {
+    statusSelect = `
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Статус НПС (Жив / Мёртв / Пропал)</label>
+          <select id="gmEditNpcStatus" class="gm-input">
+            <option value="alive" ${curNpcSt === 'alive' ? 'selected' : ''}>⚔️ Жив</option>
+            <option value="dead" ${curNpcSt === 'dead' ? 'selected' : ''}>💀 Мёртв</option>
+            <option value="missing" ${curNpcSt === 'missing' ? 'selected' : ''}>🕯️ Пропал</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Фракция / Группа</label>
+          <select id="gmEditNpcGroup" class="gm-input">
+            <option value="citadel" ${item.group === 'citadel' ? 'selected' : ''}>🏰 Цитадель</option>
+            <option value="order" ${item.group === 'order' ? 'selected' : ''}>🔥 Орден Кегадора</option>
+            <option value="enemy" ${item.group === 'enemy' ? 'selected' : ''}>⚠️ Враги</option>
+            <option value="local" ${(!item.group || item.group === 'local') ? 'selected' : ''}>🌲 Местные</option>
+          </select>
+        </div>
+      </div>
+      <label class="dnd5e-check-lbl" style="margin:0 0 12px 0; padding:7px 10px; border-radius:8px; background:rgba(207,43,54,0.1); border:1px solid rgba(207,43,54,0.35);">
+        <input type="checkbox" id="gmEditNpcClearview" ${isClearview ? 'checked' : ''}>
+        <span>👁️ Рыцарь Ясного Взора (тег <code>clearview</code>)</span>
+      </label>`;
+  } else if (cat === 'god') {
+    statusSelect = `
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Статус божества (Жив / Мёртв / Пропал)</label>
+          <select id="gmEditGodStatus" class="gm-input">
+            <option value="alive" ${curGodSt === 'alive' ? 'selected' : ''}>☀️ Жив</option>
+            <option value="dead" ${curGodSt === 'dead' ? 'selected' : ''}>💀 Мёртв</option>
+            <option value="missing" ${curGodSt === 'missing' ? 'selected' : ''}>🕯️ Пропал</option>
+          </select>
+        </div>
+        <div>
+          <label class="gm-label">Раздел Пантеона</label>
+          <select id="gmEditGodGroup" class="gm-input">
+            <option value="major" ${item.group === 'major' ? 'selected' : ''}>☀️ Основной Пантеон</option>
+            <option value="mardita" ${item.group === 'mardita' ? 'selected' : ''}>🕯️ Культы Мардиты</option>
+            <option value="fallen_god" ${item.group === 'fallen_god' ? 'selected' : ''}>💀 Погибшие / Сбежавшие</option>
+          </select>
+        </div>
+      </div>
+      <div class="cg-grid-2">
+        <div>
+          <label class="gm-label">Сфера влияния / Домены</label>
+          <input type="text" id="gmEditGodDomain" class="gm-input" value="${(item.domain || '').replace(/"/g, '&quot;')}">
+        </div>
+        <div>
+          <label class="gm-label">Священный символ</label>
+          <input type="text" id="gmEditGodSymbol" class="gm-input" value="${(item.symbol || '').replace(/"/g, '&quot;')}">
+        </div>
+      </div>`;
+  } else if (cat === 'bld') {
+    statusSelect = `<label class="gm-label">Статус постройки</label><select id="gmEditBldStatus" class="gm-input"><option value="active" ${item.status === 'active' ? 'selected' : ''}>🏰 Построено</option><option value="unbuilt" ${item.status === 'unbuilt' ? 'selected' : ''}>📐 В планах</option></select>`;
+  }
+
+  const linksEditorHtml = (cat === 'god' || cat === 'npc') ? buildGmLinksEditorHtml(item.links || [], id) : '';
 
   content.innerHTML = `
     <div>
@@ -5342,7 +5724,7 @@ function openEntityEditor(id) {
       <h2 class="dossier-title" style="margin-bottom:14px;">${currentTitle}</h2>
       <label class="gm-label">Название / Имя</label>
       <input type="text" id="gmEditTitle" class="gm-input" value="${currentTitle.replace(/"/g, '&quot;')}">
-      <label class="gm-label">Подзаголовок / Статус / Роль / Ранг</label>
+      <label class="gm-label">${cat === 'god' ? 'Подпись статуса (например: жив, тяжело ранен)' : 'Подзаголовок / Статус / Роль / Ранг'}</label>
       <input type="text" id="gmEditSub" class="gm-input" value="${currentSub.replace(/"/g, '&quot;')}">
       ${statusSelect}
       ${progressField}
@@ -5352,13 +5734,15 @@ function openEntityEditor(id) {
       <textarea id="gmEditDesc" style="height:110px;">${currentDesc}</textarea>
       <label class="gm-label">Подробные пункты досье (каждый пункт с новой строки)</label>
       <textarea id="gmEditDetails" style="height:170px;">${(rich.details || []).join('\n')}</textarea>
+      ${linksEditorHtml}
       <div style="display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap; margin-top:8px;">
-        <button class="btn" onclick="saveEntityEdit('${id}')">💾 Сохранить изменения</button>
+        <button class="btn btn-publish" onclick="saveEntityEdit('${id}')">💾 Сохранить изменения</button>
         <button class="btn btn-blood" onclick="${cat === 'loc' ? `openDossier('loc','${id}')` : `openEntityModal('${id}')`}">Отмена</button>
       </div>
     </div>
   `;
 
+  if (cat === 'god' || cat === 'npc') renderGmLinksPickerList();
   modal.classList.add('open');
 }
 
@@ -5383,9 +5767,18 @@ function saveEntityEdit(id) {
     item.rank = newSub;
     const bSt = document.getElementById('gmEditBldStatus')?.value;
     if (bSt) item.status = bSt;
-  }
-  else if (cat === 'god') item.statusTag = newSub;
-  else if (cat === 'quest') {
+  } else if (cat === 'god') {
+    item.statusTag = newSub;
+    const gSt = document.getElementById('gmEditGodStatus')?.value;
+    if (gSt) item.godStatus = gSt;
+    const gGrp = document.getElementById('gmEditGodGroup')?.value;
+    if (gGrp) item.group = gGrp;
+    const gDom = document.getElementById('gmEditGodDomain')?.value;
+    if (typeof gDom === 'string') item.domain = gDom.trim() || '—';
+    const gSym = document.getElementById('gmEditGodSymbol')?.value;
+    if (typeof gSym === 'string') item.symbol = gSym.trim() || '—';
+    if (Array.isArray(window.__gmEditorLinks)) item.links = [...window.__gmEditorLinks];
+  } else if (cat === 'quest') {
     item.status = newSub;
     const pVal = parseInt(document.getElementById('gmEditProgress')?.value || '0', 10);
     item.progress = Math.max(0, Math.min(100, isNaN(pVal) ? 0 : pVal));
@@ -5411,6 +5804,14 @@ function saveEntityEdit(id) {
       const cleanName = (item.name || '').replace(/^💀\s*/, '');
       item.name = nSt === 'dead' ? ('💀 ' + cleanName) : cleanName;
     }
+    const nGrp = document.getElementById('gmEditNpcGroup')?.value;
+    const isCv = !!document.getElementById('gmEditNpcClearview')?.checked;
+    if (nGrp) item.group = isCv ? 'enemy' : nGrp;
+    const nextTags = Array.isArray(item.tags) ? item.tags.filter(t => t !== 'clearview') : [];
+    if (isCv) nextTags.push('clearview');
+    if (item.group === 'enemy' && !nextTags.includes('enemy')) nextTags.push('enemy');
+    item.tags = nextTags;
+    if (Array.isArray(window.__gmEditorLinks)) item.links = [...window.__gmEditorLinks];
   }
   saveDB();
   refreshCards();
@@ -6445,17 +6846,47 @@ function filterBuildings(f, btn) { btn.parentElement.querySelectorAll('.btn').fo
 
 function renderPantheon(filter = currentPantheonFilter) {
   currentPantheonFilter = filter;
+  const godList = db.pantheon || [];
+  const allBtn = document.querySelector('#pantheonFilterBar [data-god-filter="all"]');
+  if (allBtn) allBtn.textContent = `Все (${godList.length})`;
+
+  const byGroup = godList.filter(g => {
+    if (filter === 'all') return true;
+    if (filter === 'fallen_god') return g.group === 'fallen_god' || getGodLifeStatus(g) !== 'alive';
+    return g.group === filter;
+  });
+
+  let aliveCnt = 0, deadCnt = 0, missingCnt = 0;
+  byGroup.forEach(g => {
+    const s = getGodLifeStatus(g);
+    if (s === 'dead') deadCnt++;
+    else if (s === 'missing') missingCnt++;
+    else aliveCnt++;
+  });
+  const elA = document.getElementById('godAliveCnt'), elD = document.getElementById('godDeadCnt'), elM = document.getElementById('godMissingCnt');
+  if (elA) elA.textContent = aliveCnt;
+  if (elD) elD.textContent = deadCnt;
+  if (elM) elM.textContent = missingCnt;
+
+  const list = byGroup.filter(g => currentPantheonLifeFilter === 'all' || getGodLifeStatus(g) === currentPantheonLifeFilter);
   const grid = document.getElementById('pantheonGrid');
   if (!grid) return;
-  grid.innerHTML = (db.pantheon || []).filter(g => filter === 'all' || g.group === filter).map(g => {
-    const isFallen = g.group === 'fallen_god';
-    const thumb = g.img ? `<img src="${g.img}" alt="${g.name}">` : (isFallen ? '🕯️' : '☀️');
+  if (!list.length) {
+    grid.innerHTML = `<div class="lore-box" style="grid-column:1/-1;"><p style="color:var(--text-mist);">Нет божеств с выбранным фильтром раздела и статуса.</p></div>`;
+    return;
+  }
+  grid.innerHTML = list.map(g => {
+    const st = getGodLifeStatus(g);
+    const isDead = st === 'dead';
+    const isMissing = st === 'missing';
+    const cardCls = isDead ? 'fallen' : (isMissing ? 'missing' : '');
+    const thumb = g.img ? `<img src="${g.img}" alt="${g.name}">` : (isDead ? '💀' : (isMissing ? '🕯️' : '☀️'));
     return `
-      <div class="entity-card clickable ${isFallen ? 'fallen' : ''}" onclick="openEntityModal('${g.id}')">
+      <div class="entity-card clickable ${cardCls}" onclick="openEntityModal('${g.id}')">
         <div>
-          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div><h3>${g.name}</h3><div class="entity-sub">${g.statusTag}</div></div></div>
-          <div style="font-size:0.79rem; color:var(--text-mist); margin-bottom:8px;"><b>Сфера:</b> ${g.domain}</div>
-          <p class="entity-desc">${g.desc}</p>
+          <div class="card-top-row"><div class="card-thumb">${thumb}</div><div>${getGodStatusBadgeHtml(st)}<h3>${g.name}</h3><div class="entity-sub">${g.statusTag || ''}</div></div></div>
+          <div style="font-size:0.79rem; color:var(--text-mist); margin-bottom:8px;"><b>Сфера:</b> ${g.domain || '—'}</div>
+          <p class="entity-desc">${g.desc || ''}</p>
         </div>
         <div>
           <div onclick="event.stopPropagation()">${(g.links || []).map(l => { const t = findEntityById(l); return t ? `<span class="tag-link" onclick="smartOpen('${l}')">${t.name || t.title}</span>` : ''; }).join('')}</div>
@@ -6464,7 +6895,8 @@ function renderPantheon(filter = currentPantheonFilter) {
       </div>`;
   }).join('');
 }
-function filterPantheon(f, btn) { btn.parentElement.querySelectorAll('.btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); renderPantheon(f); }
+function filterPantheon(f, btn) { document.querySelectorAll('#pantheonFilterBar [data-god-filter]').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); renderPantheon(f); }
+function filterPantheonLife(lf, btn) { currentPantheonLifeFilter = lf; document.querySelectorAll('#pantheonLifeFilterBar .btn').forEach(b => b.classList.remove('active')); if (btn) btn.classList.add('active'); renderPantheon(currentPantheonFilter); }
 
 function isHeroHiddenForPlayer(h) {
   return !!(h && (h.hidden === true || h.isVisible === false || h.gmHidden === true));
