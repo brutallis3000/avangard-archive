@@ -6364,24 +6364,8 @@
     "title": "Командный Пункт — 4-й Ранг",
     "desc": "Скидываемся на расширение штаба Второй Экспедиции и усиление снабжения.",
     "targetOs": 3500,
-    "collectedOs": 1975,
-    "donations": [
-      {
-        "heroName": "Келгар Бранд",
-        "amount": 400,
-        "date": "07.10.2026"
-      },
-      {
-        "heroName": "Мемория Лайтвуд",
-        "amount": 75,
-        "date": "07.10.2026"
-      },
-      {
-        "heroName": "Тирия",
-        "amount": 32,
-        "date": "07.10.2026"
-      }
-    ]
+    "collectedOs": 0,
+    "donations": []
   },
   "recordsOverrides": {
     "patron": {

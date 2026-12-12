@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.4').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.6').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.4 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.6 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -10035,7 +10035,9 @@ window.addChargenToHeroes = function() {
       });
     } catch (_) {}
     pcCharacters = loadedChars;
+    window.__avangardCabinetUser = pcUser;
     window.__avangardCabinetChars = pcCharacters;
+    if (typeof window.renderCitadelFundPanel === 'function') window.renderCitadelFundPanel();
     if (typeof window.reconcileApprovedCabinetHeroes === 'function') {
       window.reconcileApprovedCabinetHeroes(pcCharacters);
     }
@@ -10436,6 +10438,9 @@ window.addChargenToHeroes = function() {
     if (client) await client.auth.signOut();
     pcUser = null;
     pcCharacters = [];
+    window.__avangardCabinetUser = null;
+    window.__avangardCabinetChars = [];
+    if (typeof window.renderCitadelFundPanel === 'function') window.renderCitadelFundPanel();
     pcSelectedCharId = null;
     pcNotes = [];
     pcEditingNoteId = null;
@@ -13667,8 +13672,13 @@ function renderCitadelPanorama() {
   }
 
   /* =========================================================================
-     3. КАССА СТРОИТЕЛЬСТВА ЦИТАДЕЛИ (КРАУДФАНДИНГ ЗА ОС)
+     3. КАССА СТРОИТЕЛЬСТВА ЦИТАДЕЛИ (SUPABASE + REALTIME + СПИСАНИЕ ОС)
      ========================================================================= */
+  let avFundCloudLoaded = false;
+  let avFundBaseCollectedOs = 0;
+  let avFundBusy = false;
+  let avFundStatusMsg = { type: '', text: '' };
+
   function ensureCitadelFund() {
     if (typeof db === 'undefined' || !db) return null;
     if (!db.citadelFund || typeof db.citadelFund !== 'object') {
@@ -13676,16 +13686,81 @@ function renderCitadelPanorama() {
         title: 'Командный Пункт — 4-й Ранг',
         desc: 'Скидываемся на расширение штаба Второй Экспедиции и усиление снабжения.',
         targetOs: 3500,
-        collectedOs: 1975,
-        donations: [
-          { heroName: 'Келгар Бранд', amount: 400, date: '07.10.2026' },
-          { heroName: 'Мемория Лайтвуд', amount: 75, date: '07.10.2026' },
-          { heroName: 'Тирия', amount: 32, date: '07.10.2026' }
-        ]
+        collectedOs: 0,
+        donations: []
       };
     }
     return db.citadelFund;
   }
+
+  function getFundSupabase() {
+    if (typeof getRootSupabaseClient === 'function') return getRootSupabaseClient();
+    return window.sb || null;
+  }
+
+  function setAvFundStatus(type, text) {
+    avFundStatusMsg = { type: type || '', text: text || '' };
+    const el = document.getElementById('avFundActionStatus');
+    if (el) {
+      el.textContent = avFundStatusMsg.text;
+      el.style.color = type === 'err' ? '#ff9ea4' : (type === 'ok' ? '#8cd4c0' : 'var(--text-mist)');
+    }
+  }
+
+  async function loadCloudCitadelFund() {
+    const sb = getFundSupabase();
+    if (!sb) return;
+    try {
+      const [cfgRes, donRes] = await Promise.all([
+        sb.from('citadel_fund_config').select('*').eq('id', 'main').maybeSingle(),
+        sb.from('citadel_fund_donations').select('*').eq('fund_id', 'main').order('created_at', { ascending: false })
+      ]);
+      if (cfgRes.error || donRes.error) return;
+      const fund = ensureCitadelFund();
+      if (!fund) return;
+      const cfg = cfgRes.data;
+      const rows = Array.isArray(donRes.data) ? donRes.data : [];
+      if (cfg) {
+        fund.title = cfg.title || fund.title;
+        fund.desc = cfg.description != null ? cfg.description : (fund.desc || '');
+        fund.targetOs = Math.max(1, Number(cfg.target_os) || 3500);
+        avFundBaseCollectedOs = Number(cfg.base_collected_os) || 0;
+      } else {
+        avFundBaseCollectedOs = 0;
+      }
+      fund.donations = rows.map(r => ({
+        id: r.id,
+        userId: r.user_id || '',
+        characterId: r.character_id || '',
+        heroName: r.hero_name || 'Боец',
+        amount: Number(r.amount) || 0,
+        date: r.created_at ? new Date(r.created_at).toLocaleDateString('ru-RU') : ''
+      }));
+      const donSum = fund.donations.reduce((acc, d) => acc + (Number(d.amount) || 0), 0);
+      fund.collectedOs = Math.max(0, avFundBaseCollectedOs + donSum);
+      avFundCloudLoaded = true;
+      renderCitadelFundPanel();
+      if (typeof renderRecordsBoard === 'function') renderRecordsBoard();
+    } catch (_) {}
+  }
+
+  function subscribeCloudCitadelFund() {
+    const sb = getFundSupabase();
+    if (!sb || typeof sb.channel !== 'function' || window.__avFundSub) return;
+    try {
+      window.__avFundSub = sb
+        .channel('av_citadel_fund_live')
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'citadel_fund_config' }, () => {
+          loadCloudCitadelFund();
+        })
+        .on('postgres_changes', { event: '*', schema: 'public', table: 'citadel_fund_donations' }, () => {
+          loadCloudCitadelFund();
+        })
+        .subscribe();
+    } catch (_) {}
+  }
+
+  window.avLoadCloudCitadelFund = loadCloudCitadelFund;
 
   function renderCitadelFundPanel() {
     const tabBld = document.getElementById('tab-buildings');
@@ -13702,6 +13777,9 @@ function renderCitadelPanorama() {
       bldGrid.parentNode.insertBefore(panel, bldGrid);
     }
 
+    const prevSelVal = document.getElementById('avFundHeroSel')?.value || '';
+    const prevAmtVal = document.getElementById('avFundAmountInp')?.value || '25';
+
     const pct = Math.min(100, Math.round(((Number(fund.collectedOs) || 0) / Math.max(1, Number(fund.targetOs) || 1)) * 100));
     const rem = Math.max(0, (Number(fund.targetOs) || 0) - (Number(fund.collectedOs) || 0));
 
@@ -13713,13 +13791,63 @@ function renderCitadelPanorama() {
     });
     const topPatrons = Object.entries(totals).sort((a, b) => b[1] - a[1]).slice(0, 5);
 
-    const aliveHeroes = (db.heroes || []).filter(h => h.status !== 'fallen');
-    const heroOpts = aliveHeroes.map(h => `<option value="${esc(h.name)}">⚔️ ${esc(h.name)}</option>`).join('');
+    const cabUser = window.__avangardCabinetUser || null;
+    const allCabChars = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+    const gmActive = isGm();
+    const myChars = cabUser
+      ? (gmActive ? allCabChars : allCabChars.filter(c => String(c.user_id) === String(cabUser.id)))
+      : [];
+
+    const cloudBadge = avFundCloudLoaded
+      ? `<span class="badge badge-fact" style="margin:0 0 0 8px; vertical-align:middle;">☁️ Облако • Онлайн</span>`
+      : `<span class="badge badge-theory" style="margin:0 0 0 8px; vertical-align:middle;">📦 Локально</span>`;
+
+    let donateControlsHtml = '';
+    if (!cabUser) {
+      donateControlsHtml = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:8px 11px; border-radius:9px; background:rgba(6,9,15,0.82); border:1px dashed var(--border-moon);">
+          <span style="font-size:0.79rem; color:var(--text-mist);">Чтобы внести ОС с кошелька своего бойца, войди в Личный кабинет:</span>
+          <button type="button" class="btn btn-publish" style="padding:5px 11px; font-size:0.74rem;" onclick="if(typeof openCabinetModal==='function') openCabinetModal();">👤 Войти в Кабинет</button>
+        </div>
+      `;
+    } else if (!myChars.length && !gmActive) {
+      donateControlsHtml = `
+        <div style="font-size:0.79rem; color:var(--text-mist); padding:8px 11px; border-radius:9px; background:rgba(6,9,15,0.82); border:1px dashed var(--border-iron);">
+          У тебя пока нет бойцов в Личном кабинете — создай персонажа во вкладке «📝 Создание Персонажа», чтобы скидываться на стройку.
+        </div>
+      `;
+    } else {
+      const charOpts = myChars.map(ch => {
+        const bal = (ch && ch.data && Number.isFinite(Number(ch.data.osWallet)))
+          ? Math.round(Number(ch.data.osWallet) * 100) / 100
+          : 0;
+        const nm = ch.char_name || (ch.data && ch.data.name) || 'Боец';
+        return `<option value="${esc(String(ch.id))}" ${String(ch.id) === String(prevSelVal) ? 'selected' : ''}>⚔️ ${esc(nm)} — ${bal.toLocaleString('ru-RU')} ОС</option>`;
+      }).join('');
+      const gmTreasuryOpt = gmActive
+        ? `<option value="__gm_treasury__" ${prevSelVal === '__gm_treasury__' ? 'selected' : ''}>🏛️ Казна Цитадели (без списания с бойца, ГМ)</option>`
+        : '';
+
+      donateControlsHtml = `
+        <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+          <select id="avFundHeroSel" class="gm-input" style="margin:0; width:auto; min-width:225px; padding:6px 10px; font-size:0.8rem;">
+            ${charOpts}${gmTreasuryOpt}
+          </select>
+          <input type="number" id="avFundAmountInp" class="gm-input" min="1" step="1" value="${esc(String(prevAmtVal))}" style="margin:0; width:88px; padding:6px 8px; font-size:0.82rem; text-align:center;">
+          <button type="button" id="avFundDonateBtn" class="btn btn-publish" style="padding:6px 12px; font-size:0.76rem;" ${avFundBusy ? 'disabled' : ''} onclick="window.avDonateToCitadelFund()">🪙 Внести ОС</button>
+          <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" ${avFundBusy ? 'disabled' : ''} onclick="document.getElementById('avFundAmountInp').value=50; window.avDonateToCitadelFund();">+50</button>
+          <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" ${avFundBusy ? 'disabled' : ''} onclick="document.getElementById('avFundAmountInp').value=100; window.avDonateToCitadelFund();">+100</button>
+        </div>
+        <div id="avFundActionStatus" style="font-size:0.76rem; margin-top:6px; min-height:16px; color:${avFundStatusMsg.type === 'err' ? '#ff9ea4' : (avFundStatusMsg.type === 'ok' ? '#8cd4c0' : 'var(--text-mist)')};">
+          ${esc(avFundStatusMsg.text || 'Взнос сразу списывается с кошелька ОС бойца и обновляется у всех в реальном времени.')}
+        </div>
+      `;
+    }
 
     panel.innerHTML = `
       <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:10px; margin-bottom:12px;">
         <div>
-          <div style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">🪙 Касса Строительства Цитадели</div>
+          <div style="font-size:0.72rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">🪙 Касса Строительства Цитадели ${cloudBadge}</div>
           <h3 style="color:var(--moon-silver); font-size:1.18rem; margin:2px 0;">🏗️ ${esc(fund.title)}</h3>
           <div style="font-size:0.8rem; color:var(--text-mist);">${esc(fund.desc || '')}</div>
         </div>
@@ -13736,16 +13864,7 @@ function renderCitadelPanorama() {
           <div style="font-size:0.76rem; color:var(--text-mist); margin-bottom:12px;">
             ${rem > 0 ? `Осталось собрать ещё <b>${rem.toLocaleString('ru-RU')} ОС</b>.` : '🎉 <b>Цель достигнута! Можно запускать стройку!</b>'}
           </div>
-
-          <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
-            <select id="avFundHeroSel" class="gm-input" style="margin:0; width:auto; min-width:190px; padding:6px 10px; font-size:0.8rem;">
-              ${heroOpts}
-            </select>
-            <input type="number" id="avFundAmountInp" class="gm-input" min="1" step="1" value="25" style="margin:0; width:88px; padding:6px 8px; font-size:0.82rem; text-align:center;">
-            <button type="button" class="btn btn-publish" style="padding:6px 12px; font-size:0.76rem;" onclick="window.avDonateToCitadelFund()">🪙 Внести ОС</button>
-            <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" onclick="document.getElementById('avFundAmountInp').value=50; window.avDonateToCitadelFund();">+50</button>
-            <button type="button" class="btn" style="padding:5px 9px; font-size:0.72rem;" onclick="document.getElementById('avFundAmountInp').value=100; window.avDonateToCitadelFund();">+100</button>
-          </div>
+          ${donateControlsHtml}
         </div>
 
         <div>
@@ -13763,35 +13882,226 @@ function renderCitadelPanorama() {
     `;
   }
 
-  window.avDonateToCitadelFund = function() {
+  window.renderCitadelFundPanel = renderCitadelFundPanel;
+
+  window.avDonateToCitadelFund = async function() {
+    if (avFundBusy) return;
     const fund = ensureCitadelFund();
     if (!fund) return;
-    const heroName = document.getElementById('avFundHeroSel')?.value || 'Боец Авангарда';
-    const amt = Math.max(1, Math.floor(Number(document.getElementById('avFundAmountInp')?.value) || 0));
-    if (!amt) return;
-    fund.collectedOs = (Number(fund.collectedOs) || 0) + amt;
-    if (!Array.isArray(fund.donations)) fund.donations = [];
-    fund.donations.unshift({ heroName, amount: amt, date: new Date().toLocaleDateString('ru-RU') });
-    persistDb();
-    renderCitadelFundPanel();
-    renderRecordsBoard();
+    const sb = getFundSupabase();
+    const cabUser = window.__avangardCabinetUser || null;
+    if (!sb || !cabUser) {
+      setAvFundStatus('err', 'Войди в Личный кабинет, чтобы внести ОС.');
+      return;
+    }
+
+    const selVal = document.getElementById('avFundHeroSel')?.value || '';
+    const amt = Math.floor(Number(document.getElementById('avFundAmountInp')?.value) || 0);
+    if (!selVal) {
+      setAvFundStatus('err', 'Выбери бойца из списка.');
+      return;
+    }
+    if (!amt || amt < 1) {
+      setAvFundStatus('err', 'Укажи сумму взноса (минимум 1 ОС).');
+      return;
+    }
+
+    const isTreasury = (selVal === '__gm_treasury__' && isGm());
+    const allCabChars = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+    const ch = isTreasury ? null : allCabChars.find(c => String(c.id) === String(selVal));
+    if (!isTreasury && !ch) {
+      setAvFundStatus('err', 'Не удалось найти выбранного бойца в Кабинете.');
+      return;
+    }
+
+    const heroName = isTreasury
+      ? 'Казна Цитадели'
+      : (ch.char_name || (ch.data && ch.data.name) || 'Боец Авангарда');
+
+    let prevWallet = 0;
+    let newWallet = 0;
+    if (!isTreasury) {
+      prevWallet = (ch.data && Number.isFinite(Number(ch.data.osWallet)))
+        ? Math.round(Number(ch.data.osWallet) * 100) / 100
+        : 0;
+      if (amt > prevWallet) {
+        setAvFundStatus('err', `❌ Недостаточно ОС! У «${heroName}» сейчас ${prevWallet.toLocaleString('ru-RU')} ОС.`);
+        return;
+      }
+      newWallet = Math.round((prevWallet - amt) * 100) / 100;
+    }
+
+    avFundBusy = true;
+    setAvFundStatus('', '⏳ Списываем ОС и записываем взнос в облако...');
+    const donateBtn = document.getElementById('avFundDonateBtn');
+    if (donateBtn) donateBtn.disabled = true;
+
+    try {
+      // 1. Сначала списываем ОС с кошелька бойца в player_characters
+      if (!isTreasury) {
+        const nextData = Object.assign({}, ch.data || {}, { osWallet: newWallet });
+        let updQ = sb.from('player_characters').update({
+          data: nextData,
+          updated_at: new Date().toISOString()
+        }).eq('id', ch.id);
+        if (!isGm()) updQ = updQ.eq('user_id', cabUser.id);
+        const { error: wErr } = await updQ;
+        if (wErr) throw new Error('Не удалось списать ОС: ' + (wErr.message || wErr));
+        ch.data = nextData;
+      }
+
+      // 2. Пишем взнос в таблицу citadel_fund_donations
+      const { error: dErr } = await sb.from('citadel_fund_donations').insert([{
+        fund_id: 'main',
+        user_id: cabUser.id,
+        character_id: isTreasury ? null : String(ch.id),
+        hero_name: heroName,
+        amount: amt
+      }]);
+
+      if (dErr) {
+        // Откатываем кошелёк бойца, если таблица сбора ещё не создана в Supabase
+        if (!isTreasury) {
+          const rollbackData = Object.assign({}, ch.data || {}, { osWallet: prevWallet });
+          let rbQ = sb.from('player_characters').update({
+            data: rollbackData,
+            updated_at: new Date().toISOString()
+          }).eq('id', ch.id);
+          if (!isGm()) rbQ = rbQ.eq('user_id', cabUser.id);
+          await rbQ;
+          ch.data = rollbackData;
+        }
+        throw new Error('Ошибка облака (выполни SQL-скрипт supabase_citadel_fund.sql): ' + (dErr.message || dErr));
+      }
+
+      setAvFundStatus('ok', isTreasury
+        ? `✅ Внесено +${amt.toLocaleString('ru-RU')} ОС из Казны Цитадели!`
+        : `✅ ${heroName} внёс ${amt.toLocaleString('ru-RU')} ОС! Остаток на кошельке: ${newWallet.toLocaleString('ru-RU')} ОС.`);
+
+      if (typeof renderCart === 'function') renderCart();
+      await loadCloudCitadelFund();
+    } catch (e) {
+      setAvFundStatus('err', e.message || String(e));
+    } finally {
+      avFundBusy = false;
+      renderCitadelFundPanel();
+    }
   };
+
+  let pendingClearDonations = false;
 
   window.avEditCitadelFundGm = function() {
     if (!isGm()) return;
     const fund = ensureCitadelFund();
     if (!fund) return;
-    const t = prompt('Название стройки / сбора:', fund.title || '');
-    if (t === null) return;
-    const goal = prompt('Целевая сумма в ОС:', String(fund.targetOs || 1500));
-    if (goal === null) return;
-    const cur = prompt('Уже собрано ОС:', String(fund.collectedOs || 0));
-    if (cur === null) return;
-    fund.title = t.trim() || fund.title;
-    fund.targetOs = Math.max(1, parseInt(goal, 10) || fund.targetOs);
-    fund.collectedOs = Math.max(0, parseInt(cur, 10) || 0);
-    persistDb();
-    renderCitadelFundPanel();
+    pendingClearDonations = false;
+    const donCount = Array.isArray(fund.donations) ? fund.donations.length : 0;
+
+    openAvModal(
+      '👑 Редактор Мастера • Касса Строительства',
+      '🏗️ Настройка сбора и меценатов',
+      `
+        <label class="gm-label">Название стройки / сбора</label>
+        <input type="text" id="avFundInpTitle" class="gm-input" value="${esc(fund.title || '')}" placeholder="Например: Восстановление Склада / КП 4-й Ранг" autocomplete="off">
+
+        <label class="gm-label">Описание сбора</label>
+        <input type="text" id="avFundInpDesc" class="gm-input" value="${esc(fund.desc || '')}" placeholder="На что собираем ОС..." autocomplete="off">
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:10px;">
+          <div>
+            <label class="gm-label">Целевая сумма (ОС)</label>
+            <input type="number" id="avFundInpTarget" class="gm-input" min="1" step="1" value="${Number(fund.targetOs) || 1500}">
+          </div>
+          <div>
+            <label class="gm-label">Уже собрано (ОС)</label>
+            <input type="number" id="avFundInpCollected" class="gm-input" min="0" step="1" value="${Number(fund.collectedOs) || 0}">
+          </div>
+        </div>
+
+        <div style="margin:6px 0 14px 0; padding:10px 12px; border-radius:10px; background:rgba(6,9,15,0.88); border:1px solid var(--border-iron);">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+            <span style="font-size:0.78rem; color:var(--text-mist);">Записей меценатов: <strong id="avFundDonCountBadge" style="color:var(--lantern-amber);">${donCount}</strong></span>
+            <span id="avFundResetHint" style="font-size:0.74rem; color:#8cd4c0;"></span>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <button type="button" class="btn" style="padding:5px 10px; font-size:0.74rem;" onclick="document.getElementById('avFundInpCollected').value=0; document.getElementById('avFundResetHint').textContent='Прогресс выставлен в 0 ОС';">🧹 Сбросить прогресс (0 ОС)</button>
+            <button type="button" class="btn btn-blood" style="padding:5px 10px; font-size:0.74rem;" onclick="window.avMarkClearPatrons()">🗑️ Обнулить меценатов</button>
+          </div>
+        </div>
+
+        <div id="avFundGmModalErr" style="font-size:0.76rem; color:#ff9ea4; margin-bottom:8px;"></div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="window.closeAvModal()">Отмена</button>
+          <button type="button" id="avFundGmSaveBtn" class="btn btn-publish" onclick="window.avSaveCitadelFundGm()">💾 Сохранить в облако</button>
+        </div>
+      `
+    );
+  };
+
+  window.avMarkClearPatrons = function() {
+    pendingClearDonations = true;
+    const badge = document.getElementById('avFundDonCountBadge');
+    const hint = document.getElementById('avFundResetHint');
+    if (badge) badge.textContent = '0 (будет очищено)';
+    if (hint) hint.textContent = 'Список меценатов очистится в облаке при сохранении';
+  };
+
+  window.avSaveCitadelFundGm = async function() {
+    if (!isGm()) return;
+    const fund = ensureCitadelFund();
+    if (!fund) return;
+    const t = (document.getElementById('avFundInpTitle')?.value || '').trim();
+    const d = (document.getElementById('avFundInpDesc')?.value || '').trim();
+    const goal = parseInt(document.getElementById('avFundInpTarget')?.value || '', 10);
+    const cur = parseInt(document.getElementById('avFundInpCollected')?.value || '', 10);
+    const errBox = document.getElementById('avFundGmModalErr');
+    const saveBtn = document.getElementById('avFundGmSaveBtn');
+
+    if (t) fund.title = t;
+    fund.desc = d;
+    if (!isNaN(goal) && goal > 0) fund.targetOs = goal;
+    const targetCollected = (!isNaN(cur) && cur >= 0) ? cur : 0;
+
+    if (saveBtn) saveBtn.disabled = true;
+    if (errBox) errBox.textContent = '';
+
+    const sb = getFundSupabase();
+    try {
+      if (sb) {
+        if (pendingClearDonations) {
+          const { error: delErr } = await sb.from('citadel_fund_donations').delete().eq('fund_id', 'main');
+          if (delErr) throw delErr;
+          fund.donations = [];
+        }
+        const donSum = (fund.donations || []).reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+        avFundBaseCollectedOs = targetCollected - donSum;
+
+        const { error: upErr } = await sb.from('citadel_fund_config').upsert({
+          id: 'main',
+          title: fund.title,
+          description: fund.desc,
+          target_os: fund.targetOs,
+          base_collected_os: avFundBaseCollectedOs,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'id' });
+        if (upErr) throw upErr;
+        avFundCloudLoaded = true;
+      } else if (pendingClearDonations) {
+        fund.donations = [];
+      }
+
+      fund.collectedOs = targetCollected;
+      pendingClearDonations = false;
+      persistDb();
+      renderCitadelFundPanel();
+      if (typeof renderRecordsBoard === 'function') renderRecordsBoard();
+      window.closeAvModal();
+    } catch (e) {
+      if (errBox) errBox.textContent = 'Ошибка сохранения в Supabase: ' + (e.message || e);
+    } finally {
+      if (saveBtn) saveBtn.disabled = false;
+    }
   };
 
   /* =========================================================================
@@ -14212,6 +14522,8 @@ function renderCitadelPanorama() {
       runAllEnhancers();
       loadCloudCandles();
       subscribeCloudCandles();
+      loadCloudCitadelFund();
+      subscribeCloudCitadelFund();
       if (typeof loadCloudWebThreads === 'function') loadCloudWebThreads();
       if (typeof subscribeCloudWebThreads === 'function') subscribeCloudWebThreads();
     }, 350);
