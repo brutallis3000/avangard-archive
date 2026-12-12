@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.1').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.2').catch(() => {});
     });
   }
 </script>
@@ -1374,6 +1374,145 @@
       animation: none !important;
     }
   }
+  /* === DYNAMIC CITADEL DESTRUCTION OVERLAY (MILLER AFTERMATH) === */
+  .citadel-panorama-wrap.citadel-crisis-mode > img#citadelPanoramaImg {
+    filter: brightness(0.82) contrast(1.09) saturate(0.84);
+    transition: filter 0.4s ease;
+  }
+  .citadel-panorama-wrap.citadel-crisis-mode .citadel-sunbeams-layer {
+    opacity: 0.42;
+    transition: opacity 0.4s ease;
+  }
+  .citadel-destruction-svg {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 11; overflow: visible;
+  }
+  .citadel-ruin-scorch {
+    fill: rgba(7, 5, 8, 0.72);
+    stroke: rgba(255, 86, 36, 0.48);
+    stroke-width: 0.28;
+    animation: citadelRuinRimPulse 4.6s ease-in-out infinite alternate;
+  }
+  .citadel-ruin-damaged {
+    fill: rgba(12, 8, 10, 0.36);
+    stroke: rgba(255, 132, 48, 0.34);
+    stroke-width: 0.22;
+    stroke-dasharray: 0.8 0.5;
+  }
+  .citadel-ruin-crack {
+    fill: none;
+    stroke: rgba(255, 104, 42, 0.65);
+    stroke-width: 0.22;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 2px rgba(255, 70, 20, 0.85));
+    animation: citadelRuinRimPulse 3.9s ease-in-out infinite alternate;
+  }
+  @keyframes citadelRuinRimPulse {
+    0%   { stroke-opacity: 0.35; }
+    100% { stroke-opacity: 0.92; }
+  }
+  .citadel-destruction-fx {
+    z-index: 12;
+  }
+  .citadel-ruin-fire-core {
+    position: absolute;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 226, 130, 0.88) 0%, rgba(255, 102, 28, 0.62) 38%, rgba(190, 28, 18, 0.24) 68%, transparent 100%);
+    mix-blend-mode: screen;
+    filter: blur(4px);
+    animation: citadelRuinFirePulse 3.4s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+  }
+  .citadel-ruin-fire-core.sm {
+    animation-duration: 4.2s;
+    animation-delay: -1.3s;
+  }
+  @keyframes citadelRuinFirePulse {
+    0%   { opacity: 0.52; transform: translate(-50%, -50%) scale(0.86); }
+    45%  { opacity: 0.96; transform: translate(-50%, -54%) scale(1.14); }
+    100% { opacity: 0.72; transform: translate(-50%, -48%) scale(0.98); }
+  }
+  .citadel-ruin-smoke-src {
+    position: absolute;
+    width: 0; height: 0;
+  }
+  .citadel-ruin-smoke-puff {
+    position: absolute;
+    left: -22px; top: -22px;
+    width: 44px; height: 44px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 46% 62%, rgba(255, 96, 36, 0.26) 0%, rgba(22, 18, 22, 0.82) 36%, rgba(12, 12, 16, 0.58) 64%, transparent 82%);
+    filter: blur(6px);
+    opacity: 0;
+    animation: citadelRuinSmokeRise 6.6s ease-out infinite;
+    will-change: transform, opacity;
+  }
+  .citadel-ruin-smoke-puff.p2 { animation-delay: -2.2s; animation-duration: 7.4s; width: 52px; height: 52px; left: -26px; top: -26px; }
+  .citadel-ruin-smoke-puff.p3 { animation-delay: -4.4s; animation-duration: 8.2s; width: 38px; height: 38px; left: -19px; top: -19px; }
+  .citadel-ruin-smoke-puff.light-plume {
+    width: 32px; height: 32px; left: -16px; top: -16px;
+    background: radial-gradient(circle at 50% 60%, rgba(255, 118, 48, 0.16) 0%, rgba(30, 26, 32, 0.64) 42%, rgba(16, 16, 22, 0.36) 68%, transparent 84%);
+  }
+  @keyframes citadelRuinSmokeRise {
+    0%   { opacity: 0;    transform: translate(0px, 4px) scale(0.42); }
+    15%  { opacity: 0.88; }
+    62%  { opacity: 0.54; }
+    100% { opacity: 0;    transform: translate(34px, -88px) scale(2.45); }
+  }
+  .citadel-ruin-ember {
+    position: absolute;
+    width: 3px; height: 3px; border-radius: 50%;
+    background: radial-gradient(circle, #fff3c2 0%, #ff7b24 58%, transparent 100%);
+    box-shadow: 0 0 7px rgba(255, 118, 36, 0.95);
+    opacity: 0;
+    animation: citadelRuinEmberFly 5.8s ease-out infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes citadelRuinEmberFly {
+    0%   { opacity: 0;    transform: translate(0px, 0px) scale(0.6); }
+    18%  { opacity: 0.95; }
+    72%  { opacity: 0.58; }
+    100% { opacity: 0;    transform: translate(28px, -74px) scale(0.25); }
+  }
+  .citadel-ash-flake {
+    position: absolute;
+    width: 2.5px; height: 2.5px; border-radius: 50%;
+    background: rgba(220, 205, 195, 0.62);
+    box-shadow: 0 0 4px rgba(255, 148, 86, 0.45);
+    opacity: 0;
+    animation: citadelAshDrift 11s linear infinite;
+    will-change: transform, opacity;
+  }
+  @keyframes citadelAshDrift {
+    0%   { opacity: 0;    transform: translate(0px, -10px); }
+    15%  { opacity: 0.65; }
+    80%  { opacity: 0.48; }
+    100% { opacity: 0;    transform: translate(45px, 110px); }
+  }
+  .citadel-badge-btn.destroyed-spot {
+    border-color: rgba(235, 68, 78, 0.92);
+    border-style: solid;
+    background: linear-gradient(180deg, rgba(56, 14, 18, 0.94) 0%, rgba(18, 6, 8, 0.98) 100%);
+    color: #ffd4d7;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.96), 0 0 16px rgba(207, 43, 54, 0.42);
+  }
+  .citadel-badge-btn.destroyed-spot .citadel-badge-medallion {
+    border-color: #ff5d68;
+    background: radial-gradient(circle at 35% 30%, #4d1418 0%, #140507 100%);
+    color: #ff9ea4;
+  }
+  .citadel-badge-btn.destroyed-spot .citadel-badge-rank {
+    background: rgba(207, 43, 54, 0.28);
+    border-color: rgba(255, 92, 102, 0.68);
+    color: #ffb8bd;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .citadel-ruin-scorch, .citadel-ruin-crack, .citadel-ruin-fire-core,
+    .citadel-ruin-smoke-puff, .citadel-ruin-ember, .citadel-ash-flake {
+      animation: none !important;
+    }
+  }
   .citadel-glow-wrap {
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 10;
@@ -1566,7 +1705,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.1 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.2 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -1743,6 +1882,8 @@ if (typeof window.hideAvangardSplash !== 'function') {
           <div class="citadel-fire-glow f5" style="left:69.7%; top:86.8%;"></div>
           <div class="citadel-fire-glow f2" style="left:83.8%; top:87.2%;"></div>
         </div>
+        <svg class="citadel-destruction-svg" id="citadelDestructionSvg" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <div class="citadel-fx-layer citadel-destruction-fx" id="citadelDestructionFx" aria-hidden="true"></div>
         <div class="citadel-glow-wrap" id="citadelGlowWrap" aria-hidden="true">
           <img id="citadelGlowImg" class="citadel-glow-img" src="./citadel-panorama.jpg" alt="">
         </div>
@@ -5842,6 +5983,7 @@ function toggleWarehouseDestroyedMode() {
   saveDB();
   renderShop();
   renderCart();
+  if (typeof renderCitadelPanorama === 'function') renderCitadelPanorama();
 }
 
 function renderWarehouseCrisisBanner() {
@@ -12869,10 +13011,95 @@ function renderCitadelPanorama() {
 
   const SVG_NS = 'http://www.w3.org/2000/svg';
 
+  const destSvg = document.getElementById('citadelDestructionSvg');
+  const destFx = document.getElementById('citadelDestructionFx');
+  if (destSvg) destSvg.innerHTML = '';
+  if (destFx) destFx.innerHTML = '';
+
+  const isBuildingDestroyed = (b) => {
+    if (!b) return false;
+    const txt = (String(b.rank || '') + ' ' + String(b.desc || '')).toLowerCase();
+    return txt.includes('уничтожен') || txt.includes('разрушен');
+  };
+  const isBuildingDamaged = (b) => {
+    if (!b || isBuildingDestroyed(b)) return false;
+    const txt = String(b.rank || '').toLowerCase();
+    return txt.includes('пострадал') || txt.includes('поврежд');
+  };
+
+  const warehouseDestroyed = Boolean(db && db.citadelState && db.citadelState.warehouseDestroyed);
+  let anyDestroyed = warehouseDestroyed;
+
+  const addFireAndSmoke = (cx, cy, heavy = true) => {
+    if (!destFx) return;
+    const fireW = heavy ? 8.5 : 5.2;
+    const fireH = heavy ? 11.5 : 7.0;
+    const fire1 = document.createElement('div');
+    fire1.className = 'citadel-ruin-fire-core' + (heavy ? '' : ' sm');
+    fire1.style.cssText = `left:${cx}%; top:${cy}%; width:${fireW}%; height:${fireH}%;`;
+    destFx.appendChild(fire1);
+
+    const smoke = document.createElement('div');
+    smoke.className = 'citadel-ruin-smoke-src';
+    smoke.style.cssText = `left:${cx}%; top:${cy - 1.5}%;`;
+    const cls = heavy ? 'citadel-ruin-smoke-puff' : 'citadel-ruin-smoke-puff light-plume';
+    smoke.innerHTML = `<span class="${cls}"></span><span class="${cls} p2"></span>${heavy ? `<span class="${cls} p3"></span>` : ''}`;
+    destFx.appendChild(smoke);
+
+    const emberCnt = heavy ? 4 : 2;
+    for (let k = 0; k < emberCnt; k++) {
+      const emb = document.createElement('span');
+      emb.className = 'citadel-ruin-ember';
+      const ox = (k - (emberCnt - 1) / 2) * 1.4;
+      const delay = -(k * 1.45 + (cx % 2)).toFixed(2);
+      const dur = (4.8 + (k % 3) * 1.1).toFixed(1);
+      emb.style.cssText = `left:${(cx + ox).toFixed(1)}%; top:${(cy - 1).toFixed(1)}%; animation-delay:${delay}s; animation-duration:${dur}s;`;
+      destFx.appendChild(emb);
+    }
+  };
+
   spots.forEach((spot) => {
     const bld = (db.buildings || []).find(b => b.id === spot.bldId);
-    const isUnbuilt = bld && bld.status === 'unbuilt';
-    const rankShort = bld && bld.rank ? (bld.rank.match(/^(\d+-й\s*Ранг)/i)?.[1] || (isUnbuilt ? 'План' : '')) : '';
+    const isDestroyed = isBuildingDestroyed(bld);
+    const isDamaged = isBuildingDamaged(bld);
+    if (isDestroyed || isDamaged) anyDestroyed = true;
+    const isUnbuilt = bld && bld.status === 'unbuilt' && !isDestroyed;
+    const rankShort = isDestroyed
+      ? '🔥 Уничтожен'
+      : (bld && bld.rank ? (bld.rank.match(/^(\d+-й\s*Ранг)/i)?.[1] || (isUnbuilt ? 'План' : '')) : '');
+
+    if ((isDestroyed || isDamaged) && destSvg && Array.isArray(spot.poly) && spot.poly.length >= 3) {
+      const rPoly = document.createElementNS(SVG_NS, 'polygon');
+      rPoly.setAttribute('points', spot.poly.map(pt => `${pt[0]},${pt[1]}`).join(' '));
+      rPoly.setAttribute('class', isDestroyed ? 'citadel-ruin-scorch' : 'citadel-ruin-damaged');
+      destSvg.appendChild(rPoly);
+
+      let minX = 100, maxX = 0, minY = 100, maxY = 0;
+      spot.poly.forEach(pt => {
+        if (pt[0] < minX) minX = pt[0];
+        if (pt[0] > maxX) maxX = pt[0];
+        if (pt[1] < minY) minY = pt[1];
+        if (pt[1] > maxY) maxY = pt[1];
+      });
+      const cx = Math.round(((minX + maxX) / 2) * 10) / 10;
+      const cy = Math.round(((minY + maxY) / 2) * 10) / 10;
+
+      if (isDestroyed) {
+        const crack = document.createElementNS(SVG_NS, 'polyline');
+        const cPts = [
+          [cx - 2.2, cy - 2.4],
+          [cx - 0.6, cy - 0.4],
+          [cx + 0.9, cy - 1.2],
+          [cx + 2.1, cy + 1.8]
+        ];
+        crack.setAttribute('points', cPts.map(p => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' '));
+        crack.setAttribute('class', 'citadel-ruin-crack');
+        destSvg.appendChild(crack);
+        addFireAndSmoke(cx, cy, true);
+      } else {
+        addFireAndSmoke(cx, cy - 1.5, false);
+      }
+    }
     const svgHtml = CITADEL_BADGE_SVGS[spot.bldId] || CITADEL_BADGE_SVGS.bld_garrison;
 
     // 1. Render glowing building contour polygon
@@ -12967,7 +13194,7 @@ function renderCitadelPanorama() {
     // 2. Render interactive pill badge
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'citadel-badge-btn' + (isUnbuilt ? ' unbuilt-spot' : '');
+    btn.className = 'citadel-badge-btn' + (isDestroyed ? ' destroyed-spot' : (isUnbuilt ? ' unbuilt-spot' : ''));
     btn.dataset.bldId = spot.bldId;
     btn.style.left = spot.x + '%';
     btn.style.top = spot.y + '%';
@@ -13027,6 +13254,27 @@ function renderCitadelPanorama() {
 
     layer.appendChild(btn);
   });
+
+  if (warehouseDestroyed) {
+    // Разрушенный Склад у гавани и повреждённое крыло Архива
+    addFireAndSmoke(26.8, 72.5, true);
+    addFireAndSmoke(63.2, 30.8, false);
+  }
+  if (wrapEl) wrapEl.classList.toggle('citadel-crisis-mode', anyDestroyed);
+  if (anyDestroyed && destFx) {
+    const ashCoords = [
+      [14, 18, -1.2], [29, 25, -4.5], [44, 15, -2.8], [58, 22, -6.1],
+      [73, 19, -3.4], [86, 28, -7.8], [22, 48, -5.2], [51, 42, -0.9],
+      [68, 52, -8.4], [82, 46, -2.1], [37, 62, -6.7], [61, 68, -4.0]
+    ];
+    ashCoords.forEach(([ax, ay, dl], idx) => {
+      const ash = document.createElement('span');
+      ash.className = 'citadel-ash-flake';
+      const dur = (9.5 + (idx % 4) * 1.8).toFixed(1);
+      ash.style.cssText = `left:${ax}%; top:${ay}%; animation-delay:${dl}s; animation-duration:${dur}s;`;
+      destFx.appendChild(ash);
+    });
+  }
 }
 
 (function ensureCitadelPanoramaReady() {
