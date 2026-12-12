@@ -1267,7 +1267,7 @@
         <div class="char-ava" id="topAva">⚔️</div>
         <div class="char-name-block">
           <h1 id="topCharName">Загрузка бойца...</h1>
-          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.6 • 12.12.2026</div>
+          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.7 • 12.12.2026</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -2416,9 +2416,22 @@ function ensureSheetData(rec) {
       wpn_quarterstaff: { name: 'Боевой посох', ab: 'str', dmg: '1d6', dmgType: 'дробящий', props: 'Универсальное (1к8)' },
       wpn_mace: { name: 'Булава', ab: 'str', dmg: '1d6', dmgType: 'дробящий', props: 'Простое' }
     };
+    const silveredWpnIds = new Set(
+      gear.filter(g => typeof g?.id === 'string' && g.id.startsWith('itm_silvering__'))
+          .map(g => g.id.replace('itm_silvering__', ''))
+    );
+    const hasGenericSilver = gear.some(g => g && g.id === 'itm_silvering');
+    let appliedGenericSilver = false;
     gear.forEach((g, idx) => {
       if (weaponPresets[g.id]) {
-        d.weapons.push({ id: 'w_' + idx + '_' + g.id, ...weaponPresets[g.id], prof: true, magicBonus: 0, equipped: true });
+        const preset = { ...weaponPresets[g.id] };
+        const isSilver = silveredWpnIds.has(g.id) || (hasGenericSilver && !appliedGenericSilver);
+        if (isSilver) {
+          appliedGenericSilver = true;
+          preset.name = `${preset.name} (Серебряное)`;
+          preset.props = preset.props ? `${preset.props}, серебряное` : 'Серебряное';
+        }
+        d.weapons.push({ id: 'w_' + idx + '_' + g.id, ...preset, prof: true, magicBonus: 0, equipped: true });
       }
     });
     if (!d.weapons.length) {

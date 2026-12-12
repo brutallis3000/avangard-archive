@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.6').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.7').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.6 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.7 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2269,6 +2269,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('alchemy', this)">🧪 Алхимия</button>
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('workshop', this)">💣 Мастерская</button>
               <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('scrolls', this)">📜 Свитки</button>
+              <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="filterCgShop('services', this)">✨ Услуги</button>
               <input type="text" id="cgShopSearch" placeholder="Поиск товара..." oninput="renderCgShopList()" style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:5px 10px; font-size:0.8rem; flex:1; min-width:150px;" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
             </div>
 
@@ -8969,11 +8970,14 @@ function initAll() {
     const listEl = document.getElementById('cgShopList');
     if (!listEl) return;
     const q = (document.getElementById('cgShopSearch')?.value || '').toLowerCase().trim();
-    const allowedCats = ['weapons', 'gear', 'alchemy', 'workshop', 'scrolls'];
+    const allowedCats = ['weapons', 'gear', 'alchemy', 'workshop', 'scrolls', 'services'];
+    const excludedStarterIds = new Set(['itm_aldor_sword', 'itm_free_greatsword', 'itm_free_mannequin']);
     const items = (db.shopItems || []).filter(i => {
       if (!allowedCats.includes(i.cat)) return false;
+      if (excludedStarterIds.has(i.id)) return false;
       if (i.price > CG_BUDGET_LIMIT) return false;
-      if (cgShopFilter !== 'all' && i.cat !== cgShopFilter) return false;
+      const matchesCat = (cgShopFilter === 'all') || (i.cat === cgShopFilter) || (cgShopFilter === 'weapons' && i.id === 'itm_silvering');
+      if (!matchesCat) return false;
       if (q && !(i.name + ' ' + i.desc).toLowerCase().includes(q)) return false;
       return true;
     });
@@ -9019,16 +9023,36 @@ function initAll() {
     if (listEl) {
       listEl.innerHTML = !cgCart.length
         ? `<div style="color:var(--text-mist); font-size:0.8rem;">Пока пусто. Выбери оружие, броню или базовый набор новичка.</div>`
-        : cgCart.map(c => `
+        : cgCart.map(c => {
+            const isWeapon = String(c.id || '').startsWith('wpn_');
+            const silverId = 'itm_silvering__' + c.id;
+            const isAlreadySilvered = isWeapon && cgCart.some(x => x.id === silverId);
+            const silverBtn = isWeapon
+              ? (isAlreadySilvered
+                  ? `<span style="font-size:0.66rem; color:#8cd4c0; border:1px solid rgba(76,196,147,0.5); border-radius:999px; padding:1px 6px;">✨ Посеребрено</span>`
+                  : `<button type="button" class="btn" style="padding:1px 7px; font-size:0.66rem; min-height:22px; border-color:var(--lantern-amber); color:#ffe0a8;" onclick="silverCgCartWeapon('${c.id}')" title="Посеребрить оружие в Арсенале за 100 ОС">✨ Посеребрить (+100 ОС)</button>`)
+              : '';
+            return `
             <div class="cart-row">
-              <div style="color:var(--text-pale);"><b>${c.name}</b> ×${c.qty}</div>
+              <div style="color:var(--text-pale); display:flex; align-items:center; gap:6px; flex-wrap:wrap;"><b>${c.name}</b> ×${c.qty} ${silverBtn}</div>
               <div style="display:flex; align-items:center; gap:6px;">
                 <span style="color:var(--lantern-amber);">${roundOs(c.price * c.qty)} ОС</span>
                 <button type="button" class="btn btn-blood" style="padding:1px 6px; font-size:0.68rem;" onclick="removeCgCartItem('${c.id}')">−</button>
               </div>
-            </div>`).join('');
+            </div>`;
+          }).join('');
     }
   }
+
+  window.silverCgCartWeapon = function(wpnId) {
+    const wpn = cgCart.find(c => c.id === wpnId);
+    if (!wpn) return;
+    const silverId = 'itm_silvering__' + wpnId;
+    if (cgCart.some(c => c.id === silverId)) return;
+    cgCart.push({ id: silverId, name: `Серебрение оружия (${wpn.name})`, price: 100, qty: 1 });
+    renderCgCartUI();
+    window.updateChargenPreview();
+  };
 
   window.addCgCartItem = function(id) {
     const item = (db.shopItems || []).find(x => x.id === id);
