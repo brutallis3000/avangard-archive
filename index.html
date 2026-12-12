@@ -3711,7 +3711,7 @@ function switchTab(tabId) {
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabId));
   syncWideMapClass();
   if (tabId === 'rpchat') { syncRpSendersList(); loadRpMessages(true); }
-  if (tabId === 'web') { renderGrandWeb(); setTimeout(() => resetGrandWebView(), 30); }
+  if (tabId === 'web') { renderGrandWeb(); loadCloudWebThreads(); setTimeout(() => resetGrandWebView(), 30); }
 }
 document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
@@ -11960,9 +11960,90 @@ let gwebDragMoved = false;
 let gwebLastMouseX = 0;
 let gwebLastMouseY = 0;
 
+let cloudWebThreads = [];
+let cloudWebThreadsLoaded = false;
+
+function getMyWebThreadIds() {
+  try { return JSON.parse(localStorage.getItem('av_my_web_threads') || '[]') || []; }
+  catch (_) { return []; }
+}
+function rememberMyWebThreadId(id) {
+  try {
+    const arr = getMyWebThreadIds();
+    if (!arr.includes(id)) {
+      arr.push(id);
+      localStorage.setItem('av_my_web_threads', JSON.stringify(arr.slice(-200)));
+    }
+  } catch (_) {}
+}
+function canDeleteWebThread(t) {
+  if (!t) return false;
+  if (typeof isGmMode !== 'undefined' && isGmMode) return true;
+  if (t.fromCloud) {
+    const uid = (typeof pcUser !== 'undefined' && pcUser && pcUser.id) ? pcUser.id : null;
+    if (uid && t.userId && uid === t.userId) return true;
+    if (getMyWebThreadIds().includes(t.id)) return true;
+  }
+  return false;
+}
+
 function ensureCustomThreads() {
   if (!Array.isArray(db.webThreads)) db.webThreads = [];
-  return db.webThreads;
+  const merged = [];
+  const seen = new Set();
+  cloudWebThreads.forEach(t => {
+    if (t && t.id && !seen.has(t.id)) {
+      seen.add(t.id);
+      merged.push(t);
+    }
+  });
+  db.webThreads.forEach(t => {
+    if (t && t.id && !seen.has(t.id)) {
+      seen.add(t.id);
+      merged.push(t);
+    }
+  });
+  return merged;
+}
+
+async function loadCloudWebThreads() {
+  const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+  if (!sb) return;
+  try {
+    const { data, error } = await sb
+      .from('web_threads')
+      .select('id, from_id, to_id, note, author, user_id, created_at')
+      .order('created_at', { ascending: true });
+    if (error || !Array.isArray(data)) return;
+    cloudWebThreads = data.map(row => ({
+      id: row.id,
+      from: row.from_id,
+      to: row.to_id,
+      note: row.note || 'Нить связи',
+      author: row.author || 'Игрок',
+      userId: row.user_id || null,
+      fromCloud: true
+    }));
+    cloudWebThreadsLoaded = true;
+    const webSec = document.getElementById('tab-web');
+    if (webSec && webSec.classList.contains('active')) {
+      renderGrandWeb();
+      if (gwebSelectedId) renderGrandWebInspector(gwebSelectedId);
+    }
+  } catch (_) {}
+}
+
+function subscribeCloudWebThreads() {
+  const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+  if (!sb || typeof sb.channel !== 'function' || window.__avWebThreadsSub) return;
+  try {
+    window.__avWebThreadsSub = sb
+      .channel('av_web_threads_live')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'web_threads' }, () => {
+        loadCloudWebThreads();
+      })
+      .subscribe();
+  } catch (_) {}
 }
 
 function collectAllGrandWebEntities() {
@@ -12153,7 +12234,7 @@ function toggleGrandWebLinkMode() {
   renderGrandWeb();
 }
 
-function createThreadBetweenNodes(fromId, toId) {
+async function createThreadBetweenNodes(fromId, toId) {
   if (!fromId || !toId || fromId === toId) return;
   const all = collectAllGrandWebEntities();
   const a = all.find(x => x.id === fromId);
@@ -12163,24 +12244,81 @@ function createThreadBetweenNodes(fromId, toId) {
   const note = prompt(`Связь между «${a.name}» и «${b.name}» (кто кому кто, союз, вражда, тайна):`, 'Связанная нить событий');
   if (note === null) return;
 
-  const threads = ensureCustomThreads();
-  threads.push({
-    id: 'thr_' + Date.now().toString(36),
+  const uid = (typeof pcUser !== 'undefined' && pcUser && pcUser.id) ? pcUser.id : null;
+  const metaName = (typeof pcUser !== 'undefined' && pcUser && pcUser.user_metadata)
+    ? (pcUser.user_metadata.display_name || pcUser.user_metadata.full_name || '')
+    : '';
+  const emailNick = (typeof currentAuthEmail === 'string' && currentAuthEmail)
+    ? currentAuthEmail.split('@')[0]
+    : '';
+  const authorLabel = isGmMode ? 'Мастер' : (metaName || emailNick || 'Игрок');
+
+  const newThread = {
+    id: 'thr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
     from: fromId,
     to: toId,
     note: note.trim() || 'Нить связи',
-    author: isGmMode ? 'Мастер' : 'Игрок'
-  });
-  saveDB();
+    author: authorLabel,
+    userId: uid,
+    fromCloud: true
+  };
+
+  rememberMyWebThreadId(newThread.id);
+  cloudWebThreads.push(newThread);
   gwebSelectedId = fromId;
   renderGrandWeb();
   renderGrandWebInspector(fromId);
+
+  const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+  let savedToCloud = false;
+  if (sb) {
+    try {
+      const { error } = await sb.from('web_threads').insert({
+        id: newThread.id,
+        from_id: newThread.from,
+        to_id: newThread.to,
+        note: newThread.note,
+        author: newThread.author,
+        author_email: (typeof currentAuthEmail === 'string' ? currentAuthEmail : ''),
+        user_id: uid
+      });
+      if (!error) savedToCloud = true;
+    } catch (_) {}
+  }
+
+  // Фоллбек на db.json, если таблица в Supabase ещё не создана (только для ГМ)
+  if (!savedToCloud && isGmMode) {
+    if (!Array.isArray(db.webThreads)) db.webThreads = [];
+    db.webThreads.push({
+      id: newThread.id,
+      from: newThread.from,
+      to: newThread.to,
+      note: newThread.note,
+      author: newThread.author
+    });
+    saveDB();
+  }
 }
 
-function deleteCustomThread(threadId) {
-  const threads = ensureCustomThreads();
-  db.webThreads = threads.filter(t => t.id !== threadId);
-  saveDB();
+async function deleteCustomThread(threadId) {
+  const allThreads = ensureCustomThreads();
+  const target = allThreads.find(t => t.id === threadId);
+  if (!target || !canDeleteWebThread(target)) return;
+
+  cloudWebThreads = cloudWebThreads.filter(t => t.id !== threadId);
+
+  const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+  if (sb && target.fromCloud) {
+    try {
+      await sb.from('web_threads').delete().eq('id', threadId);
+    } catch (_) {}
+  }
+
+  if (Array.isArray(db.webThreads) && db.webThreads.some(t => t.id === threadId) && isGmMode) {
+    db.webThreads = db.webThreads.filter(t => t.id !== threadId);
+    saveDB();
+  }
+
   renderGrandWeb();
   if (gwebSelectedId) renderGrandWebInspector(gwebSelectedId);
 }
@@ -12233,7 +12371,7 @@ function renderGrandWebInspector(id) {
               <div style="color:#dce5f0; margin-top:2px;">${(t.note || '').replace(/</g, '&lt;')}</div>
               <div style="font-size:0.68rem; color:var(--text-mist); margin-top:2px;">Добавил: ${t.author || 'Участник'}</div>
             </div>
-            <button type="button" class="btn btn-blood" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" onclick="deleteCustomThread('${t.id}')">✕</button>
+            ${canDeleteWebThread(t) ? `<button type="button" class="btn btn-blood" style="padding:2px 7px; font-size:0.68rem; min-height:24px;" title="Удалить нить" onclick="deleteCustomThread('${t.id}')">✕</button>` : ''}
           </div>`;
       }).join('')
     : '';
@@ -13734,6 +13872,8 @@ function renderCitadelPanorama() {
       runAllEnhancers();
       loadCloudCandles();
       subscribeCloudCandles();
+      if (typeof loadCloudWebThreads === 'function') loadCloudWebThreads();
+      if (typeof subscribeCloudWebThreads === 'function') subscribeCloudWebThreads();
     }, 350);
   });
 })();
