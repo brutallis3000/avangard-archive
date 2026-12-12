@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.19').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.20').catch(() => {});
     });
   }
 </script>
@@ -1749,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.19 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.20 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -3505,6 +3505,33 @@ function getRootSupabaseClient() {
     return __avangardRootSb;
   }
   return null;
+}
+
+let __avangardWaitSbPromise = null;
+function waitForRootSupabase(maxTries = 60, intervalMs = 150) {
+  const existing = getRootSupabaseClient();
+  if (existing) return Promise.resolve(existing);
+  if (__avangardWaitSbPromise) return __avangardWaitSbPromise;
+  __avangardWaitSbPromise = new Promise((resolve) => {
+    let tries = 0;
+    const tick = () => {
+      const c = getRootSupabaseClient();
+      if (c) {
+        __avangardWaitSbPromise = null;
+        resolve(c);
+        return;
+      }
+      tries++;
+      if (tries >= maxTries) {
+        __avangardWaitSbPromise = null;
+        resolve(null);
+        return;
+      }
+      setTimeout(tick, intervalMs);
+    };
+    setTimeout(tick, intervalMs);
+  });
+  return __avangardWaitSbPromise;
 }
 
 function refreshAllViewsForRole() {
@@ -13633,14 +13660,18 @@ function populateRpNpcOptions() {
 }
 
 async function syncRpSendersList() {
-  const client = getRootSupabaseClient();
+  let client = getRootSupabaseClient();
   const sel = document.getElementById('rpHeroSelect');
   const hint = document.getElementById('rpAuthHint');
   if (!sel) return;
 
   if (!client) {
     sel.innerHTML = '<option value="">Подключение к Supabase...</option>';
-    return;
+    client = await waitForRootSupabase();
+    if (!client) {
+      sel.innerHTML = '<option value="">Нет связи с сервером</option>';
+      return;
+    }
   }
 
   const { data: { session } } = await client.auth.getSession();
@@ -13744,9 +13775,22 @@ function switchRpChannel(ch, btnEl) {
 }
 
 async function loadRpMessages(scrollBottom = false) {
-  const client = getRootSupabaseClient();
   const feed = document.getElementById('rpFeed');
-  if (!client || !feed) return;
+  if (!feed) return;
+  let client = getRootSupabaseClient();
+  if (!client) {
+    if (!rpMessagesCache || !rpMessagesCache.length) {
+      feed.innerHTML = `<div style="text-align:center; padding:36px 16px; color:var(--text-mist); font-size:0.86rem;">⏳ Подключение к серверу и загрузка сообщений...</div>`;
+    }
+    client = await waitForRootSupabase();
+    if (!client) {
+      feed.innerHTML = `<div style="text-align:center; padding:24px 16px; color:#ff9ea4; font-size:0.84rem;">⚠️ Не удалось подключиться к Supabase. <button type="button" class="btn" style="margin-left:8px; padding:4px 10px; font-size:0.74rem;" onclick="loadRpMessages(true)">Повторить</button></div>`;
+      return;
+    }
+  }
+  if (!rpRealtimeSub && typeof ensureRpRealtimeSubscription === 'function') {
+    ensureRpRealtimeSubscription(client);
+  }
 
   const { data, error } = await client
     .from('rp_messages')
@@ -13907,36 +13951,41 @@ function rollRpDiceInChat(formula, label) {
   sendRpMessage(`🎲 ${label}: [${rolls.join(', ')}] = ${sum}`);
 }
 
-function initRpChatSubsystem() {
+function ensureRpRealtimeSubscription(client) {
+  if (!client || rpRealtimeSub || typeof client.channel !== 'function') return;
+  rpRealtimeSub = client
+    .channel('public:rp_messages')
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'rp_messages' }, (payload) => {
+      const rec = payload.new || payload.old;
+      if (rec && rec.channel && rec.channel !== rpCurrentChannel) return;
+      loadRpMessages(payload.eventType === 'INSERT');
+    })
+    .subscribe((status) => {
+      const badge = document.getElementById('rpRealtimeBadge');
+      if (!badge) return;
+      if (status === 'SUBSCRIBED') {
+        badge.className = 'badge badge-fact';
+        badge.textContent = '🟢 Realtime подключён';
+      } else {
+        badge.className = 'badge badge-theory';
+        badge.textContent = '🟡 Ожидание Realtime';
+      }
+    });
+}
+
+async function initRpChatSubsystem() {
   populateRpNpcOptions();
-  syncRpSendersList();
-  const client = getRootSupabaseClient();
+  const client = await waitForRootSupabase();
   if (!client) return;
 
-  client.auth.getSession().then(({ data: { session } }) => {
+  try {
+    const { data: { session } } = await client.auth.getSession();
     if (session && session.user) window.__rpCurrentUserId = session.user.id;
-  });
+  } catch (_) {}
 
-  if (!rpRealtimeSub && typeof client.channel === 'function') {
-    rpRealtimeSub = client
-      .channel('public:rp_messages')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'rp_messages' }, (payload) => {
-        const rec = payload.new || payload.old;
-        if (rec && rec.channel && rec.channel !== rpCurrentChannel) return;
-        loadRpMessages(payload.eventType === 'INSERT');
-      })
-      .subscribe((status) => {
-        const badge = document.getElementById('rpRealtimeBadge');
-        if (!badge) return;
-        if (status === 'SUBSCRIBED') {
-          badge.className = 'badge badge-fact';
-          badge.textContent = '🟢 Realtime подключён';
-        } else {
-          badge.className = 'badge badge-theory';
-          badge.textContent = '🟡 Ожидание Realtime';
-        }
-      });
-  }
+  ensureRpRealtimeSubscription(client);
+  await syncRpSendersList();
+  await loadRpMessages(true);
 }
 
 window.addEventListener('DOMContentLoaded', () => {
