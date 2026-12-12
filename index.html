@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.9').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.11').catch(() => {});
     });
   }
 </script>
@@ -287,6 +287,11 @@
   .timeline { border-left: 1px solid var(--border-moon); margin-left: 14px; padding-left: 22px; }
   .timeline-item { position: relative; background: var(--bg-card); backdrop-filter: blur(6px); border: 1px solid var(--border-iron); padding: 14px 18px; margin-bottom: 14px; }
   .timeline-item::before { content: ""; position: absolute; left: -28px; top: 18px; width: 10px; height: 10px; background: var(--lantern-amber); border: 2px solid #05070a; box-shadow: 0 0 10px var(--lantern-amber); transform: rotate(45deg); }
+  .timeline-item.chr-dragging { opacity: 0.42; border-style: dashed; border-color: var(--lantern-amber); }
+  .timeline-item.chr-drag-over { border-top: 3px solid var(--lantern-amber) !important; box-shadow: 0 -8px 22px rgba(226, 164, 90, 0.4), 0 10px 28px rgba(0, 0, 0, 0.72) !important; transform: translateY(2px); }
+  .chr-gm-move-bar { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
+  .chr-drag-handle { display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 999px; background: rgba(226, 164, 90, 0.14); border: 1px solid rgba(226, 164, 90, 0.5); color: #ffe0a8; font-family: 'Cinzel', serif; font-size: 0.68rem; font-weight: 700; cursor: grab; user-select: none; }
+  .chr-drag-handle:active { cursor: grabbing; }
   .timeline-meta { font-size: 0.75rem; color: var(--lantern-amber); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 4px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
 
   .lore-hero { background: linear-gradient(180deg, rgba(14, 20, 32, 0.82) 0%, rgba(8, 12, 19, 0.86) 100%); backdrop-filter: blur(6px); border: 1px solid var(--border-moon); padding: 22px 26px; margin-bottom: 20px; box-shadow: 0 10px 35px rgba(0,0,0,0.82); }
@@ -1703,7 +1708,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.9 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.11 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2563,6 +2568,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" onclick="filterChronicle('Дипломатия', this)">📜 Дипломатия</button>
       <button class="btn" onclick="filterChronicle('Цитадель', this)">🏰 Цитадель</button>
       <button class="btn" onclick="toggleChronicleOrder()">⇅ Порядок</button>
+      <button type="button" class="btn btn-gm gm-only" onclick="sortChronicleByDate()" title="Автоматически выстроить все записи по дате (новые сверху)">📅 По дате</button>
       <button class="btn btn-gm gm-only" style="margin-left:auto;" onclick="openChronicleEditor(-1)">➕ Добавить запись в Хронику</button>
     </div>
     <div class="timeline" id="chronicleList"></div>
@@ -7084,6 +7090,84 @@ function getMergedChronicle(item, idx) {
   };
 }
 
+let __chrDragSrcIdx = null;
+
+function onChrDragStart(e, realIdx) {
+  if (!isGmMode) return;
+  __chrDragSrcIdx = realIdx;
+  if (e.dataTransfer) {
+    e.dataTransfer.effectAllowed = 'move';
+    e.dataTransfer.setData('text/plain', String(realIdx));
+  }
+  const card = e.currentTarget;
+  if (card) setTimeout(() => card.classList.add('chr-dragging'), 0);
+}
+
+function onChrDragOver(e, realIdx) {
+  if (!isGmMode || __chrDragSrcIdx === null || __chrDragSrcIdx === realIdx) return;
+  e.preventDefault();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+  e.currentTarget?.classList.add('chr-drag-over');
+}
+
+function onChrDragLeave(e) {
+  e.currentTarget?.classList.remove('chr-drag-over');
+}
+
+function onChrDrop(e, targetIdx) {
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget?.classList.remove('chr-drag-over');
+  if (!isGmMode || __chrDragSrcIdx === null || __chrDragSrcIdx === targetIdx) {
+    __chrDragSrcIdx = null;
+    return;
+  }
+  const arr = db.chronicle || [];
+  if (__chrDragSrcIdx < 0 || __chrDragSrcIdx >= arr.length || targetIdx < 0 || targetIdx >= arr.length) {
+    __chrDragSrcIdx = null;
+    return;
+  }
+  const [moved] = arr.splice(__chrDragSrcIdx, 1);
+  arr.splice(targetIdx, 0, moved);
+  __chrDragSrcIdx = null;
+  saveDB();
+  renderChronicle(currentChronicleFilter);
+}
+
+function onChrDragEnd(e) {
+  __chrDragSrcIdx = null;
+  document.querySelectorAll('#chronicleList .timeline-item').forEach(el => {
+    el.classList.remove('chr-dragging', 'chr-drag-over');
+  });
+}
+
+function moveChronicleItem(realIdx, visualDelta) {
+  if (!isGmMode) return;
+  const arr = db.chronicle || [];
+  const delta = chronicleReverse ? -visualDelta : visualDelta;
+  const targetIdx = realIdx + delta;
+  if (targetIdx < 0 || targetIdx >= arr.length) return;
+  const [moved] = arr.splice(realIdx, 1);
+  arr.splice(targetIdx, 0, moved);
+  saveDB();
+  renderChronicle(currentChronicleFilter);
+}
+
+function sortChronicleByDate() {
+  if (!isGmMode) return;
+  const arr = db.chronicle || [];
+  if (arr.length < 2) return;
+  if (!confirm('Автоматически отсортировать все записи Хроники по дате (новые сверху)? После этого порядок можно подправить вручную.')) return;
+  const parseRuDate = (dStr) => {
+    const m = String(dStr || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{4})/);
+    if (!m) return 0;
+    return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10)).getTime();
+  };
+  arr.sort((a, b) => parseRuDate(b.date) - parseRuDate(a.date));
+  saveDB();
+  renderChronicle(currentChronicleFilter);
+}
+
 function renderChronicle(filter = currentChronicleFilter) {
   currentChronicleFilter = filter;
   const chrList = db.chronicle || [];
@@ -7097,17 +7181,32 @@ function renderChronicle(filter = currentChronicleFilter) {
   let list = entries.filter(({ item }) => filter === 'all' || item.marshal === filter);
   if (chronicleReverse) list = [...list].reverse();
 
-  listEl.innerHTML = list.map(({ item, realIdx }) => `
-    <div class="timeline-item" style="cursor:pointer;" onclick="openChronicleModal(${realIdx})">
+  listEl.innerHTML = list.map(({ item, realIdx }, visIdx) => {
+    const gmDragAttrs = isGmMode
+      ? `draggable="true" ondragstart="onChrDragStart(event, ${realIdx})" ondragover="onChrDragOver(event, ${realIdx})" ondragleave="onChrDragLeave(event)" ondrop="onChrDrop(event, ${realIdx})" ondragend="onChrDragEnd(event)"`
+      : '';
+    const gmCtrls = isGmMode
+      ? `<div class="chr-gm-move-bar" onclick="event.stopPropagation()">
+           <span class="chr-drag-handle" title="Перетащи блок мышкой в нужное место">⋮⋮ Тяни</span>
+           <button type="button" class="btn btn-gm" style="padding:2px 7px; min-height:24px; font-size:0.7rem;" onclick="moveChronicleItem(${realIdx}, -1)" ${visIdx === 0 ? 'disabled style="opacity:0.35; padding:2px 7px; min-height:24px; font-size:0.7rem;"' : ''} title="Поднять выше">⬆️</button>
+           <button type="button" class="btn btn-gm" style="padding:2px 7px; min-height:24px; font-size:0.7rem;" onclick="moveChronicleItem(${realIdx}, 1)" ${visIdx === list.length - 1 ? 'disabled style="opacity:0.35; padding:2px 7px; min-height:24px; font-size:0.7rem;"' : ''} title="Опустить ниже">⬇️</button>
+           <button type="button" class="btn" style="padding:2px 7px; min-height:24px; font-size:0.7rem;" onclick="openChronicleEditor(${realIdx})" title="Редактировать запись">✏️</button>
+         </div>`
+      : '';
+    return `
+    <div class="timeline-item" style="cursor:pointer;" ${gmDragAttrs} onclick="openChronicleModal(${realIdx})">
       <div class="timeline-meta">
         <span>${item.date} • Ветка: ${item.marshal}</span>
-        ${item.squad ? `<span style="color:var(--text-mist);">Отряд: ${item.squad}</span>` : ''}
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          ${item.squad ? `<span style="color:var(--text-mist);">Отряд: ${item.squad}</span>` : ''}
+          ${gmCtrls}
+        </div>
       </div>
       <h3 style="color:var(--moon-silver); margin-bottom:6px;">${item.title}</h3>
       <p style="font-size:0.9rem; line-height:1.5; color:#c5ced9;">${item.text}</p>
       <div class="card-open-hint"><span>Отчёт по миссии</span><span>Подробнее ➔</span></div>
-    </div>
-  `).join('');
+    </div>`;
+  }).join('');
 }
 
 function openChronicleModal(realIdx) {
