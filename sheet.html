@@ -1267,7 +1267,7 @@
         <div class="char-ava" id="topAva">⚔️</div>
         <div class="char-name-block">
           <h1 id="topCharName">Загрузка бойца...</h1>
-          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.8 • 12.12.2026</div>
+          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.10 • 12.12.2026</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -2444,6 +2444,31 @@ function ensureSheetData(rec) {
   ensureAdvancedData(d);
   ensureDerivedStates(d);
   ensureInventoryData(d);
+  // Auto-clean duplicate weapons created when starter weapon (w_*) and inventory-equipped copy (inv_wpn_*) both exist
+  if (Array.isArray(d.weapons) && d.weapons.length > 1) {
+    const invNormCounts = {};
+    (d.inventory || []).forEach(it => {
+      if (it && it.meta?.kind === 'weapon') {
+        const k = String(it.name || '').trim().toLowerCase();
+        invNormCounts[k] = (invNormCounts[k] || 0) + Math.max(1, Number(it.qty) || 1);
+      }
+    });
+    const seenInvWpnNames = new Set(
+      d.weapons.filter(w => String(w?.id || '').startsWith('inv_wpn_')).map(w => String(w.name || '').trim().toLowerCase())
+    );
+    const beforeLen = d.weapons.length;
+    d.weapons = d.weapons.filter(w => {
+      const idStr = String(w?.id || '');
+      const nmKey = String(w?.name || '').trim().toLowerCase();
+      if (idStr.startsWith('w_') && seenInvWpnNames.has(nmKey) && (invNormCounts[nmKey] || 1) <= 1) {
+        return false;
+      }
+      return true;
+    });
+    if (d.weapons.length !== beforeLen && typeof markDirty === 'function') {
+      setTimeout(() => markDirty(true), 60);
+    }
+  }
   ensureNotesData(d);
   return d;
 }
@@ -8098,11 +8123,26 @@ function toggleInventoryEquip(idx) {
     }
   } else if (meta.kind === 'weapon') {
     const wTag = 'inv_wpn_' + item.id;
+    const normWpnName = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+    const itemNorm = normWpnName(item.name);
+    const isMatchingWeapon = (w) => {
+      if (!w) return false;
+      if (w.id === wTag || w.invId === item.id) return true;
+      if (item.shopId && String(w.id || '').startsWith('w_') && String(w.id || '').endsWith('_' + item.shopId)) return true;
+      if (normWpnName(w.name) === itemNorm && String(w.id || '').startsWith('w_')) return true;
+      return false;
+    };
     if (nextState) {
-      if (!d.weapons.some(w => w.id === wTag)) {
+      const existing = d.weapons.find(isMatchingWeapon);
+      if (existing) {
+        existing.id = wTag;
+        existing.invId = item.id;
+        existing.equipped = true;
+      } else {
         const wSpec = meta.weapon || { ab:'str', dmg:'1d6', dmgType:'физ.', props:'' };
         d.weapons.push({
           id: wTag,
+          invId: item.id,
           name: item.name,
           ab: wSpec.ab || 'str',
           dmg: wSpec.dmg || '1d6',
@@ -8115,7 +8155,7 @@ function toggleInventoryEquip(idx) {
       }
       showToast('⚔️ Оружие экипировано', `${item.name} добавлено во вкладку «Бой»`, '✓');
     } else {
-      d.weapons = d.weapons.filter(w => w.id !== wTag);
+      d.weapons = d.weapons.filter(w => !isMatchingWeapon(w));
       showToast('⚔️ Оружие убрано', `${item.name} убрано из активных атак`, '—');
     }
   }
