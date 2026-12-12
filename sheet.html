@@ -537,12 +537,15 @@
     animation: ragePulse 2.5s infinite ease-in-out;
   }
 
-  /* === GRIMDARK THEME SYSTEM (CALM, MATTE, DESATURATED) === */
-  :root {
+  /* === GRIMDARK THEME SYSTEM (6 CALM, MATTE THEMES SYNCED WITH GRIMOIRE STYLES) === */
+  :root,
+  :root[data-theme="dark"] {
     --bg-night: #0b0c0e;
     --bg-slate: #111317;
-    --bg-card: rgba(18, 20, 24, 0.94);
-    --bg-card-2: rgba(23, 25, 30, 0.96);
+    --bg-card: rgba(18, 20, 24, 0.95);
+    --bg-card-2: rgba(24, 26, 31, 0.96);
+    --bg-item: rgba(16, 18, 22, 0.94);
+    --bg-item-hover: rgba(27, 30, 36, 0.96);
     --border-iron: #2b2f36;
     --border-moon: #474d57;
     --moon-silver: #ded9cf;
@@ -555,32 +558,76 @@
     --temp-blue: #4d6b8a;
     --text-pale: #ddd8ce;
     --text-mist: #8d9199;
+    --bg-glow-1: rgba(181, 152, 107, 0.045);
+    --bg-glow-2: rgba(110, 36, 39, 0.06);
   }
 
-  :root[data-theme="crypt"] {
-    --bg-night: #0e090a;
-    --bg-slate: #160f10;
-    --bg-card: rgba(23, 16, 17, 0.95);
-    --bg-card-2: rgba(29, 20, 22, 0.96);
-    --border-iron: #3b2629;
-    --border-moon: #5e3d42;
-    --moon-silver: #e0d6cf;
-    --lantern-amber: #b88a68;
-    --text-pale: #dfd5ce;
-    --text-mist: #9c8a88;
+  :root[data-theme="blood"] {
+    --bg-night: #100809;
+    --bg-slate: #180d0f;
+    --bg-card: rgba(26, 14, 16, 0.95);
+    --bg-card-2: rgba(34, 18, 21, 0.96);
+    --bg-item: rgba(22, 12, 14, 0.94);
+    --bg-item-hover: rgba(38, 20, 23, 0.96);
+    --border-iron: #452328;
+    --border-moon: #6e3840;
+    --moon-silver: #e6dad6;
+    --lantern-amber: #c78579;
+    --text-pale: #e3d6d2;
+    --text-mist: #a38986;
+    --bg-glow-1: rgba(150, 48, 56, 0.10);
+    --bg-glow-2: rgba(94, 24, 30, 0.12);
   }
 
-  :root[data-theme="fog"] {
-    --bg-night: #090c10;
-    --bg-slate: #10151b;
-    --bg-card: rgba(16, 21, 27, 0.95);
-    --bg-card-2: rgba(21, 27, 35, 0.96);
-    --border-iron: #27323f;
-    --border-moon: #435568;
-    --moon-silver: #d4dce3;
-    --lantern-amber: #9ab0c4;
-    --text-pale: #d5dde4;
-    --text-mist: #8292a3;
+  :root[data-theme="underdark"] {
+    --bg-night: #0b0912;
+    --bg-slate: #120f1d;
+    --bg-card: rgba(20, 17, 31, 0.95);
+    --bg-card-2: rgba(27, 23, 41, 0.96);
+    --bg-item: rgba(17, 14, 26, 0.94);
+    --bg-item-hover: rgba(31, 26, 48, 0.96);
+    --border-iron: #352c4d;
+    --border-moon: #57487a;
+    --moon-silver: #ded9eb;
+    --lantern-amber: #a894c9;
+    --text-pale: #dcd7e8;
+    --text-mist: #8f87a6;
+    --bg-glow-1: rgba(110, 86, 168, 0.09);
+    --bg-glow-2: rgba(64, 46, 107, 0.10);
+  }
+
+  :root[data-theme="forest"] {
+    --bg-night: #080d0b;
+    --bg-slate: #0f1713;
+    --bg-card: rgba(15, 24, 20, 0.95);
+    --bg-card-2: rgba(20, 31, 26, 0.96);
+    --bg-item: rgba(13, 21, 17, 0.94);
+    --bg-item-hover: rgba(24, 38, 31, 0.96);
+    --border-iron: #263d33;
+    --border-moon: #3f6353;
+    --moon-silver: #d6e0da;
+    --lantern-amber: #8bb09b;
+    --text-pale: #d4dfd8;
+    --text-mist: #83998d;
+    --bg-glow-1: rgba(74, 122, 98, 0.08);
+    --bg-glow-2: rgba(42, 74, 58, 0.10);
+  }
+
+  :root[data-theme="astral"] {
+    --bg-night: #080b12;
+    --bg-slate: #0e1421;
+    --bg-card: rgba(15, 21, 34, 0.95);
+    --bg-card-2: rgba(20, 28, 45, 0.96);
+    --bg-item: rgba(13, 18, 29, 0.94);
+    --bg-item-hover: rgba(24, 33, 54, 0.96);
+    --border-iron: #263452;
+    --border-moon: #415885;
+    --moon-silver: #d6dfed;
+    --lantern-amber: #8ea9cc;
+    --text-pale: #d5deec;
+    --text-mist: #8293b0;
+    --bg-glow-1: rgba(88, 122, 184, 0.09);
+    --bg-glow-2: rgba(46, 68, 112, 0.10);
   }
 
   :root[data-theme="parchment"] {
@@ -600,8 +647,8 @@
 
   .gothic-bg {
     background:
-      radial-gradient(ellipse 80% 50% at 50% 0%, rgba(181, 152, 107, 0.045) 0%, transparent 60%),
-      radial-gradient(ellipse 60% 50% at 15% 100%, rgba(110, 36, 39, 0.06) 0%, transparent 60%),
+      radial-gradient(ellipse 80% 50% at 50% 0%, var(--bg-glow-1, rgba(181,152,107,0.045)) 0%, transparent 60%),
+      radial-gradient(ellipse 60% 50% at 15% 100%, var(--bg-glow-2, rgba(110,36,39,0.06)) 0%, transparent 60%),
       linear-gradient(180deg, var(--bg-slate) 0%, var(--bg-night) 100%) !important;
   }
 
@@ -616,7 +663,7 @@
     opacity: 0.42;
   }
 
-  /* Calm, matte Grimdark cards & surfaces */
+  /* Calm, matte Grimdark cards & surfaces using theme variables */
   .card, .modal-card, .note-sec-card {
     background: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-card) 100%) !important;
     background-image: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-card) 100%) !important;
@@ -627,8 +674,8 @@
   .cstat-box, .ab-box, .res-card, .weapon-card, .roll-mode-bar,
   .spell-stat-box, .spell-card, .inv-item-card, .comp-card, .spec-card,
   .slot-row, .passive-box, .note-contact-row, .formula-box {
-    background: linear-gradient(180deg, rgba(24, 26, 31, 0.94) 0%, rgba(16, 18, 22, 0.96) 100%) !important;
-    background-image: linear-gradient(180deg, rgba(24, 26, 31, 0.94) 0%, rgba(16, 18, 22, 0.96) 100%) !important;
+    background: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-item, var(--bg-card)) 100%) !important;
+    background-image: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-item, var(--bg-card)) 100%) !important;
     border-color: var(--border-iron) !important;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45) !important;
     transition: border-color 0.16s ease, background 0.16s ease, transform 0.12s ease !important;
@@ -644,42 +691,41 @@
   }
 
   .skill-row {
-    background: rgba(17, 19, 23, 0.9) !important;
+    background: var(--bg-item, var(--bg-card)) !important;
     border-color: var(--border-iron) !important;
     transition: border-color 0.15s ease, background 0.15s ease !important;
   }
   .skill-row:hover {
-    background: rgba(27, 30, 36, 0.95) !important;
+    background: var(--bg-item-hover, var(--bg-card-2)) !important;
     border-color: var(--lantern-amber) !important;
   }
   .skill-bonus.pos, .ab-mod, .spell-stat-box strong {
-    color: #d6bc8e !important;
+    color: var(--lantern-amber) !important;
   }
 
   /* Calm, desaturated buttons */
   .btn {
-    background: linear-gradient(180deg, #21242b 0%, #15171c 100%) !important;
+    background: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-item, var(--bg-slate)) 100%) !important;
     border-color: var(--border-moon) !important;
     color: var(--moon-silver) !important;
     box-shadow: none !important;
   }
   .btn:hover {
-    background: #282c34 !important;
-    border-color: #6b7280 !important;
+    background: var(--bg-item-hover, var(--bg-card-2)) !important;
+    border-color: var(--lantern-amber) !important;
     box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5) !important;
   }
   .btn-amber {
-    background: linear-gradient(180deg, #332a1d 0%, #211b12 100%) !important;
-    border-color: #8c734c !important;
-    color: #e3cfa8 !important;
+    background: linear-gradient(180deg, rgba(181, 152, 107, 0.22) 0%, rgba(181, 152, 107, 0.10) 100%) !important;
+    border-color: var(--lantern-amber) !important;
+    color: var(--moon-silver) !important;
   }
   .btn-amber:hover {
-    background: #3d3222 !important;
-    border-color: #b5986b !important;
+    background: rgba(181, 152, 107, 0.28) !important;
   }
   .btn-amber.active {
-    background: #9c8154 !important;
-    border-color: #ccb182 !important;
+    background: var(--lantern-amber) !important;
+    border-color: var(--moon-silver) !important;
     color: #0e0d0b !important;
   }
   .btn-blood {
@@ -701,13 +747,13 @@
     border-color: #558a73 !important;
   }
 
-  /* Topbar: forged iron & weathered parchment typography */
+  /* Topbar */
   .sheet-topbar {
     position: sticky;
     top: 0;
     z-index: 100;
     overflow: hidden;
-    background: rgba(13, 15, 18, 0.96) !important;
+    background: var(--bg-card) !important;
     border-bottom: 1px solid var(--border-iron) !important;
     box-shadow: 0 6px 22px rgba(0, 0, 0, 0.78) !important;
   }
@@ -734,13 +780,13 @@
   .char-ava {
     width: 48px !important;
     height: 48px !important;
-    border: 1.5px solid #7a6646 !important;
-    background: #14161a !important;
+    border: 1.5px solid var(--lantern-amber) !important;
+    background: var(--bg-slate) !important;
     box-shadow: 0 3px 10px rgba(0, 0, 0, 0.65) !important;
   }
   .char-name-block h1 {
     font-size: 1.18rem !important;
-    color: #eae4d8 !important;
+    color: var(--moon-silver) !important;
     letter-spacing: 0.04em;
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.7);
   }
@@ -748,19 +794,19 @@
     font-family: 'Cormorant Garamond', Georgia, serif;
     font-size: 0.9rem !important;
     font-weight: 600;
-    color: #b5986b !important;
+    color: var(--lantern-amber) !important;
   }
 
   .card-head h2 {
     font-size: 0.92rem !important;
-    color: #c2a576 !important;
+    color: var(--lantern-amber) !important;
     letter-spacing: 0.07em;
   }
 
-  /* Calm HP & XP Bars (No bright neon, no moving shine) */
+  /* Calm HP & XP Bars */
   .hp-bar-track {
-    background: #111317 !important;
-    border: 1px solid #2b2f36 !important;
+    background: var(--bg-slate) !important;
+    border: 1px solid var(--border-iron) !important;
   }
   .hp-bar-fill {
     background: linear-gradient(90deg, #6e2427 0%, #4b6149 52%, #426e5a 100%) !important;
@@ -769,7 +815,7 @@
     background: linear-gradient(90deg, #3c5875, #56789c) !important;
   }
   #topXpBar {
-    background: linear-gradient(90deg, #695435 0%, #a38659 100%) !important;
+    background: linear-gradient(90deg, var(--border-moon) 0%, var(--lantern-amber) 100%) !important;
   }
   #topHpText {
     color: #b7d4c5 !important;
@@ -777,11 +823,11 @@
 
   /* Muted Pips & Spell Slots */
   .res-pip {
-    border-color: #8c734c !important;
+    border-color: var(--lantern-amber) !important;
     background: rgba(181, 152, 107, 0.08) !important;
   }
   .res-pip.filled {
-    background: #a38659 !important;
+    background: var(--lantern-amber) !important;
     box-shadow: none !important;
   }
   .slot-pip {
@@ -802,13 +848,13 @@
 
   /* Badges & Pills */
   .qbadge {
-    background: #171a1f !important;
-    border-color: #2f343c !important;
-    color: #c7c3ba !important;
+    background: var(--bg-item, var(--bg-slate)) !important;
+    border-color: var(--border-iron) !important;
+    color: var(--moon-silver) !important;
   }
   .qbadge.amber {
-    border-color: #6e5b3d !important;
-    color: #d6bc8e !important;
+    border-color: var(--lantern-amber) !important;
+    color: var(--lantern-amber) !important;
   }
   .qbadge.blood {
     border-color: #7d2e32 !important;
@@ -820,8 +866,8 @@
     background: rgba(27, 46, 38, 0.55) !important;
   }
   .save-pill.dirty {
-    border-color: #8c734c !important;
-    color: #e3cfa8 !important;
+    border-color: var(--lantern-amber) !important;
+    color: var(--moon-silver) !important;
     background: rgba(51, 42, 29, 0.55) !important;
   }
   .cond-chip {
@@ -830,10 +876,10 @@
     color: #e3b8ba !important;
   }
   .prof-btn {
-    border-color: #8c734c !important;
+    border-color: var(--lantern-amber) !important;
   }
   .prof-btn.prof {
-    background: #a38659 !important;
+    background: var(--lantern-amber) !important;
   }
   .prof-btn.exp {
     background: #8f3a3e !important;
@@ -860,10 +906,10 @@
   }
   .cstat-box.buff-val .cstat-val { color: #b5d6c6 !important; }
   .cstat-box.insp-on {
-    border-color: #9c8154 !important;
-    background: rgba(56, 44, 26, 0.42) !important;
+    border-color: var(--lantern-amber) !important;
+    background: rgba(181, 152, 107, 0.16) !important;
   }
-  .cstat-box.insp-on .cstat-val { color: #e3cfa8 !important; }
+  .cstat-box.insp-on .cstat-val { color: var(--lantern-amber) !important; }
 
   /* Calm Aura Control Strip */
   .fx-aura-strip {
@@ -872,7 +918,7 @@
     justify-content: space-between;
     gap: 6px;
     flex-wrap: wrap;
-    background: rgba(16, 18, 22, 0.94);
+    background: var(--bg-card);
     border: 1px solid var(--border-iron);
     border-radius: 10px;
     padding: 6px 10px;
@@ -884,8 +930,8 @@
     gap: 5px;
     padding: 4px 10px;
     border-radius: 999px;
-    border: 1px solid #30353e;
-    background: #14171c;
+    border: 1px solid var(--border-iron);
+    background: var(--bg-item, var(--bg-slate));
     color: var(--text-mist);
     font-family: 'Manrope', sans-serif;
     font-size: 0.72rem;
@@ -895,7 +941,7 @@
   }
   .fx-pill:hover {
     color: var(--text-pale);
-    border-color: #6b7280;
+    border-color: var(--lantern-amber);
   }
   .fx-pill.on-rage {
     background: #331416;
@@ -923,7 +969,7 @@
     color: #c2dede;
   }
 
-  /* Subtle, Grimdark Fullscreen Aura Vignettes (Slow & Atmospheric) */
+  /* Subtle, Grimdark Fullscreen Aura Vignettes */
   .fx-aura-layer {
     position: fixed;
     inset: 0;
@@ -991,29 +1037,29 @@
 
   /* Bottom Dock */
   .bottom-dock {
-    background: rgba(12, 14, 17, 0.97) !important;
+    background: var(--bg-card) !important;
     border-top: 1px solid var(--border-iron) !important;
     box-shadow: 0 -6px 20px rgba(0, 0, 0, 0.72) !important;
   }
   .dock-btn {
     font-family: 'Manrope', sans-serif !important;
     font-weight: 700 !important;
-    color: #848991 !important;
+    color: var(--text-mist) !important;
   }
   .dock-btn.active {
-    background: rgba(181, 152, 107, 0.12) !important;
-    border-color: #7d6847 !important;
-    color: #e3d1b0 !important;
+    background: rgba(181, 152, 107, 0.14) !important;
+    border-color: var(--lantern-amber) !important;
+    color: var(--moon-silver) !important;
     box-shadow: none !important;
   }
 
   /* Roll Toast */
   .roll-toast {
-    background: linear-gradient(180deg, #1b1e24 0%, #111317 100%) !important;
-    border-color: #8c734c !important;
+    background: linear-gradient(180deg, var(--bg-card-2) 0%, var(--bg-card) 100%) !important;
+    border-color: var(--lantern-amber) !important;
     box-shadow: 0 12px 32px rgba(0, 0, 0, 0.88) !important;
   }
-  .roll-toast-num { color: #d6bc8e !important; }
+  .roll-toast-num { color: var(--lantern-amber) !important; }
   .roll-toast-num.crit { color: #8fc7ab !important; text-shadow: none !important; }
   .roll-toast-num.fumble { color: #cf7276 !important; text-shadow: none !important; }
 
@@ -9433,27 +9479,27 @@ function executeRestAbilitiesOnly() {
 /* ====== AVANGARD GRIMDARK VISUALS, CLASS WATERMARK & ASH ENGINE ====== */
 (function initNextGenSheetVisuals() {
   const SHEET_THEMES = [
-    { id: '', name: 'Железо и Пепел' },
-    { id: 'crypt', name: 'Склеп (Кровь и Кость)' },
-    { id: 'fog', name: 'Туман Мардиты' },
-    { id: 'parchment', name: 'Старый Пергамент' }
+    { id: 'dark', name: 'Ночь Мардиты' },
+    { id: 'parchment', name: 'Пергамент Архива' },
+    { id: 'blood', name: 'Кровавая Луна' },
+    { id: 'underdark', name: 'Подземье' },
+    { id: 'forest', name: 'Тёмный лес' },
+    { id: 'astral', name: 'Астральный архив' }
   ];
 
-  // Use v2 key so older bright neon themes reset cleanly to Grimdark default
-  const savedTheme = localStorage.getItem('avangard_sheet_theme_v2') || '';
-  if (savedTheme && SHEET_THEMES.some(t => t.id === savedTheme)) {
-    document.documentElement.setAttribute('data-theme', savedTheme);
-  } else {
-    document.documentElement.removeAttribute('data-theme');
-  }
+  const savedTheme = localStorage.getItem('avangard_sheet_theme') || 'dark';
+  const validSaved = SHEET_THEMES.some(t => t.id === savedTheme) ? savedTheme : 'dark';
+  document.documentElement.setAttribute('data-theme', validSaved);
 
   window.cycleSheetTheme = function() {
-    const cur = document.documentElement.getAttribute('data-theme') || '';
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
     const idx = SHEET_THEMES.findIndex(t => t.id === cur);
     const next = SHEET_THEMES[(idx + 1) % SHEET_THEMES.length];
-    if (next.id) document.documentElement.setAttribute('data-theme', next.id);
-    else document.documentElement.removeAttribute('data-theme');
-    localStorage.setItem('avangard_sheet_theme_v2', next.id);
+    if (typeof applyGrimoireTheme === 'function') applyGrimoireTheme(next.id);
+    else {
+      document.documentElement.setAttribute('data-theme', next.id);
+      localStorage.setItem('avangard_sheet_theme', next.id);
+    }
     if (typeof showToast === 'function') showToast('🎨 Тема листа', next.name, '✓');
     const btn = document.getElementById('fxBtnTheme');
     if (btn) btn.textContent = '🎨 ' + next.name.split(' ')[0];
