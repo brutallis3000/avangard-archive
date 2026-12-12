@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.16').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.17').catch(() => {});
     });
   }
 </script>
@@ -1749,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.16 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.17 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2489,12 +2489,15 @@ if (typeof window.hideAvangardSplash !== 'function') {
   <section id="tab-rules" class="section">
     <div class="lore-hero">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <h2 style="margin:0;">⚖️ Кодекс Правил и Механик Авангарда</h2>
-        <button type="button" id="gmRulesEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleRulesEdit()">✏️ Редактировать</button>
+        <h2 id="rulesHeroTitle" class="rule-editable-field" style="margin:0;">⚖️ Кодекс Правил и Механик Авангарда</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="gmRulesAddBtn" class="btn btn-publish gm-only" style="display:none !important;" onclick="addCodexBlock('rules')">➕ Добавить блок</button>
+          <button type="button" id="gmRulesEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleRulesEdit()">✏️ Редактировать</button>
+        </div>
       </div>
-      <p class="lore-font" style="color:#c5ced9; margin:0;">Краткая шпаргалка по уникальным правилам кампании на Мардите: экономика ОС, травмы, безумие, Счётчик Апокалипсиса, воскрешения и теги разведки.</p>
+      <div id="rulesHeroSub" class="rule-editable-field"><p class="lore-font" style="color:#c5ced9; margin:0;">Краткая шпаргалка по уникальным правилам кампании на Мардите: экономика ОС, травмы, безумие, Счётчик Апокалипсиса, воскрешения и теги разведки.</p></div>
     </div>
-    <div class="lore-grid">
+    <div class="lore-grid" id="rulesGrid">
       <div class="lore-box">
         <h3>🪙 Экономика и Склад Интенданта (ОС)</h3>
         <div id="rule-economy" class="rule-card-body"><ul class="dossier-list">
@@ -2550,15 +2553,18 @@ if (typeof window.hideAvangardSplash !== 'function') {
   <section id="tab-lore" class="section">
     <div class="lore-hero">
       <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
-        <h2 style="margin:0;">Памятка Новобранца Второй Экспедиции</h2>
-        <button type="button" id="gmLoreEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleLoreEdit()">✏️ Редактировать</button>
+        <h2 id="loreHeroTitle" class="lore-editable-field" style="margin:0;">Памятка Новобранца Второй Экспедиции</h2>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button type="button" id="gmLoreAddBtn" class="btn btn-publish gm-only" style="display:none !important;" onclick="addCodexBlock('lore')">➕ Добавить блок</button>
+          <button type="button" id="gmLoreEditBtn" class="btn btn-sm btn-amber gm-only" onclick="toggleLoreEdit()">✏️ Редактировать</button>
+        </div>
       </div>
-      <div id="lore-intro" class="lore-card-body">
+      <div id="lore-intro" class="lore-editable-field">
         <p class="lore-font" style="color:#c5ced9; margin-bottom:10px;">Добро пожаловать в <b>Авангард</b>, боец. Ты вступаешь в ряды <b>Второй Экспедиции</b> на острове <b>Мардита</b> — земле на востоке, скрытой за стеной штормов и искажений. Полгода назад чудовищная Буря отрезала крепость-порт <b>Цитадель</b> от Большой земли и изменила сам остров, а месяц назад шторм стих, оставив нас один на один с угрозами Мардиты.</p>
         <p class="lore-font" style="color:var(--lantern-amber);">Помощи с материка ждать не приходится: нам предстоит выстоять, разобраться с расколом среди поселений и фанатиков, противостоять осквернённым Рыцарям Ясного Взора и удержать остров от новой катастрофы. Наш девиз: <i>«Из осколков обретаем целое»</i>.</p>
       </div>
     </div>
-    <div class="lore-grid">
+    <div class="lore-grid" id="loreGrid">
       <div class="lore-box">
         <h3>⏳ Летопись Аратеи и Падения Богов</h3>
         <div id="lore-aratea" class="lore-card-body"><ul class="dossier-list">
@@ -13829,119 +13835,211 @@ setTimeout(hideAvangardSplash, 2600);
 
 <script>
 let isRulesEditing = false;
+let isLoreEditing = false;
+
+function getEditableSectionCfg(kind) {
+  return kind === 'lore'
+    ? {
+        gridId: 'loreGrid',
+        heroTitleId: 'loreHeroTitle',
+        heroSubId: 'lore-intro',
+        editBtnId: 'gmLoreEditBtn',
+        addBtnId: 'gmLoreAddBtn',
+        dbKey: 'worldLoreDoc',
+        legacyKey: 'worldLore',
+        bodyCls: 'lore-card-body',
+        toastTitle: '💾 Лор Мира обновлён'
+      }
+    : {
+        gridId: 'rulesGrid',
+        heroTitleId: 'rulesHeroTitle',
+        heroSubId: 'rulesHeroSub',
+        editBtnId: 'gmRulesEditBtn',
+        addBtnId: 'gmRulesAddBtn',
+        dbKey: 'codexRulesDoc',
+        legacyKey: 'codexRules',
+        bodyCls: 'rule-card-body',
+        toastTitle: '💾 Кодекс обновлён'
+      };
+}
+
+function makeBlockCtrlBarHtml(kind) {
+  return `<div class="gm-block-ctrl-bar" style="display:flex; justify-content:flex-end; gap:5px; margin-bottom:8px; padding-bottom:6px; border-bottom:1px dashed rgba(226,164,90,0.35);">
+    <button type="button" class="btn" style="padding:2px 7px; min-height:24px; font-size:0.68rem;" onclick="moveCodexBlock(this, -1)" title="Сдвинуть левее / выше">⬅️</button>
+    <button type="button" class="btn" style="padding:2px 7px; min-height:24px; font-size:0.68rem;" onclick="moveCodexBlock(this, 1)" title="Сдвинуть правее / ниже">➡️</button>
+    <button type="button" class="btn btn-blood" style="padding:2px 7px; min-height:24px; font-size:0.68rem;" onclick="deleteCodexBlock(this)" title="Удалить блок">🗑️</button>
+  </div>`;
+}
+
+function applyEditableVisual(el, on) {
+  if (!el) return;
+  el.contentEditable = on ? 'true' : 'false';
+  el.style.border = on ? '1px dashed var(--lantern-amber)' : 'none';
+  el.style.padding = on ? '6px 8px' : '';
+  el.style.borderRadius = on ? '6px' : '';
+  el.style.backgroundColor = on ? 'rgba(18,25,39,0.62)' : 'transparent';
+}
+
+function setFullBlockEditMode(kind, editing) {
+  const cfg = getEditableSectionCfg(kind);
+  const grid = document.getElementById(cfg.gridId);
+  const btn = document.getElementById(cfg.editBtnId);
+  const addBtn = document.getElementById(cfg.addBtnId);
+  const heroTitle = document.getElementById(cfg.heroTitleId);
+  const heroSub = document.getElementById(cfg.heroSubId);
+
+  if (btn) {
+    btn.innerHTML = editing ? '💾 Сохранить' : '✏️ Редактировать';
+    btn.classList.toggle('btn-publish', editing);
+  }
+  if (addBtn) {
+    addBtn.style.setProperty('display', editing ? 'inline-flex' : 'none', 'important');
+  }
+
+  applyEditableVisual(heroTitle, editing);
+  applyEditableVisual(heroSub, editing);
+
+  if (grid) {
+    grid.querySelectorAll('.lore-box').forEach(box => {
+      const existingBar = box.querySelector('.gm-block-ctrl-bar');
+      if (editing && !existingBar) {
+        box.insertAdjacentHTML('afterbegin', makeBlockCtrlBarHtml(kind));
+      } else if (!editing && existingBar) {
+        existingBar.remove();
+      }
+      const h3 = box.querySelector('h3');
+      const body = box.querySelector('.' + cfg.bodyCls);
+      applyEditableVisual(h3, editing);
+      applyEditableVisual(body, editing);
+    });
+  }
+}
+
+function addCodexBlock(kind) {
+  if (!isGmMode) return;
+  const cfg = getEditableSectionCfg(kind);
+  const grid = document.getElementById(cfg.gridId);
+  if (!grid) return;
+  const newId = kind + '_blk_' + Date.now();
+  const box = document.createElement('div');
+  box.className = 'lore-box';
+  box.innerHTML = `
+    ${makeBlockCtrlBarHtml(kind)}
+    <h3>✨ Новый блок</h3>
+    <div id="${newId}" class="${cfg.bodyCls}"><ul class="dossier-list"><li><b>Пункт:</b> впиши текст здесь...</li></ul></div>
+  `;
+  grid.appendChild(box);
+  applyEditableVisual(box.querySelector('h3'), true);
+  applyEditableVisual(box.querySelector('.' + cfg.bodyCls), true);
+  box.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function moveCodexBlock(btnEl, delta) {
+  if (!isGmMode) return;
+  const box = btnEl?.closest('.lore-box');
+  const grid = box?.parentElement;
+  if (!box || !grid) return;
+  if (delta < 0 && box.previousElementSibling) {
+    grid.insertBefore(box, box.previousElementSibling);
+  } else if (delta > 0 && box.nextElementSibling) {
+    grid.insertBefore(box.nextElementSibling, box);
+  }
+}
+
+function deleteCodexBlock(btnEl) {
+  if (!isGmMode) return;
+  const box = btnEl?.closest('.lore-box');
+  if (!box) return;
+  const title = (box.querySelector('h3')?.textContent || 'этот блок').trim();
+  if (!confirm(`Удалить блок «${title}»?`)) return;
+  box.remove();
+}
+
+function saveFullSectionToDB(kind) {
+  if (!isGmMode) return;
+  const cfg = getEditableSectionCfg(kind);
+  const grid = document.getElementById(cfg.gridId);
+  const heroTitle = document.getElementById(cfg.heroTitleId);
+  const heroSub = document.getElementById(cfg.heroSubId);
+  if (!grid) return;
+
+  const blocks = [];
+  const legacyMap = {};
+  grid.querySelectorAll('.lore-box').forEach((box, idx) => {
+    const h3 = box.querySelector('h3');
+    const body = box.querySelector('.' + cfg.bodyCls);
+    const bid = (body && body.id) ? body.id : (kind + '_blk_' + idx);
+    const titleHtml = h3 ? h3.innerHTML.trim() : 'Без названия';
+    const bodyHtml = body ? body.innerHTML.trim() : '';
+    blocks.push({ id: bid, title: titleHtml, body: bodyHtml });
+    legacyMap[bid] = bodyHtml;
+  });
+
+  db[cfg.dbKey] = {
+    heroTitle: heroTitle ? heroTitle.innerHTML.trim() : '',
+    heroSub: heroSub ? heroSub.innerHTML.trim() : '',
+    blocks
+  };
+  db[cfg.legacyKey] = legacyMap;
+  if (typeof saveDB === 'function') saveDB();
+
+  if (typeof showToast === 'function') {
+    showToast(cfg.toastTitle, 'Все блоки и заголовки сохранены в базу.', '✓');
+  } else {
+    alert('Изменения сохранены в базу.');
+  }
+}
+
+function renderFullSectionFromDB(kind) {
+  const cfg = getEditableSectionCfg(kind);
+  const grid = document.getElementById(cfg.gridId);
+  if (!db || !grid) return;
+
+  const doc = db[cfg.dbKey];
+  if (doc && Array.isArray(doc.blocks) && doc.blocks.length) {
+    const heroTitle = document.getElementById(cfg.heroTitleId);
+    const heroSub = document.getElementById(cfg.heroSubId);
+    if (heroTitle && doc.heroTitle) heroTitle.innerHTML = doc.heroTitle;
+    if (heroSub && doc.heroSub) heroSub.innerHTML = doc.heroSub;
+    grid.innerHTML = doc.blocks.map(b => `
+      <div class="lore-box">
+        <h3>${b.title || ''}</h3>
+        <div id="${b.id || ''}" class="${cfg.bodyCls}">${b.body || ''}</div>
+      </div>
+    `).join('');
+    return;
+  }
+
+  // Fallback for legacy saved data
+  const legacy = db[cfg.legacyKey];
+  if (legacy && typeof legacy === 'object') {
+    Object.keys(legacy).forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = legacy[id];
+    });
+  }
+}
 
 function toggleRulesEdit() {
   if (!isGmMode) return;
   isRulesEditing = !isRulesEditing;
-  const btn = document.getElementById('gmRulesEditBtn');
-  const bodies = document.querySelectorAll('.rule-card-body');
-  
-  if (isRulesEditing) {
-    btn.innerHTML = '💾 Сохранить';
-    btn.classList.replace('btn-amber', 'btn-heal');
-    bodies.forEach(b => {
-      b.contentEditable = "true";
-      b.style.border = "1px dashed var(--lantern-amber)";
-      b.style.padding = "6px";
-      b.style.borderRadius = "4px";
-      b.style.backgroundColor = "rgba(18,25,39,0.6)";
-    });
-  } else {
-    btn.innerHTML = '✏️ Редактировать';
-    btn.classList.replace('btn-heal', 'btn-amber');
-    bodies.forEach(b => {
-      b.contentEditable = "false";
-      b.style.border = "none";
-      b.style.padding = "0";
-      b.style.backgroundColor = "transparent";
-    });
-    saveRulesToDB();
-  }
-}
-
-function saveRulesToDB() {
-  if (!isGmMode) return;
-  const rulesData = {};
-  document.querySelectorAll('.rule-card-body').forEach(b => {
-    rulesData[b.id] = b.innerHTML.trim();
-  });
-  
-  db.codexRules = rulesData;
-  if (typeof saveDB === 'function') saveDB();
-  
-  if (typeof showToast === 'function') {
-    showToast('💾 Кодекс обновлён', 'Изменения правил успешно сохранены в базу.', '✓');
-  } else {
-    alert('Изменения правил успешно сохранены в базу.');
-  }
+  setFullBlockEditMode('rules', isRulesEditing);
+  if (!isRulesEditing) saveFullSectionToDB('rules');
 }
 
 function renderRulesFromDB() {
-  if (!db || !db.codexRules) return;
-  Object.keys(db.codexRules).forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = db.codexRules[id];
-  });
+  renderFullSectionFromDB('rules');
 }
-
-let isLoreEditing = false;
 
 function toggleLoreEdit() {
   if (!isGmMode) return;
   isLoreEditing = !isLoreEditing;
-  const btn = document.getElementById('gmLoreEditBtn');
-  const bodies = document.querySelectorAll('.lore-card-body');
-
-  if (isLoreEditing) {
-    if (btn) {
-      btn.innerHTML = '💾 Сохранить';
-      btn.classList.replace('btn-amber', 'btn-heal');
-    }
-    bodies.forEach(b => {
-      b.contentEditable = "true";
-      b.style.border = "1px dashed var(--lantern-amber)";
-      b.style.padding = "8px";
-      b.style.borderRadius = "6px";
-      b.style.backgroundColor = "rgba(18,25,39,0.6)";
-    });
-  } else {
-    if (btn) {
-      btn.innerHTML = '✏️ Редактировать';
-      btn.classList.replace('btn-heal', 'btn-amber');
-    }
-    bodies.forEach(b => {
-      b.contentEditable = "false";
-      b.style.border = "none";
-      b.style.padding = "0";
-      b.style.backgroundColor = "transparent";
-    });
-    saveLoreToDB();
-  }
-}
-
-function saveLoreToDB() {
-  if (!isGmMode) return;
-  const loreData = {};
-  document.querySelectorAll('.lore-card-body').forEach(b => {
-    if (b.id) loreData[b.id] = b.innerHTML.trim();
-  });
-
-  db.worldLore = loreData;
-  if (typeof saveDB === 'function') saveDB();
-
-  if (typeof showToast === 'function') {
-    showToast('💾 Лор Мира обновлён', 'Изменения в разделе «Лор Мира» сохранены в базу.', '✓');
-  } else {
-    alert('Изменения в разделе «Лор Мира» сохранены в базу.');
-  }
+  setFullBlockEditMode('lore', isLoreEditing);
+  if (!isLoreEditing) saveFullSectionToDB('lore');
 }
 
 function renderLoreFromDB() {
-  if (!db || !db.worldLore) return;
-  Object.keys(db.worldLore).forEach(id => {
-    const el = document.getElementById(id);
-    if (el) el.innerHTML = db.worldLore[id];
-  });
+  renderFullSectionFromDB('lore');
 }
 
 /* ====== GRAND INTERACTIVE SPIDERWEB ENGINE ====== */
