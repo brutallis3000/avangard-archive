@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.2').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.4').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.2 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.4 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -10833,18 +10833,127 @@ function getXpProgressInfo(d) {
   window.__pcDraftLinksCharId = null;
   window.__pcDraftLinkIds = null;
   window.__pcActiveLinkCat = 'heroes';
+  window.__pcAutoSaveTimer = null;
+
+  function findLinkedHeroForCabinetChar(activeChar, d) {
+    if (!activeChar || typeof db === 'undefined' || !Array.isArray(db.heroes)) return null;
+    const cid = String(activeChar.id || '');
+    const linkedId = String((d && d.linkedHeroId) || '');
+    const nameNorm = String(activeChar.char_name || '').trim().toLowerCase();
+    return db.heroes.find(h =>
+      (linkedId && String(h.id) === linkedId) ||
+      (cid && String(h.cabinetCharId || '') === cid) ||
+      (nameNorm && String(h.name || '').trim().toLowerCase() === nameNorm)
+    ) || null;
+  }
+
+  function resolveEntityDisplayLabel(id) {
+    const sid = String(id || '').trim();
+    if (!sid) return '';
+    if (typeof findEntityById === 'function') {
+      const found = findEntityById(sid);
+      if (found) {
+        const title = found.name || found.title || sid;
+        const ico = found.icon ? (found.icon + ' ') : '';
+        return `${ico}${title}`.trim();
+      }
+    }
+    const niceMap = {
+      'loc_citadel': '🏰 Цитадель и таверна «Багровое озеро»',
+      'loc_argis': '🏘️ Аргис',
+      'loc_manticore': '🛡️ Аванпост «Мантикора-Северный»',
+      'loc_kraggard': '⛏️ Краггард',
+      'loc_dolvik': '💀 Долвик',
+      'loc_merid': '⚓ Мерид Поинт',
+      'loc_dawnfort': '🔥 Форт Рассветный',
+      'loc_rattling': '🌊 Река Гремучая',
+      'bld_workshops': '🔨 Мастерские',
+      'bld_command': '🏛️ Командный Пункт',
+      'god_durgan': '☀️ Дургарн, Первый Кузнец'
+    };
+    return niceMap[sid] || sid;
+  }
 
   function ensureCabinetLinksDraft(activeChar, d) {
     if (!activeChar || !d) return [];
     const cid = String(activeChar.id);
     if (window.__pcDraftLinksCharId !== cid || !Array.isArray(window.__pcDraftLinkIds)) {
       window.__pcDraftLinksCharId = cid;
-      const baseLinks = Array.isArray(d.links) && d.links.length
-        ? Array.from(new Set(d.links.map(String)))
-        : ['loc_citadel'];
-      window.__pcDraftLinkIds = baseLinks;
+      const merged = new Set();
+      (Array.isArray(d.links) ? d.links : []).forEach(x => { if (x) merged.add(String(x)); });
+
+      const linkedHero = findLinkedHeroForCabinetChar(activeChar, d);
+      if (linkedHero) {
+        if (Array.isArray(linkedHero.links)) {
+          linkedHero.links.forEach(x => { if (x) merged.add(String(x)); });
+        }
+        if (typeof db !== 'undefined') {
+          ['locations', 'heroes', 'npcs', 'buildings', 'pantheon', 'secrets'].forEach(col => {
+            if (!Array.isArray(db[col])) return;
+            db[col].forEach(ent => {
+              if (!ent || !ent.id || String(ent.id) === String(linkedHero.id)) return;
+              if (Array.isArray(ent.links) && ent.links.map(String).includes(String(linkedHero.id))) {
+                merged.add(String(ent.id));
+              }
+            });
+          });
+        }
+      }
+
+      if (typeof ensureCustomThreads === 'function') {
+        try {
+          const matchIds = new Set([cid]);
+          if (linkedHero && linkedHero.id) matchIds.add(String(linkedHero.id));
+          ensureCustomThreads().forEach(t => {
+            if (!t) return;
+            if (matchIds.has(String(t.from)) && t.to) merged.add(String(t.to));
+            if (matchIds.has(String(t.to)) && t.from) merged.add(String(t.from));
+          });
+        } catch (_) {}
+      }
+
+      if (!merged.size) merged.add('loc_citadel');
+      window.__pcDraftLinkIds = Array.from(merged);
+      d.links = window.__pcDraftLinkIds.slice();
     }
     return window.__pcDraftLinkIds;
+  }
+
+  async function autoPersistCabinetLinks(charId, newLinks) {
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const uniqueLinks = Array.from(new Set((newLinks || []).map(String).filter(Boolean)));
+    if (!uniqueLinks.length) uniqueLinks.push('loc_citadel');
+
+    const d = Object.assign({}, ch.data || {});
+    d.links = uniqueLinks;
+    ch.data = d;
+
+    if (typeof applyCabinetLinksToArchiveHero === 'function') {
+      applyCabinetLinksToArchiveHero(ch, d, uniqueLinks, d.linkNotes || '');
+    }
+    if (typeof renderGrandWeb === 'function') {
+      try { renderGrandWeb(); } catch (_) {}
+    }
+
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const isOwnChar = String(ch.user_id || '') === String(pcUser.id || '');
+    if (!isGmMode && !isOwnChar) return;
+
+    try {
+      let q = client
+        .from('player_characters')
+        .update({ data: d, updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (!isGmMode) q = q.eq('user_id', pcUser.id);
+      const { error } = await q;
+      if (error) {
+        setPcBanner('err', '⚠️ Автосохранение связи не прошло: ' + error.message);
+      } else {
+        setPcBanner('ok', `🕸️ Связи автосохранены (${uniqueLinks.length}) и синхронизированы с Паутиной.`);
+      }
+    } catch (_) {}
   }
 
   window.setPcLinkCat = function(cat, btnEl) {
@@ -10865,9 +10974,14 @@ function getXpProgressInfo(d) {
     const idx = arr.map(String).indexOf(String(targetId));
     if (idx !== -1) arr.splice(idx, 1);
     else arr.push(String(targetId));
-    window.__pcDraftLinkIds = Array.from(new Set(arr));
+    const nextList = Array.from(new Set(arr));
+    window.__pcDraftLinkIds = nextList;
     window.renderPcLinksPicker();
     window.renderPcSelectedLinksChips(ch);
+    clearTimeout(window.__pcAutoSaveTimer);
+    window.__pcAutoSaveTimer = setTimeout(() => {
+      autoPersistCabinetLinks(charId, nextList);
+    }, 180);
   };
 
   window.renderPcSelectedLinksChips = function(activeChar) {
@@ -10883,8 +10997,7 @@ function getXpProgressInfo(d) {
       return;
     }
     wrap.innerHTML = ids.map(id => {
-      const info = (typeof findEntityById === 'function') ? findEntityById(id) : null;
-      const title = info && info.item ? (info.item.name || info.item.title || id) : id;
+      const title = resolveEntityDisplayLabel(id);
       return `<span class="tag-link" style="border-color:var(--lantern-amber); color:#ffe0a8;" onclick="togglePcLinkId('${String(activeChar.id).replace(/'/g, '')}', '${String(id).replace(/'/g, '')}')" title="Клик — убрать связь">${esc(title)} ✕</span>`;
     }).join('');
   };
@@ -10964,7 +11077,7 @@ function getXpProgressInfo(d) {
         heroMatch.desc = curDesc + '\n\n🕸️ Связи: ' + newLinkNotes;
       }
     }
-    saveDB();
+    if (typeof isGmMode !== 'undefined' && isGmMode) saveDB();
     if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
   }
 
@@ -12552,6 +12665,22 @@ function collectAllGrandWebEntities() {
   const pool = [];
   const pushItem = (item, kind, groupLabel) => {
     if (!item || !item.id) return;
+    const baseLinks = Array.isArray(item.links) ? item.links.map(String) : [];
+    const extraLinks = new Set(baseLinks);
+    if (kind === 'hero' && Array.isArray(window.__avangardCabinetChars)) {
+      const itemNameNorm = String(item.name || '').trim().toLowerCase();
+      window.__avangardCabinetChars.forEach(ch => {
+        if (!ch || !ch.data) return;
+        const d = ch.data;
+        const matches =
+          (d.linkedHeroId && String(d.linkedHeroId) === String(item.id)) ||
+          (item.cabinetCharId && String(ch.id) === String(item.cabinetCharId)) ||
+          (itemNameNorm && String(ch.char_name || '').trim().toLowerCase() === itemNameNorm);
+        if (matches && Array.isArray(d.links)) {
+          d.links.forEach(l => { if (l) extraLinks.add(String(l)); });
+        }
+      });
+    }
     pool.push({
       id: item.id,
       kind,
@@ -12560,7 +12689,7 @@ function collectAllGrandWebEntities() {
       sub: item.role || item.type || item.statusTag || item.rank || '',
       icon: item.icon || (kind === 'loc' ? '🗺️' : (kind === 'hero' ? '⚔️' : (kind === 'god' ? '☀️' : (kind === 'bld' ? '🏰' : '👤')))),
       img: item.img || '',
-      links: Array.isArray(item.links) ? item.links : []
+      links: Array.from(extraLinks)
     });
   };
 
