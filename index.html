@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.6').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.7').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.6 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.7 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -9562,16 +9562,32 @@ function initAll() {
     if (!Array.isArray(db.heroes) || !d) return;
     const linkedHeroId = d.linkedHeroId;
     const matches = (h) => {
-      if (linkedHeroId && h.id === linkedHeroId) return true;
-      if (d.cabinetCharId && h.cabinetCharId && h.cabinetCharId === d.cabinetCharId) return true;
+      if (linkedHeroId && String(h.id) === String(linkedHeroId)) return true;
+      if (d.cabinetCharId && h.cabinetCharId && String(h.cabinetCharId) === String(d.cabinetCharId)) return true;
       return false;
     };
-    if (db.heroes.some(matches)) {
-      db.heroes = db.heroes.filter(h => !matches(h));
-      saveDB();
-      renderHeroes(currentHeroesFilter);
+    const matchedHeroes = db.heroes.filter(matches);
+    if (matchedHeroes.length) {
+      let changed = false;
+      const keepIds = new Set();
+      matchedHeroes.forEach(h => {
+        const isVeteran = Boolean(h.wasPreexistingVeteran || d.isVeteranLink || !/^hero_\d{10,}/.test(String(h.id || '')));
+        if (isVeteran) {
+          // Никогда не удаляем ветерана из Архива — просто снимаем привязку к кабинету
+          h.cabinetCharId = '';
+          keepIds.add(String(h.id));
+          changed = true;
+        }
+      });
+      const beforeLen = db.heroes.length;
+      db.heroes = db.heroes.filter(h => !matches(h) || keepIds.has(String(h.id)));
+      if (db.heroes.length !== beforeLen || changed) {
+        saveDB();
+        renderHeroes(currentHeroesFilter);
+      }
     }
     d.linkedHeroId = '';
+    d.isVeteranLink = false;
   };
 
   window.approveAndAddHeroToArchive = function(heroPayload, onApproved) {
@@ -9581,11 +9597,48 @@ function initAll() {
     }
     if (!Array.isArray(db.heroes)) db.heroes = [];
     const cabIdStr = String(heroPayload.cabinetCharId || '');
+    const mergeHeroId = String(heroPayload.mergeHeroId || '').trim();
+
+    // Режим слияния / привязки к существующему ветерану в Архиве (без дублей и с сохранением всех связей)
+    if (mergeHeroId) {
+      const targetHero = db.heroes.find(h => String(h.id) === mergeHeroId);
+      if (targetHero) {
+        // Отвязываем этот cabinetCharId от любых других карточек, если вдруг был привязан ранее
+        if (cabIdStr) {
+          db.heroes.forEach(h => {
+            if (h !== targetHero && String(h.cabinetCharId || '') === cabIdStr) {
+              h.cabinetCharId = '';
+            }
+          });
+        }
+        const incomingLinks = Array.isArray(heroPayload.links) ? heroPayload.links.map(String) : [];
+        const existingLinks = Array.isArray(targetHero.links) ? targetHero.links.map(String) : [];
+        const mergedLinks = Array.from(new Set([...existingLinks, ...incomingLinks]));
+        if (!mergedLinks.length) mergedLinks.push('loc_citadel');
+
+        targetHero.cabinetCharId = cabIdStr;
+        targetHero.wasPreexistingVeteran = true;
+        targetHero.role = formatHeroRoleForArchive(heroPayload.role || targetHero.role, heroPayload.dnd5e?.level);
+        if (heroPayload.img) targetHero.img = heroPayload.img;
+        if (!targetHero.desc && heroPayload.desc) targetHero.desc = heroPayload.desc;
+        targetHero.links = mergedLinks;
+        targetHero.dnd5e = heroPayload.dnd5e;
+
+        if (typeof window.syncMutualLinksInDb === 'function') {
+          window.syncMutualLinksInDb(targetHero.id, mergedLinks);
+        }
+        saveDB();
+        renderHeroes(currentHeroesFilter);
+        if (typeof onApproved === 'function') onApproved(targetHero.id);
+        return true;
+      }
+    }
+
     const heroNameNorm = String(heroPayload.name || '').trim().toLowerCase();
-    // Remove any existing duplicate hero from the same cabinetCharId or same name
+    // Remove any existing duplicate hero from the same cabinetCharId or same name (only cabinet-created ones)
     db.heroes = db.heroes.filter(h => {
-      if (cabIdStr && String(h.cabinetCharId || '') === cabIdStr) return false;
-      if (heroNameNorm && String(h.name || '').trim().toLowerCase() === heroNameNorm && h.cabinetCharId) return false;
+      if (cabIdStr && String(h.cabinetCharId || '') === cabIdStr && !h.wasPreexistingVeteran) return false;
+      if (heroNameNorm && String(h.name || '').trim().toLowerCase() === heroNameNorm && h.cabinetCharId && !h.wasPreexistingVeteran) return false;
       return true;
     });
     const newId = 'hero_' + Date.now();
@@ -11253,9 +11306,6 @@ function getXpProgressInfo(d) {
                   <div>${getApprovalBadgeHtml(d)}</div>
                 </div>
                 <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                  ${isGmMode && d.approvalStatus !== 'approved'
-                    ? `<button type="button" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem;" onclick="approvePcCharacterByGm('${activeChar.id}')">✅ Согласовать в Бойцы</button>`
-                    : ''}
                   <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;">⚔️ Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')">📄 PDF</button>
                   ${(isGmMode || String(activeChar.user_id || '') === String(pcUser.id || ''))
@@ -11264,6 +11314,68 @@ function getXpProgressInfo(d) {
                     : `<span class="badge badge-rumor" style="margin:0;">👁️ Только просмотр</span>`}
                 </div>
               </div>
+
+              ${isGmMode ? (() => {
+                const allHeroes = (typeof db !== 'undefined' && Array.isArray(db.heroes)) ? db.heroes : [];
+                const curNameNorm = String(activeChar.char_name || '').trim().toLowerCase();
+                const curFirstWord = curNameNorm.split(/\s+/)[0] || '';
+                const linkedHero = allHeroes.find(h =>
+                  (d.linkedHeroId && String(h.id) === String(d.linkedHeroId)) ||
+                  (String(h.cabinetCharId || '') === String(activeChar.id))
+                );
+
+                if (d.approvalStatus === 'approved') {
+                  return `
+                    <div style="margin-bottom:12px; padding:10px 12px; border-radius:10px; background:rgba(16, 54, 42, 0.28); border:1px solid rgba(82, 196, 155, 0.45); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+                      <div style="font-size:0.8rem; color:#c8f7e6;">
+                        ${linkedHero
+                          ? `🔗 Привязан к карточке Архива: <b>${esc(linkedHero.name)}</b> <span style="color:var(--text-mist);">(${esc(linkedHero.id)})</span>`
+                          : `⚠️ Статус «Одобрен», но карточка в «Бойцы и Павшие» не найдена.`}
+                      </div>
+                      <button type="button" class="btn btn-blood" style="padding:4px 10px; font-size:0.72rem;" onclick="gmUnlinkPcCharacter('${activeChar.id}')">🔓 Отвязать / пересогласовать</button>
+                    </div>
+                  `;
+                }
+
+                // Не согласован: показываем панель выбора — новый боец или привязка к ветерану
+                const freeVeterans = allHeroes.filter(h => !h.cabinetCharId || String(h.cabinetCharId) === String(activeChar.id));
+                const scoreMatch = (h) => {
+                  const hn = String(h.name || '').trim().toLowerCase();
+                  if (!hn || !curNameNorm) return 0;
+                  if (hn === curNameNorm) return 100;
+                  if (hn.includes(curNameNorm) || curNameNorm.includes(hn)) return 80;
+                  const hFirst = hn.split(/\s+/)[0] || '';
+                  if (curFirstWord.length >= 3 && hFirst === curFirstWord) return 60;
+                  return 0;
+                };
+                const sortedVeterans = [...freeVeterans].sort((a, b) => {
+                  const diff = scoreMatch(b) - scoreMatch(a);
+                  if (diff !== 0) return diff;
+                  return String(a.name || '').localeCompare(String(b.name || ''), 'ru');
+                });
+                const bestMatch = sortedVeterans.length && scoreMatch(sortedVeterans[0]) >= 60 ? sortedVeterans[0] : null;
+                const vetOpts = sortedVeterans.map(h => {
+                  const st = h.status === 'fallen' ? 'павший' : 'в строю';
+                  const sel = bestMatch && String(bestMatch.id) === String(h.id) ? 'selected' : '';
+                  return `<option value="${esc(h.id)}" ${sel}>🔗 Привязать к ветерану: ${esc(h.name)} (${st})</option>`;
+                }).join('');
+
+                return `
+                  <div style="margin-bottom:12px; padding:11px 13px; border-radius:10px; background:rgba(46, 32, 13, 0.36); border:1px solid var(--lantern-amber);">
+                    <div style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); margin-bottom:6px;">👑 Согласование Мастера • Защита от дублей</div>
+                    ${bestMatch
+                      ? `<div style="font-size:0.78rem; color:#ffe0a8; margin-bottom:8px;">⚠️ Найден похожий ветеран в Архиве: <b>«${esc(bestMatch.name)}»</b> — он уже выбран ниже. Привяжи, чтобы сохранить его связи в Паутине и не плодить дубли!</div>`
+                      : `<div style="font-size:0.76rem; color:var(--text-mist); margin-bottom:8px;">Для нового героя оставь «Создать нового бойца». Если это ветеран из старой базы — выбери его из списка, чтобы объединить без дубля.</div>`}
+                    <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+                      <select id="pcGmMergeHeroSel" class="gm-input" style="margin:0; flex:1; min-width:230px; padding:6px 10px; font-size:0.8rem;">
+                        <option value="" ${!bestMatch ? 'selected' : ''}>✨ Создать нового бойца в «Бойцы и Павшие»</option>
+                        ${vetOpts}
+                      </select>
+                      <button type="button" class="btn btn-gm" style="padding:6px 13px; font-size:0.76rem;" onclick="approvePcCharacterByGm('${activeChar.id}')">✅ Согласовать / Привязать</button>
+                    </div>
+                  </div>
+                `;
+              })() : ''}
 
               <div class="pc-tracker-grid">
                 <div class="pc-tracker-card">
@@ -11601,7 +11713,15 @@ function getXpProgressInfo(d) {
       notes: d.notes || ''
     };
 
-    if (!confirm(`Согласовать персонажа «${ch.char_name}» и добавить во вкладку «Бойцы и Павшие»?`)) return;
+    const mergeHeroId = (document.getElementById('pcGmMergeHeroSel')?.value || '').trim();
+    const mergeHeroObj = (mergeHeroId && typeof db !== 'undefined' && Array.isArray(db.heroes))
+      ? db.heroes.find(h => String(h.id) === mergeHeroId)
+      : null;
+
+    const confirmText = mergeHeroObj
+      ? `Привязать лист «${ch.char_name}» к ветерану «${mergeHeroObj.name}» в «Бойцы и Павшие»?\n\nВсе его старые связи в Паутине и история сохранятся, дубль создаваться не будет.`
+      : `Согласовать персонажа «${ch.char_name}» как НОВОГО бойца во вкладке «Бойцы и Павшие»?`;
+    if (!confirm(confirmText)) return;
 
     let createdHeroId = '';
     if (typeof window.approveAndAddHeroToArchive === 'function') {
@@ -11610,6 +11730,7 @@ function getXpProgressInfo(d) {
       const fullGmDesc = d.linkNotes ? (baseGmDesc + '\n\n🕸️ Связи: ' + d.linkNotes) : baseGmDesc;
       const ok = window.approveAndAddHeroToArchive({
         cabinetCharId: charId,
+        mergeHeroId: mergeHeroId,
         name: ch.char_name,
         role: d.subtitle || 'Боец Авангарда • 3 ур.',
         img: d.portrait || '',
@@ -11638,6 +11759,7 @@ function getXpProgressInfo(d) {
     d.approvalStatus = 'approved';
     d.cabinetCharId = charId;
     d.linkedHeroId = createdHeroId;
+    d.isVeteranLink = Boolean(mergeHeroObj);
 
     const { data: updatedRows, error: uErr } = await client
       .from('player_characters')
@@ -11677,6 +11799,61 @@ function getXpProgressInfo(d) {
       pcCharacters[afterIdx].data = Object.assign({}, pcCharacters[afterIdx].data || {}, d, { approvalStatus: 'approved' });
     }
     renderCabinet();
+    setPcBanner('ok', mergeHeroObj
+      ? `🔗 Лист «${ch.char_name}» привязан к ветерану «${mergeHeroObj.name}» без дубля! Не забудь нажать «🚀 Опубликовать на сайт».`
+      : `✅ Боец «${ch.char_name}» согласован и добавлен в «Бойцы и Павшие»!`);
+  };
+
+  window.gmUnlinkPcCharacter = async function(charId) {
+    if (!hasMasterRights()) {
+      alert('Отвязать персонажа может только Мастер.');
+      return;
+    }
+    const client = ensureSupabaseReady();
+    if (!client) return;
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    if (!confirm(`Отвязать «${ch.char_name}» от карточки в «Бойцы и Павшие» и вернуть в статус «На согласовании»?\n\nСама карточка ветерана в Архиве останется нетронутой.`)) return;
+
+    const d = Object.assign({}, ch.data || {});
+    const linkedId = String(d.linkedHeroId || '');
+
+    if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
+      let dbChanged = false;
+      db.heroes.forEach(h => {
+        if ((linkedId && String(h.id) === linkedId) || String(h.cabinetCharId || '') === String(charId)) {
+          h.cabinetCharId = '';
+          dbChanged = true;
+        }
+      });
+      if (dbChanged) {
+        saveDB();
+        if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
+      }
+    }
+
+    d.approvalStatus = 'pending';
+    d.linkedHeroId = '';
+    d.isVeteranLink = false;
+
+    const { error: uErr } = await client
+      .from('player_characters')
+      .update({ data: d, updated_at: new Date().toISOString() })
+      .eq('id', charId);
+    if (uErr) {
+      setPcBanner('err', 'Ошибка отвязки в Supabase: ' + uErr.message);
+      return;
+    }
+
+    try {
+      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
+      delete ovMap[String(charId)];
+      localStorage.setItem('avangard_gm_approved_overrides', JSON.stringify(ovMap));
+    } catch (_) {}
+
+    ch.data = d;
+    renderCabinet();
+    setPcBanner('ok', `🔓 «${ch.char_name}» отвязан. Теперь можешь заново привязать его к нужному ветерану или одобрить как нового бойца.`);
   };
 
   refreshCabinetSessionAndData();
