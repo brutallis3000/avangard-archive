@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.9').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.0').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.9 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.0 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -7897,7 +7897,7 @@ function initAll() {
       sec.className = 'section'; sec.id = 'tab-missions';
       sec.innerHTML = `
         <div class="lore-hero" style="margin-bottom:14px;"><div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px;"><div><h2>📯 Доска Приказов и Анонсов Маршалов</h2><p class="lore-font" style="color:var(--text-mist);">Актуальные вылазки Второй Экспедиции, сводки Ставки Разведки, составы отрядов и запись на игры у Мастеров.</p></div><button class="btn btn-gm gm-only" onclick="openMissionEditor()">➕ Добавить анонс миссии</button></div></div>
-        <div class="filter-bar" id="missionsFilterBar"><button class="btn active" onclick="filterMissions('all', this)">Все ветки</button><button class="btn" onclick="filterMissions('Цитадель', this)">🏰 Маршал Цитадели</button><button class="btn" onclick="filterMissions('Охота', this)">🏹 Маршал Охоты</button><button class="btn" onclick="filterMissions('Разведка', this)">🗺️ Маршал Разведки</button><button class="btn" onclick="filterMissions('Дипломатия', this)">⚖️ Маршал Дипломатии</button></div>
+        <div class="filter-bar" id="missionsFilterBar"><button class="btn active" onclick="filterMissions('all', this)">Все ветки</button><button class="btn" onclick="filterMissions('Цитадель', this)">🏰 Маршал Цитадели</button><button class="btn" onclick="filterMissions('Охота', this)">🏹 Маршал Охоты</button><button class="btn" onclick="filterMissions('Разведка', this)">🗺️ Маршал Разведки</button><button class="btn" onclick="filterMissions('Дипломатия', this)">⚖️ Маршал Дипломатии</button><button class="btn" id="btnMissionsArchiveFilter" style="margin-left:auto; border-color:rgba(156,176,201,0.55);" onclick="filterMissions('archive', this)">📦 Архив (<span id="missionsArchiveCount">0</span>)</button></div>
         <div class="missions-week-banner" id="missionsWeekBanner" onclick="scrollMissionsBoard(1)" title="Нажмите или потяните ленту ниже"><div class="missions-week-banner-main"><span>🔥</span><span id="missionsWeekBannerText">НА ЭТОЙ НЕДЕЛЕ: 4 МИССИИ</span><span>➔</span></div><div class="missions-week-banner-sub">Потяните карточки влево-вправо мышкой или свайпните пальцем, чтобы посмотреть все вылазки</div></div>
         <div class="missions-carousel-controls"><span class="missions-swipe-hint">🖱️ Свайп вбок зажатой ЛКМ или пальцем</span><div class="missions-nav-arrows"><button class="btn" style="padding:5px 11px;" onclick="scrollMissionsBoard(-1)">◀ Влево</button><button class="btn" style="padding:5px 11px;" onclick="scrollMissionsBoard(1)">Вправо ▶</button></div></div>
         <div class="missions-board" id="missionsBoard"></div><div class="missions-dots" id="missionsDots"></div>`;
@@ -7915,19 +7915,87 @@ function initAll() {
     updateMissionDots();
   };
 
+  window.toggleMissionArchive = function(missionId, toArchive) {
+    if (!isGmMode) return;
+    const list = getMissionsDb().missions || [];
+    const m = list.find(x => x.id === missionId);
+    if (!m) return;
+    m.status = toArchive ? 'done' : 'open';
+    saveDB();
+    window.renderMissions();
+  };
+
+  window.transferMissionToChronicle = function(missionId) {
+    if (!isGmMode) return;
+    const list = getMissionsDb().missions || [];
+    const m = list.find(x => x.id === missionId);
+    if (!m) return;
+    if (typeof openChronicleEditor !== 'function') return;
+
+    const rosterArr = Array.isArray(m.roster) ? m.roster : [];
+    const squadNames = rosterArr.map(entry => {
+      const hero = (db.heroes || []).find(h => h.id === entry);
+      return hero ? hero.name : String(entry || '').trim();
+    }).filter(Boolean).join(', ');
+
+    const cleanDate = String(m.date || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+    const validBranches = ['Цитадель', 'Охота', 'Разведка', 'Дипломатия'];
+    const branch = validBranches.includes(m.branch) ? m.branch : 'Цитадель';
+    const briefText = String(m.briefing || '').trim();
+    const firstPara = briefText.split(/\n\s*\n/)[0] || briefText;
+
+    openChronicleEditor(-1);
+
+    const titleEl = document.getElementById('gmChrTitle');
+    const dateEl = document.getElementById('gmChrDate');
+    const marshalEl = document.getElementById('gmChrMarshal');
+    const squadEl = document.getElementById('gmChrSquad');
+    const textEl = document.getElementById('gmChrText');
+    const taskEl = document.getElementById('gmChrTask');
+
+    if (titleEl) titleEl.value = m.title || '';
+    if (dateEl && cleanDate) dateEl.value = cleanDate;
+    if (marshalEl) marshalEl.value = branch;
+    if (squadEl) squadEl.value = squadNames;
+    if (textEl) textEl.value = firstPara;
+    if (taskEl) taskEl.value = m.locTitle ? `Операция в районе: ${m.locTitle}` : (m.title || '');
+  };
+
   window.renderMissions = function() {
     ensureTabAndSection();
     const listAll = getMissionsDb().missions || [];
+    const activeList = listAll.filter(m => m.status !== 'done');
+    const archivedList = listAll.filter(m => m.status === 'done');
+
     const cntEl = document.getElementById('missionsCount');
-    if (cntEl) cntEl.textContent = listAll.length;
+    if (cntEl) cntEl.textContent = activeList.length;
+    const archCntEl = document.getElementById('missionsArchiveCount');
+    if (archCntEl) archCntEl.textContent = archivedList.length;
+
     const board = document.getElementById('missionsBoard'), dotsWrap = document.getElementById('missionsDots'), bannerTextEl = document.getElementById('missionsWeekBannerText');
     if (!board) return;
-    const filtered = listAll.filter(m => currentMissionFilter === 'all' || m.branch === currentMissionFilter);
+
+    const isArchiveView = currentMissionFilter === 'archive';
+    const filtered = isArchiveView
+      ? archivedList
+      : activeList.filter(m => currentMissionFilter === 'all' || m.branch === currentMissionFilter);
+
     if (bannerTextEl) {
-      const scopeLabel = currentMissionFilter === 'all' ? 'НА ЭТОЙ НЕДЕЛЕ' : `В ВЕТКЕ «${currentMissionFilter.toUpperCase()}»`;
-      bannerTextEl.textContent = `${scopeLabel}: ${filtered.length} ${declMissions(filtered.length)} • ЛИСТАЙТЕ ВБОК`;
+      if (isArchiveView) {
+        bannerTextEl.textContent = `📦 АРХИВ ЗАВЕРШЁННЫХ МИССИЙ: ${filtered.length} ${declMissions(filtered.length)} • ЛИСТАЙТЕ ВБОК`;
+      } else {
+        const scopeLabel = currentMissionFilter === 'all' ? 'НА ЭТОЙ НЕДЕЛЕ' : `В ВЕТКЕ «${currentMissionFilter.toUpperCase()}»`;
+        bannerTextEl.textContent = `${scopeLabel}: ${filtered.length} ${declMissions(filtered.length)} • ЛИСТАЙТЕ ВБОК`;
+      }
     }
-    if (!filtered.length) { board.innerHTML = `<div class="lore-box" style="width:100%;"><p style="color:var(--text-mist);">По этой ветке Маршалов пока нет активных анонсов.</p></div>`; if (dotsWrap) dotsWrap.innerHTML = ''; return; }
+    if (!filtered.length) {
+      const emptyMsg = isArchiveView
+        ? 'Архив пока пуст. Нажми «📦 В архив» на завершённой миссии (или выстави ей статус «Завершена»), и она переедет сюда вместе с брифингом и составом.'
+        : 'По этой ветке Маршалов пока нет активных анонсов. Завершённые вылазки хранятся во вкладке «📦 Архив».';
+      board.innerHTML = `<div class="lore-box" style="width:100%;"><p style="color:var(--text-mist);">${emptyMsg}</p></div>`;
+      if (dotsWrap) dotsWrap.innerHTML = '';
+      return;
+    }
     const statusLabels = { open: { cls: '', text: '🟢 Идёт набор' }, full: { cls: 'full', text: '🟡 Мест нет' }, done: { cls: 'done', text: '🏁 Завершена' } };
 
     board.innerHTML = filtered.map(m => {
@@ -7967,7 +8035,10 @@ function initAll() {
               ${m.priorityNote ? `<div class="mission-priority-note">⚠️ ${m.priorityNote}</div>` : ''}
             </div>
           </div>
-          <div class="mission-foot"><span style="font-size:0.75rem; color:var(--text-mist);">Мастер: <strong>${gmLinkedHtml}</strong></span><div style="display:flex; gap:6px; flex-wrap:wrap;">${tgCtaBtn}<button class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="copyMissionText('${m.id}')">📋 Копировать</button><button class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="openMissionEditor('${m.id}')">✏️ Править</button><button class="btn btn-blood gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="deleteMission('${m.id}')">🗑️</button></div></div>
+          <div class="mission-foot"><span style="font-size:0.75rem; color:var(--text-mist);">Мастер: <strong>${gmLinkedHtml}</strong></span><div style="display:flex; gap:6px; flex-wrap:wrap;">${tgCtaBtn}<button class="btn" style="padding:5px 10px; font-size:0.72rem;" onclick="copyMissionText('${m.id}')">📋 Копировать</button>${m.status === 'done'
+            ? `<button class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="toggleMissionArchive('${m.id}', false)" title="Вернуть в активные анонсы">↩️ Вернуть</button>`
+            : `<button class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="toggleMissionArchive('${m.id}', true)" title="Переместить в архив завершённых миссий">📦 В архив</button>`
+          }<button class="btn btn-publish gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="transferMissionToChronicle('${m.id}')" title="Перенести данные миссии в черновик Хроники">📜 В Хронику</button><button class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="openMissionEditor('${m.id}')">✏️ Править</button><button class="btn btn-blood gm-only" style="padding:5px 10px; font-size:0.72rem;" onclick="deleteMission('${m.id}')">🗑️</button></div></div>
         </article>`;
     }).join('');
     if (dotsWrap) {
