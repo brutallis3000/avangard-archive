@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.4').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.5').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.4 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.5 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -14011,39 +14011,107 @@ function renderCitadelPanorama() {
      1. ТРЕКЕР ЛИЧНЫХ КВЕСТОВ СУДЬБЫ (8 ПРЕДЫСТОРИЙ АВАНГАРДА)
      ========================================================================= */
   const DESTINY_TEMPLATES = {
-    occultist: {
-      name: 'Оккультист — «Подчинение Узлов»',
-      steps: ['Узел I (найден и изучен)', 'Ритуал с метеоритом', 'Узел II подчинен', 'Узел III / Финальный ритуал']
-    },
-    cursed: {
-      name: 'Проклятый — «Тёмное противостояние»',
-      steps: ['Источник проклятия раскрыт', 'Ритуал сдерживания I', 'Ритуал сдерживания II', 'Победа над Духом проклятия (1 на 1)']
+    creator: {
+      name: 'Творец — «Создание лучшего произведения»',
+      steps: ['Замысел и вдохновение', 'Собраны истории и трагедии', 'Черновик / основа готова', 'Шедевр представлен Цитадели']
     },
     noble: {
       name: 'Благородный — «Бесценная потеря»',
       steps: ['Первая зацепка о родственнике', 'Найден Предмет Наследия I', 'Раскрыта судьба семьи', 'Возврат утраченного наследия']
     },
-    righteous: {
-      name: 'Праведник — «Соблюдение добродетелей»',
-      steps: ['Доблесть', 'Мудрость', 'Сострадание', 'Честь', 'Щедрость']
+    explorer: {
+      name: 'Исследователь — «Поиск открытий»',
+      steps: ['Открытие I (древнее место / аномалия)', 'Изучена технология или явление', 'Найдены скрытые пути острова', 'Великое открытие Мардиты']
     },
     folk: {
       name: 'Народный герой — «Легендарная судьба»',
       steps: ['Пророчество сформулировано', 'Знамение I исполнено', 'Знамение II исполнено', 'Кульминация пророчества']
     },
-    creator: {
-      name: 'Творец — «Создание лучшего произведения»',
-      steps: ['Замысел и вдохновение', 'Собраны истории и трагедии', 'Черновик / основа готова', 'Шедевр представлен Цитадели']
-    },
     hunter: {
       name: 'Охотник — «Великая охота»',
       steps: ['Добыча I (Особый противник)', 'Добыча II (Особый противник)', 'Изучена слабость твари', 'Победа над легендарной целью']
     },
+    occultist: {
+      name: 'Оккультист — «Подчинение Узлов»',
+      steps: ['Узел I (найден и изучен)', 'Ритуал с метеоритом', 'Узел II подчинен', 'Узел III / Финальный ритуал']
+    },
     criminal: {
       name: 'Преступник — «Золотая лихорадка»',
       steps: ['Тайник I (добыча вынесена)', 'Тайник II (крупный куш)', 'Тайник III (логово обчищено)', 'Легендарный куш выполнен']
+    },
+    righteous: {
+      name: 'Праведник — «Соблюдение добродетелей»',
+      steps: ['Доблесть', 'Мудрость', 'Сострадание', 'Честь', 'Щедрость']
+    },
+    soldier: {
+      name: 'Солдат — «Боевая задача»',
+      steps: ['Участие в штурме / обороне I', 'Боевая операция II выполнена', 'Признание командования', 'Повышение и право командовать']
+    },
+    cursed: {
+      name: 'Проклятый — «Тёмное противостояние»',
+      steps: ['Источник проклятия раскрыт', 'Ритуал сдерживания I', 'Ритуал сдерживания II', 'Победа над Духом проклятия (1 на 1)']
     }
   };
+
+  function detectDestinyBgKeyFromText(raw) {
+    const s = String(raw || '').toLowerCase();
+    if (!s) return '';
+    if (/исследовател|поиск\s+открыт|explorer/.test(s)) return 'explorer';
+    if (/солдат|боевая\s+задач|soldier/.test(s)) return 'soldier';
+    if (/оккультист|подчинени\w*\s+узл|occultist/.test(s)) return 'occultist';
+    if (/проклят|т[её]мн\w*\s+противостояни|cursed/.test(s)) return 'cursed';
+    if (/благородн|бесценн\w*\s+потер|noble/.test(s)) return 'noble';
+    if (/праведник|добродетел|righteous/.test(s)) return 'righteous';
+    if (/народн\w*\s+геро|легендарн\w*\s+судьб|folk/.test(s)) return 'folk';
+    if (/творец|лучшего\s+произведен|artisan|creator/.test(s)) return 'creator';
+    if (/охотник|великая\s+охот|hunter/.test(s)) return 'hunter';
+    if (/преступник|золотая\s+лихорадк|criminal/.test(s)) return 'criminal';
+    return '';
+  }
+
+  function detectCharacterDestinyBgKey(key, displayName, cabinetCharId) {
+    const nameNorm = String(displayName || '').trim().toLowerCase();
+    const cabId = String(cabinetCharId || '').trim();
+    const keyStr = String(key || '').trim();
+
+    // 1. Check cloud player_characters (most up-to-date source from character creation / sheet)
+    if (Array.isArray(window.__avangardCabinetChars)) {
+      const ch = window.__avangardCabinetChars.find(c => {
+        if (!c) return false;
+        const d = c.data || {};
+        return (
+          (cabId && String(c.id) === cabId) ||
+          (keyStr && d.linkedHeroId && String(d.linkedHeroId) === keyStr) ||
+          (nameNorm && String(c.char_name || '').trim().toLowerCase() === nameNorm)
+        );
+      });
+      if (ch && ch.data) {
+        const found =
+          detectDestinyBgKeyFromText(ch.data.background) ||
+          detectDestinyBgKeyFromText(ch.data.rawExport && ch.data.rawExport.background) ||
+          detectDestinyBgKeyFromText(ch.data.features);
+        if (found) return found;
+      }
+    }
+
+    // 2. Check archive db.heroes
+    if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
+      const h = db.heroes.find(x =>
+        (keyStr && String(x.id) === keyStr) ||
+        (cabId && String(x.cabinetCharId || '') === cabId) ||
+        (nameNorm && String(x.name || '').trim().toLowerCase() === nameNorm)
+      );
+      if (h) {
+        const sh = h.dnd5e || {};
+        const found =
+          detectDestinyBgKeyFromText(sh.background) ||
+          detectDestinyBgKeyFromText(sh.features) ||
+          detectDestinyBgKeyFromText(h.desc);
+        if (found) return found;
+      }
+    }
+    return '';
+  }
 
   function getDestinyStore() {
     if (typeof db !== 'undefined' && db) {
@@ -14061,16 +14129,26 @@ function renderCitadelPanorama() {
     try { localStorage.setItem('av_destiny_fallback', JSON.stringify(store)); } catch (_) {}
   }
 
-  function getHeroDestiny(key) {
+  function getHeroDestiny(key, displayName, cabinetCharId) {
     const store = getDestinyStore();
+    const detectedBg = detectCharacterDestinyBgKey(key, displayName, cabinetCharId);
     if (!store[key]) {
-      store[key] = { bgKey: 'righteous', checked: [], note: '', completed: false, completedAt: '' };
+      store[key] = { bgKey: detectedBg || 'righteous', checked: [], note: '', completed: false, completedAt: '' };
+    } else if (
+      detectedBg &&
+      !store[key].manualOverride &&
+      !store[key].completed &&
+      !(Array.isArray(store[key].checked) && store[key].checked.length) &&
+      !String(store[key].note || '').trim() &&
+      store[key].bgKey !== detectedBg
+    ) {
+      store[key].bgKey = detectedBg;
     }
     return store[key];
   }
 
   function renderDestinyWidgetHtml(key, displayName, cabinetCharId) {
-    const q = getHeroDestiny(key);
+    const q = getHeroDestiny(key, displayName, cabinetCharId);
     const tpl = DESTINY_TEMPLATES[q.bgKey] || DESTINY_TEMPLATES.righteous;
     const total = tpl.steps.length;
     const doneCnt = tpl.steps.filter((_, i) => (q.checked || []).includes(i)).length;
@@ -14118,6 +14196,7 @@ function renderCitadelPanorama() {
     const store = getDestinyStore();
     const cur = getHeroDestiny(key);
     cur.bgKey = bgKey;
+    cur.manualOverride = true;
     cur.checked = [];
     store[key] = cur;
     saveDestinyStore(store);
@@ -15053,12 +15132,27 @@ function renderCitadelPanorama() {
     const charName = nameInp.value.trim();
     if (!charName) return;
 
-    const key = 'cab_' + charName.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_');
+    const nameNorm = charName.toLowerCase();
+    const cabChar = Array.isArray(window.__avangardCabinetChars)
+      ? window.__avangardCabinetChars.find(c => String(c.char_name || '').trim().toLowerCase() === nameNorm)
+      : null;
+    const cabId = cabChar ? String(cabChar.id) : '';
+    const linkedHeroId = (cabChar && cabChar.data && cabChar.data.linkedHeroId) ? String(cabChar.data.linkedHeroId) : '';
+    const archiveHero = (typeof db !== 'undefined' && Array.isArray(db.heroes))
+      ? db.heroes.find(h =>
+          (linkedHeroId && String(h.id) === linkedHeroId) ||
+          (cabId && String(h.cabinetCharId || '') === cabId) ||
+          String(h.name || '').trim().toLowerCase() === nameNorm
+        )
+      : null;
+
+    const key = archiveHero ? archiveHero.id : ('cab_' + nameNorm.replace(/[^a-zа-яё0-9]+/gi, '_'));
     const host = nameInp.closest('.cg-card') || nameInp.parentElement;
     if (!host) return;
     const wrap = document.createElement('div');
     wrap.setAttribute('data-av-hero-name', charName);
-    wrap.innerHTML = renderDestinyWidgetHtml(key, charName, '');
+    wrap.setAttribute('data-av-cab-id', cabId);
+    wrap.innerHTML = renderDestinyWidgetHtml(key, charName, cabId);
     host.appendChild(wrap);
   }
 
