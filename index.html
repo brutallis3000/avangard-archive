@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.0').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.1').catch(() => {});
     });
   }
 </script>
@@ -1566,7 +1566,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.0 • 11.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.1 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -1796,6 +1796,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button class="btn" onclick="filterShop('services', this)">🛡️ Услуги и Трофеи</button>
       <input type="text" id="shopSearch" placeholder="Фильтр по названию..." style="background:#05070a; border:1px solid var(--border-iron); color:var(--text-pale); padding:6px 12px; font-size:0.84rem; width:100%; max-width:240px;" autocomplete="off" data-lpignore="true" data-1p-ignore="true" data-form-type="other" readonly onfocus="this.removeAttribute('readonly')">
     </div>
+    <div id="warehouseCrisisBanner" style="display:none; margin-bottom:14px;"></div>
     <div id="warehouseStockPanel" class="stock-panel"></div>
         <div id="armorFortificationPanel" class="stock-panel" style="border-left:3px solid var(--lantern-amber);">
       <div class="stock-panel-head">
@@ -5816,8 +5817,69 @@ function toggleShopItemOutOfStock(itemId, ev) {
   renderShop();
 }
 
+
+function getWarehousePriceMultiplier() {
+  const cs = (db && db.citadelState) ? db.citadelState : {};
+  if (cs.warehouseDestroyed) {
+    const m = Number(cs.warehousePriceMult);
+    return (Number.isFinite(m) && m > 0) ? m : 10;
+  }
+  return 1;
+}
+
+function getEffectiveShopPrice(rawPrice) {
+  const base = Number(rawPrice) || 0;
+  if (base <= 0) return 0;
+  const mult = getWarehousePriceMultiplier();
+  return Math.round(base * mult * 100) / 100;
+}
+
+function toggleWarehouseDestroyedMode() {
+  if (!isGmMode) return;
+  const cs = ensureCitadelState();
+  cs.warehouseDestroyed = !cs.warehouseDestroyed;
+  cs.warehousePriceMult = cs.warehouseDestroyed ? 10 : 1;
+  saveDB();
+  renderShop();
+  renderCart();
+}
+
+function renderWarehouseCrisisBanner() {
+  const el = document.getElementById('warehouseCrisisBanner');
+  if (!el) return;
+  const cs = (db && db.citadelState) ? db.citadelState : {};
+  const destroyed = !!cs.warehouseDestroyed;
+  const mult = getWarehousePriceMultiplier();
+  const repairCost = Number(cs.warehouseRepairCost) || 3000;
+  if (!destroyed && !isGmMode) {
+    el.style.display = 'none';
+    el.innerHTML = '';
+    return;
+  }
+  el.style.display = 'block';
+  if (destroyed) {
+    el.innerHTML = `
+      <div style="padding:12px 16px; border-radius:12px; background:linear-gradient(90deg, rgba(84,18,24,0.92) 0%, rgba(28,10,14,0.95) 100%); border:1px solid var(--blood-bright); box-shadow:0 8px 24px rgba(207,43,54,0.28); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:900; color:#ffb3b8;">🔥 СКЛАД РАЗРУШЕН (Диверсия Фулько Миллера) — ЦЕНЫ ×${mult}</div>
+          <div style="font-size:0.8rem; color:#f2d0d3; margin-top:3px;">До восстановления Склада (стоимость ремонта: <b>${repairCost.toLocaleString('ru-RU')} ОС</b>) стоимость всего платного снаряжения увеличена в <b>${mult} раз</b>.</div>
+        </div>
+        ${isGmMode ? `<button type="button" class="btn btn-publish" onclick="toggleWarehouseDestroyedMode()">🔧 Восстановить Склад (вернуть ×1)</button>` : ''}
+      </div>
+    `;
+  } else {
+    el.innerHTML = `
+      <div style="padding:8px 14px; border-radius:10px; background:rgba(16,54,42,0.35); border:1px solid #52c49b; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; font-size:0.8rem; color:#b8f5de;">
+        <span>✅ Склад Интенданта работает в штатном режиме (цены ×1).</span>
+        <button type="button" class="btn btn-blood" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" onclick="toggleWarehouseDestroyedMode()">🔥 Режим разрушенного Склада (×10)</button>
+      </div>
+    `;
+  }
+}
+
 function renderShop() {
   ensureWarehouseStock();
+  renderWarehouseCrisisBanner();
   const query = (document.getElementById('shopSearch')?.value || '').toLowerCase().trim();
   const tbody = document.getElementById('shopTableBody');
   if (!tbody) return;
@@ -5826,7 +5888,7 @@ function renderShop() {
     if (currentShopFilter !== 'all' && i.cat !== currentShopFilter) return false;
     if (query && !(i.name + ' ' + i.desc).toLowerCase().includes(query)) return false;
 
-    const price = Number(i.price) || 0;
+    const price = getEffectiveShopPrice(i.price);
     const isOut = isShopItemOutOfStock(i.id);
 
     if (shopAvailFilter === 'in_stock' && isOut) return false;
@@ -5870,7 +5932,7 @@ function renderShop() {
         <tr class="${isOut ? 'shop-row-out' : ''}">
           <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${outPill}${stockTag}</td>
           <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}</td>
-          <td><span class="price-badge ${i.price === 0 ? 'free' : ''}">${i.priceText}</span></td>
+          <td>${(() => { const mult = getWarehousePriceMultiplier(); const eff = getEffectiveShopPrice(i.price); const lbl = (mult > 1 && Number(i.price) > 0) ? `${eff} ОС (×${mult})` : i.priceText; return `<span class="price-badge ${Number(i.price) === 0 ? 'free' : ''}">${lbl}</span>`; })()}</td>
           <td><div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${addBtn}${gmToggleBtn}</div></td>
         </tr>`;
       }).join('')
@@ -5928,7 +5990,8 @@ function addToCart(id) {
   if (!item) return;
   if (typeof isShopItemOutOfStock === 'function' && isShopItemOutOfStock(id)) return;
   const existing = shopCart.find(c => c.id === id);
-  if (existing) existing.qty += 1; else shopCart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+  const effPrice = getEffectiveShopPrice(item.price);
+  if (existing) { existing.qty += 1; existing.price = effPrice; } else shopCart.push({ id: item.id, name: item.name, price: effPrice, qty: 1 });
   renderCart();
 }
 function removeFromCart(id) {
