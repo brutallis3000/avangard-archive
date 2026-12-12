@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.13').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.14').catch(() => {});
     });
   }
 </script>
@@ -1749,7 +1749,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.13 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.14 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -1767,7 +1767,8 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="status-strip">
       <div class="status-pill danger" id="statusJeyraPill" onclick="openEntityModal('npc_jeyra')"><div><span class="label">Статус Леди Джейры</span><br><strong id="statusJeyraVal">В ЦИТАДЕЛИ (11.12)</strong></div><span>🕯️</span></div>
       <div class="status-pill danger" onclick="openApocalypseModal()"><div><span class="label">Угроза Мардиты • Счётчик</span><br><strong><span id="apocHeaderPhase">ТИРАНИЯ</span> • <span id="apocHeaderVal">405</span> ОА</strong></div><span>☄️</span></div>
-      <div class="status-pill" onclick="switchTab('warehouse')"><div><span class="label">Капитал • Склад Варго</span><br><strong><span id="statusCapitalVal">7 500 ОС</span> • Прайс ➔</strong></div><span>🪙</span></div>
+      <div class="status-pill" onclick="switchTab('warehouse')"><div><span class="label">Капитал • Склад Варго</span><br><strong><span id="statusCapitalVal">7 500 ОС</span> • Прайс ➔</strong></div><div style="display:flex; align-items:center; gap:5px;"><button type="button" class="btn btn-gm gm-only" style="padding:2px 6px; min-height:22px; font-size:0.68rem;" onclick="event.stopPropagation(); openCitadelCapitalModal()" title="Начислить / изменить капитал Цитадели (ГМ)">✏️</button><span>🪙</span></div></div>
+      <div class="status-pill" id="statusVotePill" onclick="openBuildingVoteModal()" style="border-left-color:#52c49b;"><div><span class="label">Голосование • <span id="statusVoteLimitLbl">1 голос</span></span><br><strong id="statusVoteVal" style="color:#b8f5de;">Выбор постройки ➔</strong></div><span>🗳️</span></div>
       <div class="status-pill" onclick="openClearViewNpcs()"><div><span class="label">Рыцари Ясного Взора</span><br><strong><span id="statusClearviewVal">9 из 12 ЖИВЫ (3 пали)</span> ➔</strong></div><span>👁️</span></div>
       <div class="status-pill" onclick="switchTab('buildings')"><div><span class="label">Постройки Цитадели (<span id="statusBuildingsCnt">13</span>)</span><br><strong><span id="statusBuildingsVal">КП 3 Ранг • Лаз. 2</span> ➔</strong></div><span>🏰</span></div>
     </div>
@@ -1987,7 +1988,16 @@ if (typeof window.hideAvangardSplash !== 'function') {
   </section>
 
   <section id="tab-warehouse" class="section">
-    <div class="lore-hero"><h2>Склад Интенданта Мелаля Варго</h2><p class="lore-font" style="color:#c5ced9;">Валюта Второй Экспедиции — <b>Очки Снабжения (ОС)</b> (1 ЗМ = 1 ОС). Продажа ненужного снаряжения на склад идёт за <b>половину стоимости</b>. Вещи за <b>0 ОС</b> выдаются один раз при сборе на миссию.</p></div>
+    <div class="lore-hero">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:8px;">
+        <h2 style="margin:0;">Склад Интенданта Мелаля Варго</h2>
+        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <span class="price-badge" style="font-size:0.86rem; padding:4px 11px;">🪙 Капитал Цитадели: <b id="whCapitalBadgeVal">7 500 ОС</b></span>
+          <button type="button" class="btn btn-gm gm-only" style="padding:5px 10px; font-size:0.74rem;" onclick="openCitadelCapitalModal()">✏️ Начислить / Изменить капитал</button>
+        </div>
+      </div>
+      <p class="lore-font" style="color:#c5ced9;">Валюта Второй Экспедиции — <b>Очки Снабжения (ОС)</b> (1 ЗМ = 1 ОС). Продажа ненужного снаряжения на склад идёт за <b>половину стоимости</b>. Вещи за <b>0 ОС</b> выдаются один раз при сборе на миссию.</p>
+    </div>
     <div class="filter-bar">
       <button class="btn active" onclick="filterShop('all', this)">Весь прайс</button>
       <button class="btn" onclick="filterShop('weapons', this)">⚔️ Оружие и Броня</button>
@@ -3620,6 +3630,361 @@ function renderHeaderStatus() {
   const bValEl = document.getElementById('statusBuildingsVal');
   if (bCntEl) bCntEl.textContent = (db.buildings || []).length;
   if (bValEl) bValEl.textContent = cs.buildingsSummary || 'КП 3 Ранг • Лаз. 2';
+
+  const whCapEl = document.getElementById('whCapitalBadgeVal');
+  if (whCapEl) whCapEl.textContent = fmtSpaceNum(cs.capitalOs) + ' ОС';
+
+  if (typeof renderBuildingVoteHeader === 'function') renderBuildingVoteHeader();
+}
+
+/* ====== CITADEL CAPITAL EDITOR & WEEKLY BUILDING VOTE ====== */
+function getBuildingVoteMaxChoices() {
+  const cs = ensureCitadelState();
+  const cap = Number(cs.capitalOs) || 0;
+  return cap > 10000 ? 2 : 1;
+}
+
+function ensureBuildingVoteState() {
+  if (!db.buildingVote || typeof db.buildingVote !== 'object') {
+    db.buildingVote = {
+      roundId: 'week_' + new Date().toISOString().slice(0, 10),
+      title: 'Голосование за постройку недели',
+      closed: false,
+      votes: [] // { voterKey, voterName, buildingIds: [] }
+    };
+  }
+  if (!Array.isArray(db.buildingVote.votes)) db.buildingVote.votes = [];
+  return db.buildingVote;
+}
+
+function getCurrentVoterIdentity() {
+  if (typeof pcUser !== 'undefined' && pcUser && pcUser.id) {
+    let heroName = '';
+    if (typeof pcCharacters !== 'undefined' && Array.isArray(pcCharacters)) {
+      const myChar = pcCharacters.find(c => String(c.id) === String(typeof pcSelectedCharId !== 'undefined' ? pcSelectedCharId : ''))
+        || pcCharacters.find(c => c.user_id === pcUser.id);
+      if (myChar && myChar.char_name) heroName = myChar.char_name;
+    }
+    const emailNick = (pcUser.email || '').split('@')[0];
+    return {
+      key: 'u_' + pcUser.id,
+      name: heroName || (pcUser.user_metadata?.display_name) || emailNick || 'Боец'
+    };
+  }
+  let guestId = localStorage.getItem('avangard_voter_guest_id');
+  if (!guestId) {
+    guestId = 'g_' + Date.now() + '_' + Math.floor(Math.random() * 10000);
+    localStorage.setItem('avangard_voter_guest_id', guestId);
+  }
+  const guestName = localStorage.getItem('avangard_voter_guest_name') || '';
+  return { key: guestId, name: guestName };
+}
+
+function getBuildingVoteTallies() {
+  const bv = ensureBuildingVoteState();
+  const counts = {};
+  const votersByBld = {};
+  let totalBallots = 0;
+  (bv.votes || []).forEach(v => {
+    if (!v || !Array.isArray(v.buildingIds) || !v.buildingIds.length) return;
+    totalBallots++;
+    v.buildingIds.forEach(bid => {
+      counts[bid] = (counts[bid] || 0) + 1;
+      if (!votersByBld[bid]) votersByBld[bid] = [];
+      votersByBld[bid].push(v.voterName || 'Боец');
+    });
+  });
+  return { counts, votersByBld, totalBallots };
+}
+
+function renderBuildingVoteHeader() {
+  const maxC = getBuildingVoteMaxChoices();
+  const lblEl = document.getElementById('statusVoteLimitLbl');
+  const valEl = document.getElementById('statusVoteVal');
+  if (lblEl) lblEl.textContent = maxC === 2 ? '2 голоса (>10к)' : '1 голос (до 10к)';
+  if (!valEl) return;
+
+  const bv = ensureBuildingVoteState();
+  const { counts, totalBallots } = getBuildingVoteTallies();
+  const sorted = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+  if (bv.closed) {
+    if (sorted.length) {
+      const topNames = sorted.slice(0, maxC).map(([bid, c]) => {
+        const b = (db.buildings || []).find(x => x.id === bid);
+        return (b ? b.name : bid) + ` (${c})`;
+      }).join(' + ');
+      valEl.textContent = `Итог: ${topNames}`;
+    } else {
+      valEl.textContent = 'Голосование закрыто';
+    }
+    return;
+  }
+  if (sorted.length) {
+    const topBld = (db.buildings || []).find(x => x.id === sorted[0][0]);
+    const shortNm = topBld ? topBld.name : sorted[0][0];
+    valEl.textContent = `${shortNm} (${sorted[0][1]}) • ${totalBallots} уч. ➔`;
+  } else {
+    valEl.textContent = `Выбрать ${maxC === 2 ? '2 постройки' : '1 постройку'} ➔`;
+  }
+}
+
+function openCitadelCapitalModal() {
+  if (!isGmMode) return;
+  const cs = ensureCitadelState();
+  const curCap = Number(cs.capitalOs) || 0;
+  const maxC = getBuildingVoteMaxChoices();
+  const modal = document.getElementById('entityModal');
+  const box = document.getElementById('entityModalBox');
+  const content = document.getElementById('entityModalContent');
+  if (!modal || !box || !content) return;
+  window.__activeCityHubId = null;
+  box.classList.remove('fallen-modal', 'city-hub-box', 'danger-hub');
+
+  content.innerHTML = `
+    <div>
+      <div class="dossier-type">👑 Режим Мастера • Казна Цитадели (Склад Варго)</div>
+      <h2 class="dossier-title" style="margin-bottom:10px;">🪙 Управление Капиталом Цитадели</h2>
+      <div style="padding:14px 16px; border-radius:12px; background:rgba(6,10,16,0.92); border:1px solid var(--lantern-amber); margin-bottom:14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+        <div>
+          <div style="font-size:0.72rem; color:var(--text-mist); text-transform:uppercase;">Текущий капитал Цитадели</div>
+          <div style="font-family:'Cinzel',serif; font-size:1.75rem; font-weight:900; color:var(--lantern-amber);">${fmtSpaceNum(curCap)} ОС</div>
+        </div>
+        <div style="text-align:right; font-size:0.8rem; color:${maxC === 2 ? '#8cd4c0' : '#ffe0a8'};">
+          <b>Голосование недели:</b><br>
+          ${maxC === 2 ? '✅ Свыше 10 000 ОС ➔ <b>2 постройки / 2 голоса</b>' : '🪙 До 10 000 ОС ➔ <b>1 постройка / 1 голос</b>'}
+        </div>
+      </div>
+
+      <label class="gm-label">Быстрое начисление / списание</label>
+      <div style="display:flex; gap:6px; flex-wrap:wrap; margin:6px 0 14px 0;">
+        <button type="button" class="btn btn-publish" onclick="adjustCitadelCapital(500)">+500 ОС</button>
+        <button type="button" class="btn btn-publish" onclick="adjustCitadelCapital(1000)">+1 000 ОС</button>
+        <button type="button" class="btn btn-publish" onclick="adjustCitadelCapital(2500)">+2 500 ОС</button>
+        <button type="button" class="btn btn-blood" onclick="adjustCitadelCapital(-500)">−500 ОС</button>
+        <button type="button" class="btn btn-blood" onclick="adjustCitadelCapital(-1000)">−1 000 ОС</button>
+      </div>
+
+      <div class="cg-grid-2" style="margin-bottom:12px;">
+        <div>
+          <label class="gm-label">Произвольная сумма (+ / −)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="gmCapDeltaInp" class="gm-input" style="margin:0;" value="500" step="50">
+            <button type="button" class="btn btn-publish" onclick="adjustCitadelCapital(Number(document.getElementById('gmCapDeltaInp').value)||0)">+</button>
+            <button type="button" class="btn btn-blood" onclick="adjustCitadelCapital(-(Number(document.getElementById('gmCapDeltaInp').value)||0))">−</button>
+          </div>
+        </div>
+        <div>
+          <label class="gm-label">Задать точный капитал (ОС)</label>
+          <div style="display:flex; gap:6px;">
+            <input type="number" id="gmCapExactInp" class="gm-input" style="margin:0;" value="${curCap}" min="0" step="50">
+            <button type="button" class="btn btn-gm" onclick="setCitadelCapitalExact()">Задать</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:14px; padding-top:10px; border-top:1px dashed rgba(87,115,150,0.35);">
+        <button type="button" class="btn" onclick="openBuildingVoteModal()">🗳️ Перейти к голосованию</button>
+        <button type="button" class="btn btn-blood" onclick="closeEntityModal()">Закрыть</button>
+      </div>
+    </div>
+  `;
+  modal.classList.add('open');
+}
+
+function adjustCitadelCapital(delta) {
+  if (!isGmMode || !delta) return;
+  const cs = ensureCitadelState();
+  cs.capitalOs = Math.max(0, Math.round((Number(cs.capitalOs) || 0) + delta));
+  saveDB();
+  renderHeaderStatus();
+  openCitadelCapitalModal();
+}
+
+function setCitadelCapitalExact() {
+  if (!isGmMode) return;
+  const v = Math.max(0, parseInt(document.getElementById('gmCapExactInp')?.value || '0', 10) || 0);
+  const cs = ensureCitadelState();
+  cs.capitalOs = v;
+  saveDB();
+  renderHeaderStatus();
+  openCitadelCapitalModal();
+}
+
+async function syncBuildingVotesFromCloud() {
+  try {
+    const client = (typeof ensureSupabaseReady === 'function') ? ensureSupabaseReady() : null;
+    if (!client) return;
+    const bv = ensureBuildingVoteState();
+    const { data, error } = await client
+      .from('citadel_building_votes')
+      .select('*')
+      .eq('round_id', bv.roundId);
+    if (error || !Array.isArray(data)) return;
+    bv.votes = data.map(r => ({
+      voterKey: r.voter_key,
+      voterName: r.voter_name || 'Боец',
+      buildingIds: Array.isArray(r.building_ids) ? r.building_ids : []
+    }));
+    renderBuildingVoteHeader();
+  } catch (_) {}
+}
+
+async function pushMyBuildingVoteToCloud(voterKey, voterName, buildingIds) {
+  try {
+    const client = (typeof ensureSupabaseReady === 'function') ? ensureSupabaseReady() : null;
+    if (!client) return;
+    const bv = ensureBuildingVoteState();
+    await client.from('citadel_building_votes').upsert({
+      round_id: bv.roundId,
+      voter_key: voterKey,
+      voter_name: voterName,
+      building_ids: buildingIds,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'round_id,voter_key' });
+  } catch (_) {}
+}
+
+async function openBuildingVoteModal() {
+  const modal = document.getElementById('entityModal');
+  const box = document.getElementById('entityModalBox');
+  const content = document.getElementById('entityModalContent');
+  if (!modal || !box || !content) return;
+  window.__activeCityHubId = null;
+  box.classList.remove('fallen-modal', 'city-hub-box', 'danger-hub');
+
+  await syncBuildingVotesFromCloud();
+  renderBuildingVoteModalContent();
+  modal.classList.add('open');
+}
+
+function renderBuildingVoteModalContent() {
+  const content = document.getElementById('entityModalContent');
+  if (!content) return;
+  const cs = ensureCitadelState();
+  const bv = ensureBuildingVoteState();
+  const cap = Number(cs.capitalOs) || 0;
+  const maxC = getBuildingVoteMaxChoices();
+  const me = getCurrentVoterIdentity();
+  const myEntry = (bv.votes || []).find(v => v.voterKey === me.key);
+  const mySelected = new Set(myEntry && Array.isArray(myEntry.buildingIds) ? myEntry.buildingIds : []);
+  const { counts, votersByBld, totalBallots } = getBuildingVoteTallies();
+  const totalVotesCast = Object.values(counts).reduce((a, b) => a + b, 0);
+
+  const blds = [...(db.buildings || [])].sort((a, b) => (counts[b.id] || 0) - (counts[a.id] || 0));
+  const escFn = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+
+  const rowsHtml = blds.map((b, idx) => {
+    const cnt = counts[b.id] || 0;
+    const pct = totalVotesCast > 0 ? Math.round((cnt / totalVotesCast) * 100) : 0;
+    const isMine = mySelected.has(b.id);
+    const isLeader = cnt > 0 && idx < maxC;
+    const votersList = votersByBld[b.id] || [];
+    const btnLabel = isMine ? '✓ Ваш голос' : (bv.closed ? 'Закрыто' : '+ Голосовать');
+    return `
+      <div style="padding:10px 12px; border-radius:10px; border:1px solid ${isMine ? '#52c49b' : (isLeader ? 'var(--lantern-amber)' : 'var(--border-iron)')}; background:${isMine ? 'rgba(16,54,42,0.32)' : 'rgba(6,10,16,0.88)'}; margin-bottom:8px;">
+        <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap;">
+          <div style="min-width:0; flex:1;">
+            <div style="font-family:'Cinzel',serif; font-size:0.92rem; font-weight:700; color:${isLeader ? '#ffe0a8' : 'var(--moon-silver)'};">
+              ${b.icon || '🏰'} ${escFn(b.name)} ${isLeader ? '<span class="badge badge-fact" style="margin:0 0 0 6px; font-size:0.62rem;">Лидер</span>' : ''}
+            </div>
+            <div style="font-size:0.74rem; color:var(--lantern-amber); margin-top:2px;">${escFn(b.rank || '')}</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span style="font-family:'Cinzel',serif; font-weight:700; color:var(--moon-silver); font-size:0.86rem;">${cnt} гол. (${pct}%)</span>
+            <button type="button" class="btn ${isMine ? 'btn-publish' : ''}" style="padding:4px 10px; font-size:0.72rem; min-height:28px;" ${bv.closed ? 'disabled' : ''} onclick="toggleBuildingVote('${b.id}')">${btnLabel}</button>
+          </div>
+        </div>
+        <div class="progress-wrap" style="height:6px; margin:7px 0 4px 0;"><div class="progress-fill" style="width:${pct}%; background:${isLeader ? 'linear-gradient(90deg, #357a68, #52c49b)' : ''};"></div></div>
+        ${votersList.length ? `<div style="font-size:0.7rem; color:var(--text-mist);">Проголосовали: ${escFn(votersList.join(', '))}</div>` : ''}
+      </div>`;
+  }).join('');
+
+  const gmPanel = isGmMode ? `
+    <div style="margin-top:12px; padding:10px 12px; border-radius:10px; background:rgba(46,32,13,0.45); border:1px solid rgba(226,164,90,0.5); display:flex; flex-wrap:wrap; gap:7px; align-items:center; justify-content:space-between;">
+      <span style="font-size:0.74rem; color:#ffe0a8; font-weight:700;">👑 Управление Мастера:</span>
+      <div style="display:flex; gap:6px; flex-wrap:wrap;">
+        <button type="button" class="btn btn-gm" style="padding:4px 9px; font-size:0.7rem;" onclick="openCitadelCapitalModal()">🪙 Капитал (${fmtSpaceNum(cap)} ОС)</button>
+        <button type="button" class="btn" style="padding:4px 9px; font-size:0.7rem;" onclick="toggleBuildingVoteClosed()">${bv.closed ? '🔓 Открыть' : '🔒 Закрыть'}</button>
+        <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.7rem;" onclick="resetBuildingVoteWeek()">🔄 Новая неделя (сброс)</button>
+      </div>
+    </div>` : '';
+
+  content.innerHTML = `
+    <div>
+      <div class="dossier-type">🗳️ Еженедельное голосование Цитадели</div>
+      <h2 class="dossier-title" style="margin-bottom:8px;">${escFn(bv.title || 'Голосование за постройку недели')}</h2>
+      <div style="padding:10px 14px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid ${maxC === 2 ? '#52c49b' : 'var(--lantern-amber)'}; margin-bottom:12px; font-size:0.82rem; line-height:1.45; color:#dce5f0;">
+        🪙 <b>Капитал Цитадели:</b> <span style="color:var(--lantern-amber); font-weight:700;">${fmtSpaceNum(cap)} ОС</span><br>
+        ${maxC === 2
+          ? '✅ Капитал <b>свыше 10 000 ОС</b> — на этой неделе можно построить <b>2 постройки</b>! Каждый игрок может отдать <b>2 голоса</b>.'
+          : '📌 Капитал <b>до 10 000 ОС</b> — на этой неделе строится <b>1 постройка</b>. Каждый игрок может отдать <b>1 голос</b>.'}
+        <div style="margin-top:4px; font-size:0.75rem; color:var(--text-mist);">
+          Твой выбор: <b style="color:#8cd4c0;">${mySelected.size} / ${maxC}</b> • Всего проголосовало игроков: <b>${totalBallots}</b> ${bv.closed ? '• <b style="color:#ff9ea4;">ГОЛОСОВАНИЕ ЗАКРЫТО</b>' : ''}
+        </div>
+      </div>
+      ${rowsHtml}
+      ${gmPanel}
+    </div>
+  `;
+}
+
+async function toggleBuildingVote(bldId) {
+  const bv = ensureBuildingVoteState();
+  if (bv.closed) return;
+  const maxC = getBuildingVoteMaxChoices();
+  const me = getCurrentVoterIdentity();
+  if (!me.name) {
+    const nm = prompt('Введи имя твоего бойца для голосования:', '');
+    if (!nm || !nm.trim()) return;
+    me.name = nm.trim();
+    localStorage.setItem('avangard_voter_guest_name', me.name);
+  }
+
+  let entry = bv.votes.find(v => v.voterKey === me.key);
+  if (!entry) {
+    entry = { voterKey: me.key, voterName: me.name, buildingIds: [] };
+    bv.votes.push(entry);
+  }
+  entry.voterName = me.name;
+  const idx = entry.buildingIds.indexOf(bldId);
+  if (idx !== -1) {
+    entry.buildingIds.splice(idx, 1);
+  } else {
+    if (entry.buildingIds.length >= maxC) {
+      alert(`При текущем капитале Цитадели можно выбрать максимум ${maxC === 2 ? '2 постройки' : '1 постройку'}. Сначала сними один из своих голосов.`);
+      return;
+    }
+    entry.buildingIds.push(bldId);
+  }
+
+  saveDB();
+  renderBuildingVoteHeader();
+  renderBuildingVoteModalContent();
+  await pushMyBuildingVoteToCloud(me.key, me.name, entry.buildingIds);
+}
+
+function toggleBuildingVoteClosed() {
+  if (!isGmMode) return;
+  const bv = ensureBuildingVoteState();
+  bv.closed = !bv.closed;
+  saveDB();
+  renderBuildingVoteHeader();
+  renderBuildingVoteModalContent();
+}
+
+async function resetBuildingVoteWeek() {
+  if (!isGmMode) return;
+  if (!confirm('Начать новое еженедельное голосование? Текущие голоса будут очищены.')) return;
+  const bv = ensureBuildingVoteState();
+  const newTitle = prompt('Название голосования (например: Голосование недели • 19.12):', 'Голосование за постройку недели');
+  if (newTitle === null) return;
+  bv.roundId = 'week_' + Date.now();
+  bv.title = newTitle.trim() || 'Голосование за постройку недели';
+  bv.closed = false;
+  bv.votes = [];
+  saveDB();
+  renderBuildingVoteHeader();
+  renderBuildingVoteModalContent();
 }
 
 function openCitadelSummaryEditor() {
