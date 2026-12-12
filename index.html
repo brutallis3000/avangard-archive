@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=25.7').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=25.8').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.7 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v25.8 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -12380,7 +12380,8 @@ function canDeleteWebThread(t) {
   if (!t) return false;
   if (typeof isGmMode !== 'undefined' && isGmMode) return true;
   if (t.fromCloud) {
-    const uid = (typeof pcUser !== 'undefined' && pcUser && pcUser.id) ? pcUser.id : null;
+    const cabUser = window.__avangardCabinetUser || null;
+    const uid = (cabUser && cabUser.id) ? cabUser.id : null;
     if (uid && t.userId && uid === t.userId) return true;
     if (getMyWebThreadIds().includes(t.id)) return true;
   }
@@ -12616,88 +12617,246 @@ function setGrandWebCategory(cat, btn) {
   renderGrandWeb();
 }
 
-function toggleGrandWebLinkMode() {
-  gwebLinkMode = !gwebLinkMode;
+function getOwnedHeroIdsForGrandWeb() {
+  const owned = new Set();
+  const cabUser = window.__avangardCabinetUser || null;
+  const allCabChars = Array.isArray(window.__avangardCabinetChars) ? window.__avangardCabinetChars : [];
+  if (!cabUser || !allCabChars.length || typeof db === 'undefined' || !Array.isArray(db.heroes)) return owned;
+
+  const myChars = allCabChars.filter(c => String(c.user_id || '') === String(cabUser.id || ''));
+  myChars.forEach(ch => {
+    const chId = String(ch.id || '');
+    const linkedId = String((ch.data && ch.data.linkedHeroId) || '');
+    const chNameNorm = String(ch.char_name || '').trim().toLowerCase();
+    db.heroes.forEach(h => {
+      if (!h || !h.id) return;
+      if (chId && String(h.cabinetCharId || '') === chId) { owned.add(String(h.id)); return; }
+      if (linkedId && String(h.id) === linkedId) { owned.add(String(h.id)); return; }
+      if (chNameNorm && String(h.name || '').trim().toLowerCase() === chNameNorm) { owned.add(String(h.id)); }
+    });
+  });
+  return owned;
+}
+
+function canUserStartThreadFrom(nodeId) {
+  if (typeof isGmMode !== 'undefined' && isGmMode) return true;
+  if (!nodeId) return false;
+  return getOwnedHeroIdsForGrandWeb().has(String(nodeId));
+}
+
+function setGrandWebBanner(text, isWarn = false) {
+  const banner = document.getElementById('gwebLinkBanner');
+  if (!banner) return;
+  if (!text) {
+    banner.style.display = 'none';
+    banner.innerHTML = '';
+    return;
+  }
+  banner.style.display = 'block';
+  banner.style.background = isWarn ? 'rgba(64, 15, 22, 0.72)' : 'rgba(16, 54, 42, 0.55)';
+  banner.style.borderColor = isWarn ? 'var(--blood-bright)' : '#52c49b';
+  banner.style.color = isWarn ? '#ffd0d4' : '#c8f7e6';
+  banner.innerHTML = text;
+}
+
+function cancelGrandWebLinkMode() {
+  gwebLinkMode = false;
   gwebLinkSourceId = null;
   const btn = document.getElementById('btnGwebLinkMode');
-  const banner = document.getElementById('gwebLinkBanner');
   if (btn) {
-    btn.classList.toggle('active', gwebLinkMode);
-    btn.textContent = gwebLinkMode ? '✕ Отменить нить' : '🧵 Протянуть нить';
+    btn.classList.remove('active');
+    btn.textContent = '🧵 Протянуть нить';
   }
-  if (banner) {
-    banner.style.display = gwebLinkMode ? 'block' : 'none';
-    banner.textContent = gwebLinkMode
-      ? '🧵 Режим нитей: выбери первый узел (источник), затем кликни по второму узлу (цель) и опиши связь.'
-      : '';
-  }
+  setGrandWebBanner('');
   renderGrandWeb();
+}
+
+function toggleGrandWebLinkMode() {
+  if (gwebLinkMode) {
+    cancelGrandWebLinkMode();
+    return;
+  }
+
+  const gm = (typeof isGmMode !== 'undefined' && isGmMode);
+  if (!gm) {
+    const cabUser = window.__avangardCabinetUser || null;
+    if (!cabUser) {
+      setGrandWebBanner(
+        '🔒 Чтобы протянуть нить от своего персонажа, сначала войди в <a href="javascript:void(0)" onclick="if(typeof openCabinetModal==='function') openCabinetModal();" style="color:var(--lantern-amber); text-decoration:underline; font-weight:700;">Личный кабинет</a>.',
+        true
+      );
+      return;
+    }
+    const ownedIds = Array.from(getOwnedHeroIdsForGrandWeb());
+    if (!ownedIds.length) {
+      setGrandWebBanner(
+        '⚠️ У тебя пока нет согласованного бойца в «Бойцы и Павшие». Создай персонажа в Кабинете и дождись одобрения Мастера — после этого сможешь плести его нити связей.',
+        true
+      );
+      return;
+    }
+    if (ownedIds.length === 1) {
+      startThreadFromSelected(ownedIds[0]);
+      return;
+    }
+    gwebLinkMode = true;
+    gwebLinkSourceId = null;
+    const btn = document.getElementById('btnGwebLinkMode');
+    if (btn) {
+      btn.classList.add('active');
+      btn.textContent = '✕ Отменить нить';
+    }
+    setGrandWebBanner('🧵 Режим нитей: выбери одного из <b>своих персонажей</b> на паутине, а затем кликни на цель связи (НПС, локацию, бога или союзника).');
+    renderGrandWeb();
+    return;
+  }
+
+  gwebLinkMode = true;
+  gwebLinkSourceId = null;
+  const btn = document.getElementById('btnGwebLinkMode');
+  if (btn) {
+    btn.classList.add('active');
+    btn.textContent = '✕ Отменить нить';
+  }
+  setGrandWebBanner('🧵 Режим нитей (ГМ): выбери первый узел (источник), затем кликни по второму узлу (цель) и опиши связь.');
+  renderGrandWeb();
+}
+
+function openGwebThreadModal(a, b, onSubmit) {
+  let modal = document.getElementById('avGwebThreadModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'avGwebThreadModal';
+    modal.className = 'modal-backdrop';
+    modal.onclick = (e) => { if (e.target === modal) closeGwebThreadModal(); };
+    document.body.appendChild(modal);
+  }
+  const escHtml = (s) => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const presets = ['🤝 Союзники', '⚔️ Вражда', '🩸 Родня', '🕯️ Тайна', '📜 Долг / Клятва', '🙏 Покровитель'];
+
+  modal.innerHTML = `
+    <div class="modal-box" style="max-width:540px;">
+      <div class="modal-sticky-bar">
+        <span style="font-size:0.74rem; color:var(--lantern-amber); text-transform:uppercase; letter-spacing:0.12em;">🕸️ Паутина связей • Новая нить</span>
+        <button type="button" class="modal-close-btn" onclick="closeGwebThreadModal()">✕ Закрыть</button>
+      </div>
+
+      <div style="display:flex; align-items:center; justify-content:center; gap:10px; flex-wrap:wrap; padding:10px 12px; margin-bottom:14px; border-radius:10px; background:rgba(6,9,15,0.88); border:1px solid var(--border-moon);">
+        <span style="font-family:'Cinzel',serif; font-size:0.9rem; color:#ffe0a8; font-weight:700;">${a.icon || '⚔️'} ${escHtml(a.name)}</span>
+        <span style="color:var(--lantern-amber); font-size:1rem;">⟷</span>
+        <span style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--moon-silver); font-weight:700;">${b.icon || '🔗'} ${escHtml(b.name)}</span>
+      </div>
+
+      <div style="margin-bottom:10px;">
+        <div style="font-size:0.7rem; color:var(--text-mist); text-transform:uppercase; letter-spacing:0.06em; margin-bottom:6px;">Быстрый шаблон:</div>
+        <div style="display:flex; flex-wrap:wrap; gap:5px;">
+          ${presets.map(p => `<button type="button" class="tag-link" style="margin:0; font-size:0.72rem;" onclick="const inp=document.getElementById('gwebThreadNoteInp'); if(inp){ inp.value='${p}: '; inp.focus(); }">${p}</button>`).join('')}
+        </div>
+      </div>
+
+      <label class="gm-label">Описание связи (кто кому кто, союз, вражда, тайна)</label>
+      <input type="text" id="gwebThreadNoteInp" class="gm-input" value="" placeholder="Например: Старший брат, боевой товарищ, долг жизни..." autocomplete="off">
+
+      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:6px;">
+        <button type="button" class="btn" onclick="closeGwebThreadModal()">Отмена</button>
+        <button type="button" id="gwebThreadSaveBtn" class="btn btn-publish">🧵 Протянуть нить</button>
+      </div>
+    </div>
+  `;
+
+  modal.classList.add('open');
+  const inp = document.getElementById('gwebThreadNoteInp');
+  const saveBtn = document.getElementById('gwebThreadSaveBtn');
+  const doConfirm = () => {
+    const val = (inp?.value || '').trim() || 'Связанная нить событий';
+    closeGwebThreadModal();
+    if (typeof onSubmit === 'function') onSubmit(val);
+  };
+  if (saveBtn) saveBtn.onclick = doConfirm;
+  if (inp) {
+    inp.focus();
+    inp.onkeydown = (ev) => {
+      if (ev.key === 'Enter') { ev.preventDefault(); doConfirm(); }
+      if (ev.key === 'Escape') { ev.preventDefault(); closeGwebThreadModal(); }
+    };
+  }
+}
+
+function closeGwebThreadModal() {
+  const modal = document.getElementById('avGwebThreadModal');
+  if (modal) modal.classList.remove('open');
 }
 
 async function createThreadBetweenNodes(fromId, toId) {
   if (!fromId || !toId || fromId === toId) return;
+  const gm = (typeof isGmMode !== 'undefined' && isGmMode);
+  if (!gm && !canUserStartThreadFrom(fromId) && !canUserStartThreadFrom(toId)) {
+    setGrandWebBanner('🚫 Обычный игрок может протягивать нити только от своего персонажа! Связи между богами, НПС и локациями задаёт Мастер.', true);
+    return;
+  }
+
   const all = collectAllGrandWebEntities();
   const a = all.find(x => x.id === fromId);
   const b = all.find(x => x.id === toId);
   if (!a || !b) return;
 
-  const note = prompt(`Связь между «${a.name}» и «${b.name}» (кто кому кто, союз, вражда, тайна):`, 'Связанная нить событий');
-  if (note === null) return;
+  openGwebThreadModal(a, b, async (noteText) => {
+    const cabUser = window.__avangardCabinetUser || null;
+    const uid = (cabUser && cabUser.id) ? cabUser.id : null;
+    const metaName = (cabUser && cabUser.user_metadata)
+      ? (cabUser.user_metadata.player_name || cabUser.user_metadata.display_name || cabUser.user_metadata.full_name || '')
+      : '';
+    const emailNick = (typeof currentAuthEmail === 'string' && currentAuthEmail)
+      ? currentAuthEmail.split('@')[0]
+      : '';
+    const authorLabel = gm ? 'Мастер' : (metaName || emailNick || 'Игрок');
 
-  const uid = (typeof pcUser !== 'undefined' && pcUser && pcUser.id) ? pcUser.id : null;
-  const metaName = (typeof pcUser !== 'undefined' && pcUser && pcUser.user_metadata)
-    ? (pcUser.user_metadata.display_name || pcUser.user_metadata.full_name || '')
-    : '';
-  const emailNick = (typeof currentAuthEmail === 'string' && currentAuthEmail)
-    ? currentAuthEmail.split('@')[0]
-    : '';
-  const authorLabel = isGmMode ? 'Мастер' : (metaName || emailNick || 'Игрок');
+    const newThread = {
+      id: 'thr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
+      from: fromId,
+      to: toId,
+      note: String(noteText || '').trim() || 'Нить связи',
+      author: authorLabel,
+      userId: uid,
+      fromCloud: true
+    };
 
-  const newThread = {
-    id: 'thr_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6),
-    from: fromId,
-    to: toId,
-    note: note.trim() || 'Нить связи',
-    author: authorLabel,
-    userId: uid,
-    fromCloud: true
-  };
+    rememberMyWebThreadId(newThread.id);
+    cloudWebThreads.push(newThread);
+    gwebSelectedId = fromId;
+    renderGrandWeb();
+    renderGrandWebInspector(fromId);
 
-  rememberMyWebThreadId(newThread.id);
-  cloudWebThreads.push(newThread);
-  gwebSelectedId = fromId;
-  renderGrandWeb();
-  renderGrandWebInspector(fromId);
+    const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
+    let savedToCloud = false;
+    if (sb) {
+      try {
+        const { error } = await sb.from('web_threads').insert({
+          id: newThread.id,
+          from_id: newThread.from,
+          to_id: newThread.to,
+          note: newThread.note,
+          author: newThread.author,
+          author_email: (typeof currentAuthEmail === 'string' ? currentAuthEmail : ''),
+          user_id: uid
+        });
+        if (!error) savedToCloud = true;
+      } catch (_) {}
+    }
 
-  const sb = (typeof getRootSupabaseClient === 'function') ? getRootSupabaseClient() : window.sb;
-  let savedToCloud = false;
-  if (sb) {
-    try {
-      const { error } = await sb.from('web_threads').insert({
+    // Фоллбек на db.json, если таблица в Supabase ещё не создана (только для ГМ)
+    if (!savedToCloud && gm) {
+      if (!Array.isArray(db.webThreads)) db.webThreads = [];
+      db.webThreads.push({
         id: newThread.id,
-        from_id: newThread.from,
-        to_id: newThread.to,
+        from: newThread.from,
+        to: newThread.to,
         note: newThread.note,
-        author: newThread.author,
-        author_email: (typeof currentAuthEmail === 'string' ? currentAuthEmail : ''),
-        user_id: uid
+        author: newThread.author
       });
-      if (!error) savedToCloud = true;
-    } catch (_) {}
-  }
-
-  // Фоллбек на db.json, если таблица в Supabase ещё не создана (только для ГМ)
-  if (!savedToCloud && isGmMode) {
-    if (!Array.isArray(db.webThreads)) db.webThreads = [];
-    db.webThreads.push({
-      id: newThread.id,
-      from: newThread.from,
-      to: newThread.to,
-      note: newThread.note,
-      author: newThread.author
-    });
-    saveDB();
-  }
+      saveDB();
+    }
+  });
 }
 
 async function deleteCustomThread(threadId) {
@@ -12782,7 +12941,9 @@ function renderGrandWebInspector(id) {
     ${ent.sub ? `<div style="font-size:0.78rem; color:var(--lantern-amber); margin-bottom:10px;">${ent.sub}</div>` : ''}
     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:14px;">
       <button type="button" class="btn btn-publish" style="flex:1; justify-content:center;" onclick="openGrandWebEntity('${ent.id}')">📂 Открыть досье</button>
-      <button type="button" class="btn" style="flex:1; justify-content:center;" onclick="startThreadFromSelected('${ent.id}')">🧵 Связать с...</button>
+      ${canUserStartThreadFrom(ent.id)
+        ? `<button type="button" class="btn" style="flex:1; justify-content:center;" onclick="startThreadFromSelected('${ent.id}')">🧵 Связать с...</button>`
+        : ''}
     </div>
     <div class="dossier-block">
       <h4>Связанные узлы (${linkedIds.length})</h4>
@@ -12793,20 +12954,20 @@ function renderGrandWebInspector(id) {
 }
 
 function startThreadFromSelected(sourceId) {
+  if (!canUserStartThreadFrom(sourceId)) {
+    setGrandWebBanner('🚫 Обычный игрок может протянуть нить только от <b>своего персонажа</b>. Для богов, НПС и локаций связи задаёт Мастер.', true);
+    return;
+  }
   gwebLinkMode = true;
   gwebLinkSourceId = sourceId;
   const btn = document.getElementById('btnGwebLinkMode');
-  const banner = document.getElementById('gwebLinkBanner');
   if (btn) {
     btn.classList.add('active');
     btn.textContent = '✕ Отменить нить';
   }
   const all = collectAllGrandWebEntities();
   const src = all.find(x => x.id === sourceId);
-  if (banner) {
-    banner.style.display = 'block';
-    banner.textContent = `🧵 Источник: «${src ? src.name : sourceId}». Теперь кликни на второй узел на паутине, чтобы протянуть нить!`;
-  }
+  setGrandWebBanner(`🧵 Источник: <b>«${src ? src.name : sourceId}»</b>. Теперь кликни на второй узел на паутине, чтобы протянуть нить!`);
   renderGrandWeb();
 }
 
@@ -12963,7 +13124,7 @@ function renderGrandWeb() {
         window.removeEventListener('mouseup', onNodeUp);
         if (movedNode) {
           savedMap[ent.id] = { x: p.x, y: p.y };
-          saveDB();
+          if (typeof isGmMode !== 'undefined' && isGmMode) saveDB();
           node.dataset.justDragged = '1';
           setTimeout(() => { delete node.dataset.justDragged; }, 60);
         }
