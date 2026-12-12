@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.2').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.3').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.2 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.3 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -10606,245 +10606,132 @@ window.addChargenToHeroes = function() {
     const found = pcCharacters.find(c => String(c.id) === String(id));
     pcSelectedCharId = found ? found.id : id;
     window.__pcDraftLinksCharId = null;
-    window.__pcDraftLinkIds = null;
-    pcEditingNoteId = null;
-    renderCabinet();
-  };
-
-  window.saveCurrentChargenToCabinet = async function() {
-    if (typeof window.ensureAllStepsValidForExport === 'function' && !window.ensureAllStepsValidForExport()) return;
-    const getBuildFn = typeof window.getCurrentChargenBuild === 'function'
-      ? window.getCurrentChargenBuild
-      : (typeof getCurrentCgBuild === 'function' ? getCurrentCgBuild : null);
-    const buildJsonFn = typeof window.buildChargenJsonObject === 'function'
-      ? window.buildChargenJsonObject
-      : (typeof buildChargenJsonObject === 'function' ? buildChargenJsonObject : null);
-    const calcAcFn = typeof window.calcArmorClassFromGear === 'function'
-      ? window.calcArmorClassFromGear
-      : (typeof calcArmorClassFromGear === 'function' ? calcArmorClassFromGear : null);
-
-    if (!getBuildFn || !buildJsonFn) {
-      alert('Конструктор персонажа ещё не загружен.');
-      return;
-    }
-    const client = getClient();
-    if (!client) {
-      openCabinetModal();
-      return;
-    }
-    if (!pcUser) {
-      alert('Сначала войди в свой Личный кабинет, чтобы сохранить туда персонажа!');
-      closeEntityModal();
-      openCabinetModal();
-      return;
-    }
-    const b = getBuildFn();
-    const jsonObj = buildJsonFn();
-    const ac = calcAcFn ? calcAcFn(b.gear, b.mods.dex) : (10 + b.mods.dex);
-    const gearSummary = b.gear.length
-      ? b.gear.map(c => `${c.name} ×${c.qty} (${Math.round(c.price * c.qty * 100) / 100} ОС)`).join(', ')
-      : '';
-    const recordData = {
-      subtitle: `${b.race.name} • ${b.cls.name} (${b.subclass}) • 3 ур.`,
-      portrait: b.portrait || '',
-      ac: ac,
-      hpCurrent: b.hpLvl3,
-      hpMax: b.hpLvl3,
-      speed: b.race.speed,
-      osWallet: b.remainingOs,
-      madness: 0,
-      traumas: '',
-      abilities: { ...b.totals },
-      savesProf: [...b.cls.saves],
-      skillsProf: [...b.skills],
-      background: b.bg.name,
-      feat: b.feat,
-      languages: b.langs.join(', '),
-      bonusProfs: b.bonusProfs,
-      equipment: gearSummary,
-      gearItems: b.gear,
-      inventory: b.gear.map((c, i) => ({
-        id: 'inv_start_' + Date.now() + '_' + i,
-        shopId: c.id || '',
-        name: c.name,
-        qty: Math.max(1, Number(c.qty) || 1),
-        desc: c.desc || '',
-        equipped: ['weapons'].includes(c.cat || ''),
-        meta: (typeof window.classifyShopItemForSheet === 'function') ? window.classifyShopItemForSheet(c) : { kind: 'gear' }
-      })),
-      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}`,
-      notes: b.notes || '',
-      links: (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'],
-      linkNotes: (document.getElementById('cgLinkNotesInp')?.value || '').trim(),
-      approvalStatus: 'pending',
-      rawExport: jsonObj
-    };
-    const { data, error } = await client.from('player_characters').insert({
-      user_id: pcUser.id,
-      player_name: pcUser.user_metadata?.player_name || pcUser.email.split('@')[0],
-      char_name: b.name,
-      is_public: true,
-      data: recordData
-    }).select().single();
-    if (error) {
-      alert('Ошибка сохранения в кабинет: ' + error.message);
-      return;
-    }
-    pcSelectedCharId = data.id;
-    await loadPlayerData();
-    if (typeof window.resetChargenAll === 'function') {
-      window.resetChargenAll();
-    }
-    openCabinetModal();
-    setPcBanner('ok', `Персонаж «${data.char_name}» отправлен в твой Личный кабинет и ждёт согласования Мастера! Конструктор сброшен для нового бойца.`);
-  };
-
-
-
-  
-const DND5E_XP_THRESHOLDS = {
-  1: 0, 2: 300, 3: 900, 4: 2700, 5: 6500,
-  6: 14000, 7: 23000, 8: 34000, 9: 48000, 10: 64000,
-  11: 85000, 12: 100000, 13: 120000, 14: 140000, 15: 165000,
-  16: 195000, 17: 225000, 18: 265000, 19: 305000, 20: 355000
-};
-
-function getXpProgressInfo(d) {
-  const lvl = Math.max(1, Math.min(20, parseInt(d.level ?? d.rawExport?.level ?? 3, 10) || 3));
-  const curThreshold = DND5E_XP_THRESHOLDS[lvl] ?? 900;
-  const nextThreshold = lvl < 20 ? DND5E_XP_THRESHOLDS[lvl + 1] : curThreshold;
-  const rawXp = Number(d.xp);
-  const xp = Number.isFinite(rawXp) && rawXp >= 0 ? Math.floor(rawXp) : curThreshold;
-  if (lvl >= 20) {
-    return { lvl, xp, curThreshold, nextThreshold, pct: 100, isMax: true, canLevelUp: false };
-  }
-  const span = Math.max(1, nextThreshold - curThreshold);
-  const earnedInLvl = Math.max(0, xp - curThreshold);
-  const pct = Math.max(0, Math.min(100, Math.round((earnedInLvl / span) * 100)));
-  return { lvl, xp, curThreshold, nextThreshold, pct, isMax: false, canLevelUp: xp >= nextThreshold };
-}
-
-
-  
-  window.adjustPcXpByGm = async function(charId, deltaOrExact, isExact = false) {
-    if (!isGmMode) {
-      alert('Изменять опыт персонажа может только Мастер!');
-      return;
-    }
-    const client = getClient();
-    if (!client || !pcUser) return;
-    const ch = pcCharacters.find(c => String(c.id) === String(charId));
-    if (!ch) return;
-    const d = Object.assign({}, ch.data || {});
-    const info = getXpProgressInfo(d);
-    const nextXp = isExact
-      ? Math.max(0, Math.floor(Number(deltaOrExact) || 0))
-      : Math.max(0, Math.floor(info.xp + (Number(deltaOrExact) || 0)));
-    d.xp = nextXp;
-
-    // Auto-update level if XP reached a higher level threshold
-    let newLvl = info.lvl;
-    for (let l = 20; l >= 1; l--) {
-      if (nextXp >= DND5E_XP_THRESHOLDS[l]) {
-        newLvl = Math.max(info.lvl, l);
-        break;
-      }
-    }
-    d.level = newLvl;
-    if (d.rawExport && typeof d.rawExport === 'object') d.rawExport.level = newLvl;
-    if (typeof d.subtitle === 'string') {
-      d.subtitle = d.subtitle.replace(/\b\d+\s*ур\./i, `${newLvl} ур.`);
-    }
-
-    const { error } = await client
-      .from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
-    if (error) {
-      setPcBanner('err', 'Ошибка сохранения опыта: ' + error.message);
-      return;
-    }
-    ch.data = d;
-    if (typeof applyCabinetLinksToArchiveHero === 'function') {
-      applyCabinetLinksToArchiveHero(ch, d, d.links, d.linkNotes);
-    }
-    renderCabinet();
-    setPcBanner('ok', `✨ Опыт «${ch.char_name}» обновлён: ${nextXp.toLocaleString('ru-RU')} XP (Уровень ${newLvl}).`);
-  };
-
-    function syncCabinetEquipmentToInventory(d, equipText) {
-    if (!d || typeof d !== 'object') return;
-    if (!Array.isArray(d.inventory)) d.inventory = [];
-    const raw = String(equipText || '').trim();
-    if (!raw) return;
-
-    // Parse comma/newline separated items (skipping summary lines like "📦 Склад (...):" unless they contain items)
-    const tokens = [];
-    raw.split(/\n+/).forEach(line => {
-      let cleanLine = line.trim();
-      if (!cleanLine) return;
-      cleanLine = cleanLine.replace(/^📦\s*Склад\s*\([^)]*\)\s*:\s*/i, '');
-      cleanLine = cleanLine.replace(/^Стартовый закуп\s*\([^)]*\)\s*:\s*/i, '');
-      cleanLine.split(',').forEach(part => {
-        const p = part.trim();
-        if (p) tokens.push(p);
-      });
-    });
-
-    tokens.forEach((tok, idx) => {
-      // Parse "Name ×2 (50 ОС)" or "Name (×2)" or "Name"
-      let qty = 1;
-      let name = tok;
-      const mQty1 = name.match(/[×xXхХ]\s*(\d+)/);
-      if (mQty1) {
-        qty = Math.max(1, parseInt(mQty1[1], 10) || 1);
-      }
-      name = name
-        .replace(/\(\s*[×xXхХ]\s*\d+\s*\)/g, '')
-        .replace(/[×xXхХ]\s*\d+/g, '')
-        .replace(/\(\s*[\d.,]+\s*ОС\s*\)/gi, '')
-        .replace(/\s+/g, ' ')
-        .trim();
-      if (!name || name.length < 2) return;
-
-      const norm = name.toLowerCase();
-      const exists = d.inventory.some(ex => String(ex.name || '').trim().toLowerCase() === norm);
-      if (!exists) {
-        const shopMatch = (typeof db !== 'undefined' && Array.isArray(db.shopItems))
-          ? db.shopItems.find(s => String(s.name || '').trim().toLowerCase() === norm)
-          : null;
-        const meta = (typeof window.classifyShopItemForSheet === 'function')
-          ? window.classifyShopItemForSheet(shopMatch || { id: '', name, cat: '' })
-          : { kind: 'gear' };
-        d.inventory.push({
-          id: 'inv_cab_' + Date.now() + '_' + idx,
-          shopId: shopMatch ? shopMatch.id : '',
-          name: shopMatch ? shopMatch.name : name,
-          qty,
-          desc: shopMatch ? (shopMatch.desc || '') : '',
-          equipped: false,
-          meta
-        });
-      }
-    });
-  }
-
-
-  window.__pcDraftLinksCharId = null;
   window.__pcDraftLinkIds = null;
   window.__pcActiveLinkCat = 'heroes';
+  window.__pcAutoSaveTimer = null;
+
+  function findLinkedHeroForCabinetChar(activeChar, d) {
+    if (!activeChar || typeof db === 'undefined' || !Array.isArray(db.heroes)) return null;
+    const cid = String(activeChar.id || '');
+    const linkedId = String((d && d.linkedHeroId) || '');
+    const nameNorm = String(activeChar.char_name || '').trim().toLowerCase();
+    return db.heroes.find(h =>
+      (linkedId && String(h.id) === linkedId) ||
+      (cid && String(h.cabinetCharId || '') === cid) ||
+      (nameNorm && String(h.name || '').trim().toLowerCase() === nameNorm)
+    ) || null;
+  }
+
+  function resolveEntityDisplayLabel(id) {
+    const sid = String(id || '').trim();
+    if (!sid) return '';
+    if (typeof findEntityById === 'function') {
+      const found = findEntityById(sid);
+      if (found) {
+        const title = found.name || found.title || sid;
+        const ico = found.icon ? (found.icon + ' ') : '';
+        return `${ico}${title}`.trim();
+      }
+    }
+    const niceMap = {
+      'loc_citadel': '🏰 Цитадель и таверна «Багровое озеро»',
+      'loc_argis': '🏘️ Аргис',
+      'loc_manticore': '🛡️ Аванпост «Мантикора-Северный»',
+      'loc_kraggard': '⛏️ Краггард',
+      'loc_dolvik': '💀 Долвик',
+      'loc_merid': '⚓ Мерид Поинт',
+      'loc_dawnfort': '🔥 Форт Рассветный',
+      'loc_rattling': '🌊 Река Гремучая',
+      'bld_workshops': '🔨 Мастерские',
+      'bld_command': '🏛️ Командный Пункт',
+      'god_durgan': '☀️ Дургарн, Первый Кузнец'
+    };
+    return niceMap[sid] || sid;
+  }
 
   function ensureCabinetLinksDraft(activeChar, d) {
     if (!activeChar || !d) return [];
     const cid = String(activeChar.id);
     if (window.__pcDraftLinksCharId !== cid || !Array.isArray(window.__pcDraftLinkIds)) {
       window.__pcDraftLinksCharId = cid;
-      const baseLinks = Array.isArray(d.links) && d.links.length
-        ? Array.from(new Set(d.links.map(String)))
-        : ['loc_citadel'];
-      window.__pcDraftLinkIds = baseLinks;
+      const merged = new Set();
+      (Array.isArray(d.links) ? d.links : []).forEach(x => { if (x) merged.add(String(x)); });
+
+      // Pull existing links from linked hero in db.json so veteran links are never lost or hidden
+      const linkedHero = findLinkedHeroForCabinetChar(activeChar, d);
+      if (linkedHero) {
+        if (Array.isArray(linkedHero.links)) {
+          linkedHero.links.forEach(x => { if (x) merged.add(String(x)); });
+        }
+        if (typeof db !== 'undefined') {
+          ['locations', 'heroes', 'npcs', 'buildings', 'pantheon', 'secrets'].forEach(col => {
+            if (!Array.isArray(db[col])) return;
+            db[col].forEach(ent => {
+              if (!ent || !ent.id || String(ent.id) === String(linkedHero.id)) return;
+              if (Array.isArray(ent.links) && ent.links.map(String).includes(String(linkedHero.id))) {
+                merged.add(String(ent.id));
+              }
+            });
+          });
+        }
+      }
+
+      // Pull custom web threads involving this hero or cabinet char
+      if (typeof ensureCustomThreads === 'function') {
+        try {
+          const matchIds = new Set([cid]);
+          if (linkedHero && linkedHero.id) matchIds.add(String(linkedHero.id));
+          ensureCustomThreads().forEach(t => {
+            if (!t) return;
+            if (matchIds.has(String(t.from)) && t.to) merged.add(String(t.to));
+            if (matchIds.has(String(t.to)) && t.from) merged.add(String(t.from));
+          });
+        } catch (_) {}
+      }
+
+      if (!merged.size) merged.add('loc_citadel');
+      window.__pcDraftLinkIds = Array.from(merged);
+      d.links = window.__pcDraftLinkIds.slice();
     }
     return window.__pcDraftLinkIds;
+  }
+
+  async function autoPersistCabinetLinks(charId, newLinks) {
+    const ch = pcCharacters.find(c => String(c.id) === String(charId));
+    if (!ch) return;
+    const uniqueLinks = Array.from(new Set((newLinks || []).map(String).filter(Boolean)));
+    if (!uniqueLinks.length) uniqueLinks.push('loc_citadel');
+
+    const d = Object.assign({}, ch.data || {});
+    d.links = uniqueLinks;
+    ch.data = d;
+
+    // Immediately sync to archive hero & Grand Web so spiderweb updates live
+    if (typeof applyCabinetLinksToArchiveHero === 'function') {
+      applyCabinetLinksToArchiveHero(ch, d, uniqueLinks, d.linkNotes || '');
+    }
+    if (typeof renderGrandWeb === 'function') {
+      try { renderGrandWeb(); } catch (_) {}
+    }
+
+    const client = getClient();
+    if (!client || !pcUser) return;
+    const isOwnChar = String(ch.user_id || '') === String(pcUser.id || '');
+    if (!isGmMode && !isOwnChar) return;
+
+    try {
+      let q = client
+        .from('player_characters')
+        .update({ data: d, updated_at: new Date().toISOString() })
+        .eq('id', charId);
+      if (!isGmMode) q = q.eq('user_id', pcUser.id);
+      const { error } = await q;
+      if (error) {
+        setPcBanner('err', '⚠️ Автосохранение связи не прошло: ' + error.message);
+      } else {
+        setPcBanner('ok', `🕸️ Связи автосохранены (${uniqueLinks.length}) и синхронизированы с Паутиной.`);
+      }
+    } catch (_) {}
   }
 
   window.setPcLinkCat = function(cat, btnEl) {
@@ -10865,9 +10752,14 @@ function getXpProgressInfo(d) {
     const idx = arr.map(String).indexOf(String(targetId));
     if (idx !== -1) arr.splice(idx, 1);
     else arr.push(String(targetId));
-    window.__pcDraftLinkIds = Array.from(new Set(arr));
+    const nextList = Array.from(new Set(arr));
+    window.__pcDraftLinkIds = nextList;
     window.renderPcLinksPicker();
     window.renderPcSelectedLinksChips(ch);
+    clearTimeout(window.__pcAutoSaveTimer);
+    window.__pcAutoSaveTimer = setTimeout(() => {
+      autoPersistCabinetLinks(charId, nextList);
+    }, 180);
   };
 
   window.renderPcSelectedLinksChips = function(activeChar) {
@@ -10883,90 +10775,10 @@ function getXpProgressInfo(d) {
       return;
     }
     wrap.innerHTML = ids.map(id => {
-      const info = (typeof findEntityById === 'function') ? findEntityById(id) : null;
-      const title = info && info.item ? (info.item.name || info.item.title || id) : id;
+      const title = resolveEntityDisplayLabel(id);
       return `<span class="tag-link" style="border-color:var(--lantern-amber); color:#ffe0a8;" onclick="togglePcLinkId('${String(activeChar.id).replace(/'/g, '')}', '${String(id).replace(/'/g, '')}')" title="Клик — убрать связь">${esc(title)} ✕</span>`;
     }).join('');
   };
-
-  window.renderPcLinksPicker = function() {
-    const listEl = document.getElementById('pcLinksPickerList');
-    if (!listEl || typeof db === 'undefined') return;
-    const activeChar = pcCharacters.find(c => String(c.id) === String(pcSelectedCharId)) || pcCharacters[0] || null;
-    if (!activeChar) return;
-    const d = activeChar.data || {};
-    const selectedSet = new Set(ensureCabinetLinksDraft(activeChar, d).map(String));
-    const cat = window.__pcActiveLinkCat || 'heroes';
-    const q = (document.getElementById('pcLinksSearch')?.value || '').trim().toLowerCase();
-
-    let items = [];
-    if (cat === 'heroes') items = Array.isArray(db.heroes) ? db.heroes : [];
-    else if (cat === 'npcs') items = Array.isArray(db.npcs) ? db.npcs : [];
-    else if (cat === 'locations') items = Array.isArray(db.locations) ? db.locations : [];
-    else if (cat === 'pantheon') items = Array.isArray(db.pantheon) ? db.pantheon : [];
-    else if (cat === 'buildings') items = Array.isArray(db.buildings) ? db.buildings : [];
-
-    const filtered = items.filter(it => {
-      if (!it || !it.id) return false;
-      if (d.linkedHeroId && String(it.id) === String(d.linkedHeroId)) return false;
-      if (!q) return true;
-      const nm = String(it.name || it.title || '').toLowerCase();
-      const sub = String(it.role || it.type || it.domain || it.rank || '').toLowerCase();
-      return nm.includes(q) || sub.includes(q);
-    });
-
-    if (!filtered.length) {
-      listEl.innerHTML = `<div style="padding:12px; text-align:center; font-size:0.78rem; color:var(--text-mist);">Ничего не найдено.</div>`;
-      return;
-    }
-
-    listEl.innerHTML = filtered.slice(0, 60).map(it => {
-      const checked = selectedSet.has(String(it.id));
-      const title = esc(it.name || it.title || it.id);
-      const sub = esc(it.role || it.type || it.domain || it.rank || '');
-      return `
-        <label class="dnd5e-check-lbl" style="padding:7px 10px; border-bottom:1px solid rgba(31,43,61,0.5); justify-content:space-between; gap:8px;">
-          <span style="display:flex; align-items:center; gap:8px; min-width:0;">
-            <input type="checkbox" ${checked ? 'checked' : ''} onchange="togglePcLinkId('${String(activeChar.id).replace(/'/g, '')}', '${String(it.id).replace(/'/g, '')}')">
-            <span style="min-width:0;">
-              <b style="color:${checked ? '#ffe0a8' : 'var(--moon-silver)'}; font-size:0.82rem;">${title}</b>
-              ${sub ? `<div style="font-size:0.68rem; color:var(--text-mist); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:290px;">${sub}</div>` : ''}
-            </span>
-          </span>
-          <span style="font-size:0.68rem; color:${checked ? '#8cd4c0' : 'var(--text-mist)'}; flex-shrink:0;">${checked ? '✓ Связан' : '+ Связать'}</span>
-        </label>`;
-    }).join('');
-  };
-
-  function applyCabinetLinksToArchiveHero(ch, d, newLinks, newLinkNotes) {
-    if (!ch || !d || typeof db === 'undefined' || !Array.isArray(db.heroes)) return;
-    const heroMatch = db.heroes.find(h =>
-      (d.linkedHeroId && String(h.id) === String(d.linkedHeroId)) ||
-      (String(h.cabinetCharId || '') === String(ch.id))
-    );
-    if (!heroMatch) return;
-    if (ch.char_name) heroMatch.name = ch.char_name;
-    if (d.portrait) heroMatch.img = d.portrait;
-    heroMatch.role = formatHeroRoleForArchive(d.subtitle || heroMatch.role, d.level || heroMatch.dnd5e?.level);
-    if (heroMatch.dnd5e && d.level) {
-      heroMatch.dnd5e.level = Number(d.level) || heroMatch.dnd5e.level;
-    }
-    const mergedLinks = Array.from(new Set((newLinks || ['loc_citadel']).map(String)));
-    heroMatch.links = mergedLinks;
-    if (typeof window.syncMutualLinksInDb === 'function') {
-      window.syncMutualLinksInDb(heroMatch.id, mergedLinks);
-    }
-    if (newLinkNotes) {
-      const curDesc = String(heroMatch.desc || '');
-      if (curDesc.includes('\n\n🕸️ Связи:')) {
-        heroMatch.desc = curDesc.replace(/\n\n🕸️ Связи:[\s\S]*$/, '\n\n🕸️ Связи: ' + newLinkNotes);
-      } else {
-        heroMatch.desc = curDesc + '\n\n🕸️ Связи: ' + newLinkNotes;
-      }
-    }
-    saveDB();
-    if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
-  }
 
   window.savePcTrackerState = async function(charId) {
     const client = getClient();
@@ -12552,6 +12364,22 @@ function collectAllGrandWebEntities() {
   const pool = [];
   const pushItem = (item, kind, groupLabel) => {
     if (!item || !item.id) return;
+    const baseLinks = Array.isArray(item.links) ? item.links.map(String) : [];
+    const extraLinks = new Set(baseLinks);
+    if (kind === 'hero' && Array.isArray(window.__avangardCabinetChars)) {
+      const itemNameNorm = String(item.name || '').trim().toLowerCase();
+      window.__avangardCabinetChars.forEach(ch => {
+        if (!ch || !ch.data) return;
+        const d = ch.data;
+        const matches =
+          (d.linkedHeroId && String(d.linkedHeroId) === String(item.id)) ||
+          (item.cabinetCharId && String(ch.id) === String(item.cabinetCharId)) ||
+          (itemNameNorm && String(ch.char_name || '').trim().toLowerCase() === itemNameNorm);
+        if (matches && Array.isArray(d.links)) {
+          d.links.forEach(l => { if (l) extraLinks.add(String(l)); });
+        }
+      });
+    }
     pool.push({
       id: item.id,
       kind,
@@ -12560,7 +12388,7 @@ function collectAllGrandWebEntities() {
       sub: item.role || item.type || item.statusTag || item.rank || '',
       icon: item.icon || (kind === 'loc' ? '🗺️' : (kind === 'hero' ? '⚔️' : (kind === 'god' ? '☀️' : (kind === 'bld' ? '🏰' : '👤')))),
       img: item.img || '',
-      links: Array.isArray(item.links) ? item.links : []
+      links: Array.from(extraLinks)
     });
   };
 
