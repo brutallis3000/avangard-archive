@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.7').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.8').catch(() => {});
     });
   }
 </script>
@@ -1703,7 +1703,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.7 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.8 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -6025,6 +6025,84 @@ function renderWarehouseCrisisBanner() {
   }
 }
 
+const SILVER_AMMO_IDS = new Set(['wpn_arrows20', 'wpn_bolts20', 'wpn_sling_bullets20', 'wpn_blowgun_needles50']);
+function extractHeroWeaponsForSilvering(charData, extraCartItems) {
+  const list = [];
+  const seen = new Map();
+  const normKey = (nm) => String(nm || '').replace(/\(серебрян[^)]*\)/ig, '').replace(/\s+/g, ' ').trim().toLowerCase();
+  const isSilveredName = (nm, props) => /серебр/i.test(String(nm || '') + ' ' + String(props || ''));
+  const pushWeapon = (name, silvered, source) => {
+    const clean = String(name || '').trim();
+    if (!clean) return;
+    if (/безоружный удар \/ основное оружие/i.test(clean)) return;
+    const k = normKey(clean);
+    if (!k) return;
+    if (seen.has(k)) {
+      if (silvered) seen.get(k).alreadySilvered = true;
+      return;
+    }
+    const obj = { name: clean, alreadySilvered: !!silvered, source: source || '' };
+    seen.set(k, obj);
+    list.push(obj);
+  };
+
+  if (charData && typeof charData === 'object') {
+    if (Array.isArray(charData.weapons)) {
+      charData.weapons.forEach(w => {
+        if (!w || !w.name || w.id === 'spell_spiritual_weapon' || w.isSpellWeapon) return;
+        pushWeapon(w.name, isSilveredName(w.name, w.props), 'Бой');
+      });
+    }
+    if (Array.isArray(charData.inventory)) {
+      charData.inventory.forEach(it => {
+        if (!it || !it.name) return;
+        const sid = String(it.shopId || '');
+        if (SILVER_AMMO_IDS.has(sid)) return;
+        const isWpn = it.meta?.kind === 'weapon' || sid.startsWith('wpn_');
+        if (isWpn) pushWeapon(it.name, isSilveredName(it.name, it.desc), 'Инвентарь');
+      });
+    }
+    if (Array.isArray(charData.gearItems)) {
+      charData.gearItems.forEach(g => {
+        if (!g || !g.name) return;
+        const gid = String(g.id || '');
+        if (SILVER_AMMO_IDS.has(gid)) return;
+        if (gid.startsWith('wpn_')) pushWeapon(g.name, isSilveredName(g.name, ''), 'Снаряжение');
+      });
+    }
+  }
+  if (Array.isArray(extraCartItems)) {
+    extraCartItems.forEach(c => {
+      if (!c || !c.name) return;
+      const cid = String(c.shopId || c.id || '');
+      if (SILVER_AMMO_IDS.has(cid)) return;
+      if (cid.startsWith('wpn_')) pushWeapon(c.name, false, 'В корзине');
+    });
+  }
+  return list;
+}
+
+function buildWarehouseSilveringSelectorHtml() {
+  const ch = (typeof getSelectedWarehouseChar === 'function') ? getSelectedWarehouseChar() : null;
+  if (!ch) {
+    return `<div style="margin-top:6px; padding:6px 8px; border-radius:8px; background:rgba(226,164,90,0.08); border:1px dashed rgba(226,164,90,0.4); font-size:0.74rem; color:#ffe0a8;">⚔️ Выбери бойца в корзине справа, чтобы указать оружие из его инвентаря для серебрения.</div>`;
+  }
+  const weapons = extractHeroWeaponsForSilvering(ch.data, shopCart);
+  const escFn = (s) => String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  const opts = weapons.map(w => {
+    const label = w.alreadySilvered ? `${w.name} — ✨ уже серебряное` : `${w.name}${w.source ? ' (' + w.source + ')' : ''}`;
+    return `<option value="${escFn(w.name)}" ${w.alreadySilvered ? 'disabled' : ''}>${escFn(label)}</option>`;
+  }).join('');
+  return `
+    <div style="margin-top:7px; padding:7px 9px; border-radius:8px; background:rgba(16,23,36,0.92); border:1px solid rgba(226,164,90,0.45);" onclick="event.stopPropagation()">
+      <div style="font-size:0.7rem; color:var(--lantern-amber); margin-bottom:4px; font-weight:600;">⚔️ Оружие для серебрения (${escFn(ch.char_name)}):</div>
+      <select id="whSilverWeaponSel" class="gm-input" style="margin:0; padding:5px 8px; font-size:0.78rem;" onclick="event.stopPropagation()">
+        ${weapons.length ? opts : '<option value="">— В инвентаре нет оружия —</option>'}
+        <option value="__custom__">✏️ Указать другое оружие вручную...</option>
+      </select>
+    </div>`;
+}
+
 function renderShop() {
   ensureWarehouseStock();
   renderWarehouseCrisisBanner();
@@ -6079,7 +6157,7 @@ function renderShop() {
         return `
         <tr class="${isOut ? 'shop-row-out' : ''}">
           <td style="font-family:'Cinzel',serif; color:var(--moon-silver); font-weight:700; min-width:170px;"><span style="text-decoration:underline; text-decoration-style:dotted; text-underline-offset:3px;">${i.name}</span> <span style="font-size:0.72rem; color:var(--lantern-amber); margin-left:4px;">ℹ️</span>${outPill}${stockTag}</td>
-          <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}</td>
+          <td style="color:#c5ced9; font-size:0.84rem; line-height:1.45;">${i.desc}${i.id === 'itm_silvering' ? buildWarehouseSilveringSelectorHtml() : ''}</td>
           <td>${(() => { const mult = getWarehousePriceMultiplier(); const eff = getEffectiveShopPrice(i.price); const lbl = (mult > 1 && Number(i.price) > 0) ? `${eff} ОС (×${mult})` : i.priceText; return `<span class="price-badge ${Number(i.price) === 0 ? 'free' : ''}">${lbl}</span>`; })()}</td>
           <td><div style="display:flex; gap:5px; align-items:center; flex-wrap:wrap;">${addBtn}${gmToggleBtn}</div></td>
         </tr>`;
@@ -6137,10 +6215,44 @@ function addToCart(id) {
   const item = (db.shopItems || []).find(x => x.id === id);
   if (!item) return;
   if (typeof isShopItemOutOfStock === 'function' && isShopItemOutOfStock(id)) return;
-  const existing = shopCart.find(c => c.id === id);
   const effPrice = getEffectiveShopPrice(item.price);
+
+  if (id === 'itm_silvering') {
+    const ch = (typeof getSelectedWarehouseChar === 'function') ? getSelectedWarehouseChar() : null;
+    if (!ch) {
+      alert('Сначала выбери бойца в корзине справа, чтобы выбрать оружие для серебрения!');
+      return;
+    }
+    const sel = document.getElementById('whSilverWeaponSel');
+    let targetWpn = sel ? String(sel.value || '').trim() : '';
+    if (!targetWpn || targetWpn === '__custom__') {
+      const manual = prompt(`Какое оружие бойца «${ch.char_name}» посеребрить?`, '');
+      if (!manual || !manual.trim()) return;
+      targetWpn = manual.trim();
+    }
+    const slug = targetWpn.toLowerCase().replace(/[^a-zа-яё0-9]+/gi, '_').slice(0, 36);
+    const cartId = 'itm_silvering__' + (slug || Date.now());
+    const existing = shopCart.find(c => c.id === cartId);
+    if (existing) {
+      alert(`Серебрение для «${targetWpn}» уже добавлено в корзину.`);
+      return;
+    }
+    shopCart.push({
+      id: cartId,
+      shopId: 'itm_silvering',
+      name: `Серебрение оружия: ${targetWpn}`,
+      targetWeapon: targetWpn,
+      price: effPrice,
+      qty: 1
+    });
+    renderCart();
+    return;
+  }
+
+  const existing = shopCart.find(c => c.id === id);
   if (existing) { existing.qty += 1; existing.price = effPrice; } else shopCart.push({ id: item.id, name: item.name, price: effPrice, qty: 1 });
   renderCart();
+  if (String(id).startsWith('wpn_') && typeof renderShop === 'function') renderShop();
 }
 function removeFromCart(id) {
   const idx = shopCart.findIndex(c => c.id === id);
@@ -10402,6 +10514,7 @@ window.addChargenToHeroes = function() {
   window.onWarehouseCharSelectChange = function(val) {
     if (val) pcSelectedCharId = val;
     if (typeof renderCart === 'function') renderCart();
+    if (typeof renderShop === 'function') renderShop();
   };
 
   function syncWarehouseCharSelect() {
@@ -10432,6 +10545,7 @@ window.addChargenToHeroes = function() {
     pcSelectedCharId = sel.value;
     if (st) st.textContent = 'Закуп привязан к выбранному бойцу и уйдёт Мастеру на одобрение.';
     if (typeof renderCart === 'function') renderCart();
+    if (typeof renderShop === 'function') renderShop();
   }
 
   window.submitWarehouseOrder = async function() {
@@ -10467,11 +10581,13 @@ window.addChargenToHeroes = function() {
       if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
 
       const orderItems = shopCart.map(c => {
-        const shopDef = (db.shopItems || []).find(s => s.id === c.id) || c;
+        const baseShopId = c.shopId || c.id;
+        const shopDef = (db.shopItems || []).find(s => s.id === baseShopId) || c;
         const meta = (typeof classifyShopItemForSheet === 'function') ? classifyShopItemForSheet(shopDef) : (c.meta || { kind: 'gear' });
         return {
-          shopId: c.id,
+          shopId: baseShopId,
           name: c.name,
+          targetWeapon: c.targetWeapon || '',
           qty: c.qty,
           price: c.price,
           desc: shopDef.desc || '',
@@ -11885,26 +12001,53 @@ function getXpProgressInfo(d) {
 
     (ord.items || []).forEach((it, i) => {
       const qty = Math.max(1, Number(it.qty) || 1);
-      const fallbackMeta = (typeof window.classifyShopItemForSheet === 'function')
-        ? window.classifyShopItemForSheet({ id: it.shopId, name: it.name, cat: it.cat })
-        : { kind: 'gear' };
-      const resolvedMeta = it.meta || fallbackMeta;
-      const existingIdx = d.inventory.findIndex(ex =>
-        ((it.shopId && ex.shopId === it.shopId) || String(ex.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase())
-        && !ex.equipped
-      );
-      if (existingIdx !== -1) {
-        d.inventory[existingIdx].qty = (Number(d.inventory[existingIdx].qty) || 1) + qty;
-      } else {
-        d.inventory.push({
-          id: 'inv_' + Date.now() + '_' + i,
-          shopId: it.shopId || '',
-          name: it.name,
-          qty,
-          desc: it.desc || '',
-          equipped: false,
-          meta: resolvedMeta
+      const isSilverOrder = (it.shopId === 'itm_silvering' || String(it.shopId || '').startsWith('itm_silvering__') || !!it.targetWeapon);
+      let appliedSilverInPlace = false;
+      if (isSilverOrder && it.targetWeapon) {
+        const tgtNorm = String(it.targetWeapon).replace(/\(серебрян[^)]*\)/ig, '').trim().toLowerCase();
+        if (Array.isArray(d.weapons)) {
+          d.weapons.forEach(w => {
+            if (!w || !w.name) return;
+            const wNorm = String(w.name).replace(/\(серебрян[^)]*\)/ig, '').trim().toLowerCase();
+            if (wNorm === tgtNorm) {
+              if (!/серебр/i.test(w.name)) w.name = `${w.name} (Серебряное)`;
+              if (!/серебр/i.test(w.props || '')) w.props = w.props ? `${w.props}, серебряное` : 'Серебряное';
+              appliedSilverInPlace = true;
+            }
+          });
+        }
+        d.inventory.forEach(ex => {
+          if (!ex || !ex.name) return;
+          const eNorm = String(ex.name).replace(/\(серебрян[^)]*\)/ig, '').trim().toLowerCase();
+          if (eNorm === tgtNorm) {
+            if (!/серебр/i.test(ex.name)) ex.name = `${ex.name} (Серебряное)`;
+            appliedSilverInPlace = true;
+          }
         });
+      }
+
+      if (!appliedSilverInPlace) {
+        const fallbackMeta = (typeof window.classifyShopItemForSheet === 'function')
+          ? window.classifyShopItemForSheet({ id: it.shopId, name: it.name, cat: it.cat })
+          : { kind: 'gear' };
+        const resolvedMeta = it.meta || fallbackMeta;
+        const existingIdx = d.inventory.findIndex(ex =>
+          ((it.shopId && ex.shopId === it.shopId) || String(ex.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase())
+          && !ex.equipped
+        );
+        if (existingIdx !== -1) {
+          d.inventory[existingIdx].qty = (Number(d.inventory[existingIdx].qty) || 1) + qty;
+        } else {
+          d.inventory.push({
+            id: 'inv_' + Date.now() + '_' + i,
+            shopId: it.shopId || '',
+            name: it.name,
+            qty,
+            desc: it.desc || '',
+            equipped: false,
+            meta: resolvedMeta
+          });
+        }
       }
       addedNames.push(`${it.name} (×${qty})`);
 
