@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.34').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.35').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.34 • 13.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.35 • 13.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2296,6 +2296,10 @@ if (typeof window.hideAvangardSplash !== 'function') {
               <div id="cgFeatCustomWrap" style="display:none;">
                 <label class="gm-label">Название своей черты *</label>
                 <input type="text" id="cgFeatCustom" class="gm-input" placeholder="Укажи название черты" disabled oninput="updateChargenPreview()">
+              </div>
+              <div id="cgFeatStatWrap" style="display:none;">
+                <label class="gm-label">✨ Бонус полу-черты (+1 к хар-ке)</label>
+                <select id="cgFeatStat" class="gm-input" onchange="updateChargenPreview()"></select>
               </div>
             </div>
             <div id="cgWarn4" class="cg-step-warn"></div>
@@ -9821,17 +9825,17 @@ function initAll() {
     { name: 'Меткий стрелок (PHB)', reqSpellcasting: false, races: null, classes: null },
     { name: 'Подвижный (PHB)', reqSpellcasting: false, races: null, classes: null },
     { name: 'Посвящённый в магию (PHB)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Стойкий (PHB)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Стойкий (PHB)', reqSpellcasting: false, races: null, classes: null, halfStat: ['str','dex','con','int','wis','cha'] },
     { name: 'Страж (PHB)', reqSpellcasting: false, races: null, classes: null },
     { name: 'Эксперт в арбалетах (PHB)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Эльфийская точность (XGE)', reqSpellcasting: false, races: ['elf_high', 'elf_wood', 'elf_drow', 'half_elf'], classes: null },
-    { name: 'Прикосновение фей (TCE)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Прикосновение теней (TCE)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Телекинетик (TCE)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Телепат (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Эльфийская точность (XGE)', reqSpellcasting: false, races: ['elf_high', 'elf_wood', 'elf_drow', 'half_elf'], classes: null, halfStat: ['dex','int','wis','cha'] },
+    { name: 'Прикосновение фей (TCE)', reqSpellcasting: false, races: null, classes: null, halfStat: ['int','wis','cha'] },
+    { name: 'Прикосновение теней (TCE)', reqSpellcasting: false, races: null, classes: null, halfStat: ['int','wis','cha'] },
+    { name: 'Телекинетик (TCE)', reqSpellcasting: false, races: null, classes: null, halfStat: ['int','wis','cha'] },
+    { name: 'Телепат (TCE)', reqSpellcasting: false, races: null, classes: null, halfStat: ['int','wis','cha'] },
     { name: 'Боевой адепт (PHB)', reqSpellcasting: false, races: null, classes: null },
     { name: 'Убийца магов (PHB)', reqSpellcasting: false, races: null, classes: null },
-    { name: 'Эксперт в навыках (TCE)', reqSpellcasting: false, races: null, classes: null },
+    { name: 'Эксперт в навыках (TCE)', reqSpellcasting: false, races: null, classes: null, halfStat: ['str','dex','con','int','wis','cha'] },
     { name: 'Свой вариант (указать справа)', reqSpellcasting: false, races: null, classes: null }
   ];
   const CG_FEATS = CG_FEAT_DEFS.map(f => f.name);
@@ -10476,6 +10480,23 @@ function initAll() {
       inp.disabled = !isCustom;
       if (!isCustom) inp.value = '';
     }
+    const def = CG_FEAT_DEFS.find(f => f.name === selVal);
+    const statWrap = document.getElementById('cgFeatStatWrap');
+    const statSel = document.getElementById('cgFeatStat');
+    if (statWrap && statSel) {
+      if (def && Array.isArray(def.halfStat) && def.halfStat.length) {
+        const prev = statSel.value;
+        statSel.innerHTML = def.halfStat.map(k => {
+          const ab = CG_ABS.find(a => a.key === k);
+          return `<option value="${k}">+1 ${ab ? ab.name : k.toUpperCase()}</option>`;
+        }).join('');
+        if (prev && def.halfStat.includes(prev)) statSel.value = prev;
+        statWrap.style.display = '';
+      } else {
+        statSel.innerHTML = '';
+        statWrap.style.display = 'none';
+      }
+    }
     window.updateChargenPreview();
   };
 
@@ -10628,9 +10649,15 @@ function initAll() {
     const skills = Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value);
     const tools = Array.from(document.querySelectorAll('.cg-tool-chk:checked')).map(el => el.value);
 
+    const featDef = CG_FEAT_DEFS.find(f => f.name === featSelectVal);
+    const featStat = (featDef && Array.isArray(featDef.halfStat) && featDef.halfStat.length)
+      ? (document.getElementById('cgFeatStat')?.value || featDef.halfStat[0])
+      : '';
+
     const totals = {}, mods = {};
     CG_ABS.forEach(a => {
-      totals[a.key] = (cgBase[a.key] || 8) + (cgBonus[a.key] || 0);
+      const extra = (featStat && featStat === a.key) ? 1 : 0;
+      totals[a.key] = Math.min(20, (cgBase[a.key] || 8) + (cgBonus[a.key] || 0) + extra);
       mods[a.key] = calcMod(totals[a.key]);
     });
 
@@ -11623,6 +11650,7 @@ window.addChargenToHeroes = function() {
         bg: document.getElementById('cgBg')?.value || '',
         feat: document.getElementById('cgFeat')?.value || '',
         featCustom: document.getElementById('cgFeatCustom')?.value || '',
+        featStat: document.getElementById('cgFeatStat')?.value || '',
         skills: Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value),
         langs: Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value),
         tools: Array.from(document.querySelectorAll('.cg-tool-chk:checked')).map(el => el.value),
@@ -11692,6 +11720,7 @@ window.addChargenToHeroes = function() {
         window.onCgFeatChange();
       }
       if (draft.featCustom) setVal('cgFeatCustom', draft.featCustom);
+      if (draft.featStat) setVal('cgFeatStat', draft.featStat);
 
       if (typeof syncCgAutoProficiencies === 'function') syncCgAutoProficiencies();
       const applyChecks = (sel, arr) => {
