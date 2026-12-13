@@ -18,6 +18,10 @@
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=3">
 <link rel="apple-touch-icon" href="./icon-192.png?v=3">
 <script>
+function esc(s) {
+  return String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+window.esc = esc;
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register('./sw.js?v=26.36').catch(() => {});
