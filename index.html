@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.29').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.30').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.29 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.30 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -15060,7 +15060,7 @@ function renderGrandWeb() {
 
     node.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (node.dataset.justDragged) return;
+      if (node.dataset.justDragged || gwebDragMoved) { gwebDragMoved = false; return; }
       if (gwebLinkMode) {
         if (!gwebLinkSourceId) {
           startThreadFromSelected(ent.id);
@@ -15094,6 +15094,7 @@ function renderGrandWeb() {
   const stage = document.getElementById('grandWebStage');
   if (!stage) return;
 
+  // Mouse pan (desktop)
   stage.addEventListener('mousedown', (e) => {
     if (e.button !== 0 || e.target.closest('.gweb-node')) return;
     gwebDragging = true;
@@ -15120,6 +15121,95 @@ function renderGrandWeb() {
     gwebDragging = false;
     stage.classList.remove('panning');
   });
+
+  // Touch pan & pinch-to-zoom (mobile / tablets)
+  let touchMode = null; // 'pan' | 'pinch'
+  let tLastX = 0, tLastY = 0;
+  let tStartX = 0, tStartY = 0;
+  let pinchStartDist = 0;
+  let pinchStartScale = 1;
+  let pinchMidX = 0, pinchMidY = 0;
+
+  stage.addEventListener('touchstart', (e) => {
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchMode = 'pan';
+      gwebDragMoved = false;
+      tStartX = tLastX = t.clientX;
+      tStartY = tLastY = t.clientY;
+      stage.classList.add('panning');
+    } else if (e.touches.length === 2) {
+      e.preventDefault();
+      touchMode = 'pinch';
+      gwebDragMoved = true;
+      const t1 = e.touches[0], t2 = e.touches[1];
+      pinchStartDist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+      pinchStartScale = gwebScale;
+      const rect = stage.getBoundingClientRect();
+      pinchMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      pinchMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
+    }
+  }, { passive: false });
+
+  stage.addEventListener('touchmove', (e) => {
+    if (touchMode === 'pan' && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - tLastX;
+      const dy = t.clientY - tLastY;
+      if (Math.hypot(t.clientX - tStartX, t.clientY - tStartY) > 6) {
+        gwebDragMoved = true;
+      }
+      if (gwebDragMoved) e.preventDefault();
+      tLastX = t.clientX;
+      tLastY = t.clientY;
+      gwebPanX += dx;
+      gwebPanY += dy;
+      applyGrandWebTransform();
+    } else if (e.touches.length === 2) {
+      e.preventDefault();
+      const t1 = e.touches[0], t2 = e.touches[1];
+      const dist = Math.hypot(t2.clientX - t1.clientX, t2.clientY - t1.clientY) || 1;
+      const rect = stage.getBoundingClientRect();
+      const curMidX = (t1.clientX + t2.clientX) / 2 - rect.left;
+      const curMidY = (t1.clientY + t2.clientY) / 2 - rect.top;
+
+      if (touchMode !== 'pinch') {
+        touchMode = 'pinch';
+        pinchStartDist = dist;
+        pinchStartScale = gwebScale;
+        pinchMidX = curMidX;
+        pinchMidY = curMidY;
+        return;
+      }
+
+      const prevScale = gwebScale;
+      const nextScale = Math.max(0.10, Math.min(2.0, pinchStartScale * (dist / pinchStartDist)));
+      const ratio = nextScale / prevScale;
+      gwebPanX = curMidX - (pinchMidX - gwebPanX) * ratio;
+      gwebPanY = curMidY - (pinchMidY - gwebPanY) * ratio;
+      gwebScale = nextScale;
+      pinchMidX = curMidX;
+      pinchMidY = curMidY;
+      applyGrandWebTransform();
+    }
+  }, { passive: false });
+
+  const endTouch = (e) => {
+    if (e.touches.length === 1) {
+      const t = e.touches[0];
+      touchMode = 'pan';
+      tLastX = t.clientX;
+      tLastY = t.clientY;
+    } else if (e.touches.length === 0) {
+      touchMode = null;
+      stage.classList.remove('panning');
+      if (gwebDragMoved) {
+        setTimeout(() => { gwebDragMoved = false; }, 80);
+      }
+    }
+  };
+  stage.addEventListener('touchend', endTouch, { passive: true });
+  stage.addEventListener('touchcancel', endTouch, { passive: true });
 
   stage.addEventListener('click', () => {
     if (gwebDragMoved) { gwebDragMoved = false; return; }
