@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.33').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.34').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.33 • 13.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.34 • 13.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -10142,6 +10142,7 @@ function initAll() {
       renderCgCartUI();
     }
     refreshCgValidationUI();
+    if (typeof saveCgDraft === 'function') saveCgDraft();
   };
 
   window.stepCgWizard = function(delta) {
@@ -10836,6 +10837,7 @@ function initAll() {
       `;
     }
     refreshCgValidationUI();
+    if (typeof saveCgDraft === 'function') saveCgDraft();
   };
 
   window.copyChargenSheet = function() {
@@ -11537,6 +11539,7 @@ window.addChargenToHeroes = function() {
     window.onCgClassChange();
     window.updateChargenPreview();
     window.setCgStep(1);
+    if (typeof window.clearChargenDraft === 'function') window.clearChargenDraft();
   };
 
   function bootChargenUi() {
@@ -11585,7 +11588,152 @@ window.addChargenToHeroes = function() {
   window.calcArmorClassFromGear = calcArmorClassFromGear;
   window.ensureAllStepsValidForExport = ensureAllStepsValidForExport;
 
+
+  const CG_DRAFT_KEY = 'avangard_chargen_draft_v1';
+  let __cgRestoringDraft = false;
+
+  function hasActiveCgDraft() {
+    const name = (document.getElementById('cgName')?.value || '').trim();
+    const notes = (document.getElementById('cgNotes')?.value || '').trim();
+    const pbUsed = Object.values(cgBase || {}).reduce((acc, v) => acc + (PB_COSTS[v] || 0), 0);
+    return !!(name || notes || currentCgStep > 1 || (Array.isArray(cgCart) && cgCart.length > 0) || pbUsed > 0 || cgPortraitData);
+  }
+
+  function saveCgDraft() {
+    if (__cgRestoringDraft) return;
+    try {
+      if (!hasActiveCgDraft()) {
+        localStorage.removeItem(CG_DRAFT_KEY);
+        return;
+      }
+      const draft = {
+        v: 1,
+        step: currentCgStep,
+        name: document.getElementById('cgName')?.value || '',
+        race: document.getElementById('cgRace')?.value || '',
+        highElfCantrip: document.getElementById('cgHighElfCantrip')?.value || '',
+        cls: document.getElementById('cgClass')?.value || '',
+        subclass: document.getElementById('cgSubclass')?.value || '',
+        mcEnabled: !!document.getElementById('cgMulticlassToggle')?.checked,
+        mcClass: document.getElementById('cgMcClass')?.value || '',
+        mcSplit: document.getElementById('cgMcSplit')?.value || '2/1',
+        mcSubclass: document.getElementById('cgMcSubclass')?.value || '',
+        cgBase: { ...cgBase },
+        cgBonus: { ...cgBonus },
+        bg: document.getElementById('cgBg')?.value || '',
+        feat: document.getElementById('cgFeat')?.value || '',
+        featCustom: document.getElementById('cgFeatCustom')?.value || '',
+        skills: Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value),
+        langs: Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value),
+        tools: Array.from(document.querySelectorAll('.cg-tool-chk:checked')).map(el => el.value),
+        cart: Array.isArray(cgCart) ? cgCart : [],
+        notes: document.getElementById('cgNotes')?.value || '',
+        linkNotes: document.getElementById('cgLinkNotesInp')?.value || '',
+        links: Array.from(window.__cgSelectedLinkIds || ['loc_citadel']),
+        portrait: (typeof cgPortraitData === 'string' && cgPortraitData.length < 350000) ? cgPortraitData : ''
+      };
+      localStorage.setItem(CG_DRAFT_KEY, JSON.stringify(draft));
+    } catch (_) {}
+  }
+
+  window.clearChargenDraft = function() {
+    try { localStorage.removeItem(CG_DRAFT_KEY); } catch (_) {}
+  };
+
+  function restoreCgDraft() {
+    let raw = null;
+    try { raw = localStorage.getItem(CG_DRAFT_KEY); } catch (_) {}
+    if (!raw) return;
+    let draft = null;
+    try { draft = JSON.parse(raw); } catch (_) { return; }
+    if (!draft || typeof draft !== 'object') return;
+
+    __cgRestoringDraft = true;
+    try {
+      const setVal = (id, val) => {
+        const el = document.getElementById(id);
+        if (el && val !== undefined && val !== null) el.value = val;
+      };
+      setVal('cgName', draft.name || '');
+      if (draft.race) {
+        setVal('cgRace', draft.race);
+        window.onCgRaceChange();
+      }
+      if (draft.highElfCantrip) setVal('cgHighElfCantrip', draft.highElfCantrip);
+      if (draft.portrait) {
+        cgPortraitData = draft.portrait;
+        if (typeof renderCgPortraitUI === 'function') renderCgPortraitUI();
+      }
+      if (draft.cls) {
+        setVal('cgClass', draft.cls);
+        window.onCgClassChange();
+      }
+      if (draft.subclass) setVal('cgSubclass', draft.subclass);
+
+      const mcTgl = document.getElementById('cgMulticlassToggle');
+      if (mcTgl && draft.mcEnabled) {
+        mcTgl.checked = true;
+        if (typeof window.onCgMulticlassToggle === 'function') window.onCgMulticlassToggle();
+        if (draft.mcClass) {
+          setVal('cgMcClass', draft.mcClass);
+          if (typeof window.onCgMcClassChange === 'function') window.onCgMcClassChange();
+        }
+        if (draft.mcSplit) setVal('cgMcSplit', draft.mcSplit);
+        if (draft.mcSubclass) setVal('cgMcSubclass', draft.mcSubclass);
+      }
+
+      if (draft.cgBase && typeof draft.cgBase === 'object') cgBase = { ...cgBase, ...draft.cgBase };
+      if (draft.cgBonus && typeof draft.cgBonus === 'object') cgBonus = { ...cgBonus, ...draft.cgBonus };
+      if (typeof renderCgPbGrid === 'function') renderCgPbGrid();
+
+      if (draft.bg) setVal('cgBg', draft.bg);
+      if (draft.feat) {
+        setVal('cgFeat', draft.feat);
+        window.onCgFeatChange();
+      }
+      if (draft.featCustom) setVal('cgFeatCustom', draft.featCustom);
+
+      if (typeof syncCgAutoProficiencies === 'function') syncCgAutoProficiencies();
+      const applyChecks = (sel, arr) => {
+        if (!Array.isArray(arr)) return;
+        const s = new Set(arr);
+        document.querySelectorAll(sel).forEach(el => {
+          if (!el.disabled) el.checked = s.has(el.value);
+        });
+      };
+      applyChecks('.cg-skill-chk', draft.skills);
+      applyChecks('.cg-lang-chk', draft.langs);
+      applyChecks('.cg-tool-chk', draft.tools);
+
+      if (Array.isArray(draft.cart)) {
+        cgCart = draft.cart;
+        renderCgCartUI();
+      }
+      setVal('cgNotes', draft.notes || '');
+      setVal('cgLinkNotesInp', draft.linkNotes || '');
+      if (Array.isArray(draft.links) && draft.links.length) {
+        window.__cgSelectedLinkIds = new Set(draft.links);
+        if (typeof window.renderCgLinksPicker === 'function') window.renderCgLinksPicker();
+        if (typeof window.renderCgSelectedLinksChips === 'function') window.renderCgSelectedLinksChips();
+      }
+
+      window.updateChargenPreview();
+      const targetStep = Math.max(1, Math.min(7, Number(draft.step) || 1));
+      window.setCgStep(targetStep);
+    } finally {
+      __cgRestoringDraft = false;
+    }
+  }
+
+  window.addEventListener('beforeunload', function(e) {
+    if (hasActiveCgDraft()) {
+      e.preventDefault();
+      e.returnValue = '';
+    }
+  });
+
   bootChargenUi();
+  restoreCgDraft();
 })();
 
 (function initAvangardPlayerCabinet() {
