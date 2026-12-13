@@ -1267,7 +1267,7 @@
         <div class="char-ava" id="topAva">⚔️</div>
         <div class="char-name-block">
           <h1 id="topCharName">Загрузка бойца...</h1>
-          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.14 • 13.12.2026</div>
+          <div class="char-sub" id="topCharSub">Вторая Экспедиция • Мардита • v26.15 • 13.12.2026</div>
         </div>
       </div>
       <div class="topbar-actions">
@@ -2401,6 +2401,35 @@ function autoSyncFeatures(d) {
       addedAny = true;
     }
   });
+
+  // Авто-синхронизация стартовой черты (d.feat) в список карточек «Черты и прочие бонусы»
+  if (typeof d.feat === 'string' && d.feat.trim()) {
+    const rawFeatList = d.feat.split(/[,;]+/).map(s => s.trim()).filter(Boolean);
+    const normStr = (s) => String(s || '').toLowerCase().replace(/ё/g, 'е').replace(/^черта:\s*/i, '').replace(/\[.*?\]/g, '').replace(/\(.*?\)/g, '').trim();
+    rawFeatList.forEach(rawF => {
+      const cleanName = rawF.replace(/\s*\([^)]*\)\s*/g, '').trim();
+      if (!cleanName || cleanName.toLowerCase().includes('не указан') || cleanName.toLowerCase().includes('свой вариант')) return;
+      const targetNorm = normStr(cleanName);
+      if (!targetNorm) return;
+      const alreadyExists = d.customFeatures.some(cf => {
+        const cfNorm = normStr(cf?.name);
+        return cfNorm === targetNorm || cfNorm.includes(targetNorm) || targetNorm.includes(cfNorm);
+      });
+      if (alreadyExists) return;
+      const catList = (typeof FEATS_5E_CATALOG !== 'undefined' && Array.isArray(FEATS_5E_CATALOG)) ? FEATS_5E_CATALOG : [];
+      const found = catList.find(x => {
+        const xn = normStr(x.name);
+        return xn === targetNorm || xn.includes(targetNorm) || targetNorm.includes(xn);
+      });
+      const srcMatch = rawF.match(/\((PHB|XGE|TCE)\)/i);
+      const srcTag = found?.src ? ` [${found.src}]` : (srcMatch ? ` [${srcMatch[1].toUpperCase()}]` : '');
+      d.customFeatures.push({
+        name: `Черта: ${cleanName}${srcTag}`,
+        desc: found?.desc || 'Стартовая черта персонажа.'
+      });
+      addedAny = true;
+    });
+  }
 
   if (addedAny) markDirty();
 }
@@ -8055,6 +8084,14 @@ const FEATS_5E_CATALOG = [
   { name: "Телепат (Telepathic)", src: "TCE", halfStat: ["int", "wis", "cha"], req: {}, desc: "+1 к Интеллекту, Мудрости или Харизме. Вы можете телепатически общаться с любым видимым существом в 60 фт. Вы выучиваете заклинание Обнаружение мыслей (1 раз за длинный отдых без ячейки)." },
   { name: "Убийца / Пронзатель (Piercer)", src: "TCE", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Раз в ход при нанесении колющего урона можете перебросить одну кость урона. При критическом попадании колющим уроном бросаете одну дополнительную кость урона." },
   { name: "Членовредитель (Slasher)", src: "TCE", halfStat: ["str", "dex"], req: {}, desc: "+1 к Силе или Ловкости. Раз в ход при нанесении рубящего урона снижаете скорость цели на 10 фт. до начала вашего след. хода. При критическом попадании рубящим уроном цель получает помеху на броски атаки до начала вашего след. хода." }
+,
+  { name: 'Вдохновляющий лидер (Inspiring Leader)', src: 'PHB', half: false, desc: 'Треб.: Харизма 13+. За 10 минут речи даёте до 6 союзникам в 30 фт. временные хиты, равные вашему уровню + модификатор Харизмы (1 раз за короткий или длинный отдых).' },
+  { name: 'Стойкий (Resilient)', src: 'PHB', half: true, desc: '+1 к выбранной характеристике (макс. 20) и владение спасбросками этой характеристики.' },
+  { name: 'Эксперт в арбалетах (Crossbow Expert)', src: 'PHB', half: false, desc: 'Игнорируете свойство «перезарядка» у арбалетов; нет помехи при дальнобойной атаке в 5 фт. от врага; после действия Атака одноручным оружием можете бонусным действием выстрелить из заряженного ручного арбалета.' },
+  { name: 'Боевой адепт (Martial Adept)', src: 'PHB', half: false, desc: 'Изучаете 2 приёма Мастера боевых искусств (Воин) и получаете 1 кость превосходства 1к6 (восстанавливается на коротком или длинном отдыхе).' },
+  { name: 'Прикосновение фей (Fey Touched)', src: 'TCE', half: true, desc: '+1 к Интеллекту, Мудрости или Харизме (макс. 20). Выучиваете «Туманный шаг» и одно заклинание 1-го круга школы Очарования или Прорицания. Каждое можно сотворить 1 раз за долгий отдых без траты ячейки (а также обычными ячейками).' },
+  { name: 'Прикосновение теней (Shadow Touched)', src: 'TCE', half: true, desc: '+1 к Интеллекту, Мудрости или Харизме (макс. 20). Выучиваете «Невидимость» и одно заклинание 1-го круга школы Иллюзии или Некромантии. Каждое можно сотворить 1 раз за долгий отдых без траты ячейки (а также обычными ячейками).' },
+  { name: 'Эксперт в навыках (Skill Expert)', src: 'TCE', half: true, desc: '+1 к любой характеристике (макс. 20), владение одним навыком на выбор и компетентность (удвоенный БМ) в одном навыке, которым вы владеете.' }
 ];
 
 let asiFeatSourceFilter = 'PHB';
