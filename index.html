@@ -20,7 +20,7 @@
 <script>
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', () => {
-      navigator.serviceWorker.register('./sw.js?v=26.31').catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26.32').catch(() => {});
     });
   }
 </script>
@@ -1765,7 +1765,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="header-top">
       <div class="brand">
         <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./icon-192.png?v=3" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
-        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.31 • 12.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
+        <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.32 • 13.12.2026</span></h1><p>Хроники Второй Экспедиции • Мардита</p></div>
       </div>
       <div class="search-box" id="searchContainer">
         <input type="text" id="globalSearch" name="avangard_search_q" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-form-type="other" data-lpignore="true" placeholder="Поиск по павшим, рыцарям, товарам, постройкам..." data-1p-ignore="true" readonly onfocus="this.removeAttribute('readonly')">
@@ -2459,7 +2459,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     </div>
 
     <div id="cgRulesWrap" style="display:none;">
-      <div class="step-card"><div class="step-num">Шаг 1 • Происхождение</div><h3>12 доступных рас</h3><p style="font-size:0.88rem; line-height:1.55; color:#c5ced9;">Люди (только обычные), Эльфы (Высшие, Лесные, Дроу), Полуэльфы, Дварфы (Холмовые, Горные), Гномы (Скальные, Лесные), Полурослики (Коренастые, Легконогие), Орки, Полуорки, Голиафы, Аасимары (VGM), Тифлинги, Драконорожденные.</p></div>
+      <div class="step-card"><div class="step-num">Шаг 1 • Происхождение</div><h3>12 доступных рас</h3><p style="font-size:0.88rem; line-height:1.55; color:#c5ced9;">Люди (не альтернативные), Эльфы (Высшие, Лесные, Тёмные / дроу), Полуэльфы (без подрасы), Дварфы (Холмовые, Горные), Гномы (Скальные, Лесные), Полурослики (Коренастые, Легконогие), Орки, Полуорки, Голиафы, Аасимары VGM (Защитник, Падший, Каратель), Тифлинги (без подрасы), Драконорождённые (Красный, Белый, Чёрный, Синий, Зелёный, Медный, Латунный, Бронзовый, Серебряный, Золотой).</p></div>
     <div class="step-card"><div class="step-num">Шаг 2 • Характеристики</div><h3>Point-Buy (27 очков)</h3><ul class="dossier-list"><li><b>Распределение:</b> 27 очков по системе Point-Buy (максимум 15 до расовых бонусов).</li></ul></div>
     <div class="step-card"><div class="step-num">Шаг 3 • Владения и Языки Аратеи</div><h3>3 бонусных владения и список языков</h3><ul class="dossier-list"><li><b>Выбор сверх базы:</b> 3 владения в любых навыках, инструментах или языках сверх расы и класса.</li><li><b>1. Континенталь (по умолчанию):</b> самый распространённый язык Аратеи, на котором говорят все разумные расы и народы. Доступен всем по умолчанию.</li><li><b>2. Инфернальный:</b> язык, на котором говорят инфернальные создания и порождения ладронов.</li><li><b>3. Небесный:</b> язык священных текстов и молитв.</li><li><b>4. Рунический:</b> на нём начертаются магические руны и формулы волшебников, магов, колдунов и чародеев.</li><li><b>5. Друидический:</b> язык зверей и листвы, на котором можно общаться с окружающим миром, считывать тайные знаки природы.</li><li><b>6. Воровской жаргон:</b> позволяет подмечать тайники, понимать криминальную речь, говорить двусмысленными фразами.</li><li><b>7. Первичная речь:</b> язык, на котором общаются элементальные силы.</li><li><b>Расовые языки:</b> Эльфийский, Дварфийский, Орочий, Гномий, Полуросличий, Великаний, Драконий.</li></ul></div>
     <div class="step-card">
@@ -9687,23 +9687,34 @@ function initAll() {
   }
 
   const CG_RACES = [
-    { id: 'human', name: 'Человек (обычный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: [], autoTools: [], skillPickHint: '' },
-    { id: 'elf_high', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
-    { id: 'elf_wood', name: 'Эльф (Лесной)', speed: 35, defaultBonuses: { dex:2, wis:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
-    { id: 'elf_drow', name: 'Эльф (Дроу)', speed: 30, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
-    { id: 'half_elf', name: 'Полуэльф', speed: 30, defaultBonuses: { cha:2, dex:1, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '+2 любых навыка от расы Полуэльф' },
-    { id: 'dwarf_hill', name: 'Дварф (Холмовой, +1 ОЗ/ур.)', speed: 25, defaultBonuses: { con:2, wis:1 }, hpPerLvl: 1, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
-    { id: 'dwarf_mtn', name: 'Дварф (Горный)', speed: 25, defaultBonuses: { con:2, str:2 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
-    { id: 'gnome_rock', name: 'Гном (Скальный)', speed: 25, defaultBonuses: { int:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: 'Инструменты ремонтника (жестянщика) от расы' },
-    { id: 'gnome_forest', name: 'Гном (Лесной)', speed: 25, defaultBonuses: { int:2, dex:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: '' },
-    { id: 'halfling_stout', name: 'Полурослик (Коренастый)', speed: 25, defaultBonuses: { dex:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
-    { id: 'halfling_light', name: 'Полурослик (Легконогий)', speed: 25, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
-    { id: 'orc', name: 'Орк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
-    { id: 'half_orc', name: 'Полуорк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
-    { id: 'goliath', name: 'Голиаф', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['athletics'], autoLangs: ['Великаний'], autoTools: [], skillPickHint: '' },
-    { id: 'aasimar', name: 'Аасимар (VGM)', speed: 30, defaultBonuses: { cha:2, wis:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Небесный'], autoTools: [], skillPickHint: '' },
-    { id: 'tiefling', name: 'Тифлинг', speed: 30, defaultBonuses: { cha:2, int:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Инфернальный'], autoTools: [], skillPickHint: '' },
-    { id: 'dragonborn', name: 'Драконорожденный', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' }
+    { id: 'human', group: '1. Люди', name: 'Человек (не альтернативный)', speed: 30, defaultBonuses: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: [], autoTools: [], skillPickHint: '' },
+    { id: 'elf_high', group: '2. Эльфы', name: 'Эльф (Высший)', speed: 30, defaultBonuses: { dex:2, int:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'elf_wood', group: '2. Эльфы', name: 'Эльф (Лесной)', speed: 35, defaultBonuses: { dex:2, wis:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'elf_drow', group: '2. Эльфы', name: 'Эльф (Тёмный / Дроу)', speed: 30, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: ['perception'], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '' },
+    { id: 'half_elf', group: '3. Полуэльфы', name: 'Полуэльф (без подрасы)', speed: 30, defaultBonuses: { cha:2, dex:1, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Эльфийский'], autoTools: [], skillPickHint: '+2 любых навыка от расы Полуэльф' },
+    { id: 'dwarf_hill', group: '4. Дварфы', name: 'Дварф (Холмовой, +1 ОЗ/ур.)', speed: 25, defaultBonuses: { con:2, wis:1 }, hpPerLvl: 1, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
+    { id: 'dwarf_mtn', group: '4. Дварфы', name: 'Дварф (Горный)', speed: 25, defaultBonuses: { con:2, str:2 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Дварфийский'], autoTools: [], skillPickHint: '1 инструмент на выбор (кузнеца, пивовара или каменщика)' },
+    { id: 'gnome_rock', group: '5. Гномы', name: 'Гном (Скальный)', speed: 25, defaultBonuses: { int:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: 'Инструменты ремонтника (жестянщика) от расы' },
+    { id: 'gnome_forest', group: '5. Гномы', name: 'Гном (Лесной)', speed: 25, defaultBonuses: { int:2, dex:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Гномий'], autoTools: [], skillPickHint: '' },
+    { id: 'halfling_stout', group: '6. Полурослики', name: 'Полурослик (Коренастый)', speed: 25, defaultBonuses: { dex:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
+    { id: 'halfling_light', group: '6. Полурослики', name: 'Полурослик (Легконогий)', speed: 25, defaultBonuses: { dex:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Полуросличий'], autoTools: [], skillPickHint: '' },
+    { id: 'orc', group: '7. Орки', name: 'Орк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
+    { id: 'half_orc', group: '8. Полуорки', name: 'Полуорк', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['intimidation'], autoLangs: ['Орочий'], autoTools: [], skillPickHint: '' },
+    { id: 'goliath', group: '9. Голиафы', name: 'Голиаф', speed: 30, defaultBonuses: { str:2, con:1 }, hpPerLvl: 0, autoSkills: ['athletics'], autoLangs: ['Великаний'], autoTools: [], skillPickHint: '' },
+    { id: 'aasimar_protector', group: '10. Аасимары (VGM)', name: 'Аасимар — Защитник (VGM)', speed: 30, defaultBonuses: { cha:2, wis:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Небесный'], autoTools: [], skillPickHint: '' },
+    { id: 'aasimar_fallen', group: '10. Аасимары (VGM)', name: 'Аасимар — Падший (VGM)', speed: 30, defaultBonuses: { cha:2, str:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Небесный'], autoTools: [], skillPickHint: '' },
+    { id: 'aasimar_scourge', group: '10. Аасимары (VGM)', name: 'Аасимар — Каратель (VGM)', speed: 30, defaultBonuses: { cha:2, con:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Небесный'], autoTools: [], skillPickHint: '' },
+    { id: 'tiefling', group: '11. Тифлинги', name: 'Тифлинг (без подрасы)', speed: 30, defaultBonuses: { cha:2, int:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Инфернальный'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_red', group: '12. Драконорождённые', name: 'Драконорождённый — Красный (Огонь)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_white', group: '12. Драконорождённые', name: 'Драконорождённый — Белый (Холод)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_black', group: '12. Драконорождённые', name: 'Драконорождённый — Чёрный (Кислота)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_blue', group: '12. Драконорождённые', name: 'Драконорождённый — Синий (Молния)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_green', group: '12. Драконорождённые', name: 'Драконорождённый — Зелёный (Яд)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_copper', group: '12. Драконорождённые', name: 'Драконорождённый — Медный (Кислота)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_brass', group: '12. Драконорождённые', name: 'Драконорождённый — Латунный (Огонь)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_bronze', group: '12. Драконорождённые', name: 'Драконорождённый — Бронзовый (Молния)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_silver', group: '12. Драконорождённые', name: 'Драконорождённый — Серебряный (Холод)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' },
+    { id: 'dragonborn_gold', group: '12. Драконорождённые', name: 'Драконорождённый — Золотой (Огонь)', speed: 30, defaultBonuses: { str:2, cha:1 }, hpPerLvl: 0, autoSkills: [], autoLangs: ['Драконий'], autoTools: [], skillPickHint: '' }
   ];
 
   const CG_AB_LABELS = { str: 'СИЛ', dex: 'ЛОВ', con: 'ТЕЛ', int: 'ИНТ', wis: 'МДР', cha: 'ХАР' };
@@ -10666,7 +10677,7 @@ function initAll() {
       if (mi) racialSpells.push({ ...mi, id: 'sp_racial_fgnome', prepared: true, racial: true, src: 'Лесной гном (ИНТ)' });
     } else if (race.id === 'tiefling') {
       racialSpells.push({ id: 'sp_racial_tiefling', name: 'Чудотворство', level: 0, classes: ['cleric'], school: 'Преобразование', time: '1 действие', range: '30 фт.', conc: false, ritual: false, attack: false, dmg: '', dmgType: '', src: 'Тифлинг (ХАР)', desc: 'Малое чудо: громовой голос, дрожь земли, изменение цвета глаз или распахивание окон.', prepared: true, racial: true });
-    } else if (race.id === 'aasimar') {
+    } else if (race.id.startsWith('aasimar')) {
       const lt = CG_WIZARD_CANTRIPS.find(s => s.name === 'Свет');
       if (lt) racialSpells.push({ ...lt, id: 'sp_racial_aasimar', prepared: true, racial: true, src: 'Аасимар (ХАР)' });
     }
@@ -11531,7 +11542,16 @@ window.addChargenToHeroes = function() {
     const tlWrap = document.getElementById('cgToolsList');
     if (!raceSel || !clsSel || !bgSel || !featSel || !langWrap || !skWrap || !tlWrap) return;
 
-    raceSel.innerHTML = CG_RACES.map(r => `<option value="${r.id}">${r.name}</option>`).join('');
+    const raceGroups = [];
+    CG_RACES.forEach(r => {
+      const gName = r.group || 'Прочие';
+      let g = raceGroups.find(x => x.label === gName);
+      if (!g) { g = { label: gName, items: [] }; raceGroups.push(g); }
+      g.items.push(r);
+    });
+    raceSel.innerHTML = raceGroups.map(g =>
+      `<optgroup label="${g.label}">${g.items.map(r => `<option value="${r.id}">${r.name}</option>`).join('')}</optgroup>`
+    ).join('');
     clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
     bgSel.innerHTML = CG_BACKGROUNDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
     featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
