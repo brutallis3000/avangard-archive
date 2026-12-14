@@ -1995,7 +1995,7 @@ body.map-tab-wide #tab-map .map-layout{grid-template-columns:minmax(0,1fr)!impor
 #appChrome .mobile-drawer-head{padding:10px 14px}
 #closeMobileDrawer{font:500 13px var(--av-font);background:#161b22;border:1px solid var(--line);border-radius:8px;color:white}
 #av-summary[aria-expanded=true] .avico{transform:rotate(180deg)}
-#mainNav .nav-tab,#appChrome .status-pill{border-radius:0!important}
+
 @media(min-width:861px){
 #appChrome{position:sticky;top:calc(-1 * var(--av-head,155px))}
 #dossierPanel{top:90px;scroll-margin-top:100px}
@@ -2010,7 +2010,40 @@ body.map-tab-wide #tab-map .map-layout{grid-template-columns:minmax(0,1fr)!impor
 }
 @media(max-width:360px){.mobile-bar-title img{display:none}#mainNav{padding:6px}#mainNav .nav-tab{font-size:11px}}
 </style>
-</head>
+<style>/* Верхняя панель и навигация */
+#appChrome .status-strip{gap:8px;padding:10px 2% 5px;background:#0b1016}
+#appChrome .status-strip .status-pill{
+  min-width:0;padding:7px clamp(8px,.72vw,14px);gap:8px;
+  background:linear-gradient(115deg,#18212b,#121a23);
+  border:1px solid #303b48!important;border-radius:12px;
+  overflow-wrap:anywhere;
+}
+#appChrome .status-strip .status-pill.danger{background:linear-gradient(115deg,#301a23,#1c151d);border-color:#67313f!important}
+#mainNav{gap:7px;padding:6px 2% 10px}
+#mainNav .nav-tab{
+  padding:8px clamp(9px,.74vw,16px);min-height:38px;
+  border-radius:11px;background:#151d27;border:1px solid #303a47;
+  transition:background .16s,border-color .16s,color .16s;
+}
+#mainNav .nav-tab:hover,#appChrome .status-strip .status-pill:hover{background:#202c3a;border-color:#536478!important;color:white}
+#mainNav .nav-tab.active{background:linear-gradient(120deg,#48212c,#2c1923);border-color:#a6475a!important;color:#fff4f5;box-shadow:none}
+#mainNav .nav-tab.active :is(.avico,span){color:#ff95a8}
+#mainNav .nav-tab:focus-visible,#appChrome .status-strip .status-pill:focus-visible{outline:2px solid #ff95a8;outline-offset:1px}
+@media(max-width:860px){
+  #mainNav,#appChrome .status-strip{gap:8px;padding:10px 12px}
+  #mainNav{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #mainNav .nav-tab{min-width:0;min-height:48px;padding:8px;gap:5px;overflow-wrap:anywhere}
+  #appChrome .status-strip .status-pill{padding:8px;gap:6px}
+}
+@media(max-width:360px){#mainNav,#appChrome .status-strip{gap:6px;padding:8px}#mainNav .nav-tab{padding:6px}}
+@media(min-width:1200px){
+  #mainNav{display:grid;grid-template-columns:1.06fr 1.15fr 1.01fr .97fr .72fr 1.16fr 1.34fr 1.27fr}
+  #mainNav .nav-tab{justify-content:center;min-width:0;padding:7px 4px;gap:5px;white-space:normal;text-align:center}
+}
+@media(min-width:861px) and (max-width:1199px){
+  #mainNav .nav-tab{flex:1 0 auto;justify-content:center}
+}
+</style></head>
 <body>
 <div class="avangard-splash" id="avangardSplash" onclick="hideAvangardSplash()"></div>
 <script>
