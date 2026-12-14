@@ -1816,6 +1816,18 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 </style><style>#avSyncWarning:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:10px;border:1px solid #8e6140;border-radius:10px;color:#ffdcad;background:#30231d;font:500 13px/1.45 var(--av-font,system-ui);overflow-wrap:anywhere;max-height:28dvh;overflow:auto}
 #avSyncWarning span{flex:1 1 270px}
 body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
+.avPanel label{display:block;color:#cad6e5;font-size:13px;margin:12px 0}
+.avPanel .inp{width:100%;margin-top:5px;min-width:0;font-size:15px;min-height:40px}
+.avPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.avLine{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.avLine h3{margin-right:auto;overflow-wrap:anywhere}
+.avBlock,.avUnit{padding:12px 14px;border:1px solid #344355;border-radius:12px;background:#111b28;margin:10px 0;color:#e3eaf2;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.avUnit{background:#0b131e}
+.avBlock summary{cursor:pointer;color:#f5ce94;font-weight:600;line-height:1.55}
+.avBlock small,.avUnit small{display:block;color:#adbed0;font-size:12px;margin:6px 0;line-height:1.55}
+.avPanel .btn-amber,.avLine .btn-amber{color:#24190e!important;background:#ecc183!important;border-color:#ecc183!important}
+#avFail{margin:8px 0;color:#ffaba5}
+#avPets{grid-column:1/-1;min-width:0}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1936,7 +1948,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
       </div>
     </div>
 
-    </div><div id="ftFast"></div><div id="fgCombat"></div><!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -8610,7 +8622,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();forge.render();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();expedition.fieldUI();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -9932,9 +9944,10 @@ function toggleSpellPrepared(idx) {
 function castSpell(idx) {
   const d = activeRecord.data;
   const sp = d.spells[idx];
-  if (!sp) return;
+  if (!sp||!expedition.ready(sp)) return;
 
   if (sp.level === 0) {
+    if(!expedition.ready(sp))return;activateSpellConcentration(sp);expedition.apply(sp);if(sp.avCast||sp.conc){markDirty();renderAll()}
     triggerSpellRollOrToast(sp, 0);
     return;
   }
@@ -9952,10 +9965,7 @@ function castSpell(idx) {
 
   if (!avail.length) {
     if (!confirm(`Свободных ячеек ${sp.level}-го круга и выше нет! Сотворить «${sp.name}» без траты ячейки (как ритуал/свиток)?`)) return;
-    activateSpellConcentration(sp);
-    sp.forgeCast=sp.level;syncSpiritualWeaponToCombat(sp, sp.level);
-    markDirty(); renderAll();
-    triggerSpellRollOrToast(sp, sp.level);
+    spendSlotAndCast(idx,'free',sp.level);
     return;
   }
 
@@ -10024,13 +10034,13 @@ function spendSlotAndCast(idx, slotType, castLvl) {
   const d = activeRecord.data;
   const sp = d.spells[idx];
   if (!sp) return;
-  if(castLvl<sp.level||castLvl>9)return;
+  if(castLvl<sp.level||castLvl>9||!expedition.ready(sp))return;
   if (slotType === 'pact' && d.pactSlots?.cur > 0 && +d.pactSlots.slotLevel===+castLvl) d.pactSlots.cur -= 1;
   else if (slotType === 'std' && d.spellSlots[castLvl] && d.spellSlots[castLvl].cur > 0) d.spellSlots[castLvl].cur -= 1;
   else if(slotType!=='free'||+castLvl!==+sp.level)return;
   sp.forgeCast=castLvl;
   activateSpellConcentration(sp);
-  syncSpellBuffOnCast(sp);
+  expedition.apply(sp);syncSpellBuffOnCast(sp);
   syncSpiritualWeaponToCombat(sp, castLvl);
   markDirty(); renderAll();
   triggerSpellRollOrToast(sp, castLvl);
@@ -10249,6 +10259,7 @@ function saveSpellEditorModal(idx) {
     time: (document.getElementById('mSpTime')?.value || '1 действие').trim(),
     range: (document.getElementById('mSpRange')?.value || '60 фт.').trim(),
     dmg: (document.getElementById('mSpDmg')?.value || '').trim(),
+    avCast:idx>=0?activeRecord.data.spells[idx].avCast:undefined,
     forgeScale:inc==='0'?'off':inc,
     dmgType: (document.getElementById('mSpDmgType')?.value || '').trim(),
     conc: !!document.getElementById('mSpConc')?.checked,
@@ -10677,7 +10688,7 @@ function renderSpellbook() {
             </div>
             ${sp.desc ? `<div class="spell-desc">${esc(sp.desc)}</div>` : ''}
             <div class="spell-actions">
-              <button type="button" class="btn btn-sm btn-amber" onclick="castSpell(${origIdx})">⚡ Сотворить${isCantrip ? '' : ' (' + sp.level + ' кр.)'}</button>
+              <button type="button" class="btn btn-sm btn-amber" onclick="expedition.magic(${origIdx})">Призыв и компоненты${sp.avCast?.pet||sp.avCast?.material?" ✓":""}</button><button type="button" class="btn btn-sm btn-amber" onclick="castSpell(${origIdx})">⚡ Сотворить${isCantrip ? '' : ' (' + sp.level + ' кр.)'}</button>
               ${sp.dmg ? (() => {
                 const isSwBtn = isSpiritualWeaponSpell(sp);
                 const activeSwBtn = isSwBtn ? (d.weapons || []).find(w => w.id === 'spell_spiritual_weapon') : null;
@@ -11219,7 +11230,7 @@ function saveCompanionModal(idx) {
     dmgType: (document.getElementById('mCmpType')?.value || '').trim(),
     notes: (document.getElementById('mCmpNotes')?.value || '').trim()
   };
-  if (idx >= 0) activeRecord.data.companions[idx] = obj;
+  if (idx >= 0) activeRecord.data.companions[idx] = {...activeRecord.data.companions[idx],...obj};
   else activeRecord.data.companions.push(obj);
   markDirty(); renderAll(); closeModal();
 }
@@ -15582,7 +15593,7 @@ const field = (() => {
    preview()
  }
  function endFocus(d){
-   avEffects.expire(d,"focus");
+   avEffects.expire(d,"focus");if(d.companions?.some(c=>c.avFocus))d.companions=d.companions.filter(c=>!c.avFocus);
    if(/ускорение/i.test(d.concentrationSpell))d.armorState.tempEffects.haste=false;
    if(/щит веры/i.test(d.concentrationSpell))d.armorState.tempEffects.shieldOfFaith=false;
    d.concentrationSpell='';if(d.fieldTurn)d.fieldTurn.pending=[]
@@ -15895,6 +15906,85 @@ const zeroHp=(()=>{
  return {sync,damage,render,reveal,correct,save,stabilize}
 })();
 </script><script>// Named modifiers are evaluated on demand. Base scores are never rewritten.
+const expedition=(()=>{
+ const $=id=>document.getElementById(id),d=()=>activeRecord.data;
+ const save=()=>{markDirty();renderAll()};
+ const button=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="expedition.'+fn+'">'+title+'</button>';
+ const cantrips=['огненный снаряд','священное пламя','погребальный звон','луч холода','злая насмешка','терновый кнут','сотворение пламени','леденящее прикосновение','электрошок','брызги кислоты','расщепление разума'];
+ const tier=()=>1+[5,11,17].filter(n=>+d().level>=n).length;
+ const key=s=>s.name.toLowerCase().trim().replace(/ё/g,'е');
+ function dice(s){
+   if(!cantrips.includes(key(s))||s.forgeScale==='off')return s.dmg;
+   return String(s.dmg||'').replace(/^1([dк]\d+)$/i,(_,die)=>tier()+die)
+ }
+ function rays(s){return key(s)==='потусторонний разряд'&&s.forgeScale!=='off'?tier():1}
+ function open(title,body){
+   openModal('<div class="efPanel avPanel"><div class="avLine"><h3>'+esc(title)+'</h3><button class="btn" aria-label="Закрыть" onclick="closeModal()">×</button></div>'+body+'</div>');
+   $('modalCard').scrollTop=0
+ }
+ const list=()=>[...COMPANION_PRESETS,...d().companions.filter(c=>!c.avGroup)];
+ function magic(i){
+   const sp=d().spells[i],cfg=sp.avCast||{},inv=d().inventory;
+   const opts=list();
+   open(sp.name,`<small>Выбери поведение при сотворении. Обычный бросок урона не расходует компоненты.</small>
+   <label>Призыв<select id="avPet" class="inp"><option value="">Не призывать</option>${opts.map((a,j)=>'<option value="'+j+'" '+(cfg.pet?.name===a.name?'selected':'')+'>'+esc(a.name)+'</option>').join('')}${cfg.pet&&!opts.some(a=>a.name===cfg.pet.name)?'<option value="saved" selected>'+esc(cfg.pet.name)+'</option>':''}</select></label>
+   <div class="avPair"><label>Существ<input type="number" min="1" max="32" class="inp" id="avCount" value="${Number(cfg.count)||1}"></label>
+   <label>Бонус инициативы<input class="inp" id="avInit" type="number" min="-10" max="30" value="${Number(cfg.init)||0}"></label></div>
+   <small>${sp.conc?'Призванная группа исчезнет при потере концентрации.':'Группу можно распустить вручную.'}</small>
+   <label>Расходуемый компонент<select id="avMaterial" class="inp"><option value="">Без списания</option>${inv.map((a,j)=>a.id&&!a.equipped&&!a.attuned?'<option value="'+j+'" '+(a.id===cfg.material?'selected':'')+'>'+esc(a.name)+' × '+Number(a.qty)+'</option>':'').join('')}${cfg.material&&!inv.some(a=>a.id===cfg.material&&!a.equipped&&!a.attuned)?'<option value="missing" selected>Недоступен · '+esc(cfg.materialName)+'</option>':''}</select></label>
+   <label>Количество за применение<input class="inp" id="avCost" type="number" min="1" max="999" value="${Number(cfg.cost)||1}"></label>
+   <div id="avFail" role="alert"></div>${button('Сохранить','configure('+i+')','btn-amber')}`)
+ }
+ function configure(i){
+   const sp=d().spells[i],prev=sp.avCast||{},n=$('avPet').value,m=$('avMaterial').value;
+   if(['avCount','avInit','avCost'].some(id=>!$(id).value||!$(id).checkValidity()))return $('avFail').textContent='Проверь количество и инициативу.';
+   const pet=n===''?null:n==='saved'?prev.pet:list()[+n],mat=m===''?null:m==='missing'?{id:prev.material,name:prev.materialName}:d().inventory[+m];
+   sp.avCast={pet:pet?{name:pet.name,hp:pet.hpMax||pet.hp,ac:pet.ac,speed:pet.speed,atk:pet.atk,dmg:pet.dmg,dmgType:pet.dmgType,notes:pet.notes}:null,count:+$('avCount').value,init:+$('avInit').value,material:mat?.id||'',materialName:mat?.name||'',cost:+$('avCost').value};
+   closeModal();save()
+ }
+ function material(s){
+   const cfg=s.avCast;if(!cfg?.material)return null;
+   return d().inventory.find(a=>a.id===cfg.material&&!a.equipped&&!a.attuned&&a.qty>=cfg.cost)
+ }
+ function ready(s){
+   if(s.avCast?.material&&!material(s)){showToast('Не хватает компонента',s.avCast.materialName+' × '+s.avCast.cost,'!');return false}
+   if(s.avCast?.pet&&d().companions.filter(c=>!(s.conc&&c.avFocus)).length+s.avCast.count>40){showToast('Слишком много спутников','Распусти прежнюю группу','!');return false}
+   return true
+ }
+ function apply(s){
+   const h=d(),cfg=s.avCast,mat=material(s);
+   if(mat){
+     mat.qty-=cfg.cost;
+     if(!mat.qty){recordConsumedInventoryKey(h,mat);h.inventory.splice(h.inventory.indexOf(mat),1)}
+     pushEventLog('Компонент',mat.name+' × '+cfg.cost)
+   }
+   if(s.conc)h.companions=h.companions.filter(c=>!c.avFocus);
+   if(!cfg?.pet)return;
+   const g='summon_'+crypto.randomUUID(),init=1+Math.floor(Math.random()*20)+cfg.init;
+   for(let j=0;j<cfg.count;j++)h.companions.push({...cfg.pet,name:cfg.pet.name+(cfg.count>1?' №'+(j+1):''),id:g+'_'+j,hpCur:cfg.pet.hp,hpMax:cfg.pet.hp,avGroup:g,avOrigin:s.name,avFocus:s.conc?s.name:'',avInit:init,avInitMod:cfg.init,avUsed:[]});
+   pushEventLog('Призыв',cfg.pet.name+' × '+cfg.count+' · инициатива '+init)
+ }
+ function fieldUI(){
+   const pets=d().companions||[];
+   const groups=new Map();
+   pets.forEach((c,i)=>{const k=c.avGroup||'manual';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+   $('avPets').innerHTML=Array.from(groups.values()).map(ids=>{
+     const h=pets[ids[0]];
+     return '<details class="avBlock" '+(ids.some(i=>pets[i].avOpen)?'open':'')+'><summary>'+esc(h.avOrigin||'Спутники')+' · '+ids.length+(h.avFocus?' · Концентрация':'')+'</summary>'+
+       ids.map(i=>{const c=pets[i];return '<div class="avUnit"><b>'+esc(c.name)+'</b><small>ХП '+Number(c.hpCur)+' / '+Number(c.hpMax)+' · КД '+Number(c.ac)+'</small><div class="avLine">'+button('Иниц. '+(c.avInit??'—'),'unit('+i+',-1)')+['Действие','Бонус','Реакция'].map((a,j)=>button((c.avUsed?.[j]?'✓ ':'')+a,'unit('+i+','+j+')',c.avUsed?.[j]?'ftUsed':'')).join('')+button('Новый ход','unit('+i+',3)')+'</div></div>'}).join('')+
+       (h.avGroup?button('Распустить группу','dismiss('+ids[0]+')','btn-blood'):'')+'</details>'
+   }).join('')
+ }
+ function unit(i,n){
+   const c=d().companions[i];c.avUsed??=[];
+   if(n<0)c.avInit=1+Math.floor(Math.random()*20)+(c.avInitMod||0);
+   else if(n===3)c.avUsed=[];else c.avUsed[n]=!c.avUsed[n];
+   c.avOpen=true;save()
+ }
+ function dismiss(i){const g=d().companions[i]?.avGroup;if(!g)return;d().companions=d().companions.filter(c=>c.avGroup!==g);save()}
+ return {dice,rays,button,open,magic,configure,ready,apply,fieldUI,unit,dismiss}
+})();
+
 const forge=(()=>{
  const $=id=>document.getElementById(id),hero=()=>activeRecord.data;
  const types=['Рубящий','Дробящий','Колющий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
@@ -16016,6 +16106,7 @@ const forge=(()=>{
  function spell(sp,level){
    const key=sp.name.trim().toLowerCase().replace(/ё/g,'е'),lv=Math.max(+sp.level,+level||0),n=lv-sp.level;
    if(isSpiritualWeaponSpell(sp)&&!sp.forgeScale)return getSpiritualWeaponDice(lv);
+   if(+sp.level===0)return expedition.dice(sp);
    const add=sp.forgeScale==='off'?'':sp.forgeScale||(Object.hasOwn(scale,key)?scale[key]:'');
    if(!sp.dmg||!n||!sp.level||!add||!valid(norm(sp.dmg))||!valid(norm(add)))return sp.dmg;
    const base=norm(sp.dmg),extra=norm(add).replace(/^\+/,'');
@@ -16027,6 +16118,7 @@ const forge=(()=>{
    return base+((extra.startsWith('-')?'':'+')+extra).repeat(n)
  }
  function hint(sp,l){
+   if(expedition.rays(sp)>1)return expedition.rays(sp)+' × '+sp.dmg;
    const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
    return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
  }
