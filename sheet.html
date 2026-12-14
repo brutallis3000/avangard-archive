@@ -1736,6 +1736,15 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 @media(min-width:850px){.ftHead{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ftHead .combat-stats-4{grid-template-columns:1fr 1fr;align-content:stretch}.ftHead .cstat-box{display:flex;flex-direction:column;justify-content:center}}
 @media(max-width:540px){.ftSlots{grid-template-columns:1fr 1fr}.ftGrid .btn,.ftRow .btn{font-size:12px!important;padding:5px!important}.ftRow,.ftGrid{gap:5px}.ftGuard select{padding-inline:4px}.ftGuard b{font-size:12px}.ftForm select{font-size:12px;padding-inline:5px}}
 @media print{#ftTurn,.ftGuard,#ftCheck,#ftFast{display:none}}
+</style><style>#ftLife,#ftLifeTag{background:#391b27;color:#ffd9d8;border:1px solid #bc5664;border-radius:12px;padding:12px;margin:10px 0;font-size:13px;line-height:1.45}
+#ftLifeTag{font-weight:600;cursor:pointer;padding:6px 10px;margin:4px 0}
+#ftLife[hidden],#ftLifeTag[hidden],#ftCrit[hidden]{display:none!important}
+#ftLife[data-state=stable]{color:#a5edd2;background:#102e2a;border-color:#427f6c}
+#ftLife strong{font-size:17px}
+#ftLife p{margin:5px 0}
+#ftCrit{display:block;color:#ffaba5;margin:6px 0;font-size:13px}
+#ftCrit input{accent-color:#c46160}
+.ds-dot:disabled{opacity:.55;cursor:default}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1780,7 +1789,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
           <button type="button" class="btn btn-sm btn-amber" onclick="doLongRest()" title="Длинный отдых"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M3.5 21 14 3" />   <path d="M20.5 21 10 3" />   <path d="M15.5 21 12 15l-3.5 6" />   <path d="M2 21h20" /> </svg> Долгий</button>
         </div>
       </div>
-      <div class="hp-bar-track" role="button" tabindex="0" aria-label="Открыть бой" onclick="goCombat()">
+      <button id="ftLifeTag" hidden onclick="zeroHp.reveal()"></button><div class="hp-bar-track" role="button" tabindex="0" aria-label="Открыть бой" onclick="goCombat()">
         <div class="hp-bar-fill" id="topHpBar" style="width:100%;"></div>
         <div class="hp-bar-temp" id="topTempBar" style="width:0%;"></div>
       </div>
@@ -1866,7 +1875,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
           <button type="button" class="btn btn-sm" style="border-color:var(--temp-blue); color:#9cd0ff;" onclick="addTempHpPrompt()">+ Временные</button>
         </div>
       </div>
-      <div class="ftGuard"><select class="inp" id="ftType" aria-label="Тип урона" onchange="field.render()"></select><select id="ftMode" aria-label="Защита для этого типа" class="inp" onchange="field.guard()"></select><b id="ftPreview"></b></div><div id="ftCheck"></div><div class="hp-ctrl-grid">
+      <div id="ftLife" role="status" hidden></div><label hidden id="ftCrit"><input id="ftCritCheck" type="checkbox"> Критический удар при 0 ХП · 2 провала</label><div class="ftGuard"><select class="inp" id="ftType" aria-label="Тип урона" onchange="field.render()"></select><select id="ftMode" aria-label="Защита для этого типа" class="inp" onchange="field.guard()"></select><b id="ftPreview"></b></div><div id="ftCheck"></div><div class="hp-ctrl-grid">
         <button type="button" class="btn btn-blood" style="height:42px; font-size:0.86rem;" onclick="field.hit()"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /> </svg> Урон</button>
         <input type="number" id="hpDeltaInput" oninput="field.preview()" class="inp hp-delta-inp" value="5" min="1" max="999">
         <button type="button" class="btn btn-heal" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(1)"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Лечение</button>
@@ -7235,6 +7244,7 @@ function updateUndoButtonUI() {
 let __autoSaveTimer = null;
 function markDirty(skipUndo = false) {
   if (!activeRecord) return;
+  zeroHp.sync(activeRecord.data);
   const nextSnapshot = JSON.stringify(activeRecord.data);
   if (skipUndo !== true) saveStateForUndo(nextSnapshot);
   lastSheetSnapshot = nextSnapshot;
@@ -7844,6 +7854,7 @@ function renderAll() {
   if(document.body.dataset.pane==="level") renderProgress();
   if (!activeRecord) return;
   const d = ensureSheetData(activeRecord);
+  zeroHp.sync(d);
   autoSyncFeatures(d);
   ensureHitDiceResources(d);
   recalcMaxHp(d);
@@ -8402,7 +8413,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();field.bags();renderBelt();
+  field.render();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -8525,9 +8536,12 @@ function editCurrentHpPrompt() {
   if (raw === null) return;
   const v = parseInt(raw, 10);
   if (isNaN(v)) return;
-  d.hpCurrent = Math.max(0, Math.min(d.hpMax, v));
+  if(d.fieldLife?.state==='dead')return zeroHp.correct();
+  if(v<=0&&d.hpCurrent>0)zeroHp.damage(d,d.hpCurrent-v);
+  else d.hpCurrent = Math.max(0, Math.min(d.hpMax, v));
   markDirty();
   renderAll();
+  if(!d.hpCurrent)zeroHp.reveal();
 }
 
 function applyHpDelta(sign) {
@@ -8540,7 +8554,7 @@ function applyHpDelta(sign) {
       d.tempHp -= absorbed;
       rem -= absorbed;
     }
-    d.hpCurrent = Math.max(0, d.hpCurrent - rem);
+    zeroHp.damage(d,rem);
   } else {
     d.hpCurrent = Math.min(d.hpMax, d.hpCurrent + val);
     if (d.hpCurrent > 0) d.deathSaves = { succ: 0, fail: 0 };
@@ -8630,6 +8644,7 @@ function rollInitiative() {
 }
 
 function toggleDeathSave(type, idx) {
+  if(activeRecord.data.fieldLife?.state!=='dying')return;
   const ds = activeRecord.data.deathSaves;
   ds[type] = (ds[type] === idx) ? idx - 1 : idx;
   markDirty(); renderAll();
@@ -9077,6 +9092,7 @@ function stepSheetFortCharge(delta) {
 /* doShortRest реализован в блоке короткого отдыха с выбором костей хитов */
 
 function doLongRest() {
+  if(activeRecord.data.fieldLife?.state==='dead')return;
   if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
   const d = activeRecord.data;
   field.endFocus(d);delete d.fieldTurn;
@@ -10899,7 +10915,7 @@ function applyWildShapeHp(sign) {
       if (overflow > 0) {
         let rem = overflow;
         if (d.tempHp > 0) { const abs = Math.min(d.tempHp, rem); d.tempHp -= abs; rem -= abs; }
-        d.hpCurrent = Math.max(0, d.hpCurrent - rem);
+        zeroHp.damage(d,rem);
       }
       showToast('💥 Облик спал!', overflow > 0 ? `Избыток урона (${overflow}) перешёл на друида!` : 'Хиты формы обнулены, возврат в свой облик.', String(-overflow || 0), 'fumble');
     } else {
@@ -15366,13 +15382,13 @@ const field = (() => {
    const d=hero(),loss=preview(),t=state(),before=d.hpCurrent;
    if(!loss)return showToast('Урон','Хиты не изменились','0');
    const absorb=Math.min(d.tempHp||0,loss);
-   d.tempHp=(d.tempHp||0)-absorb;d.hpCurrent=Math.max(0,before-loss+absorb);
+   d.tempHp=(d.tempHp||0)-absorb;zeroHp.damage(d,loss-absorb,el('ftCritCheck').checked);
    if(d.concentrationSpell){
      if(!d.hpCurrent)endFocus(d);
      else{t.pending.push({dc:Math.max(10,Math.floor(loss/2)),spell:d.concentrationSpell});d.fieldTurn=t}
    }
    pushEventLog('Урон',types[selected()]+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
-   commit()
+   commit();if(d.fieldLife)el('ftLife').scrollIntoView({block:'center',behavior:'smooth'})
  }
  function focus(save){
    const d=hero(),t=state(),p=t.pending[0];if(!p||p.spell!==d.concentrationSpell)return;
@@ -15386,6 +15402,8 @@ const field = (() => {
    commit();showToast(result>=p.dc?'Концентрация сохранена':'Концентрация потеряна',p.spell+' · СЛ '+p.dc,String(result))
  }
  function next(){
+   const f=hero().fieldLife;
+   if(f?.state==='dying'&&f.rolled!==state().round&&!confirm('Спасбросок от смерти ещё не отмечен. Пропустить его и перейти к следующему ходу?'))return;
    edit(t=>{t.round++;t.moved=t.extra=0;t.used=[];
     for(const a of t.timers)if(--a.left===0){
       const r=hero().resources.find(r=>r.name===a.resource);if(r)r.active=false;
@@ -15393,6 +15411,7 @@ const field = (() => {
     }
     t.timers=t.timers.filter(a=>a.left>0)
    })
+   if(hero().fieldLife?.state==='dying')el('ftLife').scrollIntoView({block:'center',behavior:'smooth'})
  }
  function timer(){
    openModal(`<h3>Эффект на несколько ходов</h3><label class="lbl">Название<input id="ftTitle" class="inp" maxlength="48" placeholder="Например, Благословение"></label><label class="lbl">Количество ходов<input type="number" class="inp" id="ftRounds" value="10" min="1" max="999"></label><div class="ftRow">${button('Добавить','addTimer()','btn-amber')}${button('Закрыть','close()')}</div>`)
@@ -15510,6 +15529,94 @@ const field = (() => {
  remove:i=>edit(t=>{const a=t.timers.splice(i,1)[0];if(a.resource){const r=hero().resources.find(r=>r.name===a.resource);if(r)r.active=false}}),
  reset(){if(confirm('Вернуть первый ход и восстановить действия? Таймеры сохранятся.'))edit(t=>Object.assign(t,{round:1,moved:0,extra:0,used:[]}))}
  }
+})();
+</script><script>// fieldLife is a local combat state, independent of the archive roster.
+const zeroHp=(()=>{
+ const data=()=>activeRecord.data, el=id=>document.getElementById(id);
+ function sync(d){
+   if(!d||!Number.isFinite(d.hpCurrent))return;
+   const life=d.fieldLife;
+   if(d.hpCurrent>0&&life?.state==='dead')d.hpCurrent=0;
+   if(d.hpCurrent>0){
+     if(life){
+       if(life.added)d.conditions=(d.conditions||[]).filter(s=>s!=='Бессознательный');
+       delete d.fieldLife;d.deathSaves={succ:0,fail:0};
+     }
+     return
+   }
+   d.hpCurrent=0;d.conditions??=[];d.deathSaves??={succ:0,fail:0};
+   const f=d.fieldLife??={state:'dying'};
+   if(!d.conditions.includes('Бессознательный')){d.conditions.push('Бессознательный');f.added=true}
+   if(d.concentrationSpell)field.endFocus(d);
+   if(f.state==='dying'){
+     if(d.deathSaves.fail>=3)f.state='dead';
+     else if(d.deathSaves.succ>=3){f.state='stable';d.deathSaves={succ:0,fail:0}}
+   }
+ }
+ function damage(d,amount,critical=false){
+   const before=Math.max(0,d.hpCurrent);
+   d.hpCurrent=Math.max(0,before-amount);
+   if(d.hpCurrent||amount<=0||d.fieldLife?.state==='dead')return;
+   if(before>0)d.deathSaves={succ:0,fail:0};
+   sync(d);
+   const f=d.fieldLife;
+   if(amount-before>=d.hpMax){f.state='dead';f.instant=true}
+   else if(!before){
+     f.state='dying';
+     d.deathSaves.fail=Math.min(3,d.deathSaves.fail+(critical?2:1));
+     sync(d)
+   }
+   pushEventLog('0 ХП',title(f)+(critical&&!before?' · критический урон':''))
+ }
+ function title(f){return f.state==='dead'?(f.instant?'Мгновенная смерть':'Гибель персонажа'):f.state==='stable'?'Стабилизирован · без сознания':'Без сознания · при смерти'}
+ function commit(){markDirty();renderAll()}
+ function stabilize(){
+   const d=data();if(d.fieldLife?.state!=='dying')return;
+   d.fieldLife.state='stable';d.deathSaves={succ:0,fail:0};pushEventLog('Стабилизация','0 ХП');commit()
+ }
+ function save(){
+   const d=data(),f=d.fieldLife,ds=d.deathSaves;
+   if(f?.state!=='dying')return;
+   const turn=d.fieldTurn?.round||1;
+   if(f.rolled===turn&&!confirm('В этот ход уже был бросок. Добавить ещё один результат?'))return;
+   f.rolled=turn;
+   const die=()=>1+Math.floor(Math.random()*20),a=die(),b=rollMode==='norm'?a:die();
+   const n=rollMode==='adv'?Math.max(a,b):rollMode==='dis'?Math.min(a,b):a;
+   const bonus=computeGrimoireInventoryStats(d).itemEffects.saveAll;
+   const total=n+bonus;
+   const result=n===20?'Возвращение в сознание · 1 ХП':n===1?'Два провала':total>=10?'Успех':'Провал';
+   if(n===20)d.hpCurrent=1;
+   else if(n===1)ds.fail=Math.min(3,ds.fail+2);
+   else if(total>=10)ds.succ++;else ds.fail++;
+   const detail='к20 ['+(rollMode==='norm'?a:a+', '+b)+']'+(bonus?' + '+bonus:'')+' · '+result;
+   f.last=detail;sync(d);
+   pushRollLog('Спасбросок от смерти',detail,total);
+   pushEventLog('Спасбросок от смерти',detail+(d.fieldLife?' · '+title(f):''));
+   commit();showToast(result,detail,String(total))
+ }
+ function correct(){
+   const d=data();
+   if(d.fieldLife?.state!=='dead'||!confirm('Вернуть 1 ХП по решению мастера? Для отмены ошибочного урона есть кнопка «Отменить».'))return;
+   d.fieldLife.state='dying';d.hpCurrent=1;pushEventLog('Ручное восстановление','1 ХП');commit()
+ }
+ function render(){
+   const d=data(),f=d.fieldLife,box=el('ftLife'),tag=el('ftLifeTag'),ds=d.deathSaves;
+   tag.hidden=box.hidden=!f;
+   const dead=f?.state==='dead',dying=f?.state==='dying';
+   document.querySelectorAll('.ds-dot').forEach(e=>e.disabled=!dying);
+   document.querySelectorAll('.hp-ctrl-grid button,[onclick="doLongRest()"],[onclick="doShortRest()"]').forEach(e=>e.disabled=dead);
+   el('ftCrit').hidden=!f||dead;el('ftCritCheck').checked=false;
+   if(!f){box.innerHTML='';return}
+   tag.textContent=title(f);box.dataset.state=f.state;
+   const rolled=f.rolled===(d.fieldTurn?.round||1);
+   box.innerHTML=`<strong>${title(f)}</strong>
+   <p>${dead?(f.instant?'Остаток урона достиг максимума ХП.':'Три провала спасбросков.')+' Статус в архиве не изменён.':dying?'В начале хода сделай спасбросок от смерти. СЛ 10.':'Спасброски больше не нужны. Лечение вернёт сознание.'}</p>
+   ${f.last?'<div>'+esc(f.last)+'</div>':''}
+   ${dying?`<div class="ftRow"><b>Успехи ${ds.succ}/3　 Провалы ${ds.fail}/3</b></div><div class="ftRow"><button class="btn btn-amber" onclick="zeroHp.save()">${rolled?'Ещё бросок':'Бросить к20'}</button><button class="btn" onclick="zeroHp.stabilize()">Стабилизировать</button></div>`:''}
+   ${dead?'<button class="btn" onclick="zeroHp.correct()">Вернуть 1 ХП по решению мастера</button>':''}`;
+ }
+ function reveal(){if(data().fieldLife){switchPane('combat');el('ftLife').scrollIntoView({block:'center',behavior:'smooth'})}}
+ return {sync,damage,render,reveal,correct,save,stabilize}
 })();
 </script></body>
 </html>
