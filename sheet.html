@@ -1714,6 +1714,28 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
  #pane-notes .note-sec-head>div:last-child{width:100%;justify-content:flex-end}
  #pane-spells .card-head select{max-width:100%;min-width:0!important}
 }
+</style><style>.ftRow,.ftGrid,.ftSlots,.ftForm,.ftGuard{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:9px 0}
+.ftRow:empty{display:none}.ftRow>b{margin-right:auto;overflow-wrap:anywhere}
+.ftGrid,.ftSlots,.ftForm,.ftGuard{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.ftForm{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ftSlots>div,.ftAlert{padding:10px;background:#090e1970;border:1px solid #71839b42;border-radius:10px;overflow-wrap:anywhere;align-self:stretch}
+.ftSlots small,.ftHelp,.ftForm label{display:block;color:var(--text-mist);font-size:12px;line-height:1.55;margin-bottom:4px}
+.ftForm select{margin-top:5px}
+.ftGrid .btn,.ftRow .btn{min-width:0;white-space:normal;overflow-wrap:anywhere;min-height:36px}
+.ftGold,.ftAlert,.ftGuard b{color:var(--lantern-amber)}
+body .ftNext{color:#ffd69b;border-color:#946a36;background:linear-gradient(120deg,#432c1d,#281c17)}
+body .ftReady{color:#83e3c2;border-color:#34745e;background:#12332c}
+body .ftUsed{color:var(--text-mist);text-decoration:line-through}
+.ftTrack{height:5px;background:#283141;border-radius:5px;overflow:hidden}.ftTrack i{display:block;background:linear-gradient(90deg,#317897,#83d4eb);height:100%}
+.ftGuard{grid-template-columns:1fr 1.2fr auto}.ftGuard select{min-width:0;font-size:13px}
+#ftTurn,#ftKit{font-size:14px;background:linear-gradient(135deg,#1c2839,#101720 70%);border-color:#47566d}
+.inv-item-card[hidden]{display:none!important}
+#ftFast .ftRow{margin:0 0 12px}
+#ftKit .ftRow:first-child,#ftTurn .ftRow:first-child{margin-top:0}
+#ftTurn .ftRow:last-child{margin-bottom:0}
+@media(min-width:850px){.ftHead{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ftHead .combat-stats-4{grid-template-columns:1fr 1fr;align-content:stretch}.ftHead .cstat-box{display:flex;flex-direction:column;justify-content:center}}
+@media(max-width:540px){.ftSlots{grid-template-columns:1fr 1fr}.ftGrid .btn,.ftRow .btn{font-size:12px!important;padding:5px!important}.ftRow,.ftGrid{gap:5px}.ftGuard select{padding-inline:4px}.ftGuard b{font-size:12px}.ftForm select{font-size:12px;padding-inline:5px}}
+@media print{#ftTurn,.ftGuard,#ftCheck,#ftFast{display:none}}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1811,7 +1833,7 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
     <div id="combatSpecterBox" style="display:none;"></div>
     <div id="combatCelestialBox" style="display:none;"></div>
     <div id="combatWildfireBox" style="display:none;"></div>
-    <div class="combat-stats-4">
+    <div class="ftHead"><div id="ftTurn" class="card"></div><div class="combat-stats-4">
       <div class="cstat-box" id="csAcBox" onclick="openAcBreakdownModal()" title="Клик — броня, щит и активные заклинания КД">
         <div class="cstat-lbl"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> </svg> Защита</div>
         <div class="cstat-val" id="csAc">14</div>
@@ -1834,7 +1856,7 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
       </div>
     </div>
 
-    <!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -1844,9 +1866,9 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
           <button type="button" class="btn btn-sm" style="border-color:var(--temp-blue); color:#9cd0ff;" onclick="addTempHpPrompt()">+ Временные</button>
         </div>
       </div>
-      <div class="hp-ctrl-grid">
-        <button type="button" class="btn btn-blood" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(-1)"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /> </svg> Урон</button>
-        <input type="number" id="hpDeltaInput" class="inp hp-delta-inp" value="5" min="1" max="999">
+      <div class="ftGuard"><select class="inp" id="ftType" aria-label="Тип урона" onchange="field.render()"></select><select id="ftMode" aria-label="Защита для этого типа" class="inp" onchange="field.guard()"></select><b id="ftPreview"></b></div><div id="ftCheck"></div><div class="hp-ctrl-grid">
+        <button type="button" class="btn btn-blood" style="height:42px; font-size:0.86rem;" onclick="field.hit()"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" /> </svg> Урон</button>
+        <input type="number" id="hpDeltaInput" oninput="field.preview()" class="inp hp-delta-inp" value="5" min="1" max="999">
         <button type="button" class="btn btn-heal" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(1)"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Лечение</button>
       </div>
       <div class="hp-sub-row">
@@ -2196,7 +2218,7 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
 
   <!-- TAB 4: BAG & OS -->
   <section id="pane-bag" class="tab-pane">
-    <div id="bagPendingBanner" class="card" style="display:none; border-color:var(--lantern-amber); background:rgba(46, 32, 13, 0.55);"></div>
+    <div class="card" id="ftKit"></div><div id="bagPendingBanner" class="card" style="display:none; border-color:var(--lantern-amber); background:rgba(46, 32, 13, 0.55);"></div>
 
     <div class="card">
       <div class="card-head">
@@ -2219,7 +2241,7 @@ body .hp-strip-wrap>.hp-bar-track{background:#283346!important}
         <button type="button" class="btn btn-sm btn-amber" onclick="openAddInventoryModal()">+ Добавить предмет</button>
       </div>
       <div id="grimoireInvSummaryBar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin-bottom:10px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron); font-size:0.76rem;"></div>
-      <div id="bagInventoryList"></div>
+      <div class="ftRow"><select class="inp" aria-label="Контейнер" id="ftBagFilter" onchange="field.bags()"></select><label class="ftHelp"><input id="ftAmmo" type="checkbox" onchange="field.track(this.checked)"> Списывать стрелы и болты поштучно при атаке. Укажи количество в штуках.</label></div><div id="bagInventoryList"></div>
     </div>
 
     <div class="card">
@@ -7710,6 +7732,7 @@ function rollD20WithMod(baseBonus, label, extraModStr) {
   const labelOut = chosen === 20 ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
   pushRollLog(labelOut, detail, total);
   showToast(labelOut, detail, String(total), flag);
+  return total;
 }
 
 function setRollMode(mode) {
@@ -8012,7 +8035,6 @@ function renderAll() {
   // Weapons
   document.getElementById('btnGwmToggle')?.classList.toggle('active', powerAttack);
   document.getElementById('btnGwmToggle')?.classList.toggle('btn-blood', powerAttack);
-  renderBelt();
   const wWrap = document.getElementById('weaponsList');
   wWrap.innerHTML = d.weapons.length
     ? d.weapons.map((w, idx) => {
@@ -8085,7 +8107,7 @@ function renderAll() {
   document.getElementById('savesList').innerHTML = ABILITIES.map(a => {
     const has = d.savesProf.includes(a.key);
     const palAura = typeof getPaladinAuraBonus === 'function' ? getPaladinAuraBonus(d) : 0;
-    const val = calcMod(d.abilities[a.key]) + (has ? pb : 0) + palAura;
+    const val = calcMod(d.abilities[a.key]) + (has ? pb : 0) + palAura + computeGrimoireInventoryStats(d).itemEffects.saveAll;
     
     let badgeHtml = '';
     const subLower = String(d.subtitle || '').toLowerCase();
@@ -8120,6 +8142,7 @@ function renderAll() {
       </div>`;
   }).join('');
 
+  const fieldLuck=computeGrimoireInventoryStats(d).itemEffects.checkAll;
   const sortedSkills = [...SKILLS].sort((a, b) => {
     if (skillSort === 'stat') {
       const order = { str: 1, dex: 2, con: 3, int: 4, wis: 5, cha: 6 };
@@ -8132,7 +8155,7 @@ function renderAll() {
     const isExp = d.skillsExp.includes(s.id);
     const isProf = isExp || d.skillsProf.includes(s.id);
     const mult = isExp ? 2 : (isProf ? 1 : 0);
-    const val = calcMod(d.abilities[s.ab]) + (mult > 0 ? pb * mult : joatBonus);
+    const val = calcMod(d.abilities[s.ab]) + (mult > 0 ? pb * mult : joatBonus) + fieldLuck;
     const abShort = ABILITIES.find(a => a.key === s.ab)?.short || s.ab;
     return `
       <div class="skill-row rollable-stat" data-roll-name="Навык: ${s.name}" data-roll-bonus="${val}">
@@ -8147,7 +8170,7 @@ function renderAll() {
 
   const getSkillTotal = (id, ab) => {
     const mult = d.skillsExp.includes(id) ? 2 : (d.skillsProf.includes(id) ? 1 : 0);
-    return calcMod(d.abilities[ab]) + (mult > 0 ? pb * mult : joatBonus);
+    return calcMod(d.abilities[ab]) + (mult > 0 ? pb * mult : joatBonus) + fieldLuck;
   };
   document.getElementById('passiveStrip').innerHTML = `
     <div class="passive-box"><span>Пасс. Восприятие</span><strong>${10 + getSkillTotal('perception', 'wis')}</strong></div>
@@ -8379,6 +8402,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
+  field.render();field.bags();renderBelt();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -8794,7 +8818,7 @@ function toggleResourceActive(rIdx) {
   } else {
     r.active = false;
   }
-  markDirty(); renderAll();
+  field.rageClock(r);markDirty(); renderAll();
 }
 
 function openResourceModal(idx = -1) {
@@ -8854,6 +8878,7 @@ function togglePowerAttack() {
 }
 
 function rollWeaponAttack(idx) {
+  if(!activeRecord.data.weapons[idx]||!field.ammo(activeRecord.data.weapons[idx]))return;
   const d = activeRecord.data;
   const w = d.weapons[idx];
   if (!w) return;
@@ -8936,7 +8961,7 @@ function saveWeaponModal(idx) {
     prof: !!document.getElementById('mWpnProf')?.checked,
     equipped: true
   };
-  if (idx >= 0) activeRecord.data.weapons[idx] = obj;
+  if (idx >= 0) activeRecord.data.weapons[idx] = {...activeRecord.data.weapons[idx],...obj};
   else activeRecord.data.weapons.push(obj);
   markDirty(); renderAll(); closeModal();
 }
@@ -9054,6 +9079,7 @@ function stepSheetFortCharge(delta) {
 function doLongRest() {
   if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
   const d = activeRecord.data;
+  field.endFocus(d);delete d.fieldTurn;
   d.hpCurrent = d.hpMax;
   d.tempHp = 0;
   d.deathSaves = { succ: 0, fail: 0 };
@@ -9581,16 +9607,17 @@ function rollSpellAttackBase() {
 }
 
 function rollConcentrationSave() {
+  if(activeRecord.data.fieldTurn?.pending?.length)return field.focus(true);
   const d = activeRecord.data;
   const pb = calcPb(d.level);
   const hasCon = (d.savesProf || []).includes('con');
-  const bonus = calcMod(d.abilities.con) + (hasCon ? pb : 0);
+  const bonus = calcMod(d.abilities.con) + (hasCon ? pb : 0)+getPaladinAuraBonus(d)+computeGrimoireInventoryStats(d).itemEffects.saveAll;
   rollD20Check(bonus, `🧠 Спас. Концентрации${d.concentrationSpell ? ' (' + d.concentrationSpell + ')' : ''}`);
 }
 
 function clearConcentration() {
-  activeRecord.data.concentrationSpell = '';
-  markDirty(); renderSpellbook();
+  field.endFocus(activeRecord.data);
+  markDirty(); renderAll();
 }
 
 function toggleSpellSlotPip(lvl, pipIdx) {
@@ -9735,6 +9762,7 @@ function activateSpellConcentration(sp) {
   if (d.concentrationSpell && d.concentrationSpell !== sp.name) {
     showToast('⚠️ Концентрация сменена', `Снято «${d.concentrationSpell}» ➔ активно «${sp.name}»`, 'К');
   }
+  if(d.concentrationSpell!==sp.name)field.endFocus(d);
   d.concentrationSpell = sp.name;
 }
 
@@ -12585,6 +12613,8 @@ function computeAc(d) {
     parts.push('Стиль Оборона (+1)');
   }
 
+  const gearBonus=computeGrimoireInventoryStats(d).itemEffects.acBonus;
+  if(gearBonus){total+=gearBonus;parts.push('Экипировка (+'+gearBonus+')')}
   const mBonus = Number(st.miscBonus) || 0;
   if (mBonus !== 0) {
     total += mBonus;
@@ -13256,7 +13286,7 @@ function ensureInventoryData(d) {
   }
 }
 
-function toggleInventoryEquip(idx) {
+function toggleInventoryEquip(idx,batch=false) {
   const d = activeRecord.data;
   const item = d.inventory[idx];
   if (!item) return;
@@ -13303,7 +13333,7 @@ function toggleInventoryEquip(idx) {
     };
     if (nextState) {
       const existing = d.weapons.find(isMatchingWeapon);
-      if (existing) {
+      if(!existing&&item.fieldAttack){d.weapons.push({...item.fieldAttack,id:wTag,invId:item.id,equipped:true})}else if (existing) {
         existing.id = wTag;
         existing.invId = item.id;
         existing.equipped = true;
@@ -13324,13 +13354,12 @@ function toggleInventoryEquip(idx) {
       }
       showToast('⚔️ Оружие экипировано', `${item.name} добавлено во вкладку «Бой»`, '✓');
     } else {
-      d.weapons = d.weapons.filter(w => !isMatchingWeapon(w));
+      item.fieldAttack=d.weapons.find(isMatchingWeapon)||item.fieldAttack;d.weapons = d.weapons.filter(w => !isMatchingWeapon(w));
       showToast('⚔️ Оружие убрано', `${item.name} убрано из активных атак`, '—');
     }
   }
 
-  markDirty();
-  renderAll();
+  if(!batch){markDirty(); renderAll();}
 }
 
 function recordConsumedInventoryKey(d, item) {
@@ -13592,12 +13621,12 @@ function renderInventory() {
     }
 
     return `
-      <div class="inv-item-card ${it.equipped ? 'equipped' : ''}">
+      <div data-pack="${esc(it.fieldBag||'Рюкзак')}" class="inv-item-card ${it.equipped ? 'equipped' : ''}">
         <div class="inv-item-top">
           <div>
             <div class="inv-item-name">${esc(it.name)} <span style="color:var(--lantern-amber); font-size:0.82rem;">×${it.qty}</span></div>
             <div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">
-              ${kindBadge}
+              ${kindBadge}<button class="btn btn-sm" onclick="field.info(${idx})">${esc(it.fieldBag||"Рюкзак")} ↗</button>
               ${it.equipped ? '<span class="sp-badge ritual">✓ Экипировано</span>' : ''}
             </div>
           </div>
@@ -15291,9 +15320,196 @@ document.querySelector('.hp-strip-wrap>.hp-bar-track').onkeydown=e=>{if(['Enter'
 function renderBelt(){
  const d=activeRecord.data,box=document.querySelector('#belt');
  const quick=(d.spells||[]).map((sp,i)=>sp.avStar?`<button class="btn" onclick="castSpell(${i})">★ ${esc(sp.name)} <small>${Number(sp.level)||'Заговор'}</small></button>`:'').join('');
- const consum=(d.inventory||[]).map((it,i)=>it.qty>0&&it.meta?.kind==='consumable'?`<button class="btn" onclick="useInventoryConsumable(${i})">${esc(it.name)} ×${Number(it.qty)}</button>`:'').join('');
+ const pinned=(d.fieldSlots||[]).slice(3).filter(id=>id&&d.inventory.some(it=>it.id===id));
+ const consum=(d.inventory||[]).map((it,i)=>it.qty>0&&(!pinned.length||pinned.includes(it.id))&&it.meta?.kind==='consumable'?`<button class="btn" onclick="useInventoryConsumable(${i})">${esc(it.name)} ×${Number(it.qty)}</button>`:'').join('');
  box.hidden=!quick&&!consum;
  box.innerHTML='<div class="bones"><b>Под рукой</b>'+quick+consum+'</div>'
 }
+</script><script>// Saved with the character. Reading old sheets never equips or spends items.
+const field = (() => {
+ const el=id=>document.getElementById(id), hero=()=>activeRecord.data;
+ const empty=()=>({round:1,used:[],moved:0,extra:0,timers:[],pending:[]});
+ const state=()=>hero().fieldTurn||empty();
+ const button=(label,fn,cls='')=>`<button type="button" class="btn ${cls}" onclick="field.${fn}">${label}</button>`;
+ const commit=()=>{markDirty();renderAll()};
+ function edit(fn){const t=state();fn(t);hero().fieldTurn=t;commit()}
+ const types=['Без типа','Дробящий','Колющий','Рубящий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
+ const modes=['Обычный','Сопротивление','Уязвимость','Иммунитет'];
+ const actions=['Действие','Бонус','Реакция'];
+ const selected=()=>Number(el('ftType').value);
+ const rage=d=>(d.resources||[]).some(r=>r.active&&r.toggleable&&/ярость/i.test(r.name)) || (d.conditions||[]).includes('В Ярости');
+ function protection(d,i){
+   if(!i)return 0;
+   if(d.fieldGuard?.[i]!=null)return d.fieldGuard[i];
+   const armor=d.armorState?.armorId;
+   return i<=3&&rage(d)&&!['ring_mail','chain_mail','splint','plate'].includes(armor)?1:0
+ }
+ function preview(){
+   const i=selected(),m=el('ftMode').value;
+   const mode=m==='auto'?protection(hero(),i):Number(m);
+   const v=Math.max(1,parseInt(el('hpDeltaInput').value)||1);
+   const loss=[v,Math.floor(v/2),v*2,0][mode];
+   el('ftPreview').textContent=(m==='auto'&&mode?modes[mode]+' · ':'')+'−'+loss+' ОЗ';
+   return loss
+ }
+ function guard(){
+   const i=selected(),m=el('ftMode').value;
+   if(!i){hero().fieldDefault=m;markDirty()}else{const d=hero();d.fieldGuard??={};if(m==='auto')delete d.fieldGuard[i];else d.fieldGuard[i]=Number(m);markDirty()}
+   preview()
+ }
+ function endFocus(d){
+   if(/ускорение/i.test(d.concentrationSpell))d.armorState.tempEffects.haste=false;
+   if(/щит веры/i.test(d.concentrationSpell))d.armorState.tempEffects.shieldOfFaith=false;
+   d.concentrationSpell='';if(d.fieldTurn)d.fieldTurn.pending=[]
+ }
+ function hit(){
+   const d=hero(),loss=preview(),t=state(),before=d.hpCurrent;
+   if(!loss)return showToast('Урон','Хиты не изменились','0');
+   const absorb=Math.min(d.tempHp||0,loss);
+   d.tempHp=(d.tempHp||0)-absorb;d.hpCurrent=Math.max(0,before-loss+absorb);
+   if(d.concentrationSpell){
+     if(!d.hpCurrent)endFocus(d);
+     else{t.pending.push({dc:Math.max(10,Math.floor(loss/2)),spell:d.concentrationSpell});d.fieldTurn=t}
+   }
+   pushEventLog('Урон',types[selected()]+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
+   commit()
+ }
+ function focus(save){
+   const d=hero(),t=state(),p=t.pending[0];if(!p||p.spell!==d.concentrationSpell)return;
+   if(!save){endFocus(d);commit();return}
+   const adv=(d.customFeatures||[]).some(f=>/боевой заклинатель|мистический разум|eldritch mind/i.test(f.name));
+   const bonus=calcMod(d.abilities.con)+(d.savesProf.includes('con')?calcPb(d.level):0)+getPaladinAuraBonus(d)+computeGrimoireInventoryStats(d).itemEffects.saveAll;
+   const result=rollD20Check(bonus,'Концентрация · СЛ '+p.dc,adv&&rollMode==='norm'?'adv':null);
+   t.pending.shift();
+   if(result<p.dc)endFocus(d);
+   pushEventLog('Концентрация',p.spell+' · '+result+' / '+p.dc);
+   commit();showToast(result>=p.dc?'Концентрация сохранена':'Концентрация потеряна',p.spell+' · СЛ '+p.dc,String(result))
+ }
+ function next(){
+   edit(t=>{t.round++;t.moved=t.extra=0;t.used=[];
+    for(const a of t.timers)if(--a.left===0){
+      const r=hero().resources.find(r=>r.name===a.resource);if(r)r.active=false;
+      pushEventLog('Эффект завершён',a.name)
+    }
+    t.timers=t.timers.filter(a=>a.left>0)
+   })
+ }
+ function timer(){
+   openModal(`<h3>Эффект на несколько ходов</h3><label class="lbl">Название<input id="ftTitle" class="inp" maxlength="48" placeholder="Например, Благословение"></label><label class="lbl">Количество ходов<input type="number" class="inp" id="ftRounds" value="10" min="1" max="999"></label><div class="ftRow">${button('Добавить','addTimer()','btn-amber')}${button('Закрыть','close()')}</div>`)
+ }
+ function addTimer(){const name=el('ftTitle').value.trim(),left=Number(el('ftRounds').value);if(!name||!Number.isInteger(left)||left<1||left>999)return alert('Укажи название и от 1 до 999 ходов.');closeModal();edit(t=>t.timers.push({name,left}))}
+ function rageClock(r){
+   if(!/ярость/i.test(r.name))return;
+   const d=hero(),t=state();t.timers=t.timers.filter(x=>x.resource!==r.name);
+   if(r.active)t.timers.push({name:r.name,resource:r.name,left:10});
+   d.fieldTurn=t
+ }
+ function render(){
+   const d=hero(),t=state(),speed=computeSpeed(d).total,max=speed+t.extra,left=Math.max(0,max-t.moved);
+   el('ftTurn').innerHTML=`<div class="ftRow"><b class="ftGold">Ход ${t.round}</b>${button('Сначала','reset()','btn-sm')}${button('Следующий ход →','next()','ftNext')}</div>
+    <div class="ftGrid">${actions.map((a,i)=>button((t.used[i]?'✓ ':'○ ')+a,'toggle('+i+')',t.used[i]?'ftUsed':'ftReady')).join('')}</div>
+    <div class="ftRow"><b>Шаг · ${left} / ${max} фт.</b>${button('−5','move(5)')}${button('+5','move(-5)')}${button('Рывок','dash()')}</div>
+    <div class="ftTrack"><i style="width:${max?100*left/max:0}%"></i></div>
+    <div class="ftRow">${button('+ Эффект','timer()','btn-sm')}${t.timers.map((a,i)=>button(esc(a.name)+' · '+a.left+' ×','remove('+i+')','btn-sm')).join('')}${d.concentrationSpell?button('◈ '+esc(d.concentrationSpell)+' ×','stop()','btn-sm'):''}</div>`;
+   if(!el('ftType').options.length)el('ftType').innerHTML=types.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+   if(el('ftType').dataset.owner!==String(activeRecord.id)){el('ftType').dataset.owner=String(activeRecord.id);el('ftType').value='0'}
+   el('ftMode').innerHTML='<option value="auto">Авто</option>'+modes.map((s,i)=>`<option value="${i}">${s}</option>`).join('');
+   if(selected()===0&&d.fieldDefault!=null)el('ftMode').value=d.fieldDefault;else el('ftMode').value=d.fieldGuard?.[selected()]??'auto';preview();
+   const p=t.pending[0];el('ftCheck').innerHTML=p&&p.spell===d.concentrationSpell?`<div class="ftRow ftAlert"><b>${esc(p.spell)} · СЛ ${p.dc}</b>${button('Спасбросок','focus(true)','btn-amber')}${button('Снять','focus(false)')}</div>`:'';
+   renderKit(d)
+ }
+ const labels=['Основная рука','Вторая рука','Доспех','Пояс I','Пояс II','Пояс III'];
+ const kinds=[['weapon'],['weapon','shield'],['armor'],['consumable'],['consumable'],['consumable']];
+ const kind=i=>i?.meta?.kind||inferInventoryMeta(i?.shopId,i?.name).kind;
+ const find=id=>id?hero().inventory.find(i=>i.id===id):null;
+ const both=i=>i&&(/двуруч|двумя руками|two.hand/i.test([i.name,i.desc,i.meta?.weapon?.props].join(' '))||/^wpn_(greatsword|greataxe|maul|longbow|shortbow|light_xbow|heavy_xbow|glaive|halberd|pike|greatclub)$/.test(i.shopId));
+ const current=d=>{
+   const equipped=k=>d.inventory.filter(i=>i.equipped&&kind(i)===k);
+   const weapons=equipped('weapon'),wa=weapons.find(i=>i.id===d.fieldSlots?.[0])||weapons[0];
+   return [wa?.id,equipped('shield')[0]?.id||weapons.find(i=>i!==wa)?.id,equipped('armor')[0]?.id,...[3,4,5].map(k=>find(d.fieldSlots?.[k])?.id)].map(v=>v||'')
+ };
+ const kits=d=>d.fieldKits||[];
+ function renderKit(d){
+   const slots=current(d);
+   const list=kits(d).map((k,i)=>button(esc(k.name),'wear('+i+')',k.ids.every((v,n)=>v===slots[n])?'ftReady':'')).join('');
+   el('ftKit').innerHTML=`<div class="ftRow"><b>Экипировка</b>${button('Настроить','setup()','ftNext')}</div><div class="ftSlots">${slots.map((id,i)=>`<div><small>${labels[i]}</small>${esc(find(id)?.name||'—')}</div>`).join('')}</div><div class="ftRow">${list}</div>`;
+   el('ftFast').innerHTML=`<div class="ftRow">${button('Комплекты','setup()','btn-sm')}${list}${button('+ Броски','quickRolls()','btn-sm')}${rolls().map((r,i)=>d.fieldPins?.includes(r.rollName)?button(esc(r.rollName.replace('Навык: ',''))+' '+fmtMod(+r.rollBonus),'roll('+i+')','btn-sm'):'').join('')}${slots.slice(0,2).map(id=>{const i=d.weapons.findIndex(w=>id&&w.invId===id);return i<0?'':button(esc(d.weapons[i].name),'attack('+i+')','btn-amber')}).join('')}</div>`;
+ }
+ function setup(){
+   const d=hero(),slots=current(d);
+   openModal(`<div class="ftRow"><h3>Комплект героя</h3>${button('Закрыть','close()')}</div>
+    <p class="ftHelp">Выбери вещи из сумки. Для дальнего боя можно сохранить отдельный комплект. Пустая ячейка снимает предмет.</p>
+    <div class="ftForm">${labels.map((l,n)=>`<label>${l}<select class="inp" id="ftS${n}"><option value="">—</option>${d.inventory.filter(i=>i.id&&kinds[n].includes(kind(i))).map(i=>`<option value="${esc(i.id)}" ${slots[n]===i.id?'selected':''}>${esc(i.name)} ×${i.qty||1}</option>`).join('')}</select></label>`).join('')}</div>
+    <label class="lbl">Название для сохранения<input class="inp" id="ftName" placeholder="Например, Разведка" maxlength="32"></label>
+    <div class="ftRow">${button('Надеть','wear(-1)','btn-amber')}${button('Сохранить комплект','saveKit()')}</div>
+    ${kits(d).map((k,i)=>`<div class="ftRow"><b>${esc(k.name)}</b>${button('Надеть','wear('+i+')')}${button('Удалить','drop('+i+')')}</div>`).join('')}`)
+ }
+ const read=()=>labels.map((_,n)=>el('ftS'+n).value);
+ function valid(ids){
+   const refs=ids.map(find);
+   const error=ids.some((v,i)=>v&&(!refs[i]||!kinds[i].includes(kind(refs[i]))))?'Предмета уже нет в сумке. Обнови комплект.':
+   (both(refs[0])&&refs[1])||both(refs[1])?'Для двуручного предмета освободи вторую руку.':
+   new Set(ids.filter(Boolean)).size!==ids.filter(Boolean).length?'Предмет уже выбран в другой ячейке.':'';
+   if(error)alert(error);return !error
+ }
+ function saveKit(){
+   const d=hero(),name=el('ftName').value.trim(),ids=read();if(!name)return alert('Укажи название комплекта.');
+   if(!valid(ids))return;
+   if(kits(d).some(k=>k.name===name)&&!confirm('Заменить комплект «'+name+'»?'))return;
+   d.fieldKits=[...kits(d).filter(k=>k.name!==name),{name,ids}];commit();closeModal()
+ }
+ function wear(n){
+   const d=hero(),ids=n<0?read():kits(d)[n].ids;if(!valid(ids))return;
+   const targets=ids.slice(0,3).filter(Boolean);
+   for(const on of [false,true])d.inventory.forEach((it,i)=>{
+     if(!['weapon','shield','armor'].includes(kind(it))||targets.includes(it.id)!==on)return;
+     if(on&&kind(it)==='weapon'&&it.equipped&&!d.weapons.some(w=>w.invId===it.id))it.equipped=false;
+     if(!!it.equipped!==on)toggleInventoryEquip(i,true)
+   });
+   d.fieldSlots=ids;d.armorState.shield=kind(find(ids[1]))==='shield';
+   if(ids[2]){const it=find(ids[2]);d.armorState.armorId=it.meta?.armorId||inferInventoryMeta(it.shopId,it.name).armorId||d.armorState.armorId}
+   else if(ARMOR_CATALOG.some(a=>a.id===d.armorState.armorId&&['light','medium','heavy'].includes(a.cat)))d.armorState.armorId=/варвар/i.test(d.subtitle)?'unarmored_barb':/монах/i.test(d.subtitle)?'unarmored_monk':'none';
+   pushEventLog('Комплект',n<0?'Ручная смена':kits(d)[n].name);closeModal();commit()
+ }
+ const ammoType=i=>/стрелы|стрел\b|стрела|arrows/i.test(i.shopId+' '+i.name)||/стрел($|\s)/i.test(i.name)?1:/болт|bolts/i.test(i.shopId+' '+i.name)?2:0;
+ function ammo(w){
+   const d=hero(),type=/арбалет/i.test(w.name)?2:/(^|\s)лук($|\s|\()/i.test(w.name)?1:0;
+   if(!type||!d.fieldAmmo||w.isSpellWeapon)return true;
+   const i=d.inventory.find(i=>ammoType(i)===type&&i.qty>0);
+   if(!i){alert('Запас исчерпан. Проверь сумку или отключи автосписание.');return false}
+   if(--i.qty<=0){recordConsumedInventoryKey(d,i);d.inventory.splice(d.inventory.indexOf(i),1)}
+   pushEventLog('Расход',i.name+' · осталось '+i.qty);commit();return true
+ }
+ function info(idx){
+   const i=hero().inventory[idx];openModal(`<h3>${esc(i.name)} ×${i.qty}</h3><p class="ftHelp">${esc(i.desc||i.meta?.weapon?.props||'Нет описания')}</p>
+    <label class="lbl">Контейнер<input class="inp" maxlength="36" id="ftBag" placeholder="Рюкзак" value="${esc(i.fieldBag)}"></label>
+    <div class="ftRow">${button('Сохранить','store('+idx+')','btn-amber')}${button('Закрыть','close()')}</div>`)
+ }
+ function bags(){
+   const f=el('ftBagFilter'),v=f.value;
+   f.innerHTML='<option value="">Все контейнеры</option>'+[...new Set(hero().inventory.map(i=>i.fieldBag||'Рюкзак'))].map(s=>`<option>${esc(s)}</option>`).join('');
+   f.value=v;if(f.selectedIndex<0)f.selectedIndex=0;
+   el('ftAmmo').checked=!!hero().fieldAmmo;
+   document.querySelectorAll('.inv-item-card[data-pack]').forEach(e=>e.hidden=!!f.value&&e.dataset.pack!==f.value)
+ }
+ function rolls(){return [...document.querySelectorAll('#pane-stats .rollable-stat[data-roll-name]')].map(e=>e.dataset)}
+ function quickRolls(){
+   openModal(`<div class="ftRow"><b>Проверки в бою</b>${button('Готово','close()','btn-amber')}</div><div class="ftForm">${rolls().map((r,i)=>`<label><input type="checkbox" ${hero().fieldPins?.includes(r.rollName)?'checked':''} onchange="field.pin(${i},this.checked)"> ${esc(r.rollName)} ${fmtMod(+r.rollBonus)}</label>`).join('')}</div>`)
+ }
+ function pin(i,on){
+   const d=hero(),name=rolls()[i].rollName;
+   d.fieldPins=(d.fieldPins||[]).filter(n=>n!==name);if(on)d.fieldPins.push(name);markDirty();renderKit(d)
+ }
+ function roll(i){const r=rolls()[i];rollD20Check(+r.rollBonus,r.rollName)}
+ return {quickRolls,pin,roll,render,preview,guard,hit,focus,next,timer,addTimer,rageClock,endFocus,setup,wear,saveKit,ammo,info,bags,
+ close:closeModal,attack:i=>rollWeaponAttack(i),store(i){hero().inventory[i].fieldBag=el('ftBag').value.trim();closeModal();commit()},
+ track(v){hero().fieldAmmo=v;markDirty()},stop(){endFocus(hero());commit()},
+ drop(i){if(confirm('Удалить только комплект?')){hero().fieldKits.splice(i,1);commit();setup()}},
+ toggle:i=>edit(t=>t.used[i]=!t.used[i]),move:n=>edit(t=>t.moved=Math.max(0,Math.min(computeSpeed(hero()).total+t.extra,t.moved+n))),
+ dash:()=>edit(t=>{t.extra+=computeSpeed(hero()).total;t.used[0]=true}),
+ remove:i=>edit(t=>{const a=t.timers.splice(i,1)[0];if(a.resource){const r=hero().resources.find(r=>r.name===a.resource);if(r)r.active=false}}),
+ reset(){if(confirm('Вернуть первый ход и восстановить действия? Таймеры сохранятся.'))edit(t=>Object.assign(t,{round:1,moved:0,extra:0,used:[]}))}
+ }
+})();
 </script></body>
 </html>
