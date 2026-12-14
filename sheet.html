@@ -1836,6 +1836,13 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
 #avJournal .avLine strong{margin-right:auto;font-size:17px}
 #avJournal summary{padding:5px 0}
 #avJournal{grid-column:1/-1}
+.avOrderRow{display:grid;grid-template-columns:minmax(0,1fr) 68px 36px;gap:6px;align-items:center;margin-top:8px}
+.avOrderRow .inp{margin:0}
+.avGold{color:#f5c77d;margin-left:auto}
+#avWorld,#avMaster,#avOrder{grid-column:1/-1}
+#avWorld{background:radial-gradient(ellipse at 90% 0%,#49321c70,transparent 58%),#121c28}
+.avLine .btn{min-height:34px}
+@media(max-width:550px){.avPanel .inp{font-size:16px}.avPanel button{min-height:38px}}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1956,7 +1963,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
       </div>
     </div>
 
-    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avTactics" class="avLine"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avTactics" class="avLine"></div><div id="avOrder"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -2361,7 +2368,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
   </section>
 
   <!-- TAB 5: NOTES, ALLIES & HOSTILE NPCS -->
-  <section id="pane-notes" class="tab-pane"><div class="avBlock" id="avMaster"></div><div class="avBlock" id="avJournal"></div>
+  <section id="pane-notes" class="tab-pane"><div class="avBlock" id="avMaster"></div><div class="avBlock" id="avJournal"></div><div class="avBlock" id="avWorld"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--lantern-amber);">📓 Записи и Досье Экспедиции</div>
       <button type="button" class="btn btn-sm btn-amber" onclick="addCustomNoteSectionPrompt()">📁 + Новая секция</button>
@@ -8632,7 +8639,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();forge.render();expedition.fieldUI();tactics.render();journal.render();commandPost.render();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();expedition.fieldUI();tactics.render();journal.render();commandPost.render();campaign.render();campaign.tracker();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -13906,6 +13913,7 @@ fetch('./db.json?nc=' + Date.now())
   .then(r => r.ok ? r.json() : null)
   .then(dbData => {
     if (!dbData) return;
+    window.avWorldSnapshot=dbData;window.avAcceptWorld?.(dbData);
     if (Array.isArray(dbData.npcs) && dbData.npcs.length) {
       ARCHIVE_NPCS_CATALOG = dbData.npcs.map(n => ({
         id: n.id || '', name: n.name || '', group: n.group || 'local', role: n.role || '', desc: String(n.desc || '').slice(0, 280)
@@ -16287,6 +16295,97 @@ const commandPost=(()=>{
    if(await sheetSync.flush(r)&&r===activeRecord)showToast(sheetSync.local(r)?'Демо':'Проверено',r.char_name+' · '+reason,'✓')
  }
  return {ready,tag,flag,can,review,render,refresh,panel,confirmAward,award}
+})();
+
+const campaign=(()=>{
+ const $=id=>document.getElementById(id);
+ const btn=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="campaign.'+fn+'">'+title+'</button>';
+ let db=window.avWorldSnapshot||null,refreshId=0;window.avAcceptWorld=data=>set(data);
+ const set=data=>{db=data;if(activeRecord)render()};
+ const avatar=r=>(db?.heroes||[]).find(h=>h.id===r.data.linkedHeroId||String(h.cabinetCharId)===String(r.id));
+ const name=k=>{const a=(db?.heroes||[]).find(x=>x.id===k);return a?.name||k?.name||String(k||'')};
+ const roster=m=>(m.roster||[]).map(name);
+ function mine(m){
+   const r=activeRecord,a=avatar(r);
+   return (m.roster||[]).some(k=>k===a?.id||k===r.id||[r.char_name,a?.name].filter(Boolean).some(x=>name(k).trim().toLowerCase()===x.trim().toLowerCase()))
+ }
+ const matches=t=>String(t||'').split(/[,;\n]+/).some(x=>[activeRecord.char_name,avatar(activeRecord)?.name].filter(Boolean).includes(x.trim()));
+ function render(){
+   const b=$('avWorld');if(!b)return;
+   if(!db){b.innerHTML='<small>Архив не загружен</small>'+btn('Попробовать снова','reload()');return}
+   const r=activeRecord,cs=db.citadelState||{},all=db.missions||[],risk=db.apocalypseScore;
+   const mineCount=all.filter(mine).length;
+   b.innerHTML=`<div class="avLine"><strong>Вторая экспедиция</strong><span class="avGold">${Number.isFinite(+risk)?Number(risk)+' ОА':'—'}</span></div>
+   <small>${esc(avatar(r)?.name||'Нет привязки к архиву')} · В составе миссий — ${mineCount}</small>
+   <div class="avLine">${btn('Миссии','missions()','btn-amber')}${btn('Цитадель','citadel()')}${btn('Хроника','history()')}${btn('Связи','links()')}${btn('Обновить','reload()')}</div>
+   <small>${esc(cs.apocPhase||'')} · ${esc(cs.buildingsSummary||'')}</small>`
+ }
+ async function reload(){
+   const id=++refreshId;
+   try{const res=await fetch('./db.json?nc='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();if(id!==refreshId)return;set(v);showToast('Архив','Данные мира обновлены','✓')}
+   catch{showToast('Архив','Нет связи. Показаны последние загруженные данные.','!')}
+ }
+ function missions(filter=false){
+   const all=db?.missions||[];
+   expedition.open('Миссии',btn(filter?'Показать все':'Только мои','missions('+!filter+')')+all.map((m,i)=>{
+     if(filter&&!mine(m))return '';
+     const group=roster(m);
+     return `<div class="avBlock"><small>${esc(m.date)} · ${m.status==='done'?'Завершена':esc(m.status||'Анонс')}${mine(m)?' · В отряде':''}</small><b>${esc(m.title)}</b>
+     <small>${esc(m.locTitle||m.branch)} · ${esc(m.gm||'')}</small><p>${esc(group.join(', ')||'Состав не указан')}</p>
+     <div class="avLine">${btn('В дневник','note('+i+')')}${group.length?btn('Инициатива','roster('+i+')'):''}${commandPost.can()&&m.id&&mine(m)&&m.status==='done'?btn('Награда','reward('+i+')','btn-amber'):''}</div></div>`
+   }).join('')+(!all.length||filter&&!all.some(mine)?'<p>Подходящих миссий в Архиве нет.</p>':''))
+ }
+ function note(i){journal.diary(db.missions[i].title)}
+ function reward(i){
+   const m=db.missions[i];
+   if(m.id&&mine(m)&&m.status==='done')commandPost.panel(m.title,String(m.id))
+ }
+ function citadel(){
+   const cs=db.citadelState||{};
+   expedition.open('Цитадель · '+(Number(db.apocalypseScore)||0)+' ОА','<div class="avUnit">'+(cs.apocRisks||[]).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+
+    (db.buildings||[]).map(b=>'<details class="avBlock"><summary>'+esc(b.name)+' · '+esc(b.rank||b.status||'')+'</summary><small>'+esc(b.status)+'</small><p>'+esc(b.desc)+'</p></details>').join(''))
+ }
+ function history(){
+   const rows=(db.chronicle||[]).filter(x=>matches(x.squad));
+   expedition.open('Личная хроника','<small>Точные совпадения имени в составе вылазок и выдачи мастера.</small>'+
+    (activeRecord.data.avAwards||[]).map(x=>'<div class="avUnit">'+esc(x.date)+' · '+esc(x.reason)+'<small>+'+Number(x.xp)+' XP · +'+Number(x.os)+' ОС</small></div>').join('')+
+    rows.map(x=>'<details class="avBlock"><summary>'+esc(x.date)+' · '+esc(x.title)+'</summary><p class="avText">'+esc(x.text)+'</p></details>').join('')+
+    (!rows.length?'<p>Явных упоминаний героя пока нет.</p>':''))
+ }
+ function links(){
+   const a=avatar(activeRecord),ids=new Set([...(a?.links||[]),...(activeRecord.data.links||[])]);
+   const entities=['heroes','npcs','locations','buildings','pantheon','quests'].flatMap(k=>Array.isArray(db[k])?db[k]:[]);
+   const rows=entities.filter(x=>ids.has(x.id)||(a?.id&&x.links?.includes?.(a.id)));
+   expedition.open('Связи с Архивом','<small>По данным кабинета и Архива. Изменять связи можно в кабинете.</small>'+
+    (rows.map(x=>'<details class="avBlock"><summary>'+esc(x.name||x.title)+'</summary><p>'+esc(String(x.desc||x.role||'').slice(0,600))+'</p></details>').join('')||'<p>Совпадений нет.</p>'))
+ }
+ function order(names){
+   const r=activeRecord,h=r.data,cur=h.avOrder;
+   const entries=names?names.map(name=>({name,roll:0})):cur?.list||[{name:r.char_name,roll:0},...h.companions.map(c=>({name:c.name,roll:c.avInit||0}))];
+   expedition.open('Инициатива','<small>Трекер этого листа. Отметки не меняют ходы и ХП других игроков.</small><div id="avOrderRows"></div><div class="avLine">'+btn('＋ Участник','add()')+btn('Начать с первого','start()','btn-amber')+'</div>');
+   entries.forEach(a=>add(a))
+ }
+ function add(x={}){
+   const el=document.createElement('div');el.className='avOrderRow';
+   el.innerHTML='<input aria-label="Участник" class="inp" maxlength="80" placeholder="Имя" value="'+esc(x.name)+'"><input aria-label="Инициатива" class="inp" type="number" min="-50" max="99" value="'+(Number(x.roll)||0)+'"><button aria-label="Убрать" class="btn">×</button>';
+   el.lastChild.onclick=()=>el.remove();$('avOrderRows').append(el)
+ }
+ function start(){
+   const list=[...$('avOrderRows').children].map(r=>({name:r.children[0].value.trim(),roll:r.children[1].valueAsNumber})).filter(a=>a.name);
+   if(!list.length||list.some(a=>!Number.isInteger(a.roll)||a.roll>99||a.roll< -50))return showToast('Проверь участников','Укажи имя и целую инициативу','!');
+   activeRecord.data.avOrder={list:list.sort((a,b)=>b.roll-a.roll),turn:0};
+   closeModal();markDirty();renderAll();switchPane('combat')
+ }
+ function advance(dir){
+   const h=activeRecord.data;
+   if(dir===0)delete h.avOrder;else h.avOrder.turn=Math.max(0,h.avOrder.turn+dir);
+   markDirty();renderAll()
+ }
+ function tracker(){
+   const order=activeRecord.data.avOrder,l=order?.list||[],n=order?.turn||0;
+   $('avOrder').innerHTML=l.length?'<div class="avBlock"><b>Раунд '+(1+Math.floor(n/l.length))+' · '+esc(l[n%l.length].name)+'</b><small>'+l.map(x=>esc(x.name)+' '+Number(x.roll)).join(' · ')+'</small><div class="avLine">'+btn('Назад','advance(-1)')+btn('Дальше','advance(1)','btn-amber')+btn('Изменить','order()')+btn('Завершить','advance(0)')+'</div></div>':btn('Инициатива группы','order()')
+ }
+ return {set,render,reload,missions,note,reward,history,links,citadel,order,add,start,advance,tracker,roster:i=>order(roster(db.missions[i]))}
 })();
 
 const forge=(()=>{
