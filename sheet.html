@@ -1782,6 +1782,17 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .efPanel .efTop>.btn{white-space:normal}
 .efPanel label[hidden]{display:none!important}
 :root[data-theme=parchment] .efItem{color:#eaf1fa}
+</style><style>#mixedHit,#mixAdd{width:100%;margin:7px 0;color:#ebc58b;border:1px dashed #91734599;background:#ecab4710}
+.mixPart{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:7px;align-items:center;padding:11px;background:#172333;border:1px solid #303e51;border-radius:12px;margin:10px 0}
+.mixPart .inp{min-width:0;width:100%;margin:0;font-size:14px;height:38px;padding:5px}
+.mixPart select:last-of-type{grid-column:1/3;width:calc(100% - 44px)}
+.mixPart b{grid-column:3;justify-self:end;color:#ffabb2;font-size:13px;text-align:right;white-space:nowrap}
+.mixPart .btn{padding:0!important;height:36px}
+#mixPanel button:disabled{opacity:.42}
+#mixResult{padding:14px;background:#0b121d;border-radius:12px;line-height:1.55;color:#c6d4e5;margin:8px 0 14px}
+#mixResult strong{display:block;color:#ffcf89;font-size:20px}
+@media(max-width:500px){.mixPart{grid-template-columns:minmax(0,1fr) 62px 36px;padding:7px;gap:5px}.mixPart select:last-of-type{grid-column:1/-1;width:100%}.mixPart b{grid-column:1/-1;text-align:left}.mixPart .inp{font-size:16px}}
+@media print{#mixedHit{display:none}}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1917,7 +1928,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
         <input type="number" id="hpDeltaInput" oninput="field.preview()" class="inp hp-delta-inp" value="5" min="1" max="999">
         <button type="button" class="btn btn-heal" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(1)"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Лечение</button>
       </div>
-      <div class="hp-sub-row">
+      <button class="btn" id="mixedHit" onclick="field.mixed()">＋ Смешанный урон</button><div class="hp-sub-row">
         <div class="death-saves-row">
           <span>Спас. от смерти:</span>
           <span>Успех <span class="ds-dots" id="dsSuccDots"></span></span>
@@ -15412,7 +15423,7 @@ const field = (() => {
    const i=selected(),m=el('ftMode').value;
    const mode=m==='auto'?protection(hero(),i):Number(m);
    const v=Math.max(1,parseInt(el('hpDeltaInput').value)||1);
-   const loss=[v,Math.floor(v/2),v*2,0][mode];
+   const loss=mitigated(v,mode);
    el('ftPreview').textContent=(m==='auto'&&mode?modes[mode]+' · ':'')+'−'+loss+' ОЗ';
    return loss
  }
@@ -15428,7 +15439,10 @@ const field = (() => {
    d.concentrationSpell='';if(d.fieldTurn)d.fieldTurn.pending=[]
  }
  function hit(){
-   const d=hero(),loss=preview(),t=state(),before=d.hpCurrent;
+   resolveHit(preview(),types[selected()])
+ }
+ function resolveHit(loss,description){
+   const d=hero(),t=state();
    if(!loss)return showToast('Урон','Хиты не изменились','0');
    const absorb=Math.min(d.tempHp||0,loss);
    d.tempHp=(d.tempHp||0)-absorb;zeroHp.damage(d,loss-absorb,el('ftCritCheck').checked);
@@ -15436,7 +15450,7 @@ const field = (() => {
      if(!d.hpCurrent)endFocus(d);
      else{t.pending.push({dc:Math.max(10,Math.floor(loss/2)),spell:d.concentrationSpell});d.fieldTurn=t}
    }
-   pushEventLog('Урон',types[selected()]+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
+   pushEventLog('Урон',description+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
    commit();if(d.fieldLife)el('ftLife').scrollIntoView({block:'center',behavior:'smooth'})
  }
  function focus(save){
@@ -15570,7 +15584,69 @@ const field = (() => {
    d.fieldPins=(d.fieldPins||[]).filter(n=>n!==name);if(on)d.fieldPins.push(name);markDirty();renderKit(d)
  }
  function roll(i){const r=rolls()[i];rollD20Check(+r.rollBonus,r.rollName)}
- return {quickRolls,pin,roll,render,preview,guard,hit,focus,next,timer,addTimer,rageClock,endFocus,setup,wear,saveKit,ammo,info,bags,
+ let mixOwner;
+ const mitigated=(v,m)=>[v,Math.floor(v/2),v*2,0][m];
+ function mixed(){
+   mixOwner=hero();
+   openModal(`<div class="efPanel" id="mixPanel">
+   <div class="efTop"><h3>Смешанный урон</h3><button class="btn" aria-label="Закрыть" style="margin-left:auto" onclick="closeModal()">×</button></div>
+   <small>Один удар — одна проверка концентрации. Укажи урон до защиты. Сложи значения одного типа в одной строке.</small>
+   <div id="mixRows"></div>
+   <button id="mixAdd" class="btn" onclick="field.addPart()">＋ Добавить тип</button>
+   <div id="mixResult" aria-live="polite"></div>
+   <div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn btn-blood" style="flex:1" id="mixApply" onclick="field.applyMix()">Применить</button></div></div>`);
+   addPart(selected(),el('hpDeltaInput').value,el('ftMode').value);
+   addPart();el('modalCard').scrollTop=0
+ }
+ const parts=()=>Array.from(el('mixRows').children);
+ function addPart(type=-1,value='',mode='auto'){
+   const taken=parts().map(r=>+r.children[0].value);
+   if(type<0)type=[4,3,...types.keys()].find(i=>!taken.includes(i));
+   if(type==null)return;
+   const r=document.createElement('div');r.className='mixPart';
+   r.innerHTML=`<select class="inp" aria-label="Тип урона">${types.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select>
+   <input type="number" class="inp" aria-label="Урон до защиты" inputmode="numeric" min="1" max="999" placeholder="0">
+   <button class="btn" aria-label="Убрать тип">×</button>
+   <select class="inp" aria-label="Защита на этот удар"><option value="auto">Авто</option>${modes.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select><b></b>`;
+   const [kind,input,remove,guard]=r.children;
+   kind.value=type;input.value=value;guard.value=mode;
+   remove.onclick=()=>{r.remove();calcMix()};
+   kind.onchange=()=>{guard.value='auto';calcMix()};
+   input.oninput=guard.onchange=calcMix;
+   el('mixRows').append(r);calcMix()
+ }
+ function calcMix(){
+   const d=hero(),rows=parts(),used=rows.map(r=>+r.children[0].value);
+   let total=0,raw=0,valid=d===mixOwner&&rows.length>0,details=[];
+   for(const r of rows){
+     const [kind,input,remove,guard,out]=r.children,i=+kind.value,n=input.valueAsNumber;
+     for(const o of kind.options)o.disabled=+o.value!==i&&used.includes(+o.value);
+     remove.disabled=rows.length===1;
+     const auto=i===0?Number(d.fieldDefault)||0:protection(d,i);
+     guard.options[0].textContent='Авто · '+modes[auto];
+     const m=guard.value==='auto'?auto:+guard.value;
+     if(!Number.isInteger(n)||n<1||n>999){valid=false;out.textContent='—';continue}
+     const hit=mitigated(n,m);out.textContent='−'+hit+' ХП';
+     total+=hit;raw+=n;details.push(types[i]+' '+n+' → '+hit)
+   }
+   const absorb=Math.min(total,d.tempHp||0),after=Math.max(0,d.hpCurrent-total+absorb);
+   el('mixAdd').disabled=rows.length>=types.length;
+   el('mixResult').innerHTML=valid?`<small>До защиты ${raw} · После защиты ${total}</small>
+   <strong>ХП &nbsp;${d.hpCurrent} → ${after}</strong>
+   ${d.tempHp?'<div>Временные ХП &nbsp;'+d.tempHp+' → '+(d.tempHp-absorb)+'</div>':''}
+   ${!total?'<div>Весь урон поглощён защитой</div>':d.concentrationSpell?'<div>Концентрация · '+(after?'СЛ '+Math.max(10,Math.floor(total/2)):'будет потеряна')+'</div>':''}
+   ${total-absorb>=d.hpCurrent+d.hpMax?'<div>Мгновенная смерть</div>':!after&&total>absorb?'<div>'+(d.hpCurrent?'Падение до 0 ХП':el('ftCritCheck').checked?'Критический удар · 2 провала':'1 провал спасброска')+'</div>':''}`:'Введи целое число от 1 до 999 для каждого типа.';
+   el('mixApply').disabled=!valid||!total;
+   el('mixApply').textContent=valid?'Нанести '+total+' урона':'Применить';
+   return {total,details}
+ }
+ function applyMix(){
+   if(!el('modalBg').classList.contains('open')||!el('mixPanel'))return;
+   const {total,details}=calcMix();
+   if(el('mixApply').disabled)return;
+   closeModal();resolveHit(total,details.join(', '))
+ }
+ return {mixed,addPart,applyMix,quickRolls,pin,roll,render,preview,guard,hit,focus,next,timer,addTimer,rageClock,endFocus,setup,wear,saveKit,ammo,info,bags,
  close:closeModal,attack:i=>rollWeaponAttack(i),store(i){hero().inventory[i].fieldBag=el('ftBag').value.trim();closeModal();commit()},
  track(v){hero().fieldAmmo=v;markDirty()},stop(){endFocus(hero());commit()},
  drop(i){if(confirm('Удалить только комплект?')){hero().fieldKits.splice(i,1);commit();setup()}},
