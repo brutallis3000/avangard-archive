@@ -2361,7 +2361,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
   </section>
 
   <!-- TAB 5: NOTES, ALLIES & HOSTILE NPCS -->
-  <section id="pane-notes" class="tab-pane"><div class="avBlock" id="avJournal"></div>
+  <section id="pane-notes" class="tab-pane"><div class="avBlock" id="avMaster"></div><div class="avBlock" id="avJournal"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--lantern-amber);">📓 Записи и Досье Экспедиции</div>
       <button type="button" class="btn btn-sm btn-amber" onclick="addCustomNoteSectionPrompt()">📁 + Новая секция</button>
@@ -7259,7 +7259,7 @@ let sb = null;
 let user = null;
 let allChars = [];
 let activeRecord = null; // Supabase row { id, user_id, char_name, data, ... }
-let isGmMode = sessionStorage.getItem('avangard_gm_mode') === '1';
+let isGmMode = false;
 let rollMode = 'norm'; // norm | adv | dis
 let skillSort = 'alpha'; // alpha | stat
 let powerAttack = false;
@@ -7694,7 +7694,7 @@ function ensureSheetData(rec) {
       return true;
     });
     if (d.weapons.length !== beforeLen && typeof markDirty === 'function') {
-      setTimeout(() => markDirty(true), 60);
+      if(rec===activeRecord&&sheetSync.pending(rec))queueMicrotask(()=>{if(rec===activeRecord)markDirty(true)});
     }
   }
   ensureNotesData(d);
@@ -8632,7 +8632,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();forge.render();expedition.fieldUI();tactics.render();journal.render();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();expedition.fieldUI();tactics.render();journal.render();commandPost.render();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -13544,6 +13544,7 @@ function toggleInventoryEquip(idx,batch=false) {
   const item = d.inventory[idx];
   if (!item) return;
   const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
+  if(!commandPost.ready(item))return;
   const nextState = !item.equipped;
   item.equipped = nextState;
 
@@ -13884,7 +13885,7 @@ function renderInventory() {
             </div>
           </div>
           <div style="display:flex; gap:4px; align-items:center;">
-            ${(it.forgeMods?it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
+            ${(it.forgeMods?commandPost.ready(it)&&it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
           <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
             <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, 1)">+</button>
           </div>
@@ -14563,6 +14564,7 @@ function toggleInventoryAttune(idx) {
   const item = d.inventory[idx];
   if (!item) return;
   const stats = computeGrimoireInventoryStats(d);
+  if(!commandPost.ready(item))return showToast('Настройка','Сначала нужно одобрение мастера','!');
   if (!item.attuned && stats.attunedCount >= 3) {
     alert('По правилам D&D 5e нельзя быть настроенным более чем на 3 магических предмета одновременно (3 / 3)!');
     return;
@@ -16019,7 +16021,7 @@ const tactics=(()=>{
  function render(){
    const h=d(),t=h.avTarget,buttons=[button(t?.name?esc(t.name)+(t.ac?' · КД '+t.ac:''):'Выбрать цель','target()')];
    (h.avEffects||[]).forEach((e,i)=>{if(e.on&&e.when==='aura')buttons.push(button(esc(e.name)+(e.inAura?' · В ауре':' · Вне ауры'),'aura('+i+')',e.inAura?'ftReady':''))});
-   h.inventory.forEach((it,i)=>{if(it.avCharges&&it.equipped&&(!it.requiresAttunement||it.attuned))buttons.push(button(esc(it.name)+' · '+it.avCharges.left+'/'+it.avCharges.max,'charge('+i+',-1)'))});
+   h.inventory.forEach((it,i)=>{if(commandPost.ready(it)&&it.avCharges&&it.equipped&&(!it.requiresAttunement||it.attuned))buttons.push(button(esc(it.name)+' · '+it.avCharges.left+'/'+it.avCharges.max,'charge('+i+',-1)'))});
    $('avTactics').innerHTML=buttons.join('')
  }
  function aura(i){const e=d().avEffects[i];e.inAura=!e.inAura;commit()}
@@ -16219,6 +16221,74 @@ const journal=(()=>{
  return {render,bio,saveBio,diary,write,edit,pick,apply,versions,restore,parse}
 })();
 
+const commandPost=(()=>{
+ const $=id=>document.getElementById(id);
+ const btn=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="commandPost.'+fn+'">'+title+'</button>';
+ const can=()=>isGmMode&&!!activeRecord&&(!sheetSync.local(activeRecord)||window.avDemo===true);
+ const ready=i=>!i.avReview||i.avReview==='approved';
+ function tag(item,i){
+   if(!item.forgeMods||!item.avReview)return '';
+   const pending=item.avReview==='pending';
+   return '<div class="avLine"><small>'+(pending?'На проверке у мастера':ready(item)?'Одобрено':'Возвращено на доработку')+'</small>'+
+      (pending&&can()?btn('Одобрить','review('+i+',true)','btn-heal')+btn('Вернуть','review('+i+',false)','btn-blood'):'')+'</div>'
+ }
+ function flag(item){
+   if(sheetSync.local(activeRecord)&&!window.avDemo)return;
+   item.avReview=can()?'approved':'pending';
+   if(!ready(item)){item.equipped=false;item.attuned=false}
+ }
+ async function review(i,yes){
+   if(!can())return;
+   const r=activeRecord,it=r.data.inventory[i];
+   if(!it?.forgeMods||it.avReview!=='pending')return;
+   it.avReview=yes?'approved':'returned';it.equipped=false;it.attuned=false;
+   pushEventLog('Мастер',it.name+(yes?' · одобрено':' · на доработку'));
+   markDirty();renderAll();await sheetSync.flush(r)
+ }
+ function render(){
+   const r=activeRecord,h=r.data,history=h.avAwards||[],pending=h.inventory.filter(x=>x.avReview==='pending').length;
+   $('avMaster').innerHTML='<div class="avLine"><strong>'+(can()?'Режим мастера':'Лист игрока')+'</strong>'+btn('Сверить с базой','refresh()')+(can()?btn('Награда и травмы','panel()','btn-amber'):'')+'</div>'+
+    (pending?'<small>Предметов на проверке в сумке · '+pending+'</small>':'')+
+    (history.length?'<details><summary>Награды · '+history.length+'</summary>'+history.slice().reverse().map(x=>'<div class="avUnit">'+esc(x.reason)+'<small>'+esc(x.date)+' · +'+Number(x.xp)+' XP · +'+Number(x.os)+' ОС</small></div>').join('')+'</details>':'')
+ }
+ async function refresh(){
+   if(sheetSync.local(activeRecord))return showToast('Демо','Только на устройстве','—');
+   const r=activeRecord;
+   if(await sheetSync.flush(r)&&r===activeRecord)showToast('Облако','Данные сверены','✓')
+ }
+ function panel(reason='',mid=''){
+   if(!can())return;
+   const h=activeRecord.data;
+   expedition.open('Мастер · '+activeRecord.char_name,`<small>Только для выбранного персонажа · ${Number(h.xp)||0} XP · ${Number(h.osWallet)||0} ОС</small>
+   <label>Основание<input id="avReason" class="inp" maxlength="160" value="${esc(reason)}" placeholder="Название миссии или решение мастера"></label>
+   <div class="avPair"><label>Добавить XP<input class="inp" type="number" min="0" max="999999" id="avXp" value="0"></label><label>Добавить ОС<input class="inp" type="number" min="0" max="999999" id="avOs" value="0"></label></div>
+   <label>Травмы и отметки<textarea id="avWounds" class="inp" maxlength="6000">${esc(h.traumas)}</textarea></label>
+   <small>Запись появится в данных героя. Личные записи веди в дневнике.</small><div class="avLine">${btn('Проверить','confirmAward()','btn-amber')}</div><div id="avReview"></div>`);
+   $('avReview').dataset.mission=mid
+ }
+ let pending;
+ function confirmAward(){
+   if(!can())return;
+   const r=activeRecord,h=r.data,reason=$('avReason').value.trim(),xp=$('avXp').valueAsNumber,os=$('avOs').valueAsNumber,traumas=$('avWounds').value.trim(),out=$('avReview'),mission=out.dataset.mission;
+   pending=null;
+   if(!reason||![xp,os].every(n=>Number.isInteger(n)&&n>=0&&n<=999999)||(!xp&&!os&&traumas===(h.traumas||''))){out.textContent='Укажи основание и изменения. Награды — целые числа от 0 до 999999.';return}
+   if(mission&&(xp||os)&&h.avAwards?.some(a=>a.mission===mission&&(a.xp||a.os))){out.textContent='Награда за эту миссию уже есть.';return}
+   pending={r,reason,xp,os,traumas,mission};
+   out.innerHTML='<div class="avUnit"><b>'+esc(r.char_name)+'</b><p>'+esc(reason)+'</p><p>XP '+Number(h.xp||0)+' → '+(Number(h.xp||0)+xp)+' · ОС '+Number(h.osWallet||0)+' → '+(Number(h.osWallet||0)+os)+'</p>Травмы · '+esc(traumas||'нет')+'<div class="avLine">'+btn('Подтвердить','award()','btn-heal')+'</div></div>';
+   for(const id of ['avReason','avXp','avOs','avWounds'])$(id).oninput=()=>{pending=null;out.textContent='Изменения требуют повторной проверки.'}
+ }
+ async function award(){
+   if(!can()||!pending||pending.r!==activeRecord||!$('avReview')?.isConnected)return;
+   const {r,reason,xp,os,traumas,mission}=pending;pending=null;
+   const h=r.data;
+   h.avAwards??=[];h.avAwards.push({reason,xp,os,mission,date:new Date().toISOString().slice(0,10)});
+   h.xp=(Number(h.xp)||0)+xp;h.osWallet=Math.round(((Number(h.osWallet)||0)+os)*100)/100;h.traumas=traumas;
+   closeModal();markDirty();renderAll();resetSheetUndo();
+   if(await sheetSync.flush(r)&&r===activeRecord)showToast(sheetSync.local(r)?'Демо':'Проверено',r.char_name+' · '+reason,'✓')
+ }
+ return {ready,tag,flag,can,review,render,refresh,panel,confirmAward,award}
+})();
+
 const forge=(()=>{
  const $=id=>document.getElementById(id),hero=()=>activeRecord.data;
  const types=['Рубящий','Дробящий','Колющий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
@@ -16275,15 +16345,15 @@ const forge=(()=>{
      item.avCharges=max?{max,left:Math.min(item.avCharges?.left??max,max),rest:$('avRecharge').value}:null;
      Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods});
      if(!item.requiresAttunement)item.attuned=false;
-     if(i<0)d.inventory.push(item)
+     commandPost.flag(item);if(i<0)d.inventory.push(item)
    }
    commit()
  }
  function items(d){
-   return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
+   return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&commandPost.ready(a)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
  }
  function itemActions(it,i){
-   return tactics.actions(it,i)+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber')+btn('Изменить','edit(false,'+i+')')
+   return commandPost.tag(it,i)+(commandPost.ready(it)?tactics.actions(it,i):'')+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+(commandPost.ready(it)?btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber'):'')+btn('Изменить','edit(false,'+i+')')
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
