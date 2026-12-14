@@ -14370,15 +14370,33 @@ function getWhModalOsBalance(rec) {
   return Math.max(0, Number(rec.data.osWallet) || 0);
 }
 
+function archivePriceFactor(cs, itemId) {
+  if (!cs?.warehouseDestroyed || ['itm_holy_water','itm_armor_enh','itm_shield_enh'].includes(itemId)) return 1;
+  const mult = Number(cs.warehousePriceMult);
+  return Number.isFinite(mult) && mult > 0 ? mult : 10;
+}
+
+function pricedArchiveItem(item, cs) {
+  const factor = archivePriceFactor(cs,item.id);
+  if (factor === 1 || !(Number(item.price)>0)) return item;
+  const price = Math.round(Number(item.price)*factor*100)/100;
+  return {...item, price, priceText: price+' ОС (×'+factor+')'};
+}
+async function loadCurrentWarehouse() {
+  const res = await fetch('./db.json?nc='+Date.now(), {cache:'no-store'});
+  if (!res.ok) throw Error('warehouse');
+  const current = await res.json();
+  if (!current?.citadelState || !current.shopItems?.length) throw Error('catalog');
+  return current;
+}
 async function openWarehouseModal() {
   const cands = getWhModalCandidates();
   if (!__whModalCharId && cands.length) __whModalCharId = cands[0].id;
 
-  if (!__whModalDb) {
-    try {
-      const res = await fetch('./db.json?nc=' + Date.now());
-      if (res.ok) __whModalDb = await res.json();
-    } catch (_) {}
+  try {
+    __whModalDb = await loadCurrentWarehouse();
+  } catch (_) {
+    __whModalDb = null;
   }
 
   const dCur = getWhModalCharRecord(__whModalCharId)?.data || {};
@@ -14394,7 +14412,11 @@ async function openWarehouseModal() {
     shopItems = fallbackCatalog;
   }
 
-  window.__whModalShopItems = shopItems;
+  window.__whModalShopItems = shopItems.map(item => pricedArchiveItem(item,__whModalDb?.citadelState));
+  for (const line of __whModalCart) {
+    const item = window.__whModalShopItems.find(i=>i.id===(line.shopId||line.id));
+    if(item) line.price = item.price;
+  }
 
   const charOpts = cands.map(c => `<option value="${esc(c.id)}" ${String(c.id) === String(__whModalCharId) ? 'selected' : ''}>${esc(c.name)} (${getWhModalOsBalance(c.record)} ОС)</option>`).join('');
   const curOs = getWhModalOsBalance(getWhModalCharRecord(__whModalCharId));
@@ -14645,9 +14667,30 @@ function renderWhModalBody() {
     : '<div style="padding:14px; text-align:center; color:var(--text-mist); font-size:0.8rem;">Предметы не найдены.</div>';
 }
 
+let checkingWarehouseOrder = false;
 async function submitWhModalOrder() {
+  if (checkingWarehouseOrder) return;
+  checkingWarehouseOrder = true;
+  try { await submitVerifiedWarehouseOrder(); }
+  finally { checkingWarehouseOrder = false; }
+}
+async function submitVerifiedWarehouseOrder() {
   if (!__whModalCart.length) {
     alert('Корзина пуста! Выбери предметы со склада.');
+    return;
+  }
+  const selected = __whModalCharId;
+  const before = JSON.stringify(__whModalCart);
+  let current;
+  try { current = await loadCurrentWarehouse(); }
+  catch (_) { alert('Не удалось проверить цены склада. Заявка не отправлена.'); return; }
+  if (selected !== __whModalCharId || before !== JSON.stringify(__whModalCart)) return;
+  if (__whModalCart.some(line => {
+    const item = current.shopItems.find(i=>i.id===(line.shopId || line.id));
+    return !item || Number(pricedArchiveItem(item,current.citadelState).price)!==Number(line.price);
+  })) {
+    alert('Состав или цены склада изменились. Проверь корзину ещё раз. Заявка не отправлена.');
+    await openWarehouseModal();
     return;
   }
   const rec = getWhModalCharRecord(__whModalCharId);
