@@ -7419,7 +7419,7 @@ const sheetSync=(()=>{
    for(let tries=0;tries<6;tries++){
      const found=await read(r,s),rev=s.generation;
      const mine=copy(r.data),clashes=[];
-     const merged=merge(s.base,mine,found.data,'',clashes);
+     const merged=s.dirty?merge(s.base,mine,found.data,"",clashes):found.data;
      if(clashes.length){
        s.conflict=true;
        throw Error('Одни и те же поля изменены в двух местах ('+clashes.slice(0,4).join(', ')+'). Запись остановлена. Скачай черновик перед загрузкой из базы.')
