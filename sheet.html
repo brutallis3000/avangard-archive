@@ -1782,6 +1782,37 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .efPanel .efTop>.btn{white-space:normal}
 .efPanel label[hidden]{display:none!important}
 :root[data-theme=parchment] .efItem{color:#eaf1fa}
+</style><style>#mixedHit,#mixAdd{width:100%;margin:7px 0;color:#ebc58b;border:1px dashed #91734599;background:#ecab4710}
+.mixPart{display:grid;grid-template-columns:minmax(0,1fr) 80px 36px;gap:7px;align-items:center;padding:11px;background:#172333;border:1px solid #303e51;border-radius:12px;margin:10px 0}
+.mixPart .inp{min-width:0;width:100%;margin:0;font-size:14px;height:38px;padding:5px}
+.mixPart select:last-of-type{grid-column:1/3;width:calc(100% - 44px)}
+.mixPart b{grid-column:3;justify-self:end;color:#ffabb2;font-size:13px;text-align:right;white-space:nowrap}
+.mixPart .btn{padding:0!important;height:36px}
+#mixPanel button:disabled{opacity:.42}
+#mixResult{padding:14px;background:#0b121d;border-radius:12px;line-height:1.55;color:#c6d4e5;margin:8px 0 14px}
+#mixResult strong{display:block;color:#ffcf89;font-size:20px}
+@media(max-width:500px){.mixPart{grid-template-columns:minmax(0,1fr) 62px 36px;padding:7px;gap:5px}.mixPart select:last-of-type{grid-column:1/-1;width:100%}.mixPart b{grid-column:1/-1;text-align:left}.mixPart .inp{font-size:16px}}
+@media print{#mixedHit{display:none}}
+</style><style>.fgBar,.fg .efTop{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.fg .efTop{justify-content:space-between}
+.fgBar{margin:8px 0}
+.fgAttack{padding:12px 14px 5px;background:linear-gradient(110deg,#24232a,#141f2e);border:1px solid #665139;border-radius:12px;margin:8px 0;overflow-wrap:anywhere}
+.fgAttack small,.fgSummary{display:block;color:#f1ce96;font-size:13px;margin:5px 0}
+.fg label{display:block;color:#e5e9f1;margin:10px 0}
+.fg .inp{min-width:0;width:100%;margin:4px 0;height:39px}
+.fgLine,.fgPair{display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px}
+.fgLine .btn{padding:5px!important;height:36px}
+.fgPair{grid-template-columns:minmax(0,1fr) 84px}
+#fgRows{margin:12px 0 6px}
+#fgError{margin:10px 0;color:#ffabb2}
+.fg input[type=checkbox]{accent-color:#e8bc78}
+#fgCombat{min-width:0;grid-column:1/-1}
+.inv-item-card:has(.fgSummary) .inv-item-top{flex-wrap:wrap;gap:5px}
+@media(max-width:520px){.fg .inp{font-size:16px;padding:4px}.fgLine{grid-template-columns:minmax(0,1fr) 35px}.fgLine select{grid-column:1/-1}.fgLine{border-top:1px solid #354050;padding:6px 0}.fgBar .btn{min-height:36px}}
+.card-head:has(#invItemsCnt){flex-wrap:wrap;gap:6px}
+.card-head:has(#invItemsCnt) h2{order:-1;width:100%}
+.fg .btn.btn-amber{background:#e8bc78!important;border-color:#edc588!important;color:#22180e!important}
+.fgLine{margin-top:5px}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1902,7 +1933,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
       </div>
     </div>
 
-    </div><div id="ftFast"></div><!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><div id="fgCombat"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -1917,7 +1948,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
         <input type="number" id="hpDeltaInput" oninput="field.preview()" class="inp hp-delta-inp" value="5" min="1" max="999">
         <button type="button" class="btn btn-heal" style="height:42px; font-size:0.86rem;" onclick="applyHpDelta(1)"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Лечение</button>
       </div>
-      <div class="hp-sub-row">
+      <button class="btn" id="mixedHit" onclick="field.mixed()">＋ Смешанный урон</button><div class="hp-sub-row">
         <div class="death-saves-row">
           <span>Спас. от смерти:</span>
           <span>Успех <span class="ds-dots" id="dsSuccDots"></span></span>
@@ -2283,7 +2314,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 
     <div class="card">
       <div class="card-head">
-        <h2>📦 Инвентарь и Экипировка (<span id="invItemsCnt">0</span>)</h2>
+        <button class="btn btn-amber" onclick="forge.edit(false)">＋ Магический предмет</button><h2>📦 Инвентарь и Экипировка (<span id="invItemsCnt">0</span>)</h2>
         <button type="button" class="btn btn-sm btn-amber" onclick="openAddInventoryModal()">+ Добавить предмет</button>
       </div>
       <div id="grimoireInvSummaryBar" style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; padding:8px 12px; margin-bottom:10px; border-radius:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron); font-size:0.76rem;"></div>
@@ -7742,7 +7773,7 @@ function initSwipeGestures() {
 }
 
 function rollD20WithMod(baseBonus, label, extraModStr) {
-  let mode = rollMode;
+  const statusRoll=forge.mode(rollMode,avEffects.matches(label));if(statusRoll.fail)return forge.failed(label,statusRoll.fail);const mode=statusRoll.mode;
   const r1 = Math.floor(Math.random() * 20) + 1;
   let chosen = r1;
   if (mode === 'adv' || mode === 'dis') {
@@ -7770,7 +7801,7 @@ function rollD20WithMod(baseBonus, label, extraModStr) {
   }
 
   const effect=avEffects.bonus(avEffects.matches(label));
-  extraDetail+=effect.text;
+  extraDetail+=effect.text+statusRoll.note;
   const total = chosen + baseBonus + extraRollTotal + effect.sum;
   let detail = mode === 'adv' || mode === 'dis' 
     ? `${mode === 'adv' ? 'Преим.' : 'Помеха'} ➔ ${chosen} ${baseBonus >= 0 ? '+' : '−'} ${Math.abs(baseBonus)}`
@@ -7817,7 +7848,7 @@ function pushRollLog(label, detail, total) {
 }
 
 function rollD20Check(bonus, label, forceMode = null, critMin = 20) {
-  const mode = forceMode || rollMode;
+  const statusRoll=forge.mode(forceMode||rollMode,avEffects.matches(label));if(statusRoll.fail)return forge.failed(label,statusRoll.fail);const mode=statusRoll.mode;
   const r1 = Math.floor(Math.random() * 20) + 1;
   let chosen = r1, detail = '';
   if (mode === 'adv' || mode === 'dis') {
@@ -7838,7 +7869,7 @@ function rollD20Check(bonus, label, forceMode = null, critMin = 20) {
     }
   }
   const effect=avEffects.bonus(avEffects.matches(label),activeRecord.data,null,label.startsWith('Концентрация ·'));
-  detail+=effect.text;
+  detail+=effect.text+statusRoll.note;
   const total = chosen + bonus + effect.sum;
   const isCrit = chosen >= (Number(critMin) || 20);
   const flag = isCrit ? 'crit' : (chosen === 1 ? 'fumble' : '');
@@ -7848,7 +7879,7 @@ function rollD20Check(bonus, label, forceMode = null, critMin = 20) {
   return total;
 }
 
-function rollFormula(formula, label, extraFlat = 0, target = null) {
+function rollFormula(formula, label, extraFlat = 0, target = null, silent=false) {
   const clean = String(formula || '1d6').toLowerCase().replace(/к/g, 'd').replace(/\s+/g, '');
   const tokens = clean.match(/[+-]?[^+-]+/g) || [];
   let total = extraFlat;
@@ -7873,6 +7904,7 @@ function rollFormula(formula, label, extraFlat = 0, target = null) {
   if (extraFlat !== 0) parts.push(`${extraFlat > 0 ? '+ ' : '− '}${Math.abs(extraFlat)}`);
   if(target){const effect=avEffects.bonus([target]);total=Math.max(0,total+effect.sum);if(effect.text)parts.push(effect.text)}
   const detail = parts.join(' ');
+  if(silent)return {detail,total};
   pushRollLog(label, detail, total);
   showToast(label, detail, String(total));
 }
@@ -8456,7 +8488,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -8658,7 +8690,7 @@ function editQuickStat(key) {
   const n = parseInt(raw, 10);
   if (isNaN(n)) return;
   if (key === 'level') d.level = Math.max(1, Math.min(20, n));
-  else if (key === 'hpMax') { d.hpMax = Math.max(1, n); if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax; }
+  else if (key === 'hpMax') { d.hpMax = Math.max(1, n);d.forgeBaseHp=d.hpMax; if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax; }
   markDirty(); renderAll();
 }
 
@@ -8717,7 +8749,12 @@ function onEquipChange(val) {
 }
 
 function setExhaustion(lvl) {
-  activeRecord.data.exhaustion = lvl;
+  const d=activeRecord.data;
+  if(lvl===6&&d.fieldLife?.state!=='dead'){
+    if(!confirm('Шестой уровень истощения означает смерть в листе. Подтвердить?'))return;
+    d.hpCurrent=0;zeroHp.sync(d);d.fieldLife.state='dead';d.fieldLife.exhausted=true
+  }
+  d.exhaustion = lvl;
   markDirty(); renderAll();
 }
 
@@ -8729,7 +8766,7 @@ function openAddConditionModal() {
   }).join('');
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:10px;">🌀 Добавить / убрать состояние</h3>
-    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${btns}</div>
+    <div style="display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px;">${btns}</div>${forge.summary()}
     <p style="font-size:0.72rem; color:var(--text-mist); margin-bottom:14px;">💡 Наведи курсор на кнопку, чтобы увидеть сводку правил по состоянию.</p>
     <label class="lbl">Своё состояние (например: Психополе Ясновзорых)</label>
     <div style="display:flex; gap:6px;">
@@ -8741,9 +8778,12 @@ function openAddConditionModal() {
 }
 
 function toggleCondition(name) {
+  if(name==='Испуганный')delete activeRecord.data.fearHidden;
+  if(name==='Истощённый'){closeModal();openModal('<h3>Уровень истощения</h3><button class="btn" onclick="closeModal()">Отмена</button>'+EXHAUSTION_EFFECTS.map((t,i)=>'<button class="btn" style="margin:5px" onclick="setExhaustion('+i+');closeModal()">'+esc(t)+'</button>').join(''));return}
   const arr = activeRecord.data.conditions;
   const idx = arr.indexOf(name);
   if (idx !== -1) arr.splice(idx, 1); else arr.push(name);
+  if(idx===-1&&['Парализованный','Оглушённый','Бессознательный','Окаменевший','Недееспособный'].includes(name)&&activeRecord.data.concentrationSpell)field.endFocus(activeRecord.data);
   markDirty(); renderAll(); openAddConditionModal();
 }
 
@@ -8755,7 +8795,7 @@ function addCustomCondition() {
 }
 
 function removeCondition(idx) {
-  activeRecord.data.conditions.splice(idx, 1);
+  if(activeRecord.data.conditions[idx]==="Испуганный")delete activeRecord.data.fearHidden;activeRecord.data.conditions.splice(idx, 1);
   markDirty(); renderAll();
 }
 
@@ -9142,7 +9182,7 @@ function doLongRest() {
   d.hpCurrent = d.hpMax;
   d.tempHp = 0;
   d.deathSaves = { succ: 0, fail: 0 };
-  if (d.exhaustion > 0) d.exhaustion -= 1;
+  if (d.exhaustion > 0) d.exhaustion -= 1; recalcMaxHp(d);d.hpCurrent=d.hpMax;
   (d.resources || []).forEach(r => {
     if (r && (r.isHitDice || r.id === 'res_hd' || String(r.id || '').startsWith('res_hd_'))) {
       const rec = Math.max(1, Math.floor((Number(r.max) || 1) / 2));
@@ -9791,13 +9831,13 @@ function castSpell(idx) {
   if (!avail.length) {
     if (!confirm(`Свободных ячеек ${sp.level}-го круга и выше нет! Сотворить «${sp.name}» без траты ячейки (как ритуал/свиток)?`)) return;
     activateSpellConcentration(sp);
-    syncSpiritualWeaponToCombat(sp, sp.level);
+    sp.forgeCast=sp.level;syncSpiritualWeaponToCombat(sp, sp.level);
     markDirty(); renderAll();
     triggerSpellRollOrToast(sp, sp.level);
     return;
   }
 
-  if (avail.length === 1) {
+  if (avail.length === 1 && avail[0].lvl===sp.level && !sp.ritual) {
     spendSlotAndCast(idx, avail[0].type, avail[0].lvl);
     return;
   }
@@ -9805,9 +9845,9 @@ function castSpell(idx) {
   // Show quick cast slot picker
   openModal(`
     <h3 style="color:var(--moon-silver); margin-bottom:8px;">⚡ Сотворить: ${esc(sp.name)}</h3>
-    <p style="font-size:0.8rem; color:var(--text-mist); margin-bottom:10px;">Выбери ячейку для сотворения (можно усилить на более высокий круг):</p>
+    <p style="font-size:0.8rem; color:var(--text-mist); margin-bottom:10px;">Выбери ячейку. Справа указаны кости до модификаторов. Если лучей несколько, бросай атаку и урон отдельно за каждый.</p>
     <div style="display:flex; flex-direction:column; gap:7px;">
-      ${avail.map(a => `<button type="button" class="btn ${a.type === 'pact' ? 'btn-blood' : 'btn-amber'}" style="width:100%; justify-content:space-between;" onclick="spendSlotAndCast(${idx}, '${a.type}', ${a.lvl}); closeModal();"><span>${a.label}</span><span>➔</span></button>`).join('')}
+      ${avail.map(a => `<button type="button" class="btn ${a.type === 'pact' ? 'btn-blood' : 'btn-amber'}" style="width:100%; justify-content:space-between;" onclick="spendSlotAndCast(${idx}, '${a.type}', ${a.lvl}); closeModal();"><span>${a.label}</span><span>${esc(forge.hint(sp,a.lvl))} ➔</span></button>`).join('')}
       ${sp.ritual ? `<button type="button" class="btn btn-heal" style="width:100%;" onclick="spendSlotAndCast(${idx}, 'free', ${sp.level}); closeModal();">🕯️ Сотворить как Ритуал (0 ячеек)</button>` : ''}
       <button type="button" class="btn" style="width:100%;" onclick="spendSlotAndCast(${idx}, 'free', ${sp.level}); closeModal();">📜 Без траты ячейки (свиток / предмет)</button>
     </div>
@@ -9830,7 +9870,7 @@ function syncSpiritualWeaponToCombat(sp, castLvl) {
   const d = activeRecord.data;
   if (!Array.isArray(d.weapons)) d.weapons = [];
   const lvl = Math.max(2, Number(castLvl) || Number(sp.level) || 2);
-  const dmgDice = getSpiritualWeaponDice(lvl);
+  const dmgDice = forge.spell(sp,lvl)||getSpiritualWeaponDice(lvl);
   const spAb = d.spellAbility || 'wis';
   const entry = {
     id: 'spell_spiritual_weapon',
@@ -9862,8 +9902,11 @@ function spendSlotAndCast(idx, slotType, castLvl) {
   const d = activeRecord.data;
   const sp = d.spells[idx];
   if (!sp) return;
-  if (slotType === 'pact' && d.pactSlots.cur > 0) d.pactSlots.cur -= 1;
+  if(castLvl<sp.level||castLvl>9)return;
+  if (slotType === 'pact' && d.pactSlots?.cur > 0 && +d.pactSlots.slotLevel===+castLvl) d.pactSlots.cur -= 1;
   else if (slotType === 'std' && d.spellSlots[castLvl] && d.spellSlots[castLvl].cur > 0) d.spellSlots[castLvl].cur -= 1;
+  else if(slotType!=='free'||+castLvl!==+sp.level)return;
+  sp.forgeCast=castLvl;
   activateSpellConcentration(sp);
   syncSpellBuffOnCast(sp);
   syncSpiritualWeaponToCombat(sp, castLvl);
@@ -9892,7 +9935,7 @@ function triggerSpellRollOrToast(sp, castLvl) {
     const isEB = sp.name.toLowerCase().includes('потусторонний разряд');
     const isSw = isSpiritualWeaponSpell(sp);
     const addMod = (sp.dmgType === 'лечение' || isSw) ? mod : ((hasAgonizing && isEB) ? calcMod(d.abilities.cha) : 0);
-    const dmgDice = isSw ? getSpiritualWeaponDice(castLvl) : sp.dmg;
+    const dmgDice = forge.spell(sp,castLvl);
     rollFormula(dmgDice, `🔮 ${sp.name} (${sp.dmgType || 'эффект'})`, addMod,sp.dmgType==='лечение'?'heal':'spellDmg');
   } else {
     showToast(`🔮 ${sp.name}`, `${castLvl === 0 ? 'Заговор' : castLvl + '-й круг'} • ${sp.conc ? 'Концентрация активна' : 'Сотворено'}`, '✨');
@@ -9909,7 +9952,7 @@ function rollSpellDmgOnly(idx) {
   const isSw = isSpiritualWeaponSpell(sp);
   const activeSw = isSw ? (d.weapons || []).find(w => w.id === 'spell_spiritual_weapon') : null;
   const addMod = (sp.dmgType === 'лечение' || isSw) ? mod : ((hasAgonizing && isEB) ? calcMod(d.abilities.cha) : 0);
-  const dmgDice = activeSw ? activeSw.dmg : sp.dmg;
+  const dmgDice = activeSw ? activeSw.dmg : forge.spell(sp,sp.forgeCast);
   rollFormula(dmgDice, `💥 ${sp.name} (${sp.dmgType || 'эффект'})`, addMod,sp.dmgType==='лечение'?'heal':'spellDmg');
 }
 
@@ -10055,6 +10098,7 @@ function openSpellEditorModal(idx = -1) {
       <div><label class="lbl">Кости урона/леч. (напр. 8d6)</label><input type="text" id="mSpDmg" class="inp" value="${esc(s.dmg || '')}"></div>
       <div><label class="lbl">Тип (огонь / лечение / др.)</label><input type="text" id="mSpDmgType" class="inp" value="${esc(s.dmgType || '')}"></div>
     </div>
+    <label class="lbl">За каждый круг выше базового · пусто для авто, 0 для отключения</label><input id="fgScale" class="inp" placeholder="Авто по имени · 1к6 · 0 без усиления" maxlength="44" value="${esc(s.forgeScale==='off'?'0':s.forgeScale)}">
     <div style="display:flex; gap:14px; flex-wrap:wrap; margin-top:10px; font-size:0.8rem;">
       <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="mSpConc" ${s.conc?'checked':''}><span>Концентрация</span></label>
       <label style="display:flex; align-items:center; gap:5px; cursor:pointer;"><input type="checkbox" id="mSpRit" ${s.ritual?'checked':''}><span>Ритуал</span></label>
@@ -10072,6 +10116,8 @@ function openSpellEditorModal(idx = -1) {
 function saveSpellEditorModal(idx) {
   const name = (document.getElementById('mSpName')?.value || '').trim();
   if (!name) return alert('Укажи название заклинания!');
+  const inc=forge.norm(document.getElementById('fgScale').value);
+  if(inc&&!forge.valid(inc))return alert('Проверь усиление, например 1к6 или 0.');
   const obj = {
     id: idx >= 0 ? activeRecord.data.spells[idx].id : ('sp_' + Date.now()),
     name,
@@ -10081,6 +10127,7 @@ function saveSpellEditorModal(idx) {
     time: (document.getElementById('mSpTime')?.value || '1 действие').trim(),
     range: (document.getElementById('mSpRange')?.value || '60 фт.').trim(),
     dmg: (document.getElementById('mSpDmg')?.value || '').trim(),
+    forgeScale:inc==='0'?'off':inc,
     dmgType: (document.getElementById('mSpDmgType')?.value || '').trim(),
     conc: !!document.getElementById('mSpConc')?.checked,
     ritual: !!document.getElementById('mSpRit')?.checked,
@@ -10512,7 +10559,7 @@ function renderSpellbook() {
               ${sp.dmg ? (() => {
                 const isSwBtn = isSpiritualWeaponSpell(sp);
                 const activeSwBtn = isSwBtn ? (d.weapons || []).find(w => w.id === 'spell_spiritual_weapon') : null;
-                const btnDice = activeSwBtn ? activeSwBtn.dmg : sp.dmg;
+                const btnDice = activeSwBtn ? activeSwBtn.dmg : forge.hint(sp,sp.forgeCast);
                 const flatBonus = (sp.dmgType === 'лечение' || isSwBtn) ? spMod : 0;
                 const btnDmgLabel = btnDice + (flatBonus !== 0 ? (flatBonus > 0 ? '+' + flatBonus : '−' + Math.abs(flatBonus)) : '');
                 return `<button type="button" class="btn btn-sm ${sp.dmgType === 'лечение' ? 'btn-heal' : 'btn-blood'}" onclick="rollSpellDmgOnly(${origIdx})">🎲 ${esc(btnDmgLabel)} (${esc(sp.dmgType || 'эффект')})</button>`;
@@ -12472,10 +12519,10 @@ function computeHpCalc(d) {
 }
 
 function recalcMaxHp(d) {
-  if (d.hpMode !== 'manual') {
-    d.hpMax = computeHpCalc(d).total;
-    if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax;
-  }
+  const base=d.hpMode==='manual'?(d.forgeBaseHp??d.hpMax):computeHpCalc(d).total;
+  if(d.exhaustion>=4){d.forgeBaseHp=base;d.hpMax=Math.max(1,Math.floor(base/2))}
+  else{d.hpMax=base;delete d.forgeBaseHp}
+  if(d.hpCurrent>d.hpMax)d.hpCurrent=d.hpMax;
 }
 
 function openHpConfigModal() {
@@ -12509,7 +12556,7 @@ function openHpConfigModal() {
     <div id="hpManualParams" style="margin-bottom:12px; padding:10px; background:rgba(6,10,16,0.92); border:1px solid var(--border-moon); border-radius:8px; display:${d.hpMode === 'manual' ? 'block' : 'none'};">
       <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
         <label class="lbl" style="margin:0;">Своё значение Макс. ХП</label>
-        <input type="number" id="hpManualVal" class="inp" style="width:70px; text-align:center; padding:4px;" value="${d.hpMax}" onchange="updateManualHp(this.value)">
+        <input type="number" id="hpManualVal" class="inp" style="width:70px; text-align:center; padding:4px;" value="${d.forgeBaseHp??d.hpMax}" onchange="updateManualHp(this.value)">
       </div>
     </div>
     
@@ -12533,7 +12580,7 @@ function updateHpBonus(val) {
 
 function updateManualHp(val) {
   const v = Math.max(1, parseInt(val, 10) || 1);
-  activeRecord.data.hpMax = v;
+  activeRecord.data.hpMax = v; activeRecord.data.forgeBaseHp=v;
   if (activeRecord.data.hpCurrent > v) activeRecord.data.hpCurrent = v;
   markDirty(); renderAll();
 }
@@ -13677,7 +13724,7 @@ function renderInventory() {
     }[meta.kind] || '';
 
     let actionBtn = '';
-    if (meta.kind === 'armor' || meta.kind === 'shield' || meta.kind === 'weapon') {
+    if(it.forgeMods)actionBtn=forge.itemActions(it,idx);else if (meta.kind === 'armor' || meta.kind === 'shield' || meta.kind === 'weapon') {
       actionBtn = `<button type="button" class="btn btn-sm ${it.equipped ? 'btn-heal' : 'btn-amber'}" onclick="toggleInventoryEquip(${idx})">${it.equipped ? '✓ Надето / В руках (Снять)' : '⚡ Экипировать'}</button>`;
     } else if (meta.kind === 'consumable') {
       actionBtn = `<button type="button" class="btn btn-sm btn-heal" onclick="useInventoryConsumable(${idx})">🧪 Использовать${meta.roll ? ' (' + esc(meta.roll) + ')' : ''}</button>`;
@@ -13694,7 +13741,7 @@ function renderInventory() {
             </div>
           </div>
           <div style="display:flex; gap:4px; align-items:center;">
-            ${(it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
+            ${(it.forgeMods?it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
           <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
             <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, 1)">+</button>
           </div>
@@ -14331,14 +14378,14 @@ function computeGrimoireInventoryStats(d) {
       totalWeight += rawW * (qty || 1);
     }
 
-    const reqAttune = Boolean(item.requiresAttunement || /настройк/i.test(item.desc || item.notes || '') || /кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test(nm));
+    const reqAttune = item.forgeMods?!!item.requiresAttunement:Boolean(item.requiresAttunement || /настройк/i.test(item.desc || item.notes || '') || /кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test(nm));
     item.requiresAttunement = reqAttune;
     const isEquipped = Boolean(item.equipped);
     const isAttuned = Boolean(item.attuned);
     if (reqAttune && isAttuned) attunedCount += 1;
 
     const active = isEquipped && (!reqAttune || isAttuned);
-    if (!active) return;
+    if (!active||item.forgeMods) return;
 
     if (nm.includes('кольцо защиты') || nm.includes('плащ защиты')) {
       itemEffects.acBonus += 1; itemEffects.saveAll += 1;
@@ -15383,7 +15430,7 @@ function renderProgress(){
 document.querySelector('.hp-strip-wrap>.hp-bar-track').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();goCombat()}};
 function renderBelt(){
  const d=activeRecord.data,box=document.querySelector('#belt');
- const quick=(d.spells||[]).map((sp,i)=>sp.avStar?`<button class="btn" onclick="castSpell(${i})">★ ${esc(sp.name)} <small>${Number(sp.level)||'Заговор'}</small></button>`:'').join('');
+ const quick=(d.spells||[]).map((sp,i)=>sp.avStar?`<button class="btn" onclick="castSpell(${i})">★ ${esc(sp.name)} <small>${Number(sp.level)||'Заговор'}</small></button>${sp.attack&&sp.dmg?'<button class="btn" title="Бросок урона без расхода ячейки" onclick="rollSpellDmgOnly('+i+')">Урон · '+esc(sp.name)+' · '+esc(forge.hint(sp,sp.forgeCast))+'</button>':''}`:'').join('');
  const pinned=(d.fieldSlots||[]).slice(3).filter(id=>id&&d.inventory.some(it=>it.id===id));
  const consum=(d.inventory||[]).map((it,i)=>it.qty>0&&(!pinned.length||pinned.includes(it.id))&&it.meta?.kind==='consumable'?`<button class="btn" onclick="useInventoryConsumable(${i})">${esc(it.name)} ×${Number(it.qty)}</button>`:'').join('');
  box.hidden=!quick&&!consum;
@@ -15412,7 +15459,7 @@ const field = (() => {
    const i=selected(),m=el('ftMode').value;
    const mode=m==='auto'?protection(hero(),i):Number(m);
    const v=Math.max(1,parseInt(el('hpDeltaInput').value)||1);
-   const loss=[v,Math.floor(v/2),v*2,0][mode];
+   const loss=mitigated(v,mode);
    el('ftPreview').textContent=(m==='auto'&&mode?modes[mode]+' · ':'')+'−'+loss+' ОЗ';
    return loss
  }
@@ -15428,7 +15475,10 @@ const field = (() => {
    d.concentrationSpell='';if(d.fieldTurn)d.fieldTurn.pending=[]
  }
  function hit(){
-   const d=hero(),loss=preview(),t=state(),before=d.hpCurrent;
+   resolveHit(preview(),types[selected()])
+ }
+ function resolveHit(loss,description){
+   const d=hero(),t=state();
    if(!loss)return showToast('Урон','Хиты не изменились','0');
    const absorb=Math.min(d.tempHp||0,loss);
    d.tempHp=(d.tempHp||0)-absorb;zeroHp.damage(d,loss-absorb,el('ftCritCheck').checked);
@@ -15436,7 +15486,7 @@ const field = (() => {
      if(!d.hpCurrent)endFocus(d);
      else{t.pending.push({dc:Math.max(10,Math.floor(loss/2)),spell:d.concentrationSpell});d.fieldTurn=t}
    }
-   pushEventLog('Урон',types[selected()]+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
+   pushEventLog('Урон',description+' · '+loss+' · временные '+absorb+' · осталось '+d.hpCurrent);
    commit();if(d.fieldLife)el('ftLife').scrollIntoView({block:'center',behavior:'smooth'})
  }
  function focus(save){
@@ -15570,7 +15620,69 @@ const field = (() => {
    d.fieldPins=(d.fieldPins||[]).filter(n=>n!==name);if(on)d.fieldPins.push(name);markDirty();renderKit(d)
  }
  function roll(i){const r=rolls()[i];rollD20Check(+r.rollBonus,r.rollName)}
- return {quickRolls,pin,roll,render,preview,guard,hit,focus,next,timer,addTimer,rageClock,endFocus,setup,wear,saveKit,ammo,info,bags,
+ let mixOwner;
+ const mitigated=(v,m)=>[v,Math.floor(v/2),v*2,0][m];
+ function mixed(){
+   mixOwner=hero();
+   openModal(`<div class="efPanel" id="mixPanel">
+   <div class="efTop"><h3>Смешанный урон</h3><button class="btn" aria-label="Закрыть" style="margin-left:auto" onclick="closeModal()">×</button></div>
+   <small>Один удар — одна проверка концентрации. Укажи урон до защиты. Сложи значения одного типа в одной строке.</small>
+   <div id="mixRows"></div>
+   <button id="mixAdd" class="btn" onclick="field.addPart()">＋ Добавить тип</button>
+   <div id="mixResult" aria-live="polite"></div>
+   <div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button><button class="btn btn-blood" style="flex:1" id="mixApply" onclick="field.applyMix()">Применить</button></div></div>`);
+   addPart(selected(),el('hpDeltaInput').value,el('ftMode').value);
+   addPart();el('modalCard').scrollTop=0
+ }
+ const parts=()=>Array.from(el('mixRows').children);
+ function addPart(type=-1,value='',mode='auto'){
+   const taken=parts().map(r=>+r.children[0].value);
+   if(type<0)type=[4,3,...types.keys()].find(i=>!taken.includes(i));
+   if(type==null)return;
+   const r=document.createElement('div');r.className='mixPart';
+   r.innerHTML=`<select class="inp" aria-label="Тип урона">${types.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select>
+   <input type="number" class="inp" aria-label="Урон до защиты" inputmode="numeric" min="1" max="999" placeholder="0">
+   <button class="btn" aria-label="Убрать тип">×</button>
+   <select class="inp" aria-label="Защита на этот удар"><option value="auto">Авто</option>${modes.map((s,i)=>'<option value="'+i+'">'+s+'</option>').join('')}</select><b></b>`;
+   const [kind,input,remove,guard]=r.children;
+   kind.value=type;input.value=value;guard.value=mode;
+   remove.onclick=()=>{r.remove();calcMix()};
+   kind.onchange=()=>{guard.value='auto';calcMix()};
+   input.oninput=guard.onchange=calcMix;
+   el('mixRows').append(r);calcMix()
+ }
+ function calcMix(){
+   const d=hero(),rows=parts(),used=rows.map(r=>+r.children[0].value);
+   let total=0,raw=0,valid=d===mixOwner&&rows.length>0,details=[];
+   for(const r of rows){
+     const [kind,input,remove,guard,out]=r.children,i=+kind.value,n=input.valueAsNumber;
+     for(const o of kind.options)o.disabled=+o.value!==i&&used.includes(+o.value);
+     remove.disabled=rows.length===1;
+     const auto=i===0?Number(d.fieldDefault)||0:protection(d,i);
+     guard.options[0].textContent='Авто · '+modes[auto];
+     const m=guard.value==='auto'?auto:+guard.value;
+     if(!Number.isInteger(n)||n<1||n>999){valid=false;out.textContent='—';continue}
+     const hit=mitigated(n,m);out.textContent='−'+hit+' ХП';
+     total+=hit;raw+=n;details.push(types[i]+' '+n+' → '+hit)
+   }
+   const absorb=Math.min(total,d.tempHp||0),after=Math.max(0,d.hpCurrent-total+absorb);
+   el('mixAdd').disabled=rows.length>=types.length;
+   el('mixResult').innerHTML=valid?`<small>До защиты ${raw} · После защиты ${total}</small>
+   <strong>ХП &nbsp;${d.hpCurrent} → ${after}</strong>
+   ${d.tempHp?'<div>Временные ХП &nbsp;'+d.tempHp+' → '+(d.tempHp-absorb)+'</div>':''}
+   ${!total?'<div>Весь урон поглощён защитой</div>':d.concentrationSpell?'<div>Концентрация · '+(after?'СЛ '+Math.max(10,Math.floor(total/2)):'будет потеряна')+'</div>':''}
+   ${total-absorb>=d.hpCurrent+d.hpMax?'<div>Мгновенная смерть</div>':!after&&total>absorb?'<div>'+(d.hpCurrent?'Падение до 0 ХП':el('ftCritCheck').checked?'Критический удар · 2 провала':'1 провал спасброска')+'</div>':''}`:'Введи целое число от 1 до 999 для каждого типа.';
+   el('mixApply').disabled=!valid||!total;
+   el('mixApply').textContent=valid?'Нанести '+total+' урона':'Применить';
+   return {total,details}
+ }
+ function applyMix(){
+   if(!el('modalBg').classList.contains('open')||!el('mixPanel'))return;
+   const {total,details}=calcMix();
+   if(el('mixApply').disabled)return;
+   closeModal();resolveHit(total,details.join(', '))
+ }
+ return {mixed,addPart,applyMix,quickRolls,pin,roll,render,preview,guard,hit,focus,next,timer,addTimer,rageClock,endFocus,setup,wear,saveKit,ammo,info,bags,
  close:closeModal,attack:i=>rollWeaponAttack(i),store(i){hero().inventory[i].fieldBag=el('ftBag').value.trim();closeModal();commit()},
  track(v){hero().fieldAmmo=v;markDirty()},stop(){endFocus(hero());commit()},
  drop(i){if(confirm('Удалить только комплект?')){hero().fieldKits.splice(i,1);commit();setup()}},
@@ -15618,7 +15730,7 @@ const zeroHp=(()=>{
    }
    pushEventLog('0 ХП',title(f)+(critical&&!before?' · критический урон':''))
  }
- function title(f){return f.state==='dead'?(f.instant?'Мгновенная смерть':'Гибель персонажа'):f.state==='stable'?'Стабилизирован · без сознания':'Без сознания · при смерти'}
+ function title(f){return f.state==='dead'?(f.exhausted?'Смерть от истощения':f.instant?'Мгновенная смерть':'Гибель персонажа'):f.state==='stable'?'Стабилизирован · без сознания':'Без сознания · при смерти'}
  function commit(){markDirty();renderAll()}
  function stabilize(){
    const d=data();if(d.fieldLife?.state!=='dying')return;
@@ -15629,8 +15741,9 @@ const zeroHp=(()=>{
    if(f?.state!=='dying')return;
    const turn=d.fieldTurn?.round||1;
    f.rolled=turn;
-   const die=()=>1+Math.floor(Math.random()*20),a=die(),b=rollMode==='norm'?a:die();
-   const n=rollMode==='adv'?Math.max(a,b):rollMode==='dis'?Math.min(a,b):a;
+   const deathRoll=forge.mode(rollMode,['save']),deathMode=deathRoll.mode;
+   const die=()=>1+Math.floor(Math.random()*20),a=die(),b=deathMode==='norm'?a:die();
+   const n=deathMode==='adv'?Math.max(a,b):deathMode==='dis'?Math.min(a,b):a;
    const bonus=computeGrimoireInventoryStats(d).itemEffects.saveAll;
    const effect=avEffects.bonus(['save','death'],d,null,true);
    const total=n+bonus+effect.sum;
@@ -15638,7 +15751,7 @@ const zeroHp=(()=>{
    if(n===20)d.hpCurrent=1;
    else if(n===1)ds.fail=Math.min(3,ds.fail+2);
    else if(total>=10)ds.succ++;else ds.fail++;
-   const detail='к20 ['+(rollMode==='norm'?a:a+', '+b)+']'+(bonus?' + '+bonus:'')+effect.text+' · '+result;
+   const detail='к20 ['+(deathMode==='norm'?a:a+', '+b)+']'+(bonus?' + '+bonus:'')+effect.text+deathRoll.note+' · '+result;
    f.last=detail;sync(d);
    pushRollLog('Спасбросок от смерти',detail,total);
    pushEventLog('Спасбросок от смерти',detail+(d.fieldLife?' · '+title(f):''));
@@ -15647,7 +15760,7 @@ const zeroHp=(()=>{
  function correct(){
    const d=data();
    if(d.fieldLife?.state!=='dead'||!confirm('Вернуть 1 ХП по решению мастера? Для отмены ошибочного урона есть кнопка «Отменить».'))return;
-   d.fieldLife.state='dying';d.hpCurrent=1;pushEventLog('Ручное восстановление','1 ХП');commit()
+   if(d.fieldLife.exhausted&&d.exhaustion===6)d.exhaustion=5;d.fieldLife.state='dying';d.hpCurrent=1;pushEventLog('Ручное восстановление','1 ХП');commit()
  }
  function render(){
    const d=data(),f=d.fieldLife,box=el('ftLife'),tag=el('ftLifeTag'),ds=d.deathSaves;
@@ -15660,7 +15773,7 @@ const zeroHp=(()=>{
    tag.textContent=title(f);box.dataset.state=f.state;
    const rolled=f.rolled===(d.fieldTurn?.round||1);
    box.innerHTML=`<strong>${title(f)}</strong>
-   <p>${dead?(f.instant?'Остаток урона достиг максимума ХП.':'Три провала спасбросков.')+' Статус в архиве не изменён.':dying?'В начале хода сделай спасбросок от смерти. СЛ 10.':'Спасброски больше не нужны. Лечение вернёт сознание.'}</p>
+   <p>${dead?(f.exhausted?'Шестой уровень истощения.':f.instant?'Остаток урона достиг максимума ХП.':'Три провала спасбросков.')+' Статус в архиве не изменён.':dying?'В начале хода сделай спасбросок от смерти. СЛ 10.':'Спасброски больше не нужны. Лечение вернёт сознание.'}</p>
    ${f.last?'<div>'+esc(f.last)+'</div>':''}
    ${dying?`<div class="ftRow"><b>Успехи ${ds.succ}/3　 Провалы ${ds.fail}/3</b></div><div class="ftRow"><button class="btn btn-amber" onclick="zeroHp.save()">${rolled?'Ещё бросок':'Бросить к20'}</button><button class="btn" onclick="zeroHp.stabilize()">Стабилизировать</button></div>`:''}
    ${dead?'<button class="btn" onclick="zeroHp.correct()">Вернуть 1 ХП по решению мастера</button>':''}`;
@@ -15669,6 +15782,144 @@ const zeroHp=(()=>{
  return {sync,damage,render,reveal,correct,save,stabilize}
 })();
 </script><script>// Named modifiers are evaluated on demand. Base scores are never rewritten.
+const forge=(()=>{
+ const $=id=>document.getElementById(id),hero=()=>activeRecord.data;
+ const types=['Рубящий','Дробящий','Колющий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
+ const stats={ac:'Класс доспеха',save:'Спасброски',attack:'Все атаки',weapon:'Атаки оружием',magic:'Атаки магией',damage:'Урон оружием',spellDmg:'Урон заклинаний',heal:'Лечение магией',check:'Проверки',speed:'Скорость, фт.',dc:'СЛ заклинаний',init:'Инициатива'};
+ const opt=(items,v)=>Object.entries(items).map(([k,n])=>'<option value="'+esc(k)+'" '+(k===v?'selected':'')+'>'+esc(n)+'</option>').join('');
+ const btn=(name,action,style='')=>'<button type="button" class="btn btn-sm '+style+'" onclick="forge.'+action+'">'+name+'</button>';
+ const commit=()=>{closeModal();markDirty();renderAll()};
+ const valid=v=>v.length<=44&&/^[+-]?(?:\d{1,3}|(?:[1-9]|1\d|20)?d(?:4|6|8|10|12|20))(?:[+-](?:\d{1,3}|(?:[1-9]|1\d|20)?d(?:4|6|8|10|12|20)))*$/.test(v);
+ const norm=v=>String(v||'').trim().toLowerCase().replace(/[кд]/g,'d').replace(/\s/g,'').replace(/−/g,'-');
+ let draft;
+ function row(m={}){
+   const attack=draft.attack,box=document.createElement('div');
+   box.className='fgLine';
+   box.innerHTML=`<select aria-label="${attack?'Тип урона':'Бонус'}" class="inp">${opt(attack?Object.fromEntries(types.map(t=>[t,t])):stats,m.to)}</select><input aria-label="Значение" maxlength="44" class="inp" placeholder="${attack?'1d8+2':'+1'}" value="${esc(m.value)}"><button type="button" class="btn" aria-label="Убрать строку">×</button>`;
+   box.lastChild.onclick=()=>box.remove();$('fgRows').append(box)
+ }
+ function edit(attack,i=-1){
+   const d=hero(),a=(attack?d.forgeAttacks:d.inventory)?.[i]||{};
+   draft={attack,i,d};
+   const title=attack?'Мастерская атак':'Магический предмет';
+   openModal(`<div class="efPanel fg"><div class="efTop"><h3>${title}</h3><button class="btn" onclick="closeModal()" aria-label="Закрыть">×</button></div>
+   <label>Название<input class="inp" id="fgName" maxlength="70" value="${esc(a.name)}" placeholder="${attack?'Удар грома':'Печать Рассвета'}"></label>
+   ${attack?`<div class="fgPair"><label>Характеристика<select id="fgAb" class="inp">${opt(Object.fromEntries(ABILITIES.map(x=>[x.key,x.name])),a.ab)}</select></label><label>К атаке<input class="inp" id="fgPlus" type="number" min="-30" max="30" value="${Number(a.plus)||0}"></label></div>
+   <label><input id="fgProf" type="checkbox" ${a.prof!==false?'checked':''}> Добавить бонус мастерства</label>
+   <label><input id="fgMod" type="checkbox" ${a.mod!==false?'checked':''}> Модификатор к первому урону</label>
+   <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>`:
+   `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
+   <label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
+   <small>Бонусы действуют при экипировке и выполнении настройки. Укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
+   <div id="fgRows"></div>${btn(attack?'＋ Тип урона':'＋ Бонус','row()')}
+   <div id="fgError" role="alert"></div><div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button>
+   ${i>=0&&attack?btn('Удалить','remove()','btn-blood'):''}${btn('Сохранить','save()','btn-amber')}</div></div>`);
+   (a.mods||a.forgeMods||(attack?[{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]:[{to:'ac',value:'+1'}])).forEach(row);
+   $('modalCard').scrollTop=0
+ }
+ function remove(){
+   if(draft.d===hero()&&draft.attack&&draft.i>=0&&confirm('Удалить эту атаку?')){hero().forgeAttacks.splice(draft.i,1);commit()}
+ }
+ function save(){
+   const {attack,i,d}=draft;if(d!==hero())return;
+   const name=$('fgName').value.trim(),mods=[...$('fgRows').children].map(r=>({to:r.children[0].value,value:norm(r.children[1].value)}));
+   const err=s=>$('fgError').textContent=s;
+   if(!name||!mods.length)return err('Нужны название и хотя бы одна строка.');
+   if(mods.some(m=>attack?!valid(m.value):!/^[-+]?\d{1,3}$/.test(m.value)))return err(attack?'Проверь формулы. Пример — 2к6+3. До 20 костей в группе.':'Бонус должен быть целым числом от −999 до 999.');
+   if(attack){
+     const plus=$('fgPlus').valueAsNumber;
+     if(!Number.isInteger(plus)||Math.abs(plus)>30)return err('Бонус к атаке от −30 до 30.');
+     const arr=d.forgeAttacks??=[];
+     arr[i<0?arr.length:i]={name,mods,plus,ab:$('fgAb').value,prof:$('fgProf').checked,mod:$('fgMod').checked}
+   }else{
+     const item=i<0?{id:'fg_'+Date.now(),qty:1,meta:{kind:'gear'},equipped:false}:d.inventory[i];
+     Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods});
+     if(!item.requiresAttunement)item.attuned=false;
+     if(i<0)d.inventory.push(item)
+   }
+   commit()
+ }
+ function items(d){
+   return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
+ }
+ function itemActions(it,i){
+   return '<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber')+btn('Изменить','edit(false,'+i+')')
+ }
+ function wear(i){toggleInventoryEquip(i)}
+ const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
+ function strike(i){const d=hero(),a=d.forgeAttacks[i];rollD20Check(atk(a,d),'⚔️ Атака: '+a.name)}
+ function damage(i,crit=false){
+   const d=hero(),a=d.forgeAttacks[i],parts=[];let total=0;
+   const extra=avEffects.bonus(['damage'],d,null,false,crit);
+   a.mods.forEach((m,j)=>{
+     const x=rollFormula(m.value,'',0,null,true);
+     const dice=m.value.match(/[+-]?\d*d\d+/g);
+     const y=crit&&dice?rollFormula(dice.join(''),'',0,null,true):null;
+     const flat=j?0:(a.mod?ab(a,d):0)+extra.sum;
+     const n=Math.max(0,x.total+(y?.total||0)+flat);
+     total+=n;parts.push(m.to+' '+n+' ('+x.detail+(y?' + '+y.detail:'')+(flat?' '+fmtMod(flat):'')+')')
+   });
+   const label=(crit?'Крит · ':'Урон · ')+a.name,detail=parts.join(' · ')+extra.text;
+   pushRollLog(label,detail,total);showToast(label,detail,String(total),crit?'crit':'')
+ }
+ function render(){
+   const d=hero(),fear=d.conditions.includes('Испуганный');
+   $('fgCombat').innerHTML='<div class="fgBar">'+btn('＋ Своя атака','edit(true)','ftNext')+btn('Состояния','conditions()')+(fear?btn(d.fearHidden?'Источник скрыт':'Источник виден','fear()','btn-amber'):'')+'</div>'+
+    (d.forgeAttacks||[]).map((a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${btn('Изменить','edit(true,'+i+')')}</div></div>`).join('')
+ }
+ function fear(){hero().fearHidden=!hero().fearHidden;commit()}
+ function conditions(){openAddConditionModal()}
+ function summary(){
+   const d=hero(),text=[];
+   for(const [label,t] of [['Атаки','attack'],['Проверки','check'],['Спасброски','save']]){
+     const r=mode('norm',[t]);
+     if(r.note)text.push(label+' · '+(r.mode==='dis'?'помеха':r.mode==='adv'?'преимущество':'обычный бросок'))
+   }
+   if(d.exhaustion)text.push('Истощение '+d.exhaustion+' · '+esc(EXHAUSTION_EFFECTS[d.exhaustion].replace(/^.*?: /,'')));
+   if((d.conditions||[]).some(c=>['Парализованный','Оглушённый','Бессознательный','Окаменевший'].includes(c)))text.push('Спасброски Силы и Ловкости · автопровал');
+   return text.length?'<div class="fgSummary">'+text.join('<br>')+'</div>':''
+ }
+ function mode(base,tags){
+   const d=hero(),c=d.conditions||[],x=d.exhaustion,attack=tags.includes('attack'),check=tags.includes('check'),save=tags.includes('save');
+   let adv=base==='adv',dis=base==='dis',why=[];
+   function hinder(b,s){if(b){why.push(s);dis=true}}
+   if(attack||check){
+     hinder(c.includes('Отравленный'),'Отравление');
+     hinder(c.includes('Испуганный')&&!d.fearHidden,'Испуг')
+   }
+   if(attack){
+     for(const k of ['Сбитый с ног','Ослеплённый','Опутанный'])hinder(c.includes(k),k);
+     if(c.includes('Невидимый')){adv=true;why.push('Невидимость')}
+   }
+   hinder(tags.includes('savedex')&&c.includes('Опутанный'),'Опутанный');
+   hinder((check&&x>=1)||((attack||save)&&x>=3),'Истощение '+x);
+   if((tags.includes('savestr')||tags.includes('checkstr'))&&c.includes('В Ярости')){adv=true;why.push('Ярость')}
+   const fail=(tags.includes('savestr')||tags.includes('savedex'))&&c.find(k=>['Оглушённый','Парализованный','Бессознательный','Окаменевший'].includes(k));
+   return {fail,mode:adv===dis?'norm':adv?'adv':'dis',note:why.length?' · '+why.join(', ')+(adv&&dis?' · Взаимная отмена':''):''}
+ }
+ function failed(label,c){pushRollLog(label,c+' · Автопровал','—');showToast(label,c+' · Автопровал','—','fumble');return null}
+ const scale={
+ 'волшебная стрела':'1d4+1','лечащее слово':'1d4','лечение ран':'1d8','направляющий снаряд':'1d6','нанесение ран':'1d10','диссонирующий шепот':'1d6','усыпление':'2d8','поглощение стихий':'1d6','волна грома':'1d8','адское возмездие':'1d10','лунный луч':'1d10','раскаленный металл':'1d8','огненный шар':'1d6','духовные стражи':'1d8','массовое лечащее слово':'1d4','синаптический разряд':'1d6'};
+ function spell(sp,level){
+   const key=sp.name.trim().toLowerCase().replace(/ё/g,'е'),lv=Math.max(+sp.level,+level||0),n=lv-sp.level;
+   if(isSpiritualWeaponSpell(sp)&&!sp.forgeScale)return getSpiritualWeaponDice(lv);
+   const add=sp.forgeScale==='off'?'':sp.forgeScale||(Object.hasOwn(scale,key)?scale[key]:'');
+   if(!sp.dmg||!n||!sp.level||!add||!valid(norm(sp.dmg))||!valid(norm(add)))return sp.dmg;
+   const base=norm(sp.dmg),extra=norm(add).replace(/^\+/,'');
+   const a=/^(\d*)d(\d+)(?:\+(\d+))?$/.exec(base),b=/^(\d*)d(\d+)(?:\+(\d+))?$/.exec(extra);
+   if(a&&b&&a[2]===b[2]){
+     const count=+(a[1]||1)+n*+(b[1]||1),flat=+(a[3]||0)+n*+(b[3]||0);
+     if(count<=20)return count+'d'+a[2]+(flat?'+'+flat:'')
+   }
+   return base+((extra.startsWith('-')?'':'+')+extra).repeat(n)
+ }
+ function hint(sp,l){
+   const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
+   return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
+ }
+ return {summary,edit,save,row,remove,render,items,itemActions,wear,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
+})();
+
 const avEffects=(()=>{
  const $=id=>document.getElementById(id), hero=()=>activeRecord.data;
  const list=d=>Array.isArray(d.avEffects)?d.avEffects:[];
@@ -15711,15 +15962,15 @@ const avEffects=(()=>{
    return []
  }
  const parse=v=>/^([+-]?)(?:(\d{1,3})|(\d{0,2})к(4|6|8|10|12|20))$/.exec(String(v).toLowerCase().replace(/[dд]/g,'к').replace(/−/g,'-').replace(/\s/g,''));
- function bonus(tags,d=hero(),parts=null,defer=false){
+ function bonus(tags,d=hero(),parts=null,defer=false,critical=false){
    let sum=0,text='',changed=false;
-   for(const e of list(d)){
-     if(!active(e,d))continue;
+   for(const e of [...list(d),...forge.items(d)]){
+     if(!e.forgeMods&&!active(e,d))continue;
      let used=false;
-     for(const m of e.mods){
+     for(const m of e.forgeMods||e.mods){
        if(!tags.includes(m.to))continue;
        const p=parse(m.value);if(!p||(!p[2]&&parts))continue;
-       const rolls=p[2]?[]:Array.from({length:Math.min(20,Number(p[3]||1))},()=>1+Math.floor(Math.random()*Number(p[4])));
+       const rolls=p[2]?[]:Array.from({length:Math.min(20,Number(p[3]||1))*(critical?2:1)},()=>1+Math.floor(Math.random()*Number(p[4])));
        const n=(p[1]==='-'?-1:1)*(Number(p[2])||rolls.reduce((x,y)=>x+y,0));
        sum+=n;used=true;
        const entry=e.name+' '+fmtMod(n)+(rolls.length?' ('+m.value+' → '+rolls.join(', ')+')':'');
