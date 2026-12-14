@@ -15578,7 +15578,6 @@ const zeroHp=(()=>{
    const d=data(),f=d.fieldLife,ds=d.deathSaves;
    if(f?.state!=='dying')return;
    const turn=d.fieldTurn?.round||1;
-   if(f.rolled===turn&&!confirm('В этот ход уже был бросок. Добавить ещё один результат?'))return;
    f.rolled=turn;
    const die=()=>1+Math.floor(Math.random()*20),a=die(),b=rollMode==='norm'?a:die();
    const n=rollMode==='adv'?Math.max(a,b):rollMode==='dis'?Math.min(a,b):a;
