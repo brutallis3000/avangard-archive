@@ -12558,7 +12558,7 @@ function initAll() {
       if (heroNameNorm && String(h.name || '').trim().toLowerCase() === heroNameNorm && h.cabinetCharId && !h.wasPreexistingVeteran) return false;
       return true;
     });
-    const newId = 'hero_' + Date.now();
+    const newId = heroPayload.reservedHeroId || ('hero_' + Date.now());
     const finalLinks = Array.isArray(heroPayload.links) && heroPayload.links.length
       ? Array.from(new Set(heroPayload.links.map(String)))
       : ['loc_citadel'];
@@ -12957,6 +12957,19 @@ window.addChargenToHeroes = function() {
   const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
   const SUPABASE_ANON_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
 
+  // Guard all full-row writes with the revision the editor actually loaded.
+  window.avGuardRow=async function(q,ch){
+    const stale={error:{message:'Данные изменились или нет доступа. Открой кабинет заново и сверь изменения.'}};
+    if(!ch||ch.updated_at===undefined)return stale;
+    try{
+      const result=await (ch.updated_at===null?q.is('updated_at',null):q.eq('updated_at',ch.updated_at)).select('id,updated_at');
+      if(result.error)return result;
+      if(result.data?.length!==1||String(result.data[0].id)!==String(ch.id)||!result.data[0].updated_at)return stale;
+      ch.updated_at=result.data[0].updated_at;
+      return result
+    }catch(e){return {error:{message:'Не удалось подтвердить запись. Открой кабинет заново.'}}}
+  };
+  window.avStamp=ch=>new Date(Math.max(Date.now(),(Date.parse(ch.updated_at)||0)+1)).toISOString();
   window.openCabinetModal = async function() {
     document.getElementById('cabinetModal')?.classList.add('open');
     await refreshCabinetSessionAndData();
@@ -13158,17 +13171,17 @@ window.addChargenToHeroes = function() {
     const { data: chars, error: cErr } = await query;
     if (cErr) throw cErr;
     let loadedChars = Array.isArray(chars) ? chars : [];
-    try {
-      const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
-      loadedChars = loadedChars.map(row => {
-        const ov = ovMap[String(row.id)];
-        if (ov && (!row.data || row.data.approvalStatus !== 'approved')) {
-          const mergedData = Object.assign({}, ov.data || row.data || {}, { approvalStatus: 'approved' });
-          return Object.assign({}, row, { data: mergedData });
-        }
-        return row;
-      });
-    } catch (_) {}
+
+
+
+
+
+
+
+
+
+
+
     pcCharacters = loadedChars;
     window.__avangardCabinetUser = pcUser;
     window.__avangardCabinetChars = pcCharacters;
@@ -13360,7 +13373,7 @@ window.addChargenToHeroes = function() {
 
       if (btn) { btn.disabled = true; btn.innerHTML = '⏳ Отправляю заявку...'; }
 
-      const d = Object.assign({}, ch.data || {});
+      const d = JSON.parse(JSON.stringify(ch.data || {}));
       if (!Array.isArray(d.pendingOrders)) d.pendingOrders = [];
 
       const orderItems = shopCart.map(c => {
@@ -13388,10 +13401,10 @@ window.addChargenToHeroes = function() {
       d.pendingOrders.push(orderObj);
 
       let q = client.from('player_characters')
-        .update({ data: d, updated_at: new Date().toISOString() })
+        .update({ data: d, updated_at: window.avStamp(ch) })
         .eq('id', ch.id);
       if (!isGmMode) q = q.eq('user_id', activeUser.id);
-      const { error } = await q;
+      const { error } = await window.avGuardRow(q,ch);
       if (error) {
         alert('Ошибка отправки заявки в Supabase: ' + error.message);
         return;
@@ -13419,11 +13432,11 @@ window.addChargenToHeroes = function() {
     const ch = pcCharacters.find(c => String(c.id) === String(charId));
     if (!ch) return;
     if (!confirm('Отклонить и удалить эту заявку со склада?')) return;
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     d.pendingOrders = (Array.isArray(d.pendingOrders) ? d.pendingOrders : []).filter(o => o.id !== orderId);
-    const { error } = await client.from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
+    const { error } = await window.avGuardRow(client.from('player_characters')
+      .update({ data: d, updated_at: window.avStamp(ch) })
+      .eq('id', ch.id),ch);
     if (error) { setPcBanner('err', 'Ошибка: ' + error.message); return; }
     await loadPlayerData();
     setPcBanner('ok', 'Заявка со склада отклонена.');
@@ -13721,7 +13734,7 @@ function getXpProgressInfo(d) {
     if (!client || !pcUser) return;
     const ch = pcCharacters.find(c => String(c.id) === String(charId));
     if (!ch) return;
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     const info = getXpProgressInfo(d);
     const nextXp = isExact
       ? Math.max(0, Math.floor(Number(deltaOrExact) || 0))
@@ -13742,10 +13755,10 @@ function getXpProgressInfo(d) {
       d.subtitle = d.subtitle.replace(/\b\d+\s*ур\./i, `${newLvl} ур.`);
     }
 
-    const { error } = await client
+    const { error } = await window.avGuardRow(client
       .from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', ch.id);
+      .update({ data: d, updated_at: window.avStamp(ch) })
+      .eq('id', ch.id),ch);
     if (error) {
       setPcBanner('err', 'Ошибка сохранения опыта: ' + error.message);
       return;
@@ -13911,16 +13924,16 @@ function getXpProgressInfo(d) {
     const uniqueLinks = Array.from(new Set((newLinks || []).map(String).filter(Boolean)));
     if (!uniqueLinks.length) uniqueLinks.push('loc_citadel');
 
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     d.links = uniqueLinks;
-    ch.data = d;
 
-    if (typeof applyCabinetLinksToArchiveHero === 'function') {
-      applyCabinetLinksToArchiveHero(ch, d, uniqueLinks, d.linkNotes || '');
-    }
-    if (typeof renderGrandWeb === 'function') {
-      try { renderGrandWeb(); } catch (_) {}
-    }
+
+
+
+
+
+
+
 
     const client = getClient();
     if (!client || !pcUser) return;
@@ -13930,16 +13943,24 @@ function getXpProgressInfo(d) {
     try {
       let q = client
         .from('player_characters')
-        .update({ data: d, updated_at: new Date().toISOString() })
+        .update({ data: d, updated_at: window.avStamp(ch) })
         .eq('id', charId);
       if (!isGmMode) q = q.eq('user_id', pcUser.id);
-      const { error } = await q;
+      const { error } = await window.avGuardRow(q,ch);
       if (error) {
         setPcBanner('err', '⚠️ Автосохранение связи не прошло: ' + error.message);
       } else {
+    ch.data = d;
+
+    if (typeof applyCabinetLinksToArchiveHero === 'function') {
+      applyCabinetLinksToArchiveHero(ch, d, uniqueLinks, d.linkNotes || '');
+    }
+    if (typeof renderGrandWeb === 'function') {
+      try { renderGrandWeb(); } catch (_) {}
+    }
         setPcBanner('ok', `🕸️ Связи автосохранены (${uniqueLinks.length}) и синхронизированы с Паутиной.`);
       }
-    } catch (_) {}
+    } catch (_) {setPcBanner('err','Не удалось подтвердить сохранение связей.')}
   }
 
   window.setPcLinkCat = function(cat, btnEl) {
@@ -14072,7 +14093,7 @@ function getXpProgressInfo(d) {
     if (!client || !pcUser) return;
     const ch = pcCharacters.find(c => c.id === charId);
     if (!ch) return;
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     d.hpCurrent = parseInt(document.getElementById('pcInpHpCur')?.value ?? d.hpCurrent ?? 24, 10) || 0;
     d.hpMax = parseInt(document.getElementById('pcInpHpMax')?.value ?? d.hpMax ?? 24, 10) || 1;
     d.osWallet = Number(document.getElementById('pcInpOs')?.value ?? d.osWallet ?? 0) || 0;
@@ -14099,9 +14120,9 @@ function getXpProgressInfo(d) {
     d.links = Array.from(new Set(draftLinks.map(String)));
     const newLinkNotes = (document.getElementById('pcInpLinkNotes')?.value ?? d.linkNotes ?? '').trim();
     d.linkNotes = newLinkNotes;
-    if (isGmMode || d.approvalStatus === 'approved') {
-      applyCabinetLinksToArchiveHero(ch, d, d.links, newLinkNotes);
-    }
+
+
+
     const isPub = !!document.getElementById('pcChkPublic')?.checked;
     const newCharName = (document.getElementById('pcInpCharName')?.value || ch.char_name).trim() || ch.char_name;
 
@@ -14117,21 +14138,25 @@ function getXpProgressInfo(d) {
     if (d.approvalStatus === 'approved' && statsChanged && !isGmMode) {
       d.approvalStatus = 'pending';
       d.cabinetCharId = charId;
-      window.revokeApprovedHeroByPlayerEdit(charId, newCharName, d);
+
       revokedNotice = ' Изменены ХП или ОС — персонаж снят из «Бойцы и Павшие» и отправлен на повторное согласование Мастеру.';
     }
 
     let trQuery = client
       .from('player_characters')
-      .update({ char_name: newCharName, is_public: isPub, data: d, updated_at: new Date().toISOString() })
+      .update({ char_name: newCharName, is_public: isPub, data: d, updated_at: window.avStamp(ch) })
       .eq('id', charId);
     if (!isGmMode) trQuery = trQuery.eq('user_id', pcUser.id);
-    const { data: savedRows, error } = await trQuery.select();
+    const { data: savedRows, error } = await window.avGuardRow(trQuery,ch);
     if (error) { setPcBanner('err', 'Ошибка сохранения: ' + error.message); return; }
     if (!Array.isArray(savedRows) || savedRows.length === 0) {
       setPcBanner('err', '⚠️ Supabase не обновил запись (проверь RLS-политику UPDATE для почты Мастера mddudin@mail.ru).');
       return;
     }
+    if (isGmMode || d.approvalStatus === 'approved') {
+      applyCabinetLinksToArchiveHero(ch, d, d.links, newLinkNotes);
+    }
+    if(revokedNotice)window.revokeApprovedHeroByPlayerEdit(charId,newCharName,d);
     try {
       const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
       if (ovMap[String(charId)]) {
@@ -14857,7 +14882,7 @@ function getXpProgressInfo(d) {
       ch = freshRow;
     }
 
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     const orders = Array.isArray(d.pendingOrders) ? [...d.pendingOrders] : [];
     const ordIdx = orders.findIndex(o => String(o.id) === String(orderId));
     if (ordIdx === -1) {
@@ -14953,10 +14978,10 @@ function getXpProgressInfo(d) {
     orders.splice(ordIdx, 1);
     d.pendingOrders = orders;
 
-    const { data: ordRows, error } = await client.from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
+    const { data: ordRows, error } = await window.avGuardRow(client.from('player_characters')
+      .update({ data: d, updated_at: window.avStamp(ch) })
       .eq('id', ch.id)
-      .select();
+      ,ch);
 
     if (error) {
       setPcBanner('err', 'Ошибка одобрения заказа в Supabase: ' + error.message);
@@ -15019,7 +15044,7 @@ function getXpProgressInfo(d) {
       ch = freshRow;
     }
 
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     const abs = d.abilities || { str:10, dex:10, con:10, int:10, wis:10, cha:10 };
     const dexMod = Math.floor(((abs.dex || 10) - 10) / 2);
     const sheetPayload = (d.rawExport && d.rawExport.dnd5eSheet) ? d.rawExport.dnd5eSheet : {
@@ -15050,12 +15075,61 @@ function getXpProgressInfo(d) {
       : `Согласовать персонажа «${ch.char_name}» как НОВОГО бойца во вкладке «Бойцы и Павшие»?`;
     if (!confirm(confirmText)) return;
 
-    let createdHeroId = '';
+    let createdHeroId = mergeHeroObj?.id || ('hero_' + Date.now());
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    d.approvalStatus = 'approved';
+    d.cabinetCharId = charId;
+    d.linkedHeroId = createdHeroId;
+    d.isVeteranLink = Boolean(mergeHeroObj);
+
+    const { data: updatedRows, error: uErr } = await window.avGuardRow(client
+      .from('player_characters')
+      .update({ data: d, updated_at: window.avStamp(ch) })
+      .eq('id', charId)
+      ,ch);
+
+    if (uErr) {
+      alert('Ошибка сохранения статуса в Supabase: ' + uErr.message); return;
+    } else if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
+      setPcBanner('err', '⚠️ Supabase не обновил строку (возможно RLS запрещает мастеру менять чужую строку). Применён локальный оверрайд.'); return;
+    }
     if (typeof window.approveAndAddHeroToArchive === 'function') {
       const chosenLinks = Array.isArray(d.links) && d.links.length ? d.links : ['loc_citadel'];
       const baseGmDesc = d.notes || d.features || 'Новобранец Второй Экспедиции (согласован в Личном кабинете).';
       const fullGmDesc = d.linkNotes ? (baseGmDesc + '\n\n🕸️ Связи: ' + d.linkNotes) : baseGmDesc;
       const ok = window.approveAndAddHeroToArchive({
+        reservedHeroId: createdHeroId,
         cabinetCharId: charId,
         mergeHeroId: mergeHeroId,
         name: ch.char_name,
@@ -15067,7 +15141,7 @@ function getXpProgressInfo(d) {
       }, (newId) => { createdHeroId = newId; });
       if (!ok) return;
     } else if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
-      createdHeroId = 'hero_' + Date.now();
+
       db.heroes.unshift({
         id: createdHeroId,
         cabinetCharId: charId,
@@ -15082,24 +15156,6 @@ function getXpProgressInfo(d) {
       if (typeof saveDB === 'function') saveDB();
       if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
     }
-
-    d.approvalStatus = 'approved';
-    d.cabinetCharId = charId;
-    d.linkedHeroId = createdHeroId;
-    d.isVeteranLink = Boolean(mergeHeroObj);
-
-    const { data: updatedRows, error: uErr } = await client
-      .from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId)
-      .select();
-
-    if (uErr) {
-      alert('Ошибка сохранения статуса в Supabase: ' + uErr.message);
-    } else if (!Array.isArray(updatedRows) || updatedRows.length === 0) {
-      setPcBanner('err', '⚠️ Supabase не обновил строку (возможно RLS запрещает мастеру менять чужую строку). Применён локальный оверрайд.');
-    }
-
     // Store durable local approval override so a reload/re-fetch never reverts an approved hero
     try {
       const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
@@ -15115,7 +15171,7 @@ function getXpProgressInfo(d) {
     if (targetIdx !== -1) {
       pcCharacters[targetIdx] = Object.assign({}, pcCharacters[targetIdx], {
         data: d,
-        updated_at: new Date().toISOString()
+        updated_at: ch.updated_at
       });
       pcSelectedCharId = pcCharacters[targetIdx].id;
     }
@@ -15142,9 +15198,35 @@ function getXpProgressInfo(d) {
     if (!ch) return;
     if (!confirm(`Отвязать «${ch.char_name}» от карточки в «Бойцы и Павшие» и вернуть в статус «На согласовании»?\n\nСама карточка ветерана в Архиве останется нетронутой.`)) return;
 
-    const d = Object.assign({}, ch.data || {});
+    const d = JSON.parse(JSON.stringify(ch.data || {}));
     const linkedId = String(d.linkedHeroId || '');
 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    d.approvalStatus = 'pending';
+    d.linkedHeroId = '';
+    d.isVeteranLink = false;
+
+    const { error: uErr } = await window.avGuardRow(client
+      .from('player_characters')
+      .update({ data: d, updated_at: window.avStamp(ch) })
+      .eq('id', charId),ch);
+    if (uErr) {
+      setPcBanner('err', 'Ошибка отвязки в Supabase: ' + uErr.message);
+      return;
+    }
     if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
       let dbChanged = false;
       db.heroes.forEach(h => {
@@ -15158,20 +15240,6 @@ function getXpProgressInfo(d) {
         if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
       }
     }
-
-    d.approvalStatus = 'pending';
-    d.linkedHeroId = '';
-    d.isVeteranLink = false;
-
-    const { error: uErr } = await client
-      .from('player_characters')
-      .update({ data: d, updated_at: new Date().toISOString() })
-      .eq('id', charId);
-    if (uErr) {
-      setPcBanner('err', 'Ошибка отвязки в Supabase: ' + uErr.message);
-      return;
-    }
-
     try {
       const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
       delete ovMap[String(charId)];
@@ -18169,10 +18237,10 @@ function renderCitadelPanorama() {
         const nextData = Object.assign({}, ch.data || {}, { osWallet: newWallet });
         let updQ = sb.from('player_characters').update({
           data: nextData,
-          updated_at: new Date().toISOString()
+          updated_at: window.avStamp(ch)
         }).eq('id', ch.id);
         if (!isGm()) updQ = updQ.eq('user_id', cabUser.id);
-        const { error: wErr } = await updQ;
+        const { error: wErr } = await window.avGuardRow(updQ,ch);
         if (wErr) throw new Error('Не удалось списать ОС: ' + (wErr.message || wErr));
         ch.data = nextData;
       }
@@ -18192,10 +18260,10 @@ function renderCitadelPanorama() {
           const rollbackData = Object.assign({}, ch.data || {}, { osWallet: prevWallet });
           let rbQ = sb.from('player_characters').update({
             data: rollbackData,
-            updated_at: new Date().toISOString()
+            updated_at: window.avStamp(ch)
           }).eq('id', ch.id);
           if (!isGm()) rbQ = rbQ.eq('user_id', cabUser.id);
-          await rbQ;
+          const rolled=await window.avGuardRow(rbQ,ch); if(rolled.error)throw new Error('Взнос не подтверждён. Не удалось вернуть ОС автоматически. Обратись к Мастеру.');
           ch.data = rollbackData;
         }
         throw new Error('Ошибка облака (выполни SQL-скрипт supabase_citadel_fund.sql): ' + (dErr.message || dErr));
