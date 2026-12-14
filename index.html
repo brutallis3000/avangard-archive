@@ -14761,7 +14761,7 @@ function getXpProgressInfo(d) {
               ` : ''}
               <label class="dnd5e-check-lbl" style="margin-bottom:6px;">
                 <input type="checkbox" id="pcChkPublic" ${activeChar.is_public !== false ? 'checked' : ''}>
-                <span>Показывать карточку персонажа в общем списке (личные заметки ниже всегда скрыты от других игроков)</span>
+                <span>Показывать карточку в общем списке. Данные листа, включая обычные заметки, станут общедоступны. Для личных записей используй дневник.</span>
               </label></div><div data-viewpc="links">
               <div style="margin:10px 0 12px 0; padding:12px; border-radius:12px; background:rgba(6,10,16,0.92); border:1px solid var(--border-iron);">
                 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
@@ -14793,7 +14793,7 @@ function getXpProgressInfo(d) {
 
 
 
-<h3>Личный дневник · только для тебя</h3>
+<h3>Дневник · доступен автору и мастерам</h3>
               <form onsubmit="addPcNote(event)" style="margin-bottom:14px;">
                 <label class="gm-label">Заголовок записи</label>
                 <input type="text" id="pcNoteTitle" class="gm-input" placeholder="Например: Вылазка в Краггард • Зацепка по Вердиктору">
@@ -15177,10 +15177,10 @@ function getXpProgressInfo(d) {
     }
     renderCabinet();
     await loadPlayerData();
-    const afterIdx = pcCharacters.findIndex(c => String(c.id) === String(charId));
-    if (afterIdx !== -1 && (pcCharacters[afterIdx].data || {}).approvalStatus !== 'approved') {
-      pcCharacters[afterIdx].data = Object.assign({}, pcCharacters[afterIdx].data || {}, d, { approvalStatus: 'approved' });
-    }
+
+
+
+
     renderCabinet();
     setPcBanner('ok', mergeHeroObj
       ? `🔗 Лист «${ch.char_name}» привязан к ветерану «${mergeHeroObj.name}» без дубля! Не забудь нажать «🚀 Опубликовать на сайт».`
