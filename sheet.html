@@ -1948,7 +1948,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
       </div>
     </div>
 
-    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avTactics" class="avLine"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -7942,6 +7942,7 @@ function rollD20WithMod(baseBonus, label, extraModStr) {
     : `1к20 [${chosen}] ${baseBonus >= 0 ? '+' : '−'} ${Math.abs(baseBonus)}`;
   
   detail += extraDetail;
+  detail+=tactics.outcome(label,total,chosen,chosen===20);
   const flag = chosen === 20 ? 'crit' : (chosen === 1 ? 'fumble' : '');
   const labelOut = chosen === 20 ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
   pushRollLog(labelOut, detail, total);
@@ -8006,6 +8007,7 @@ function rollD20Check(bonus, label, forceMode = null, critMin = 20) {
   detail+=effect.text+statusRoll.note;
   const total = chosen + bonus + effect.sum;
   const isCrit = chosen >= (Number(critMin) || 20);
+  detail+=tactics.outcome(label,total,chosen,isCrit);
   const flag = isCrit ? 'crit' : (chosen === 1 ? 'fumble' : '');
   const labelOut = isCrit ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
   pushRollLog(labelOut, detail, total);
@@ -8622,7 +8624,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();forge.render();expedition.fieldUI();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();expedition.fieldUI();tactics.render();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -9312,7 +9314,7 @@ function doLongRest() {
   if(activeRecord.data.fieldLife?.state==='dead')return;
   if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
   const d = activeRecord.data;
-  avEffects.expire(d,"long");field.endFocus(d);delete d.fieldTurn;
+  tactics.rest(d,"long");avEffects.expire(d,"long");field.endFocus(d);delete d.fieldTurn;
   d.hpCurrent = d.hpMax;
   d.tempHp = 0;
   d.deathSaves = { succ: 0, fail: 0 };
@@ -15126,7 +15128,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal()
 window.addEventListener('load', bootSheet);
 window.addEventListener('beforeprint',()=>{if(activeRecord)renderProgress()});
   function restoreShortRestAbilities(d) {
-  avEffects.expire(d,"short");
+  tactics.rest(d,"short");avEffects.expire(d,"short");
   (d.resources || []).forEach(r => {
     if (r.rest === 'short') { r.cur = r.max; r.active = false; }
   });
@@ -15985,6 +15987,77 @@ const expedition=(()=>{
  return {dice,rays,button,open,magic,configure,ready,apply,fieldUI,unit,dismiss}
 })();
 
+const tactics=(()=>{
+ const $=id=>document.getElementById(id),d=()=>activeRecord.data,btn=expedition.button;
+ const button=(name,action,style='')=>'<button type="button" class="btn btn-sm '+style+'" onclick="tactics.'+action+'">'+name+'</button>';
+ const commit=()=>{markDirty();renderAll()};
+ const need={always:'Всегда',low:'Меньше половины ХП',full:'Полные ХП',focus:'Есть концентрация',aura:'Аура союзника',target:'Выбрана цель'};
+ function applies(e,h){
+   if(!e.when||e.when==='always')return true;
+   if(e.when==='low')return h.hpCurrent>0&&2*h.hpCurrent<h.hpMax;
+   if(e.when==='full')return h.hpCurrent===h.hpMax;
+   if(e.when==='focus')return !!h.concentrationSpell;
+   if(e.when==='aura')return !!e.inAura;
+   if(e.when==='target')return !!e.target&&e.target.trim().toLowerCase()===h.avTarget?.name?.trim().toLowerCase();
+   return false
+ }
+ function label(e){return !e.when||e.when==='always'?'':' · '+need[e.when]+(e.when==='target'?' '+e.target:'')}
+ function controls(e){
+   return `<label>Когда действует<select id="avWhen" onchange="tactics.when()" class="inp">${Object.entries(need).map(([v,n])=>'<option value="'+v+'" '+(v===e.when?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+   <div id="avTargetField" ${e.when==='target'?'':'hidden'}><label>Имя цели<input class="inp" id="avTargetName" maxlength="60" value="${esc(e.target||d().avTarget?.name)}"></label></div>
+   <div id="avAuraField" ${e.when==='aura'?'':'hidden'}><label><input id="avInside" type="checkbox" ${e.inAura?'checked':''}> Сейчас в радиусе ауры</label><small>Положение меняется вручную во вкладке «Бой».</small></div>`
+ }
+ function when(){$('avTargetField').hidden=$('avWhen').value!=='target';$('avAuraField').hidden=$('avWhen').value!=='aura'}
+ function render(){
+   const h=d(),t=h.avTarget,buttons=[button(t?.name?esc(t.name)+(t.ac?' · КД '+t.ac:''):'Выбрать цель','target()')];
+   (h.avEffects||[]).forEach((e,i)=>{if(e.on&&e.when==='aura')buttons.push(button(esc(e.name)+(e.inAura?' · В ауре':' · Вне ауры'),'aura('+i+')',e.inAura?'ftReady':''))});
+   h.inventory.forEach((it,i)=>{if(it.avCharges&&it.equipped&&(!it.requiresAttunement||it.attuned))buttons.push(button(esc(it.name)+' · '+it.avCharges.left+'/'+it.avCharges.max,'charge('+i+',-1)'))});
+   $('avTactics').innerHTML=buttons.join('')
+ }
+ function aura(i){const e=d().avEffects[i];e.inAura=!e.inAura;commit()}
+ function target(){
+   const t=d().avTarget||{};
+   expedition.open('Цель атаки',`<label>Имя<input class="inp" id="avEnemy" value="${esc(t.name)}" maxlength="60"></label>
+   <div class="avPair"><label>КД цели<input type="number" id="avAC" min="1" max="99" class="inp" value="${Number(t.ac)||''}" placeholder="Неизвестен"></label>
+   <label>Укрытие<select class="inp" id="avCover">${[0,2,5].map(x=>'<option value="'+x+'" '+(t.cover===x?'selected':'')+'>+'+x+'</option>').join('')}</select></label></div>
+   <label><input type="checkbox" id="avSpend" ${d().avSpend?'checked':''}> Отмечать действие при первой атаке оружием</label>
+   <small>Попадание определяется по КД с учётом укрытия. ХП других персонажей не меняются.</small>
+   <div class="avLine">${button('Снять цель','set(true)')}${button('Применить','set(false)','btn-amber')}</div>`)
+ }
+ function set(clear){
+   const h=d(),name=$('avEnemy').value.trim(),ac=$('avAC');
+   if(!clear&&(!name||!ac.checkValidity()))return showToast('Проверь цель','Укажи имя, КД от 1 до 99 или оставь поле КД пустым.','!');
+   h.avSpend=$('avSpend').checked;
+   h.avTarget=clear?null:{name,ac:Number(ac.value)||null,cover:+$('avCover').value};
+   closeModal();commit()
+ }
+ function outcome(label,total,n,crit){
+   const h=d(),t=h.avTarget,tags=avEffects.matches(label);
+   if(!tags.includes('attack'))return '';
+   if(h.avSpend&&tags.includes('weapon')&&!h.fieldTurn?.used?.[0])field.toggle(0);
+   if(!t?.ac)return '';
+   const ac=Number(t.ac)+(Number(t.cover)||0);
+   return ' · '+t.name+' КД '+ac+' · '+((n!==1&&(crit||total>=ac))?'Попадание':'Промах')
+ }
+ function fields(a){
+   return `<div class="avPair"><label>Заряды<input type="number" class="inp" min="0" max="999" id="avMax" value="${Number(a.avCharges?.max)||0}"></label>
+   <label>Восстановление<select class="inp" id="avRecharge">${Object.entries({long:'Долгий отдых',short:'Любой отдых',manual:'Вручную'}).map(([v,t])=>'<option value="'+v+'" '+(a.avCharges?.rest===v?'selected':'')+'>'+t+'</option>').join('')}</select></label></div>
+   <small>0 — без зарядов. Заряды тратятся по нажатию. Постоянные бонусы экипировки сохраняются.</small>`
+ }
+ function actions(it,i){
+   const q=it.avCharges;
+   return q?'<div class="avLine"><b>Заряды '+q.left+' / '+q.max+'</b>'+button('−1','charge('+i+',-1)')+button('+1','charge('+i+',1)')+'</div>':''
+ }
+ function charge(i,n){
+   const it=d().inventory[i],q=it.avCharges;if(!q)return;
+   if(n<0&&(!it.equipped||it.requiresAttunement&&!it.attuned))return showToast('Предмет не активен','Надень и настрой предмет','!');
+   if(q.left+n<0||q.left+n>q.max)return showToast('Заряды',it.name,q.left+'/'+q.max);
+   q.left+=n;pushEventLog('Заряды',it.name+' · '+q.left+'/'+q.max);commit()
+ }
+ function rest(h,type){for(const i of h.inventory||[]){const c=i.avCharges;if(c&&(c.rest==='short'||type==='long'&&c.rest==='long'))c.left=c.max}}
+ return {applies,label,controls,when,render,target,set,aura,outcome,fields,actions,charge,rest}
+})();
+
 const forge=(()=>{
  const $=id=>document.getElementById(id),hero=()=>activeRecord.data;
  const types=['Рубящий','Дробящий','Колющий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
@@ -16012,7 +16085,7 @@ const forge=(()=>{
    <label><input id="fgMod" type="checkbox" ${a.mod!==false?'checked':''}> Модификатор к первому урону</label>
    <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>`:
    `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
-   <label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
+   ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
    <small>Бонусы действуют при экипировке и выполнении настройки. Укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
    <div id="fgRows"></div>${btn(attack?'＋ Тип урона':'＋ Бонус','row()')}
    <div id="fgError" role="alert"></div><div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button>
@@ -16036,6 +16109,9 @@ const forge=(()=>{
      arr[i<0?arr.length:i]={name,mods,plus,ab:$('fgAb').value,prof:$('fgProf').checked,mod:$('fgMod').checked}
    }else{
      const item=i<0?{id:'fg_'+Date.now(),qty:1,meta:{kind:'gear'},equipped:false}:d.inventory[i];
+     const max=$('avMax').valueAsNumber;
+     if(!Number.isInteger(max)||max<0||max>999)return err('Укажи от 0 до 999 зарядов.');
+     item.avCharges=max?{max,left:Math.min(item.avCharges?.left??max,max),rest:$('avRecharge').value}:null;
      Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods});
      if(!item.requiresAttunement)item.attuned=false;
      if(i<0)d.inventory.push(item)
@@ -16046,7 +16122,7 @@ const forge=(()=>{
    return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
  }
  function itemActions(it,i){
-   return '<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber')+btn('Изменить','edit(false,'+i+')')
+   return tactics.actions(it,i)+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber')+btn('Изменить','edit(false,'+i+')')
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
@@ -16145,12 +16221,12 @@ const avEffects=(()=>{
  ['Скороход','Заклинание',600,[['speed','+10']]]
  ];
  const durationText=e=>e.period==='turns'?(e.on?e.left:e.turns)+' ход.':duration[e.period];
- const desc=e=>e.mods.map(m=>names[m.to]+' '+m.value).join(' · ');
+ const desc=e=>e.mods.map(m=>names[m.to]+' '+m.value).join(' · ')+tactics.label(e);
  function conflict(e,d){
    const te=d.armorState?.tempEffects||{};
    return ({'щит веры':te.shieldOfFaith,'щит':te.shieldSpell,'ускорение':te.haste,'скороход':d.speedState?.longstrider,'ярость':d.resources?.some(r=>r.active&&/ярость/i.test(r.name))})[key(e.name)]
  }
- function active(e,d){return e.on&&!conflict(e,d)&&(!e.link||e.link===d.concentrationSpell)}
+ function active(e,d){return e.on&&tactics.applies(e,d)&&!conflict(e,d)&&(!e.link||e.link===d.concentrationSpell)}
  function matches(label){
    if(/^⚔️ Атака:|^👊 Безоружный удар|^🗡️ Псионический клинок/.test(label))return ['attack','weapon'];
    if(/^🔮 Атака:|^🎯 Атака заклинанием/.test(label))return ['attack','magic'];
@@ -16242,7 +16318,7 @@ const avEffects=(()=>{
    <label id="efLen">Ходов<input class="inp" id="efTurns" type="number" min="1" max="999" value="${Number(e.turns)}"></label></div>
    <div class="efTop"><b>Модификаторы</b>${btn('+ Строка','add()','btn-sm')}</div><div id="efMods"></div>
    <small>Число или кости, например +2, −1к4. Для КД, скорости и СЛ укажи число.</small>
-   <label><input id="efPin" type="checkbox" ${e.pin?'checked':''}> Закрепить в бою</label>
+   ${tactics.controls(e)}<label><input id="efPin" type="checkbox" ${e.pin?'checked':''}> Закрепить в бою</label>
    <label><input id="efOnce" type="checkbox" ${e.once?'checked':''}> Снять после первого подходящего броска</label>
    ${spell||e.link?`<label><input id="efLink" type="checkbox" ${e.link?'checked':''}> До потери концентрации · ${esc(spell||e.link)}</label>`:''}
    <div id="efError" role="alert"></div><div class="efTop">${btn('Применить','save(true)','btn-amber')}${btn('Сохранить','save(false)')}${i>=0?btn('Удалить','remove()','btn-blood'):''}</div>`)
@@ -16258,6 +16334,8 @@ const avEffects=(()=>{
    read();const d=hero(),e=structuredClone(draft);
    e.name=$('efName').value.trim();e.source=$('efSource').value.trim();e.period=$('efPeriod').value;
    e.turns=e.period==='turns'?Number($('efTurns').value):10;
+   e.when=$('avWhen').value;e.target=$('avTargetName').value.trim();e.inAura=$('avInside').checked;
+   if(e.when==='target'&&!e.target)return error('Укажи имя цели.');
    e.once=$('efOnce').checked;e.pin=$('efPin').checked;e.link=$('efLink')?.checked?(d.concentrationSpell||e.link):'';
    if(!e.name)return error('Укажи название.');
    if(list(d).some((x,i)=>i!==index&&key(e.name)===key(x.name)))return error('Такое название уже есть. Открой сохранённый эффект.');
