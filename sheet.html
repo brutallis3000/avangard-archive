@@ -7119,7 +7119,7 @@ function calcDynamicFeatureMaxUses(f, d) {
   return Number(f.maxUses) || 0;
 }
 
-function autoSyncFeatures(d) {
+function autoSyncFeatures(d,write=true) {
   if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
   const eligible = getEligibleFeaturesForCharacter(d).filter(f => f.class_req !== 'Черта');
   let addedAny = false;
@@ -7191,7 +7191,7 @@ function autoSyncFeatures(d) {
     });
   }
 
-  if (addedAny) markDirty();
+  if (addedAny&&write) markDirty();
 }
 
 const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
@@ -7594,7 +7594,7 @@ function parseCharacterClasses(d) {
 function ensureSheetData(rec) {
   if (!rec.data || typeof rec.data !== 'object') rec.data = {};
   const d = rec.data;
-  if (sanitizeClassesAndSubtitle(d)) { setTimeout(() => { if (typeof markDirty === "function") markDirty(); }, 50); }
+  sanitizeClassesAndSubtitle(d);
   if (!d.abilities) d.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!Array.isArray(d.savesProf)) d.savesProf = [];
   if (!Array.isArray(d.skillsProf)) d.skillsProf = [];
@@ -8081,7 +8081,7 @@ function renderAll() {
   if (!activeRecord) return;
   const d = ensureSheetData(activeRecord);
   zeroHp.sync(d);
-  autoSyncFeatures(d);
+  autoSyncFeatures(d,false);
   ensureHitDiceResources(d);
   recalcMaxHp(d);
   const pb = calcPb(d.level);
