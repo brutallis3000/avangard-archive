@@ -1813,6 +1813,9 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .card-head:has(#invItemsCnt) h2{order:-1;width:100%}
 .fg .btn.btn-amber{background:#e8bc78!important;border-color:#edc588!important;color:#22180e!important}
 .fgLine{margin-top:5px}
+</style><style>#avSyncWarning:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:10px;border:1px solid #8e6140;border-radius:10px;color:#ffdcad;background:#30231d;font:500 13px/1.45 var(--av-font,system-ui);overflow-wrap:anywhere;max-height:28dvh;overflow:auto}
+#avSyncWarning span{flex:1 1 270px}
+body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1845,7 +1848,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
       </div>
     </div>
 
-    <div class="hp-strip-wrap">
+    <div id="avSyncWarning" role="status" hidden></div><div class="hp-strip-wrap">
       <div class="hp-strip-meta">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="cursor:pointer;" onclick="goCombat()" title="Перейти к бою"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> <strong id="topHpText" style="color:#b8f5de;">24 / 24</strong> <span id="topTempText" style="color:#7abdff;"></span></span>
@@ -7309,36 +7312,171 @@ function updateUndoButtonUI() {
   }
 }
 
-let __autoSaveTimer = null;
-function markDirty(skipUndo = false) {
-  if (!activeRecord) return;
-  zeroHp.sync(activeRecord.data);
-  const nextSnapshot = JSON.stringify(activeRecord.data);
-  if (skipUndo !== true) saveStateForUndo(nextSnapshot);
-  lastSheetSnapshot = nextSnapshot;
-  isDirty = true;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill dirty'; p.textContent = '● Не сохр.'; }
-  if (activeRecord && activeRecord.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
-    markSaved();
-    return;
-  }
-  clearTimeout(__autoSaveTimer);
-  __autoSaveTimer = setTimeout(() => {
-    if (isDirty && activeRecord && activeRecord.id !== '__local_demo__') {
-      saveSheetToCloud().catch(() => {});
-    }
-  }, 900);
+// Each queue belongs to one row. A stale browser must never overwrite a later save.
+const sheetSync=(()=>{
+ const states=new WeakMap(), copy=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const unsafe=new Set(['__proto__','prototype','constructor']);
+ function equal(a,b){
+   if(a===b)return true;
+   if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+   const keys=Object.keys(a);
+   return keys.length===Object.keys(b).length&&keys.every(k=>own(b,k)&&equal(a[k],b[k]))
+ }
+ // Arrays are atomic. Independent object fields can be merged, overlapping edits need review.
+ function merge(base,mine,remote,path='',conflicts=[]){
+   if(equal(mine,base))return remote;
+   if(equal(base,remote)||equal(mine,remote))return mine;
+   if(obj(mine)&&obj(remote)&&(obj(base)||base===undefined)){
+     const out={};
+     for(const k of new Set([...Object.keys(mine),...Object.keys(remote),...Object.keys(base||{})])){
+       if(unsafe.has(k))continue;
+       const v=merge(base?.[k],mine[k],remote[k],path?path+'.'+k:k,conflicts);
+       if(v!==undefined)out[k]=v
+     }
+     return out
+   }
+   conflicts.push(path);return mine
+ }
+ const local=r=>r?.id==='__local_demo__';
+ function init(r){
+   if(!r||local(r)||states.has(r))return;
+   const key='av:pending:3:'+user.id+':'+r.id;
+   const st={key,owner:user.id,base:copy(r.data||{}),generation:0,dirty:false,retries:0};
+   states.set(r,st);
+   try{
+     const prev=JSON.parse(sessionStorage.getItem(key));
+     if(prev&&obj(prev.data)&&obj(prev.base)&&!equal(prev.data,r.data)){
+       st.base=prev.base;r.data=prev.data;st.dirty=true;st.recovered=true
+     }else sessionStorage.removeItem(key)
+   }catch{}
+ }
+ function draft(r,s){
+   try{sessionStorage.setItem(s.key,JSON.stringify({base:s.base,data:r.data}));s.noBackup=false}catch{s.noBackup=true}
+ }
+ function ui(r){
+   if(r!==activeRecord)return;
+   const s=states.get(r),p=document.getElementById('saveStatePill'),bar=document.getElementById('avSyncWarning');
+   if(!p||!bar)return;
+   isDirty=!!s?.dirty;
+   p.className='save-pill '+(s?.dirty||s?.error?'dirty':'ok');
+   p.textContent=local(r)?'На устройстве':s?.error?'Не сохранено':s?.busy?'Сохраняю…':s?.dirty?'Есть правки':s?.verified?'✓ Проверено':'Из облака';
+   const msg=s?.error||(s?.recovered?'В этой вкладке остался черновик. Сверь изменения перед отправкой.':s?.noBackup?'Не хватает места для черновика. Не закрывай вкладку до сохранения.':'');
+   bar.hidden=!msg;
+   bar.innerHTML=msg?'<span>'+esc(msg)+'</span><button class="btn btn-sm" onclick="saveSheetToCloud()">Сверить и сохранить</button><button class="btn btn-sm" onclick="exportCharacterJson()">Скачать JSON</button><button class="btn btn-sm" onclick="sheetSync.discard()">Загрузить из базы</button>':''
+ }
+ function dirty(r){
+   if(local(r)){
+     try{localStorage.setItem('avangard_sheet_demo_v1',JSON.stringify(r));ui(r)}
+     catch{isDirty=true;document.getElementById('saveStatePill').textContent='Ошибка памяти'}return
+   }
+   init(r);const s=states.get(r);s.generation++;s.dirty=true;s.retries=0;
+   draft(r,s);ui(r);clearTimeout(s.timer);
+   if(!s.recovered&&!s.conflict)s.timer=setTimeout(()=>flush(r),600)
+ }
+ function query(r,s,write){
+   if(user?.id!==s.owner||!getClient())throw Error('Сеанс изменился. Войди снова.');
+   let q=getClient().from('player_characters');
+   q=write?q.update(write):q.select('id,user_id,char_name,data,updated_at');
+   q=q.eq('id',r.id);if(!isGmMode)q=q.eq('user_id',s.owner);
+   return q
+ }
+ async function read(r,s){
+   const {data,error}=await query(r,s);
+   if(error)throw Error('Не удалось прочитать лист из базы.');
+   if(data?.length!==1||String(data[0].id)!==String(r.id)||!obj(data[0].data)||!own(data[0],'updated_at'))throw Error('Карточка недоступна или нет прав на чтение.');
+   return data[0]
+ }
+ async function run(r,s){
+   for(let tries=0;tries<6;tries++){
+     const found=await read(r,s),rev=s.generation;
+     const mine=copy(r.data),clashes=[];
+     const merged=merge(s.base,mine,found.data,'',clashes);
+     if(clashes.length){
+       s.conflict=true;
+       throw Error('Одни и те же поля изменены в двух местах ('+clashes.slice(0,4).join(', ')+'). Запись остановлена. Скачай черновик перед загрузкой из базы.')
+     }
+     let result=found;
+     if(!equal(found.data,merged)){
+       const stamp=new Date(Math.max(Date.now(),(Date.parse(found.updated_at)||0)+1)).toISOString();
+       let q=query(r,s,{data:merged,updated_at:stamp});
+       q=found.updated_at==null?q.is('updated_at',null):q.eq('updated_at',found.updated_at);
+       const {data,error}=await q.select('id,updated_at');
+       if(error)throw Error('Запись отклонена. Проверь доступ к персонажу и соединение.');
+       if(data?.length!==1||String(data[0].id)!==String(r.id)){
+         if(tries<2)continue;
+         throw Error('База не подтвердила обновление. Проверь права или повтори позже.')
+       }
+       result=await read(r,s);
+       if(!equal(result.data,merged)){
+         s.conflict=true;
+         throw Error('После записи данные изменились. Сохрани копию и сверь версии.')
+       }
+     }
+     const changed=!equal(mine,merged);
+     if(s.generation!==rev||!equal(mine,copy(r.data))){
+       // Only the captured local snapshot is acknowledged. Rebase later edits on the next pass.
+       s.base=mine;draft(r,s);continue
+     }
+     s.base=copy(result.data);r.updated_at=result.updated_at;
+     const renamed=result.char_name&&result.char_name!==r.char_name;
+     if(renamed)r.char_name=result.char_name;
+     if(changed)r.data=copy(result.data);
+     if((changed||renamed)&&r===activeRecord){
+       ensureSheetData(r);renderAll();resetSheetUndo()
+     }
+     s.dirty=false;s.error='';s.recovered=false;s.noBackup=false;s.conflict=false;s.verified=true;s.retries=0;
+     try{sessionStorage.removeItem(s.key)}catch{}
+     return true
+   }
+   throw Error('Лист продолжает меняться. Повторю сохранение.')
+ }
+ function flush(r=activeRecord,manual=false){
+   if(!r)return Promise.resolve(false);
+   if(local(r)){dirty(r);return Promise.resolve(!isDirty)}
+   init(r);const s=states.get(r);
+   if(s.busy)return s.busy;
+   if((s.recovered||s.conflict)&&!manual){ui(r);return Promise.resolve(false)}
+   clearTimeout(s.timer);s.error='';s.conflict=false;s.recovered=false;
+   s.busy=run(r,s).catch(e=>{
+     s.error=e.message||'Нет связи с базой.';
+     if(s.dirty){
+       draft(r,s);
+       if(!s.conflict&&s.retries++<3)s.timer=setTimeout(()=>flush(r),3000*s.retries)
+     }
+     return false
+   }).finally(()=>{s.busy=null;ui(r)});
+   ui(r);return s.busy
+ }
+ async function discard(){
+   const r=activeRecord,s=states.get(r);
+   if(!s||s.busy||!confirm('Заменить несохранённые изменения версией из базы?'))return;
+   const rev=s.generation;
+   try{
+     const row=await read(r,s);
+     if(r!==activeRecord||s.generation!==rev||s.busy)return;
+     clearTimeout(s.timer);sessionStorage.removeItem(s.key);
+     Object.assign(r,row);states.delete(r);init(r);ensureSheetData(r);renderAll();resetSheetUndo()
+   }catch(e){s.error=e.message}
+   ui(r)
+ }
+ function pending(r){return !!states.get(r)?.dirty}
+ function sendPending(){for(const r of allChars||[])if(pending(r))flush(r)}
+ window.addEventListener('online',sendPending);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sendPending()});
+ window.addEventListener('beforeunload',e=>{if((allChars||[]).some(pending)){e.preventDefault();e.returnValue=''}});
+ return {init,dirty,ui,flush,pending,discard,local}
+})();
+
+function markDirty(skipUndo=false){
+ if(!activeRecord)return;
+ zeroHp.sync(activeRecord.data);
+ const snapshot=JSON.stringify(activeRecord.data);
+ if(skipUndo!==true)saveStateForUndo(snapshot);
+ lastSheetSnapshot=snapshot;sheetSync.dirty(activeRecord)
 }
-
-function markSaved() {
-  isDirty = false;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill ok'; p.textContent = '✓ Сохранено'; }
-}
-
-
+function markSaved(){sheetSync.ui(activeRecord)}
 function sanitizeClassesAndSubtitle(d) {
   if (!d || typeof d !== 'object') return false;
   let changed = false;
@@ -7626,7 +7764,7 @@ async function bootSheet() {
     activeRecord = makeDemoRecord();
   }
 
-  ensureSheetData(activeRecord);
+  sheetSync.init(activeRecord);ensureSheetData(activeRecord);
   renderAll();
   resetSheetUndo();
   markSaved();
@@ -7653,10 +7791,18 @@ function showAuthNotice(htmlMsg) {
   el.innerHTML = `<div style="font-size:0.84rem; color:#ffe0a8; line-height:1.45;">⚠️ ${htmlMsg}</div>`;
 }
 
-function switchCharacter(charId) {
+async function switchCharacter(charId) {
   const found = allChars.find(c => String(c.id) === String(charId));
   if (!found) return;
-  activeRecord = found;
+  const previous=activeRecord,sel=document.getElementById('charSwitcher');
+  if(found===previous)return;
+  sel.value=previous.id;
+  if(sheetSync.pending(previous)){
+    sel.disabled=true;
+    try{if(!await sheetSync.flush(previous)||sheetSync.pending(previous)||activeRecord!==previous)return}finally{sel.disabled=false}
+  }
+  closeModal();hideRollToast();sel.value=found.id;
+  activeRecord = found;sheetSync.init(found);
   ensureSheetData(activeRecord);
   const url = new URL(location.href);
   url.searchParams.set('id', found.id);
@@ -7667,35 +7813,11 @@ function switchCharacter(charId) {
   checkAutoOpenLevelUp();
 }
 
-async function saveSheetToCloud() {
-  if (!activeRecord) return;
-  if (activeRecord.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
-    markSaved();
-    showToast('Сохранение', 'Локальный лист сохранён в браузере', '✓');
-    return;
-  }
-  const client = getClient();
-  if (!client || !user) return;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill dirty'; p.textContent = '⏳ Сохр...'; }
-
-  let q = client.from('player_characters')
-    .update({ data: activeRecord.data, updated_at: new Date().toISOString() })
-    .eq('id', activeRecord.id);
-  if (!isGmMode) q = q.eq('user_id', user.id);
-  const { data: updRows, error } = await q.select();
-  if (error) {
-    if (p) { p.className = 'save-pill'; p.textContent = '❌ Ошибка'; }
-    alert('Ошибка сохранения в Supabase: ' + error.message);
-    return;
-  }
-  if (!Array.isArray(updRows) || updRows.length === 0) {
-    if (p) { p.className = 'save-pill'; p.textContent = '⚠️ Нет прав'; }
-    alert('⚠️ Supabase не сохранил изменения (проверь RLS-политику UPDATE в Supabase).');
-    return;
-  }
-  markSaved();
+async function saveSheetToCloud(){
+ const r=activeRecord;
+ const ok=await sheetSync.flush(r,true);
+ if(ok&&r===activeRecord)showToast('Сохранение',sheetSync.local(r)?'Только в этом браузере':'Данные сверены с базой','✓');
+ return ok
 }
 
 /* ====== NAVIGATION ====== */
@@ -14948,7 +15070,7 @@ async function submitVerifiedWarehouseOrder() {
     alert('Не удалось определить персонажа для заявки.');
     return;
   }
-  const d = rec.data;
+  sheetSync.init(rec);const d = rec.data;
   const curOs = getWhModalOsBalance(rec);
   const totalCost = Math.round(__whModalCart.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 1), 0) * 100) / 100;
   if (totalCost > curOs) {
@@ -14980,20 +15102,11 @@ async function submitVerifiedWarehouseOrder() {
   });
 
   __whModalCart = [];
-  if (rec === activeRecord) {
-    markDirty();
-    renderAll();
-  } else if (rec.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(rec));
-  } else {
-    const client = getClient();
-    if (client && user) {
-      let q = client.from('player_characters').update({ data: d, updated_at: new Date().toISOString() }).eq('id', rec.id);
-      if (!isGmMode) q = q.eq('user_id', user.id);
-      await q;
-    }
+  if(rec===activeRecord){markDirty();renderAll()}else sheetSync.dirty(rec);
+  if(!await sheetSync.flush(rec)){
+    closeModal();showToast('Нет подтверждения','Проверь сохранение этого бойца. Не повторяй заказ.','!');return
   }
-
+  if(sheetSync.local(rec)){closeModal();showToast('Демо','Заявка осталась в браузере','—');return}
   closeModal();
   showToast('📨 Заявка отправлена Мастеру', `Заказ на ${totalCost} ОС добавлен в заявки бойца «${rec.char_name || 'Боец'}»`, '✓');
 }
