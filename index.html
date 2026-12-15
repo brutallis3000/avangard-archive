@@ -20398,8 +20398,11 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
 .al-window:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090e17,transparent 22% 78%,#090e17)}
 .al-window:before{content:"";position:absolute;left:50%;transform:translateX(-50%);border-top:16px solid #ffcc78;border-inline:12px solid transparent;z-index:2}
 .al-reel{display:flex;width:max-content;padding:14px 0;position:relative;left:50%}
-.al-reel>div{box-sizing:border-box;width:146px;height:158px;margin:0 5px;padding:10px;display:grid;grid-template-rows:48px 1fr 22px;place-items:center;background:linear-gradient(#273344,#111924);border:1px solid #415066;border-radius:14px;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
-.al-reel svg{width:38px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linejoin:round;stroke-linecap:round}
+.al-reel>div{box-sizing:border-box;width:146px;height:200px;margin:0 5px;padding:6px;display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:112px 1fr 22px;place-items:center;background:linear-gradient(#273344,#111924);border:1px solid #415066;border-radius:14px;font-size:13px;line-height:1.15;overflow-wrap:anywhere}
+.al-art{display:block;width:112px;height:112px;background-color:#0c111b;background-repeat:no-repeat;border-radius:10px;mask-image:radial-gradient(ellipse closest-side,#000 86%,transparent 117%);-webkit-mask-image:radial-gradient(ellipse closest-side,#000 86%,transparent 117%)}
+.al-reel strong{text-align:center;text-wrap:balance;font-size:13px;line-height:1.13}
+.al-reel>div{background:linear-gradient(#0b1019 52%,#192439)}
+.al-reel .al-win .al-art{filter:brightness(1.13) saturate(1.12)}
 .al-reel .al-win{border-color:#ffce85;background:linear-gradient(#63412b,#291d1b);box-shadow:0 0 16px #fbaa4655}
 .al-result{min-height:54px;padding:6px 12px;color:#ffda99;font-size:17px;font-weight:600;overflow-wrap:anywhere}
 .av-loot button{border:1px solid #485263;border-radius:12px;background:#17202e;color:#e2ebf5;padding:12px;min-height:44px;font-size:15px;cursor:pointer}
@@ -20414,21 +20417,32 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   const reel=root.querySelector('.al-reel'), result=root.querySelector('.al-result');
   const bets=[...root.querySelectorAll('.al-controls button')], open=root.querySelector('.al-open');
   const history=root.querySelector('ol');
-  const icons={
-    weapons:'M3 3l5 1 11 11-4 4L4 8ZM12 20l8-8m-3 5 5 5',
-    gear:'M4 20V9a8 7 0 0 1 16 0v11q0 2-2 2H6q-2 0-2-2ZM8 21v-8h8v8M9 8h6',
-    alchemy:'M8 2h8m-6 0v7l-7 11q0 2 2 2h14q2 0 2-2L14 9V2M7 15h10',
-    scrolls:'M5 3h12q4 0 4 5h-4V5m0 0v14q0 3-3 3H5q-3 0-3-5h10q0 5 3 5M5 17V3m4 5h4m-4 4h4',
-    armor:'M12 2l9 4v6q-1 6-9 10Q4 18 3 12V6ZM12 2v20'
-  };
+  // Five 5×5 sheets followed by a 3×3 sheet. Cell 131 is the raven chest.
+  const artIndex=new Map(["wpn_dagger","wpn_shortsword","wpn_rapier","wpn_scimitar","wpn_longsword","wpn_greatsword","wpn_battleaxe","wpn_greataxe","wpn_warhammer","wpn_maul","wpn_spear","wpn_handaxe","wpn_mace","wpn_quarterstaff","wpn_light_xbow","wpn_shortbow","wpn_longbow","wpn_arrows20","wpn_bolts20","arm_shield","arm_leather","arm_studded","arm_hide","arm_chain_shirt","arm_scale_mail","arm_breastplate","arm_half_plate","arm_ring_mail","arm_chain_mail","arm_splint","wpn_club","wpn_greatclub","wpn_javelin","wpn_light_hammer","wpn_sickle","wpn_dart","wpn_sling","wpn_sling_bullets20","wpn_halberd","wpn_glaive","wpn_pike","wpn_lance","wpn_war_pick","wpn_morningstar","wpn_flail","wpn_whip","wpn_trident","wpn_hand_xbow","wpn_heavy_xbow","wpn_blowgun","wpn_blowgun_needles50","wpn_net","arm_padded","arm_plate","itm_bomb","itm_gasmask","itm_climb_bolt","itm_brain_serum","itm_heal_pot","itm_thunder_shard","itm_alch_fire","itm_antitoxin","itm_holy_water","itm_poison","itm_backpack","itm_rations","itm_bedroll","itm_blanket","itm_tent","itm_healer_kit","itm_climber_kit","itm_rope_hemp","itm_rope_silk","itm_grappling","itm_trap","itm_manacles","itm_chain","itm_caltrops","itm_lantern_bull","itm_lantern_hood","itm_lamp","itm_oil","itm_torch","itm_crowbar","itm_shovel","itm_pickaxe","itm_hammer_sledge","itm_hammer","itm_pitons","itm_spikes","itm_ram","itm_block","itm_ladder","itm_pole","itm_comp_pouch","itm_book","itm_paper","itm_parchment","itm_ink","itm_map_case","itm_bolt_case","itm_quiver","itm_spyglass","itm_magnifying","itm_mirror","itm_hourglass","itm_lock","itm_signet","itm_whistle","itm_bell","itm_fishing","itm_clothes_trav","itm_clothes_comm","itm_clothes_cost","itm_clothes_fine","itm_robes","itm_waterskin","itm_bottle","itm_vial","itm_chest","itm_barrel","itm_pot","itm_mess_kit","itm_sack","itm_basket","itm_pouch","itm_wax","itm_candle","itm_abacus","itm_scales","itm_scroll_cantrip"].map((id,n)=>[id,n]));
+  function paintItem(el,id){
+    const n=artIndex.get(id)??131;
+    const sheet=Math.floor(n/25), side=sheet===5?3:5, cell=n%25;
+    el.className='al-art al-art-'+sheet;
+    el.style.backgroundPosition=(cell%side)*100/(side-1)+'% '+Math.floor(cell/side)*100/(side-1)+'%';
+  }
+  function loadArt(){
+    if(document.getElementById('al-art-css'))return;
+    const link=document.createElement('link');
+    link.id='al-art-css';
+    link.rel='stylesheet';
+    link.href='assets/chest-art-v1.css';
+    link.onerror=()=>link.remove();
+    document.head.append(link);
+  }
   function catalog(){
     const items=typeof db==='undefined'?[]:db?.shopItems;
     return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0)
-      .map(i=>({name:i.name,price:+i.price,icon:String(i.id).startsWith('arm_')?'armor':i.cat}));
+      .map(i=>({name:i.name,price:+i.price,id:i.id}));
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const price=n=>n.toLocaleString('ru-RU')+' ОС';
   function draw(pool,count,stake){
+    loadArt();
     const lower=pool.filter(i=>i.price<stake);
     const equal=pool.filter(i=>i.price===stake);
     const higher=pool.filter(i=>i.price>stake);
@@ -20442,8 +20456,8 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
     }
     const cards=Array.from({length:count},()=>{
       const item=prize(), el=document.createElement('div');
-      const path=Object.hasOwn(icons,item.icon)?icons[item.icon]:icons.gear;
-      el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg><strong></strong><span></span>';
+      el.innerHTML='<i aria-hidden="true"></i><strong></strong><span></span>';
+      paintItem(el.firstElementChild,item.id);
       el.querySelector('strong').textContent=item.name;
       el.querySelector('span').textContent=price(item.price);
       el.style.color=item.price>=50?'#f4cb89':item.price>=20?'#cbb6ff':'#b8ddea';
@@ -20455,6 +20469,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   const position=i=>'translateX('+(-156*(i+.5))+'px)';
   const selectedStake=()=>parseInt(bets.find(b=>b.getAttribute('aria-pressed')==='true').textContent,10);
   function preview(){
+    loadArt();
     if(reel.childElementCount)return;
     const pool=catalog();
     if(pool.length){draw(pool,9,selectedStake());reel.style.transform=position(4)}
