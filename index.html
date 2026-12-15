@@ -2617,7 +2617,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
   <section id="tab-chargen" class="section">
     <div class="lore-hero">
       <h2>Создание персонажа · D&amp;D 5e</h2>
-      <p class="lore-font" style="color:#c5ced9;">Разрешены ТОЛЬКО <b>Player's Handbook (PHB)</b>, <b>Xanathar's Guide to Everything (XGE)</b> и <b>Tasha's Cauldron of Everything (TCE)</b>. Старт сразу с <b>3-го уровня</b>, бесплатной чертой, <b>3 бонусными владениями</b> и бюджетом <b>120 ОС</b>.</p>
+      <p class="lore-font" style="color:#c5ced9;">Основные источники — <b>Player's Handbook (PHB)</b>, <b>Xanathar's Guide to Everything (XGE)</b> и <b>Tasha's Cauldron of Everything (TCE)</b>. Исключения для рас и подклассов перечислены в сводке Авангарда. Старт сразу с <b>3-го уровня</b>, бесплатной чертой, <b>3 бонусными владениями</b> и бюджетом <b>120 ОС</b>.</p>
     </div>
 
     <div class="cg-mode-tabs">
@@ -2626,13 +2626,39 @@ if (typeof window.hideAvangardSplash !== 'function') {
     </div>
 
     <div id="cgBuilderWrap">
-      <div class="cg-stepper" id="cgStepper">
+      <style>
+#tab-chargen .cg-layout>* ,#tab-chargen .cg-card,#tab-chargen .cg-grid-2>*{min-width:0;max-width:100%;overflow-wrap:anywhere}
+#tab-chargen .cg-step-nav .btn{min-height:44px!important}
+@media(max-width:960px){
+ #tab-chargen .cg-layout{grid-template-columns:minmax(0,1fr)}
+ #tab-chargen .cg-card :is(input,textarea,select){min-width:0!important;max-width:100%}
+ #tab-chargen .cg-card .btn{white-space:normal;max-width:100%;overflow-wrap:anywhere}
+ #tab-chargen .cg-shop-row{flex-wrap:wrap}
+ #tab-chargen .cg-shop-row>div{max-width:100%}
+ #tab-chargen .cg-shop-row>div:last-child{margin-left:auto;flex-wrap:wrap}
+ #tab-chargen #cgShopSearch{flex-basis:100%!important}
+ #tab-chargen .cg-shop-cart>div,#tab-chargen .pb-bar{flex-wrap:wrap}
+ #tab-chargen #cgStep7 [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
+ #tab-chargen #cgStep7 .btn{max-width:100%}
+}
+#tab-chargen #cgStepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;scroll-margin-top:145px}
+#cgStepper .cg-step-pill,#cgChecklist .btn{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:left}
+#tab-chargen .cg2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:14px;margin:16px 0}
+.cg2-grid label{display:grid;min-width:0;align-content:end;gap:6px;color:#d4deed;font-size:13px}
+#tab-chargen .cg2-grid select{margin:0;min-width:0;width:100%;height:44px;text-overflow:ellipsis}
+#tab-chargen .cg2-note{grid-column:1/-1;color:#e3c194;padding:12px 14px;line-height:1.55;border:1px solid #554637;border-radius:12px;background:#1c1c22;white-space:pre-line;font-size:14px;overflow-wrap:anywhere;margin-bottom:12px}
+#tab-chargen .cg-step-pane{scroll-margin-top:clamp(60px,26vh,310px)}@media(max-width:860px){#tab-chargen .cg-step-pane{scroll-margin-top:54px}}#tab-chargen .cg-step-nav{flex-wrap:wrap}
+#tab-chargen .cg-step-nav .btn{white-space:normal;min-height:42px}
+</style><div class="cg-stepper" id="cgStepper">
         <button type="button" class="cg-step-pill active" data-step="1" onclick="setCgStep(1)">1. Имя и Раса</button>
         <button type="button" class="cg-step-pill locked" data-step="2" onclick="setCgStep(2)">2. Класс</button>
         <button type="button" class="cg-step-pill locked" data-step="3" onclick="setCgStep(3)">3. Статы</button>
         <button type="button" class="cg-step-pill locked" data-step="4" onclick="setCgStep(4)">4. Предыстория</button>
-        <button type="button" class="cg-step-pill locked" data-step="5" onclick="setCgStep(5)">5. Языки и Навыки</button>
-        <button type="button" class="cg-step-pill locked" data-step="6" onclick="setCgStep(6)">6. Закуп (120 ОС)</button>
+        <button type="button" class="cg-step-pill" data-step="8" onclick="setCgStep(8)"></button>
+<button type="button" class="cg-step-pill locked" data-step="5" onclick="setCgStep(5)">5. Языки и Навыки</button>
+        <button type="button" class="cg-step-pill" data-step="9" onclick="setCgStep(9)"></button>
+<button type="button" class="cg-step-pill" data-step="10" onclick="setCgStep(10)"></button>
+<button type="button" class="cg-step-pill locked" data-step="6" onclick="setCgStep(6)">6. Закуп (120 ОС)</button>
         <button type="button" class="cg-step-pill locked" data-step="7" onclick="setCgStep(7)">7. Финал</button>
       </div>
 
@@ -2673,7 +2699,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
             </div>
             <div id="cgWarn1" class="cg-step-warn"></div>
             <div class="cg-step-nav">
-              <span style="font-size:0.74rem; color:var(--text-mist);">Шаг 1 / 7</span>
+              <span style="font-size:0.74rem; color:var(--text-mist);">Начало</span>
               <button type="button" class="btn cg-next-btn" id="cgNext1" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Класс ▶</button>
             </div>
           </div>
@@ -2688,7 +2714,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               </div>
               <div>
                 <label class="gm-label">Подкласс / Архетип</label>
-                <select id="cgSubclass" class="gm-input" onchange="syncCgAutoProficiencies(); updateChargenPreview()"></select>
+                <select id="cgSubclass" class="gm-input" onchange="updateChargenPreview()"></select>
               </div>
             </div>
 
@@ -2759,7 +2785,15 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <label class="gm-label">Предыстория Авангарда (Личное задание на 3 000 опыта)</label>
             <select id="cgBg" class="gm-input" onchange="updateChargenPreview()"></select>
             <div id="cgBgHint" class="cg-bg-hint"></div>
-            <div class="cg-grid-2">
+            <div id="cgWarn4" class="cg-step-warn"></div>
+            <div class="cg-step-nav">
+              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+              <button type="button" class="btn cg-next-btn" id="cgNext4" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Языки и Навыки ▶</button>
+            </div>
+          </div>
+
+          <!-- ШАГ 5 -->
+          <div class="cg-card cg-step-pane" id="cgStep8"><h3></h3><div class="cg-grid-2">
               <div>
                 <label class="gm-label">Бесплатная черта (PHB / XGE / TCE)</label>
                 <select id="cgFeat" class="gm-input" onchange="onCgFeatChange()"></select>
@@ -2774,47 +2808,15 @@ if (typeof window.hideAvangardSplash !== 'function') {
               </div>
             </div>
             <div id="cgFeatHint" class="cg-bg-hint" style="margin-top:8px; display:none;"></div>
-            <div id="cgWarn4" class="cg-step-warn"></div>
-            <div class="cg-step-nav">
-              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
-              <button type="button" class="btn cg-next-btn" id="cgNext4" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Языки и Навыки ▶</button>
-            </div>
-          </div>
-
-          <!-- ШАГ 5 -->
-          <div class="cg-card cg-step-pane" id="cgStep5">
-            <h3>Шаг 5 из 7 • Языки, Навыки и Инструменты</h3>
-            <div id="cgAutoGrantsBanner" class="cg-prof-grant-banner"></div>
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
-              <label class="gm-label" style="margin:0;">🗣️ Языки (Континенталь + расовые автовыбраны + выбери 2 языка) *</label>
-              <span id="cgLangCounter" style="font-family:'Cinzel',serif; font-size:0.78rem; color:var(--lantern-amber); font-weight:700;">Выбрано: 0 / 2 (+ авто)</span>
-            </div>
-            <div style="padding:7px 10px; border-radius:8px; background:rgba(53,122,104,0.16); border:1px solid var(--status-fact); font-size:0.8rem; color:#c8ede2; margin-bottom:6px;">
-              ✅ <b>Континенталь (Общий)</b> — самый распространённый язык Аратеи, на котором говорят все разумные расы и народы (доступен по умолчанию). Наведи на язык со знаком <span style="color:var(--lantern-amber);">✦</span>, чтобы увидеть описание.
-            </div>
-            <div class="dnd5e-check-list" id="cgLangsList" style="max-height:145px;"></div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🎯 Навыки персонажа (расовые отмечены автоматически + выбери от класса и бонусные) *</label>
-              <span id="cgSkillCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
-            </div>
-            <div class="dnd5e-check-list" id="cgSkillsList" style="max-height:155px;"></div>
-
-            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
-              <label class="gm-label" style="margin:0;">🛠️ Владение инструментами (классовые автовыбраны + выбери флажками)</label>
-              <span id="cgToolCounter" style="font-family:'Cinzel',serif; font-size:0.76rem; color:var(--text-mist);">Выбрано: 0</span>
-            </div>
-            <div class="dnd5e-check-list" id="cgToolsList" style="max-height:165px;"></div>
-
-            <div id="cgWarn5" class="cg-step-warn"></div>
-            <div class="cg-step-nav">
-              <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
-              <button type="button" class="btn cg-next-btn" id="cgNext5" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Стартовый закуп (120 ОС) ▶</button>
-            </div>
-          </div>
-
-          <!-- ШАГ 6: СТАРТОВЫЙ ЗАКУП -->
-          <div class="cg-card cg-step-pane" id="cgStep6">
+            <div id="cgWarn8" class="cg-step-warn"></div>
+ <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+ <button type="button" class="btn cg-next-btn" id="cgNext8" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep5"><h3></h3><div class="cg2-grid" id="cgFields5"></div><div id="cgWarn5" class="cg-step-warn"></div>
+ <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+ <button type="button" class="btn cg-next-btn" id="cgNext5" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep9"><h3></h3><div class="cg2-grid" id="cgFields9"></div><div id="cgWarn9" class="cg-step-warn"></div>
+ <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+ <button type="button" class="btn cg-next-btn" id="cgNext9" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep10"><h3></h3><div class="cg2-grid" id="cgFields10"></div><div id="cgWarn10" class="cg-step-warn"></div>
+ <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
+ <button type="button" class="btn cg-next-btn" id="cgNext10" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep6">
             <h3>Шаг 6 из 7 • Стартовый закуп новобранца (120 ОС)</h3>
             <div class="pb-bar">
               <div>
@@ -2846,7 +2848,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
               <div id="cgShopCartList" style="font-size:0.82rem; color:var(--text-mist);">Пока пусто. Выбери оружие, броню или базовый набор новичка.</div>
             </div>
 
-            <div id="cgWarn6" class="cg-step-warn"></div>
+            <div class="cg2-grid" id="cgFields6"></div><div id="cgWarn6" class="cg-step-warn"></div>
             <div class="cg-step-nav">
               <button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
               <button type="button" class="btn cg-next-btn" id="cgNext6" style="border-color:var(--lantern-amber); color:#f7cf99;" onclick="stepCgWizard(1)">Далее: Финал и Выгрузка ▶</button>
@@ -2855,7 +2857,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
           <!-- ШАГ 7 -->
           <div class="cg-card cg-step-pane" id="cgStep7">
-            <h3>Шаг 7 из 7 • Биография и Выгрузка Анкеты</h3>
+            <h3></h3><div id="cgReview" class="cg2-note"></div>
             <label class="gm-label">Краткая биография / внешность / концепт (необязательно)</label>
             <textarea id="cgNotes" style="height:105px;" placeholder="Откуда прибыл на Мардиту, характер, цель..." oninput="updateChargenPreview()"></textarea>
 
@@ -2921,7 +2923,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
           </div>
 
           <div style="display:flex; flex-direction:column; gap:7px; margin-top:14px;">
-            <button type="button" class="btn btn-publish cg-export-btn" style="width:100%; justify-content:center; border-color:#52c49b; color:#d8f8ec;" onclick="saveCurrentChargenToCabinet()">⚔️ Создать и отправить на согласование</button>
+            <div id="cgChecklist" style="display:grid;grid-column:1/-1;gap:6px;color:#c2d5e8;font-size:13px"></div><button type="button" class="btn btn-publish cg-export-btn" style="width:100%; justify-content:center; border-color:#52c49b; color:#d8f8ec;" onclick="saveCurrentChargenToCabinet()">⚔️ Создать и отправить на согласование</button>
             <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
               <button type="button" class="btn cg-export-btn" style="justify-content:center; border-color:#e2a45a; color:#fff0c2;" onclick="downloadChargenPdf()">📄 PDF-лист</button>
               <button type="button" class="btn cg-export-btn" style="justify-content:center;" onclick="copyChargenSheet()">📋 Текст</button>
@@ -10256,7 +10258,7 @@ function initAll() {
     druid:     [['wis']],
     cleric:    [['wis']],
     warlock:   [['cha']],
-    monk:      [['dex'], ['wis']],
+    monk:      [['dex','wis']],
     paladin:   [['str', 'cha']],
     ranger:    [['dex', 'wis']],
     sorcerer:  [['cha']],
@@ -11052,6 +11054,7 @@ function initAll() {
     "desc": "Введи название своей черты (PHB / XGE / TCE)."
   }
 ];
+  CG_FEAT_DEFS.splice(CG_FEAT_DEFS.findIndex(x=>x.name.includes('Свой вариант')),1);
   const CG_FEATS = CG_FEAT_DEFS.map(f => f.name);
 
   function doesClassGrantSpellcasting(clsId, subclassName) {
@@ -11082,8 +11085,9 @@ function initAll() {
       }
     }
     if (def.reqSpellcasting) {
-      const hasPrimary = doesClassGrantSpellcasting(buildCtx.cls && buildCtx.cls.id, buildCtx.subclass);
-      const hasMc = buildCtx.mcCls && doesClassGrantSpellcasting(buildCtx.mcCls.id, buildCtx.mcSubclass);
+      const casts=(c,sub,n)=>c&&doesClassGrantSpellcasting(c.id,n>=unlock(c.id)?sub:'')&&(!['ranger','paladin'].includes(c.id)||n>=2);
+      const hasPrimary = casts(buildCtx.cls,buildCtx.subclass,levels()[0]) || /^(elf_high|elf_drow|gnome_forest|tiefling|aasimar)/.test(buildCtx.race.id);
+      const hasMc = casts(buildCtx.mcCls,buildCtx.mcSubclass,levels()[1]);
       if (!hasPrimary && !hasMc) {
         reasons.push('требуется способность отбрасывать заклинания (у выбранного класса её нет)');
       }
@@ -11091,7 +11095,7 @@ function initAll() {
     if (reasons.length) {
       return {
         ok: false,
-        reason: `❌ Черта «${clean}» недоступна: ${reasons.join('; ')}. Выбери другую черту на Шаге 4!`
+        reason: `❌ Черта «${clean}» недоступна: ${reasons.join('; ')}. Выбери другую черту на шаге 5!`
       };
     }
     return { ok: true, reason: '' };
@@ -11107,7 +11111,7 @@ function initAll() {
     const mcEnabled = !!document.getElementById('cgMulticlassToggle')?.checked;
     const mcRawId = document.getElementById('cgMcClass')?.value || '';
     const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcRawId && c.id !== cls.id) || null) : null;
-    const mcSubclass = mcCls && ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id)
+    const mcSubclass = mcCls && levels()[1]>=unlock(mcCls.id)
       ? (document.getElementById('cgMcSubclass')?.value || mcCls.subclasses[0])
       : '';
     const ctx = { race, cls, subclass, mcCls, mcSubclass };
@@ -11251,7 +11255,7 @@ function initAll() {
     if (stepNum === 2) {
       const cls = document.getElementById('cgClass')?.value;
       const sub = document.getElementById('cgSubclass')?.value;
-      if (!cls || !sub) return { ok: false, msg: 'Выбери основной класс и подкласс персонажа.' };
+      if (!cls || (levels()[0]>=unlock(cls)&&!sub)) return { ok: false, msg: 'Выбери основной класс и подкласс персонажа.' };
       if (document.getElementById('cgMulticlassToggle')?.checked) {
         const mcCls = document.getElementById('cgMcClass')?.value || '';
         if (!mcCls || mcCls === cls) return { ok: false, msg: 'Для мультикласса выбери второй класс, отличный от основного.' };
@@ -11259,6 +11263,9 @@ function initAll() {
       return { ok: true, msg: '' };
     }
     if (stepNum === 3) {
+      const expected=bonusPattern((CG_RACES.find(r=>r.id===node('Race').value)||CG_RACES[0]).defaultBonuses);
+      if(CG_ABS.some(a=>!Number.isInteger(cgBase[a.key])||cgBase[a.key]<8||cgBase[a.key]>15))return {ok:false,msg:'Базовые характеристики должны быть от 8 до 15.'};
+      if(bonusPattern(cgBonus)!==expected)return {ok:false,msg:'Сохрани набор бонусов расы: +'+expected.split(', ').join(', +')+'. Каждое повышение — на отдельную характеристику.'};
       const spent = getPbSpent();
       const rem = 27 - spent;
       if (rem > 0) return { ok: false, msg: `Распредели все 27 очков Point-Buy (осталось распределить: ${rem}).` };
@@ -11266,35 +11273,36 @@ function initAll() {
       if (document.getElementById('cgMulticlassToggle')?.checked) {
         const primaryId = document.getElementById('cgClass')?.value || '';
         const mcId = document.getElementById('cgMcClass')?.value || '';
-        const totals = {};
-        CG_ABS.forEach(a => { totals[a.key] = (cgBase[a.key] || 8) + (cgBonus[a.key] || 0); });
+        const totals = plan.totals;
         const mcCheck = evaluateMulticlassEligibility(primaryId, true, mcId, totals);
         if (!mcCheck.ok) return { ok: false, msg: mcCheck.msg };
       }
       return { ok: true, msg: '' };
     }
-    if (stepNum === 4) {
+    if (stepNum === 8) {
       const feat = document.getElementById('cgFeat')?.value || '';
       const custom = (document.getElementById('cgFeatCustom')?.value || '').trim();
-      if (feat.includes('Свой вариант') && custom.length < 2) {
-        return { ok: false, msg: 'Укажи название своей черты в поле справа (или выбери готовую из списка).' };
+      if (!feat || feat.includes('Свой вариант')) {
+        return { ok: false, msg: 'Выбери черту из разрешённого списка.' };
       }
       const b = getCurrentCgBuild();
+      if(b.errors[8])return {ok:false,msg:b.errors[8]};
       if (b.featCheck && !b.featCheck.ok) {
         return { ok: false, msg: b.featCheck.reason };
       }
       return { ok: true, msg: '' };
     }
-    if (stepNum === 5) {
-      const manualLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1').length;
-      const skills = document.querySelectorAll('.cg-skill-chk:checked').length;
-      const missing = [];
-      if (manualLangs < 2) missing.push(`выбери 2 дополнительных языка (сейчас ${manualLangs}/2)`);
-      if (skills < 1) missing.push('отметь навыки персонажа');
-      if (missing.length) return { ok: false, msg: 'Для продолжения: ' + missing.join('; ') + '.' };
-      return { ok: true, msg: '' };
-    }
+    if(plan?.errors[stepNum])return {ok:false,msg:plan.errors[stepNum]};
     if (stepNum === 6) {
+      for(const row of cgCart){
+        if(row.id.startsWith('itm_silvering__')){
+          if(row.price!==100||!cgCart.some(x=>x.id===row.id.slice('itm_silvering__'.length)))return {ok:false,msg:'Проверь предмет для серебрения.'};
+          continue;
+        }
+        const item=db.shopItems?.find(i=>i.id===row.id);
+        if(!item||item.price!==row.price||!Number.isInteger(row.qty)||row.qty<1||row.id==='itm_free_kit'&&row.qty>1)return {ok:false,msg:'Закуп изменился. Убери устаревшие позиции и добавь их заново.'};
+        if(db.warehouseStock?.[row.id]?.current<row.qty)return {ok:false,msg:'Недостаточно на складе: '+row.name};
+      }
       const spent = getCgCartSpent();
       if (spent > CG_BUDGET_LIMIT) return { ok: false, msg: `Превышен стартовый бюджет 120 ОС (сейчас ${spent} ОС). Убери лишние предметы.` };
       if (!cgCart.length) return { ok: false, msg: 'Добавь стартовое снаряжение (или хотя бы бесплатный набор новичка за 0 ОС).' };
@@ -11303,81 +11311,452 @@ function initAll() {
     return { ok: true, msg: '' };
   }
 
-  function getMaxUnlockedCgStep() {
-    let maxStep = 1;
-    for (let s = 1; s <= 6; s++) {
-      if (validateCgStep(s).ok) maxStep = s + 1;
-      else break;
-    }
-    return maxStep;
+const sourceSpells = [
+  // Заговоры (0)
+  { name:'Огненный снаряд', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'огонь', src:'PHB', desc:'Дальнобойная атака заклинанием. Наносит 1к10 урона огнём (2к10 на 5 ур.). Поджигает горючие предметы.' },
+  { name:'Потусторонний разряд', level:0, classes:['warlock'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d10', dmgType:'силовое поле', src:'PHB', desc:'Луч трескучей энергии (1к10 силового поля; 2 луча на 5 ур.). Основной заговор колдуна.' },
+  { name:'Священное пламя', level:0, classes:['cleric'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'излучение', src:'PHB', desc:'Спасбросок Ловкости (укрытие не помогает) или 1к8 урона излучением.' },
+  { name:'Погребальный звон', level:0, classes:['cleric','warlock','wizard'], school:'Некромантия', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d12', dmgType:'некротика', src:'XGE', desc:'Спасбросок Мудрости или 1к8 урона некротикой (1к12, если у цели не полные хиты).' },
+  { name:'Луч холода', level:0, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'холод', src:'PHB', desc:'Дальнобойная атака: 1к8 урона холодом и скорость цели снижается на 10 фт. до вашего след. хода.' },
+  { name:'Злая насмешка', level:0, classes:['bard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'психический', src:'PHB', desc:'Спасбросок Мудрости или 1к4 психического урона + помеха на следующую атаку цели.' },
+  { name:'Указание', level:0, classes:['cleric','druid'], school:'Прорицание', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'Цель может добавить 1к4 к одной проверке характеристики в течение 1 минуты.' },
+  { name:'Терновый кнут', level:0, classes:['druid'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:true, dmg:'1d6', dmgType:'колющий', src:'PHB', desc:'Рукопашная атака заклинанием: 1к6 колющего урона и притягивание цели на 10 фт. к себе.' },
+  { name:'Сотворение пламени', level:0, classes:['druid'], school:'Вызов', time:'1 действие', range:'На себя (30 фт.)', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'огонь', src:'PHB', desc:'Огонёк в руке освещает 10 фт.; можно метнуть как дальнобойную атаку на 1к8 урона огнём.' },
+  { name:'Клинок зелёного пламени', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'огонь', src:'TCE', desc:'Рукопашная атака оружием; зелёное пламя перескакивает на второе существо в 5 фт. (урон = мод. заклинателя).' },
+  { name:'Громовой клинок', level:0, classes:['wizard','warlock','sorcerer'], school:'Воплощение', time:'1 действие', range:'На себя (5 фт.)', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'звук', src:'TCE', desc:'Рукопашная атака оружием; если цель добровольно сдвинется до вашего след. хода — получает 1к8 урона звуком.' },
+  { name:'Волшебная рука', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Вызов', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спектральная парящая рука, способная открывать двери, переносить до 10 фунтов и проверять ловушки.' },
+  { name:'Малая иллюзия', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Иллюзия', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Создаёт звук или неподвижный иллюзорный образ объекта (до 5 фт.) на 1 минуту.' },
+  { name:'Чудотворство', level:0, classes:['cleric'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Малое чудо: громовой голос, дрожь земли, изменение цвета глаз или распахивание окон.' },
+  { name:'Искусство друидов', level:0, classes:['druid'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Предсказание погоды, мгновенное распускание цветка, дуновение ветра или искра пламени.' },
+  { name:'Фокусы', level:0, classes:['bard','wizard','warlock','sorcerer'], school:'Преобразование', time:'1 действие', range:'10 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Малый магический трюк: искра, чистка одежды, изменение вкуса, символ на поверхности или крошечная безделушка.' },
+  { name:'Свет', level:0, classes:['bard','cleric','sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Предмет испускает яркий свет в радиусе 20 фт. и тусклый ещё на 20 фт. на 1 час.' },
+  { name:'Пляшущие огоньки', level:0, classes:['bard','sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'До 4 парящих огоньков (тусклый свет 10 фт.), можно перемещать бонусным действием.' },
+  { name:'Сообщение', level:0, classes:['bard','sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Шёпотом передаёте сообщение существу (оно может ответить шёпотом); проходит сквозь тонкие преграды.' },
+  { name:'Починка', level:0, classes:['bard','cleric','druid','sorcerer','wizard'], school:'Преобразование', time:'1 минута', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Чинит один разрыв или трещину в предмете размером не более 1 фута.' },
+  { name:'Леденящее прикосновение', level:0, classes:['sorcerer','warlock','wizard'], school:'Некромантия', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'некротика', src:'PHB', desc:'Дальнобойная атака: 1к8 некротики, цель не может восстанавливать хиты до начала вашего след. хода.' },
+  { name:'Электрошок', level:0, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'молния', src:'PHB', desc:'Рукопашная атака (преим. против цели в металле): 1к8 молнии, цель лишается реакций до своего хода.' },
+  { name:'Брызги кислоты', level:0, classes:['sorcerer','wizard'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'кислота', src:'PHB', desc:'1–2 цели в 5 фт. друг от друга: спас. Ловкости или 1к6 урона кислотой.' },
+  { name:'Расщепление разума', level:0, classes:['sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'психический', src:'TCE', desc:'Спасбросок Интеллекта или 1к6 психического урона и −1к4 к следующему спасброску цели.' },
+  { name:'Защита от оружия', level:0, classes:['bard','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'До конца следующего хода получаете сопротивление дробящему, колющему и рубящему урону от атак оружием.' },
+
+  // 1 круг
+  { name:'Щит', level:1, classes:['wizard','sorcerer'], school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Реакцией при попадании по вам: +5 к КД до начала вашего следующего хода и иммунитет к Волшебной стреле.' },
+  { name:'Доспехи мага', level:1, classes:['wizard','sorcerer'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'На 8 часов базовый КД цели без доспехов становится 13 + мод. Ловкости.' },
+  { name:'Волшебная стрела', level:1, classes:['wizard','sorcerer'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'3d4+3', dmgType:'силовое поле', src:'PHB', desc:'3 светящихся дротика, автоматически попадающих в цели (каждый наносит 1к4+1 силового поля).' },
+  { name:'Лечащее слово', level:1, classes:['bard','cleric','druid'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'лечение', src:'PHB', desc:'Восстанавливает цели 1к4 + модификатор заклинателя ОЗ на расстоянии. Идеально поднимать павших!' },
+  { name:'Лечение ран', level:1, classes:['bard','cleric','druid','paladin','ranger'], school:'Воплощение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'1d8', dmgType:'лечение', src:'PHB', desc:'Восстанавливает существу при касании 1к8 + модификатор заклинателя ОЗ.' },
+  { name:'Благословение', level:1, classes:['cleric','paladin'], school:'Очарование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'1d4', dmgType:'бонус', src:'PHB', desc:'До 3 существ добавляют 1к4 к броскам атаки и спасброскам, пока держится концентрация (1 мин).' },
+  { name:'Щит веры', level:1, classes:['cleric','paladin'], school:'Ограждение', time:'1 бон. действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Мерцающее поле окружает существо и даёт +2 к КД на время концентрации (до 10 мин).' },
+  { name:'Сглаз (Порча)', level:1, classes:['warlock'], school:'Очарование', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'некротика', src:'PHB', desc:'+1к6 некротики к каждой вашей атаке по цели + помеха цели на проверки выбранной характеристики.' },
+  { name:'Метка охотника', level:1, classes:['ranger'], school:'Прорицание', time:'1 бон. действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'1d6', dmgType:'урон', src:'PHB', desc:'+1к6 урона от попаданий оружием по отмеченной цели + преимущество на Восприятие/Выживание при выслеживании.' },
+  { name:'Направляющий снаряд', level:1, classes:['cleric'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'4d6', dmgType:'излучение', src:'PHB', desc:'Дальнобойная атака: 4к6 урона излучением + следующая атака по этой цели совершается с преимуществом.' },
+  { name:'Нанесение ран', level:1, classes:['cleric'], school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:true, dmg:'3d10', dmgType:'некротика', src:'PHB', desc:'Рукопашная атака заклинанием: 3к10 урона некротикой.' },
+  { name:'Диссонирующий шёпот', level:1, classes:['bard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'3d6', dmgType:'психический', src:'PHB', desc:'Спасбросок Мудрости или 3к6 психического урона и немедленное бегство цели реакцией (провоцирует атаки!).' },
+  { name:'Огонь фей', level:1, classes:['bard','druid'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 20 фт.: спас. Ловкости или цели подсвечены (невидимость не работает, все атаки по ним с преимуществом!).' },
+  { name:'Усыпление', level:1, classes:['bard','wizard','sorcerer'], school:'Очарование', time:'1 действие', range:'90 фт.', conc:false, ritual:false, attack:false, dmg:'5d8', dmgType:'хиты сна', src:'PHB', desc:'5к8 хитов существ в радиусе 20 фт. погружаются в магический сон без спасброска.' },
+  { name:'Поглощение стихий', level:1, classes:['druid','ranger','sorcerer','wizard'], school:'Ограждение', time:'1 реакция', range:'На себя', conc:false, ritual:false, attack:false, dmg:'1d6', dmgType:'стихия', src:'XGE', desc:'Реакция на урон кислотой/холодом/огнём/молнией/звуком: сопротивление до след. хода и +1к6 к след. рукопашной атаке.' },
+  { name:'Опутывание', level:1, classes:['druid','ranger'], school:'Вызов', time:'1 действие', range:'90 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Квадрат 20 фт. становится труднопроходимой местностью; спасбросок Силы или состояние Опутанный.' },
+  { name:'Волна грома', level:1, classes:['bard','druid','sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'На себя (куб 15 фт.)', conc:false, ritual:false, attack:false, dmg:'2d8', dmgType:'звук', src:'PHB', desc:'Спасбросок Телосложения: 2к8 урона звуком и отталкивание на 10 фт. (при успехе половина урона).' },
+  { name:'Опознание', level:1, classes:['bard','wizard'], school:'Прорицание', time:'1 минута', range:'Касание', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Раскрывает магические свойства предмета или заклинания на существе.' },
+  { name:'Поиск фамильяра', level:1, classes:['wizard'], school:'Вызов', time:'1 час', range:'10 фт.', conc:false, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Ритуал. Призывает духа-фамильяра (сова, паук, ворон и т.д.).' },
+  { name:'Адское возмездие', level:1, classes:['warlock'], school:'Воплощение', time:'1 реакция', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'2d10', dmgType:'огонь', src:'PHB', desc:'Реакция на получение урона: атакующий проходит спас. Ловкости или получает 2к10 урона огнём.' },
+  { name:'Громовая кара', level:1, classes:['paladin'], school:'Воплощение', time:'1 бон. действие', range:'На себя', conc:true, ritual:false, attack:false, dmg:'2d6', dmgType:'звук', src:'PHB', desc:'Следующее попадание оружием наносит +2к6 урона звуком и толкает цель на 10 фт. (спас. Силы или ничком).' },
+
+  // 2 круг
+  { name:'Туманный шаг', level:2, classes:['sorcerer','warlock','wizard'], school:'Вызов', time:'1 бон. действие', range:'На себя', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Мгновенная телепортация на расстояние до 30 футов в видимое свободное пространство.' },
+  { name:'Тишина', level:2, classes:['bard','cleric','ranger'], school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:true, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Сфера радиусом 20 фт.: полная тишина, иммунитет к звуку, невозможно творить заклинания с вербальным компонентом. Проверено против Шибайлы!' },
+  { name:'Удержание личности', level:2, classes:['bard','cleric','druid','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Гуманоид проходит спасбросок Мудрости или становится Парализованным (автокриты в ближнем бою!).' },
+  { name:'Божественное оружие', level:2, classes:['cleric'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:true, dmg:'1d8', dmgType:'силовое поле', src:'PHB', desc:'Без концентрации! Парящее призрачное оружие бьёт бонусным действием на 1к8 + мод. заклинателя силового поля.' },
+  { name:'Бесследное передвижение', level:2, classes:['druid','ranger'], school:'Ограждение', time:'1 действие', range:'На себя', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Все союзники в 30 фт. получают +10 к Скрытности и не оставляют следов.' },
+  { name:'Палящий луч', level:2, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:true, dmg:'2d6', dmgType:'огонь', src:'PHB', desc:'3 огненных луча; на каждый отдельный бросок дальнобойной атаки на 2к6 урона огнём.' },
+  { name:'Малое восстановление', level:2, classes:['bard','cleric','druid','paladin','ranger'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает одну болезнь или состояние: Ослеплённый, Оглохший, Парализованный или Отравленный.' },
+  { name:'Невидимость', level:2, classes:['bard','sorcerer','warlock','wizard'], school:'Иллюзия', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Существо при касании становится невидимым до 1 часа (пока не атакует или не сотворит заклинание).' },
+  { name:'Тьма', level:2, classes:['sorcerer','warlock','wizard'], school:'Воплощение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Магическая тьма радиусом 15 фт., через которую не видит даже обычное тёмное зрение.' },
+  { name:'Паутина', level:2, classes:['sorcerer','wizard'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 20 фт. липкой паутины: спасбросок Ловкости или Опутанный.' },
+  { name:'Лунный луч', level:2, classes:['druid'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'2d10', dmgType:'излучение', src:'PHB', desc:'Цилиндр лунного света 5 фт.: спас. Телосложения или 2к10 урона излучением (перевёртыши делают спасбросок с помехой!).' },
+  { name:'Раскалённый металл', level:2, classes:['bard','druid'], school:'Преобразование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'2d8', dmgType:'огонь', src:'PHB', desc:'Металлический предмет раскаляется докрасна: 2к8 урона огнём и помеха на атаки/проверки, если не бросить предмет.' },
+  { name:'Внушение', level:2, classes:['bard','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спасбросок Мудрости или цель выполняет разумно звучащее поручение до 8 часов.' },
+  { name:'Помощь', level:2, classes:['bard','cleric','paladin','ranger'], school:'Ограждение', time:'1 действие', range:'30 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'TCE', desc:'До 3 существ увеличивают текущие и максимальные хиты на 5 на 8 часов.' },
+
+  // 3 круг
+  { name:'Огненный шар', level:3, classes:['sorcerer','wizard'], school:'Воплощение', time:'1 действие', range:'150 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'огонь', src:'PHB', desc:'Сфера радиусом 20 фт.: спасбросок Ловкости или 8к6 урона огнём (половина при успехе).' },
+  { name:'Контрзаклинание', level:3, classes:['sorcerer','warlock','wizard'], school:'Ограждение', time:'1 реакция', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Прерывает заклинание 3-го круга или ниже автоматически (или проверкой характеристики для более высоких кругов).' },
+  { name:'Духовные стражи', level:3, classes:['cleric'], school:'Вызов', time:'1 действие', range:'На себя (15 фт.)', conc:true, ritual:false, attack:false, dmg:'3d8', dmgType:'излучение/некротика', src:'PHB', desc:'Аура 15 фт.: враги замедлены вдвое, спасбросок Мудрости или 3к8 урона излучением/некротикой.' },
+  { name:'Возрождение', level:3, classes:['cleric','druid','paladin','ranger'], school:'Некромантия', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Возвращает к жизни существо, умершее не более 1 минуты назад, с 1 ОЗ (требует бриллиант за 300 ОС).' },
+  { name:'Ускорение', level:3, classes:['sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'30 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Скорость ×2, +2 к КД, преимущество на спас. Ловкости и доп. действие (1 атака/рывок/отход).' },
+  { name:'Рассеивание магии', level:3, classes:['bard','cleric','druid','paladin','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает магические эффекты 3-го круга и ниже (более высокие — проверкой характеристики).' },
+  { name:'Гипнотический узор', level:3, classes:['bard','sorcerer','warlock','wizard'], school:'Иллюзия', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Куб 30 фт.: спасбросок Мудрости или Очарованный и Недееспособный (скорость 0).' },
+  { name:'Призыв животных', level:3, classes:['druid','ranger'], school:'Вызов', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Призывает духов фей в облике зверей (например, 8 волков ПО 1/4 или 2 лютых волка ПО 1).' },
+  { name:'Массовое лечащее слово', level:3, classes:['bard','cleric'], school:'Воплощение', time:'1 бон. действие', range:'60 фт.', conc:false, ritual:false, attack:false, dmg:'1d4', dmgType:'лечение', src:'TCE', desc:'До 6 существ в 60 фт. восстанавливают 1к4 + мод. заклинателя ОЗ бонусным действием.' },
+  { name:'Полёт', level:3, classes:['sorcerer','warlock','wizard'], school:'Преобразование', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Цель получает скорость полёта 60 фт. на 10 минут (концентрация).' },
+  { name:'Голод Хадара', level:3, classes:['warlock'], school:'Вызов', time:'1 действие', range:'150 фт.', conc:true, ritual:false, attack:false, dmg:'2d6', dmgType:'холод/кислота', src:'PHB', desc:'Сфера 20 фт. непроглядной тьмы: 2к6 холодом в начале хода и 2к6 кислотой (спас. ЛОВ) в конце.' },
+
+  // 4-5 круги
+  { name:'Превращение', level:4, classes:['bard','druid','sorcerer','wizard'], school:'Преобразование', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Превращает существо в зверя с ПО ≤ его уровню/ПО.' },
+  { name:'Высшая невидимость', level:4, classes:['bard','sorcerer','wizard'], school:'Иллюзия', time:'1 действие', range:'Касание', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Цель невидима 1 минуту и НЕ теряет невидимость при атаках и сотворении заклинаний.' },
+  { name:'Дверь измерений', level:4, classes:['bard','sorcerer','warlock','wizard'], school:'Вызов', time:'1 действие', range:'500 фт.', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Телепортация вас и одного союзника на расстояние до 500 футов.' },
+  { name:'Изгнание', level:4, classes:['cleric','paladin','sorcerer','warlock','wizard'], school:'Ограждение', time:'1 действие', range:'60 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Спасбросок Харизмы или цель изгоняется на другой план до 1 минуты.' },
+  { name:'Стена силы', level:5, classes:['wizard'], school:'Воплощение', time:'1 действие', range:'120 фт.', conc:true, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Неразрушимая невидимая стена или купол из чистого силового поля.' },
+  { name:'Высшее восстановление', level:5, classes:['bard','cleric','druid','ranger'], school:'Ограждение', time:'1 действие', range:'Касание', conc:false, ritual:false, attack:false, dmg:'', dmgType:'', src:'PHB', desc:'Снимает проклятие, окаменение, очарование, снижение характеристик или уменьшение макс. хитов.' },
+  { name:'Синаптический разряд', level:5, classes:['bard','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'психический', src:'XGE', desc:'Сфера 20 фт.: спасбросок Интеллекта или 8к6 психического урона + штраф −1к6 к атакам и проверкам.' }
+];
+const CLERIC_DOMAIN_SPELLS = {
+  life:      { title: 'Домен Жизни',     rows: [[1,'Благословение, Лечение ран'], [3,'Божественное оружие, Малое восстановление'], [5,'Возрождение, Маяк надежды'], [7,'Защита от смерти, Страж веры'], [9,'Множественное лечение ран, Оживление']] },
+  war:       { title: 'Домен Войны',     rows: [[1,'Божественное благоволение, Щит веры'], [3,'Божественное оружие, Магическое оружие'], [5,'Духовные стражи, Мантия крестоносца'], [7,'Каменная кожа, Свобода перемещения'], [9,'Небесный огонь, Удержание чудовища']] },
+  tempest:   { title: 'Домен Бури',      rows: [[1,'Волна грома, Туманное облако'], [3,'Вдребезги, Порыв ветра'], [5,'Метель, Призыв молнии'], [7,'Власть над водами, Град'], [9,'Нашествие насекомых, Разрушительная волна']] },
+  light:     { title: 'Домен Света',     rows: [[1,'Огненные ладони, Огонь фей'], [3,'Палящий луч, Пылающий шар'], [5,'Дневной свет, Огненный шар'], [7,'Огненная стена, Страж веры'], [9,'Наблюдение, Небесный огонь']] },
+  grave:     { title: 'Домен Упокоения', rows: [[1,'Порча, Псевдожизнь'], [3,'Нетленные останки, Луч слабости'], [5,'Возрождение, Прикосновение вампира'], [7,'Защита от смерти, Усыхание'], [9,'Оболочка антижизни, Оживление']] },
+  forge:     { title: 'Домен Кузни',     rows: [[1,'Опознание, Палящая кара'], [3,'Магическое оружие, Раскалённый металл'], [5,'Защита от энергии, Стихийное оружие'], [7,'Изготовление, Огненная стена'], [9,'Оживление вещей, Сотворение']] },
+  knowledge: { title: 'Домен Знаний',    rows: [[1,'Опознание, Приказ'], [3,'Внушение, Гадание'], [5,'Необнаружение, Разговор с мёртвыми'], [7,'Волшебный глаз, Смятение'], [9,'Знание легенд, Наблюдение']] },
+  trickery:  { title: 'Домен Обмана',    rows: [[1,'Маскировка, Очарование личности'], [3,'Бесследное передвижение, Отражения'], [5,'Мерцание, Рассеивание магии'], [7,'Переносящая дверь, Превращение'], [9,'Изменение памяти, Подчинение личности']] }
+};
+const PALADIN_OATH_SPELLS = {
+  devotion:   { title: 'Клятва Преданности', rows: [[3,'Защита от зла и добра, Убежище'], [5,'Малое восстановление, Область истины'], [9,'Маяк надежды, Рассеивание магии'], [13,'Свобода перемещения, Страж веры'], [17,'Небесный огонь, Общение']] },
+  ancients:   { title: 'Клятва Древних',     rows: [[3,'Опутывающий удар, Разговор с животными'], [5,'Лунный луч, Туманный шаг'], [9,'Рост растений, Защита от энергии'], [13,'Ледяной шторм, Каменная кожа'], [17,'Общение с природой, Древесный путь']] },
+  vengeance:  { title: 'Клятва Мести',       rows: [[3,'Порча, Метка охотника'], [5,'Удержание личности, Туманный шаг'], [9,'Ускорение, Защита от энергии'], [13,'Изгнание, Переносящая дверь'], [17,'Удержание чудовища, Наблюдение']] },
+  crown:      { title: 'Клятва Короны',      rows: [[3,'Приказ, Вызов на дуэль'], [5,'Охраняющая связь, Область истины'], [9,'Аура живучести, Духовные стражи'], [13,'Изгнание, Страж веры'], [17,'Круг силы, Обет']] },
+  redemption: { title: 'Клятва Искупления',  rows: [[3,'Убежище, Усыпление'], [5,'Умиротворение, Удержание личности'], [9,'Контрзаклинание, Гипнотический узор'], [13,'Упругий шар Отилюка, Каменная кожа'], [17,'Удержание чудовища, Силовая стена']] },
+  conquest:   { title: 'Клятва Покорения',   rows: [[3,'Доспех Агатиса, Приказ'], [5,'Удержание личности, Божественное оружие'], [9,'Проклятие, Ужас'], [13,'Подчинение зверя, Каменная кожа'], [17,'Облако смерти, Подчинение личности']] },
+  glory:      { title: 'Клятва Славы',       rows: [[3,'Направленный снаряд, Героизм'], [5,'Усиление характеристики, Магическое оружие'], [9,'Ускорение, Защита от энергии'], [13,'Принуждение, Свобода перемещения'], [17,'Общение, Небесный огонь']] }
+};
+  const domains=[...Object.values(CLERIC_DOMAIN_SPELLS),...Object.values(PALADIN_OATH_SPELLS)];
+  const book=sourceSpells.filter(s=>s.level<=2);
+  for(const [ids,names,school] of [
+    ['warlock','Доспех Агатиса|Руки Хадара|Защита от добра и зла|Понимание языков|Ведьмин снаряд'],
+    ['wizard sorcerer bard warlock','Очарование личности|Иллюзорный образ','Очарование'],
+    ['wizard sorcerer','Огненные ладони|Цветной шар','Воплощение'],
+    ['wizard sorcerer bard','Маскировка|Безмолвный образ','Иллюзия'],
+    ['druid ranger','Чудо-ягоды|Прыжок|Длинноногий странник|Разговор с животными|Обнаружение магии'],
+    ['cleric paladin','Приказ|Защита от добра и зла|Обнаружение магии|Обнаружение зла и добра|Очищение пищи и питья'],
+    ['cleric','Убежище|Порча|Сотворение или уничтожение воды'],
+    ['paladin','Божественное благоволение|Вызов на дуэль|Палящая кара'],
+    ['bard wizard','Обнаружение магии|Понимание языков|Жуткий смех Таши']
+  ])for(const name of names.split('|')){
+    if(name==='Иллюзорный образ')continue;
+    let sp=book.find(x=>x.name===name);
+    if(!sp){sp={name,level:1,classes:[],school:school||''};book.push(sp)}
+    sp.classes=[...new Set([...sp.classes,...ids.split(' ')])];
   }
 
-  function refreshCgValidationUI() {
-    const maxUnlocked = getMaxUnlockedCgStep();
-    const allComplete = maxUnlocked === 7;
-
-    for (let s = 1; s <= 6; s++) {
-      const res = validateCgStep(s);
-      const warnEl = document.getElementById('cgWarn' + s);
-      const nextBtn = document.getElementById('cgNext' + s);
-      if (warnEl) {
-        warnEl.textContent = res.ok ? '' : '🔒 ' + res.msg;
-        warnEl.classList.toggle('show', !res.ok);
+  // New characters only. Keep the saved sheet schema and legacy draft step IDs.
+  const node=id=>document.getElementById('cg'+id);
+  const order=[1,2,3,4,8,5,9,10,6,7];
+  const titles=['Происхождение','Класс','Характеристики','Предыстория','Черта','Владения','Способности','Магия','Закуп','Проверка'];
+  const unlock=id=>({cleric:1,warlock:1,sorcerer:1,wizard:2,druid:2})[id]||3;
+  let picks={}, plan;
+  const bonusPattern=o=>CG_ABS.map(a=>o[a.key]||0).filter(Boolean).sort().join(', ');
+  const skillName=id=>CG_SKILLS.find(x=>x.id===id)?.name||id;
+  function levels(){
+    const mc=node('MulticlassToggle').checked;
+    const n=mc&&node('McSplit').value==='1/2'?1:mc?2:3;
+    return [n,3-n];
+  }
+  function syncSubs(){
+    levels().forEach((n,i)=>{
+      const s=node(i?'McSubclass':'Subclass'), id=node(i?'McClass':'Class').value;
+      const active=n>=unlock(id);
+      s.disabled=!active;
+      if(i)node('McSubWrap').style.display=active?'':'none';
+      else {
+        const label=s.parentNode.querySelector('label');
+        label.textContent=active?'Подкласс / Архетип':'Подкласс откроется на '+unlock(id)+' ур. класса';
+        s.style.display=active?'':'none';
       }
-      if (nextBtn) nextBtn.disabled = !res.ok;
-    }
-
-    document.querySelectorAll('#cgStepper .cg-step-pill').forEach(btn => {
-      const s = Number(btn.dataset.step);
-      const isLocked = s > maxUnlocked;
-      btn.classList.toggle('locked', isLocked);
-      btn.classList.toggle('active', s === currentCgStep);
-      btn.classList.toggle('done', s < maxUnlocked && s !== currentCgStep);
-    });
-
-    document.querySelectorAll('.cg-export-btn').forEach(btn => {
-      btn.disabled = !allComplete;
-      btn.style.opacity = allComplete ? '' : '0.45';
-      btn.style.cursor = allComplete ? '' : 'not-allowed';
-      btn.title = allComplete ? '' : 'Заполни все 6 шагов конструктора для выгрузки';
     });
   }
-
-  window.setCgStep = function(stepNum) {
-    const target = Math.max(1, Math.min(7, Number(stepNum) || 1));
-    const maxUnlocked = getMaxUnlockedCgStep();
-    if (target > maxUnlocked) {
-      const blocker = validateCgStep(maxUnlocked);
-      if (blocker.msg) alert('Сначала заполни Шаг ' + maxUnlocked + ':\n' + blocker.msg);
-      return;
+  function makePlan(b){
+    const {race,cls,mcCls,subclass,mcSubclass,mods,feat}=b;
+    const rows={5:[],9:[],10:[],6:[]}, errors={}, taken={}, chosen={}, notes=[], spells=[...b.racialSpells];
+    const fail=(step,msg)=>{errors[step] ||= msg};
+    const ids=CG_SKILLS.map(x=>x.id);
+    const instruments=['Лютня','Виола','Лира','Флейта','Барабан','Волынка','Свирель','Рожок','Цимбалы','Шалмей'];
+    const crafts=CG_TOOLS.filter(t=>t.startsWith('Инструменты')).concat(['Инструменты ремонтника','Инструменты сапожника','Инструменты повара','Инструменты резчика по дереву','Инструменты художника']);
+    const tools=[...new Set([...CG_TOOLS.filter(t=>t!=='Музыкальный инструмент'),...crafts,...instruments])];
+    const fixed=getCgAutoGrants();
+    fixed.tools.delete('Музыкальный инструмент');
+    if(race.id==='gnome_rock')fixed.tools.add('Инструменты ремонтника');
+    if(mcSubclass==='Домен Кузни')fixed.tools.add('Инструменты кузнеца');
+    if(subclass==='Убийца'){fixed.tools.add('Набор для маскировки');fixed.tools.add('Набор отравителя')}
+    if(subclass==='Клинок души')notes.push('Псионические кости 4к6');
+    if(subclass==='Скаут'){fixed.skills.add('nature');fixed.skills.add('survival')}
+    if(subclass==='Мастер боевых искусств')notes.push('Кости превосходства 4к8');
+    if([subclass,mcSubclass].includes('Наследник драконьей крови'))fixed.langs.add('Драконий');
+    const fixedList=[...fixed.skills,...fixed.langs,...fixed.tools];
+    taken.prof=new Set(fixedList);
+    const expertise=new Set(subclass==='Скаут'?['nature','survival']:[]);
+    taken.exp=expertise;
+    function ask(step,key,title,count,options,group=key,initial=''){
+      const used=taken[group] ||=new Set(), vals=[];
+      const opts=[...new Set(options)];
+      for(let j=0;j<count;j++){
+        const k=key+'_'+j, raw=picks[k]??initial;
+        const v=opts.includes(raw)&&!used.has(raw)?raw:'';
+        if(v){used.add(v);vals.push(v)}else fail(step,'Заполни поле «'+title+'»'+(count>1?' №'+(j+1):'')+'.');
+        rows[step].push({k,title,j,count,v,opts,used});
+      }
+      chosen[key]=vals;
+      return vals;
     }
-    currentCgStep = target;
-    for (let i = 1; i <= 7; i++) {
-      document.getElementById('cgStep' + i)?.classList.toggle('active', i === currentCgStep);
+    function prof(...a){return ask(5,...a,'prof')}
+    const all=[...ids,...tools,...CG_LANGUAGES];
+    const opts=c=>c.classSkills.includes('all')?ids:c.classSkills;
+    const parts=[cls,mcCls].filter(Boolean).map((c,i)=>({...c,level:levels()[i],sub:i?mcSubclass:subclass}));
+    const lv=id=>parts.find(c=>c.id===id)?.level||0;
+    const hasSub=name=>parts.some(c=>c.sub===name);
+    if(hasSub('Домен Знаний')){
+      prof('knowledge','Знания • навыки',2,['arcana','history','nature','religion']).forEach(x=>expertise.add(x));
+      prof('knowLang','Знания • языки',2,CG_LANGUAGES);
     }
-    if (currentCgStep === 6) {
-      window.renderCgShopList();
-      renderCgCartUI();
+    if(race.id.startsWith('dwarf'))prof('dwarf','Ремесло дварфа',1,crafts.filter(t=>/кузнеца|пивовара|каменщика/.test(t)));
+    if(race.id==='half_elf')prof('half','Полуэльф',2,ids);
+    if(['human','elf_high','half_elf'].includes(race.id))prof('language','Язык происхождения',1,CG_LANGUAGES);
+    if(lv('bard'))prof('music','Музыкальные инструменты',cls.id==='bard'?3:1,instruments);
+    if(cls.id==='monk')prof('art','Инструмент монаха',1,[...crafts,...instruments]);
+    if(subclass==='Мастер боевых искусств')prof('artisan','Ремесло мастера',1,crafts);
+    prof('classSkills',cls.name+' • навыки',cls.skillChoices,opts(cls));
+    if(['bard','rogue','ranger'].includes(mcCls?.id))prof('mcSkill',mcCls.name+' • навык',1,opts(mcCls));
+    if(subclass==='Мистический лучник')prof('shotSkill','Знания лучника',1,['arcana','nature']);
+    if(subclass==='Самурай')prof('samurai','Самурай',1,['history','insight','performance','persuasion',...CG_LANGUAGES]);
+    if(subclass==='Коллегия знаний')prof('lore','Коллегия знаний',3,ids);
+    if(lv('ranger'))prof('rangerLang','Искусный исследователь • языки',2,CG_LANGUAGES);
+    if(feat.startsWith('Знаток '))prof('skilled','Знаток',3,[...ids,...tools]);
+    if(feat.startsWith('Лингвист '))prof('ling','Лингвист',3,CG_LANGUAGES);
+    if(/^(Эксперт в навыках|Искусный )/.test(feat))prof('skillExpert','Эксперт в навыках',1,ids);
+    const bonus=prof('bonus','Авангард • свободное владение',3,all);
+    const known=[...taken.prof], skills=known.filter(x=>ids.includes(x));
+    const langs=[CG_BASE_LANGUAGE,...known.filter(x=>CG_LANGUAGES.includes(x))];
+    const learned=known.filter(x=>!ids.includes(x)&&!langs.includes(x));
+    if(lv('rogue'))ask(5,'rogueExp','Компетентность плута',2,[...skills,'Воровские инструменты'],'exp');
+    if(lv('bard')===3)ask(5,'bardExp','Компетентность барда',2,skills,'exp');
+    if(lv('ranger'))ask(5,'rangerExp','Искусный исследователь',1,skills,'exp');
+    if(/^(Эксперт в навыках|Искусный )/.test(feat))ask(5,'featExp','Компетентность от черты',1,skills,'exp');
+    if(/^(Оборонительный дуэлянт|Осторожный)/.test(feat)&&b.totals.dex<13)fail(8,'Нужна Ловкость 13 или выше.');
+    if(/^(Лидер |Вдохновляющий лидер )/.test(feat)&&b.totals.cha<13)fail(8,'Нужна Харизма 13 или выше.');
+    if(feat.startsWith('Ритуальный заклинатель')&&Math.max(b.totals.wis,b.totals.int)<13)fail(8,'Нужен Интеллект или Мудрость от 13.');
+    const heavy=['fighter','paladin'].includes(cls.id)||parts.some(c=>/^Домен (Бури|Войны|Жизни|Кузни)$/.test(c.sub));
+    const medium=heavy||race.id==='dwarf_mtn'||parts.some(c=>['fighter','paladin','ranger','cleric','druid','barbarian'].includes(c.id)&&!(c.id==='barbarian'&&c===parts[1])||['Коллегия доблести','Ведьмовской клинок'].includes(c.sub));
+    const light=medium||parts.some(c=>['bard','warlock','rogue'].includes(c.id));
+    if((feat.startsWith('Мастер тяжёлых')&&!heavy)||(/^(Мастер средних|Тяжелобронированный)/.test(feat)&&!medium)||(feat.startsWith('Умеренно бронированный')&&!light))fail(8,'Не выполнено требование черты к владению доспехами.');
+    if(feat.startsWith('Боевой стиль')&&!parts.some(c=>['fighter','barbarian','paladin','ranger','monk','bard','rogue'].includes(c.id)||['Домен Бури','Домен Войны','Ведьмовской клинок'].includes(c.sub))&&!/^(elf_|dwarf_)/.test(race.id))fail(8,'Для этой черты нужно владение воинским оружием.');
+    const styles={fighter:'Оборона|Дуэлянт|Стрельба|Защита|Бой большим оружием|Бой двумя оружиями|Перехват|Слепой бой|Безоружный бой|Метательное оружие|Превосходство в бою',paladin:'Оборона|Дуэлянт|Защита|Бой большим оружием|Перехват|Слепой бой|Благословенный воитель',ranger:'Оборона|Дуэлянт|Стрельба|Бой двумя оружиями|Слепой бой|Метательное оружие|Воин-друид',bard:'Дуэлянт|Бой двумя оружиями'};
+    const choice=(k,t,n,s,g=k)=>ask(9,k,t,n,s.split('|'),g);
+    const powers={bard:['Бардовское вдохновение к6','Мастер на все руки, Песнь отдыха к6','Компетентность'],barbarian:['Ярость, Защита без доспехов','Безрассудная атака, Чувство опасности','Первобытный путь'],fighter:['Второе дыхание','Всплеск действий','Архетип воина'],rogue:['Скрытая атака, Компетентность','Хитрое действие','Скрытая атака 2к6'],monk:['Боевые искусства, Защита без доспехов','Ци, Движение без доспехов','Отражение снарядов'],paladin:['Божественное чувство, Наложение рук','Божественная кара','Божественное здоровье, Священная клятва'],ranger:['Искусный исследователь, Избранный враг (TCE)','Заклинания','Первозданное знание'],druid:['Друидический язык','Дикий облик'],cleric:['Божественный домен','Божественный канал'],wizard:['Магическое восстановление','Магическая традиция'],warlock:['Магия договора','Таинственные воззвания','Предмет договора'],sorcerer:['Происхождение','Источник магии','Метамагия']};
+    for(const c of parts){
+      notes.push(c.name+' · '+powers[c.id].slice(0,c.level).join(' · '));
+      if(c.id==='fighter'||(['paladin','ranger'].includes(c.id)&&c.level>=2)||c.sub==='Коллегия мечей')choice(c.id+'Style',c.name+' • боевой стиль',1,styles[c.id],'styles');
     }
+    if(feat.startsWith('Боевой стиль'))choice('featStyle','Стиль от черты',1,styles.fighter,'styles');
+    if(feat.startsWith('Посвящённый в магию'))choice('initiate','Посвящённый в магию',1,'Бард|Волшебник|Друид|Жрец|Колдун|Чародей');
+    if(lv('warlock')>=2)choice('inv','Воззвания',2,'Мучительный взрыв|Доспех теней|Звериная речь|Дьявольское зрение|Мистическое зрение|Маска многих лиц|Отталкивающий взрыв|Туманные образы|Взгляд двух умов|Глаза хранителя рун|Потусторонний разум|Демоническая стойкость|Хватка Хадара|Потустороннее копьё|Дар вечно живых|Книга древних тайн|Улучшенное оружие договора');
+    if(lv('warlock')===3)choice('pact','Дар договора',1,'Клинок|Цепь|Гримуар|Талисман');
+    if(lv('sorcerer')===3||feat.startsWith('Метамагический'))choice('meta','Метамагия',(lv('sorcerer')===3?2:0)+(feat.startsWith('Метамагический')?2:0),'Сдвоенное заклинание|Ускоренное заклинание|Утончённое заклинание|Усиленное заклинание|Продлённое заклинание|Далёкое заклинание|Осторожное заклинание|Повышенное заклинание|Преобразованное заклинание|Ищущее заклинание');
+    if(hasSub('Наследник драконьей крови'))choice('dragon','Драконий предок',1,'Красный|Синий|Чёрный|Белый|Зелёный|Золотой|Серебряный|Латунный|Медный|Бронзовый');
+    if(subclass==='Охотник')choice('hunt','Добыча охотника',1,'Убийца колоссов|Сокрушитель орд|Убийца великанов');
+    if(subclass==='Путь тотемного воина')choice('totem','Дух тотема',1,'Медведь|Волк|Орёл');
+    if(subclass==='Путь буревестника')choice('storm','Аура бури',1,'Пустыня|Море|Тундра');
+    if(subclass==='Повелитель зверей')choice('beast','Первобытный спутник',1,'Зверь земли|Зверь моря|Зверь неба');
+    if(hasSub('Круг земли')&&lv('druid')===3)choice('land','Земли круга',1,'Арктика|Берег|Пустыня|Лес|Луг|Горы|Болото|Подземье');
+    const maneuvers=(subclass==='Мастер боевых искусств'?3:0)+(taken.styles?.has('Превосходство в бою')?1:0);
+    if(maneuvers)choice('maneuver','Манёвры',maneuvers,'Обезоруживание|Атака с финтом|Маневрирующая атака|Ответный удар|Отвлекающий удар|Толкающая атака|Точная атака|Угрожающая атака|Парирование|Сбивающая атака|Спасительная работа ног|Атака с выпадом|Приказ атаковать|Провоцирующая атака|Воодушевляющий клич|Широкая атака|Засада|Тактическая оценка|Быстрый бросок|Подмена|Подготовка|Командирское присутствие');
+    if(subclass==='Мистический лучник'){
+      choice('shot','Магический выстрел',2,'Изгоняющая стрела|Обманная стрела|Взрывная стрела|Теневая стрела|Цепкая стрела|Пронзающая стрела|Ищущая стрела|Ослабляющая стрела');
+      choice('shotSpell','Заговор лучника',1,'Фокусы|Искусство друидов');
+    }
+    if(subclass==='Путь Четырех Стихий')choice('element','Дисциплина стихий',1,'Кулак четырёх громов|Кулак несжатого воздуха|Огненные клыки|Водяной кнут|Формирование текущей реки|Вихрь пепельных искр');
+    if(hasSub('Божественная душа'))choice('divine','Связь с божеством',1,'Лечение ран|Нанесение ран|Благословение|Порча|Защита от добра и зла');
+    const spellSlots={}, pactSlots={cur:0,max:0,slotLevel:1};
+    let caster=0;
+    function put(name,level,src,prepared=true,extra={}){
+      const base=book.find(x=>x.name===name&&x.level===level);
+      spells.push({...base,name,level,src,id:'cg_spell_'+spells.length,prepared,...extra});
+    }
+    function learn(c,n,level,tag,filter=()=>true,pool=c.id){
+      const list=book.filter(s=>s.level===level&&(!pool||s.classes.includes(pool))&&filter(s));
+      const names=ask(10,c.id+tag,c.name+' • '+tag,n,list.map(s=>s.name),'spell'+c.id);
+      for(const name of names)put(name,level,c.name,level===0||c.id!=='wizard');
+      return names;
+    }
+    if(chosen.shotSpell?.length)put(chosen.shotSpell[0],0,subclass);
+    for(const c of parts){
+      const {id,sub,level:n,name}=c;
+      const partial=['paladin','ranger'].includes(id);
+      const arcane=/Мистический (рыцарь|ловкач)/.test(sub);
+      const pact=id==='warlock';
+      if((!doesClassGrantSpellcasting(id,sub))||(partial&&n<2))continue;
+      if(pact)Object.assign(pactSlots,{max:n===1?1:2,cur:n===1?1:2,slotLevel:n===3?2:1});
+      else caster+=partial||arcane?1:n;
+      const fixedNames=[];
+      const free=(names,level)=>{
+        for(const x of names.split(', ')){fixedNames.push(x);put(x,level,sub||name,true,{alwaysPrepared:true})}
+      };
+      const table=domains.find(d=>d.title===sub);
+      if(table)for(const [at,names] of table.rows)if(at<=n)free(names,id==='paladin'?1:at===1?1:2);
+      if(sub==='Домен Света')free('Свет',0);
+      if(sub==='Небожитель')free('Свет, Священное пламя',0);
+      if(sub==='Круг дикого огня'){free('Огненные ладони, Лечение ран',1);if(n===3)free('Пылающий шар, Палящий луч',2)}
+      if(sub==='Круг спор'){free('Леденящее прикосновение',0);if(n===3)free('Нетленные останки, Слепота/Глухота',2)}
+      if(sub==='Божественная душа'&&chosen.divine?.length)free(chosen.divine[0],1);
+      if(sub==='Теневая магия'&&n===3)free('Тьма',2);
+      if(id==='ranger'&&n===3){
+        free('Разговор с животными',1);
+        if(sub==='Хранитель роя'){free('Волшебная рука',0);free('Огонь фей',1)}
+        if(sub==='Убийца чудовищ')free('Защита от добра и зла',1);
+      }
+      if(chosen.land?.length&&id==='druid')free(({'Арктика':'Удержание личности, Шипы','Берег':'Зеркальное отражение, Туманный шаг','Пустыня':'Размытый образ, Тишина','Лес':'Дубовая кора, Паук','Луг':'Невидимость, Бесследное передвижение','Горы':'Паук, Шипы','Болото':'Тьма, Мельфова кислотная стрела','Подземье':'Паук, Паутина'})[chosen.land[0]],2);
+      if(id==='rogue'&&arcane)free('Волшебная рука',0);
+      if(id==='warlock'&&chosen.pact?.includes('Цепь'))free('Поиск фамильяра',1);
+      taken['spell'+id]=new Set(fixedNames);
+      const available=x=>!fixedNames.includes(x.name);
+      const source=arcane?'wizard':id;
+      const can=({wizard:3,cleric:3,druid:sub==='Круг земли'?3:2,sorcerer:4,bard:2,warlock:2,fighter:2,rogue:2})[id]||0;
+      learn(c,can,0,'Заговоры',available,source);
+      if(pact&&chosen.pact?.includes('Гримуар'))learn(c,3,0,'Гримуар',available,'');
+      if(taken.styles?.has('Благословенный воитель')&&id==='paladin')learn(c,2,0,'Заговоры',available,'cleric');
+      if(taken.styles?.has('Воин-друид')&&id==='ranger')learn(c,2,0,'Заговоры',available,'druid');
+      if(arcane){
+        learn(c,2,1,'Заклинания школ архетипа',s=>(id==='fighter'?/огражд|воплощ/i:/очаров|иллюз/i).test(s.school),'wizard');
+        learn(c,1,1,'Свободный выбор',available,'wizard');
+      }else if(id==='wizard'){
+        const first=learn(c,n===1?6:8,1,'Книга • 1 круг',available);
+        const more=n===3?ask(10,'bookMore','Книга • 1 или 2 круг',2,book.filter(s=>s.classes.includes(id)&&s.level).map(s=>s.name),'spellwizard'):[];
+        for(const x of more)put(x,book.find(s=>s.name===x).level,name,false);
+        const prep=ask(10,'prepared','Подготовка из книги',Math.max(1,n+mods.int),[...first,...more]);
+        spells.filter(x=>x.src===name&&x.level).forEach(s=>s.prepared=prep.includes(s.name));
+      }else{
+        const prepared=['druid','cleric','paladin'].includes(id);
+        const amount=prepared?Math.max(1,(partial?1:n)+mods[id==='paladin'?'cha':'wis']):id==='bard'?n+3:id==='ranger'?n:n+1;
+        const eligible=book.filter(x=>x.level>0&&x.level<=(n===3&&!partial?2:1)&&available(x)&&(x.classes.includes(id)||sub==='Божественная душа'&&x.classes.includes('cleric')));
+        const list=ask(10,id+'Known',name+(prepared?' • Подготовленные':' • Известные'),amount,eligible.map(x=>x.name),'spell'+id);
+        if(!prepared&&list.filter(x=>eligible.find(q=>q.name===x).level===2).length>2)fail(10,'К третьему уровню можно выучить не больше двух заклинаний 2-го круга.');
+        for(const x of list)put(x,eligible.find(q=>q.name===x).level,name);
+      }
+    }
+    if(chosen.initiate?.length){
+      const school=CG_CLASSES.find(x=>x.name===chosen.initiate[0]);
+      const origin={id:'initiate',name:'Посвящённый • '+school.name};
+      learn(origin,2,0,'Заговоры',()=>true,school.id);
+      learn(origin,1,1,'1 раз в день',()=>true,school.id);
+    }
+    if(/^Прикосновение фей|^Касание феи|^Прикосновение теней|^Касание теней/.test(feat)){
+      const shadow=feat.includes('теней');
+      put(shadow?'Невидимость':'Туманный шаг',2,feat);
+      const opts=shadow?'Нанесение ран|Маскировка|Безмолвный образ|Причинение страха':'Приказ|Благословение|Метка охотника|Порча|Усыпление|Опознание|Обнаружение магии|Очарование личности|Диссонирующий шёпот';
+      for(const x of ask(10,'touched',feat,1,opts.split('|')))put(x,1,feat);
+    }
+    if(feat.startsWith('Телепортация фей'))put('Туманный шаг',2,feat);
+    if(chosen.inv?.some(x=>/разряд|копьё|Мучительный|Отталкивающий взрыв|Хватка Хадара/.test(x))&&!spells.some(s=>s.name==='Потусторонний разряд'))fail(10,'Для выбранного воззвания нужен Потусторонний разряд.');
+    for(const [inv,gift] of [['Дар вечно живых','Цепь'],['Книга древних тайн','Гримуар'],['Улучшенное оружие договора','Клинок']])if(chosen.inv?.includes(inv)&&!chosen.pact?.includes(gift))fail(9,inv+' требует договора «'+gift+'».');
+    if(hasSub('Наследник драконьей крови')&&!langs.includes('Драконий'))langs.push('Драконий');
+    if(race.id==='elf_drow')put('Огонь фей',1,'Дроу • 1/день',true,{racial:true});
+    if(race.id==='tiefling')put('Адское возмездие',2,'Тифлинг • 1/день',true,{racial:true});
+    ([[],[2],[3],[4,2]][caster]||[]).forEach((max,i)=>spellSlots[i+1]={cur:max,max});
+    const armor=b.gear.filter(x=>x.id.startsWith('arm_')&&x.id!=='arm_shield');
+    const shieldItem=b.gear.find(x=>x.id==='arm_shield');
+    const suit=armor.length?ask(6,'armor','Надето • доспех',1,[...armor.map(x=>x.name),'Без доспеха'],'armor',armor[0].name)[0]:null;
+    const shield=!!shieldItem&&ask(6,'shield','Щит',1,['Надеть','Оставить в рюкзаке'],'shield','Надеть')[0]==='Надеть';
+    const worn=armor.find(x=>x.name===suit);
+    let armorId=worn?worn.id.slice(4):'none';
+    let ac=10+mods.dex;
+    if(worn)ac=calcArmorClassFromGear([worn],mods.dex);
+    else{
+      const opt=[[0,'none']];
+      if(lv('barbarian')&&(!lv('monk')||cls.id==='barbarian'))opt.push([mods.con,'unarmored_barb']);
+      if(lv('monk')&&!shield&&(!lv('barbarian')||cls.id==='monk'))opt.push([mods.wis,'unarmored_monk']);
+      if(hasSub('Наследник драконьей крови')||feat.startsWith('Драконья шкура'))opt.push([3,'draconic']);
+      const best=opt.sort((a,b)=>b[0]-a[0])[0];armorId=best[1];ac+=best[0];
+    }
+    const mediumMaster=feat.startsWith('Мастер средних')&&['hide','scale_mail','chain_shirt','breastplate','half_plate'].includes(armorId)&&mods.dex>=3?1:0;
+    ac+=mediumMaster;
+    const defense=!!taken.styles?.has('Оборона');
+    ac+=(shield?2:0)+(worn&&defense?1:0);
+    const armorState={armorId,shield,armorBonus:0,shieldBonus:0,fightingStyleDefense:defense,miscBonus:mediumMaster,miscLabel:mediumMaster?'Мастер средних доспехов':''};
+    const weightPenalty=armorId==='chain_mail'&&b.totals.str<13&&!race.id.startsWith('dwarf')?10:0;
+    const speed=race.speed-weightPenalty+(feat.startsWith('Подвижный ')?10:0)+(lv('monk')>=2&&!worn&&!shield?10:0);
+    const initiativeBonus=(feat.startsWith('Бдительный ')?5:0)+(lv('bard')>=2?1:0)+(subclass==='Дуэлянт'?mods.cha:0)+(hasSub('Военная магия')?mods.int:0);
+    const classes=parts.map(c=>({name:c.name+(c.sub?' ('+c.sub+')':''),level:c.level,subclass:c.sub}));
+    const classLabel=classes.map(c=>c.name+' • '+c.level+' ур.').join(' / ');
+    const saves=[...cls.saves];
+    if(/^(Крепкий духом|Стойкий )/.test(feat)&&!saves.includes(b.featStat))saves.push(b.featStat);
+    const bonusProfs=bonus.map(skillName).join(', ');
+    const features=[...notes,...rows[9].filter(r=>r.v).map(r=>r.title+' — '+r.v),'Авангард • '+bonusProfs,'Инструменты • '+learned.join(', '),'Компетентность • '+[...expertise].map(skillName).join(', ')].join('\n');
+    return {rows,errors,fixedList,notes,spells,spellSlots,pactSlots,armorState,ac,initiativeBonus,speed,classes,classLabel,skills,langs,tools:learned,saves,skillsExp:[...expertise],bonusProfs,features,chosen};
+  }
+  function renderPlan(b){
+    plan=b;
+    const spellNames=b.spells.map(s=>s.name+(s.prepared?'':' (книга)')).join(', ');
+    const slots=Object.entries(b.spellSlots).map(([k,v])=>k+' круг × '+v.max).concat(b.pactSlots.max?['Договор × '+b.pactSlots.max]:[]).join(' · ');
+    const info={5:'Автоматически • '+[CG_BASE_LANGUAGE,...b.fixedList.map(skillName)].join(', ')+'. Выбери владения по источникам. Три от Авангарда можно потратить на любые навыки, инструменты или языки.',9:b.features.split('\n').slice(0,b.classes.length).join('\n'),10:[slots,spellNames].filter(Boolean).join('\n')||'Выбор заклинаний не требуется.',6:'Класс доспеха '+b.ac+' · Осталось '+b.remainingOs+' ОС'};
+    for(const step of [5,9,10,6]){
+      const target=node('Fields'+step), rows=b.rows[step];
+      const html='<p class="cg2-note">'+(rows.length?'<b>Выбрано '+rows.filter(r=>r.v).length+' из '+rows.length+'</b><br>':'')+esc(info[step])+'</p>'+rows.map(r=>{
+        const label=r.title+(r.count>1?' '+(r.j+1)+'/'+r.count:'');
+        return '<label>'+esc(label)+'<select class="gm-input" data-pick="'+esc(r.k)+'"><option value="">Выбери…</option>'+r.opts.filter(v=>v===r.v||!r.used.has(v)).map(v=>{
+          const sp=step===10?book.find(s=>s.name===v):null;
+          const prefix=sp?.level?sp.level+' • ':CG_LANGUAGES.includes(v)?'Язык • ':'';
+          return '<option value="'+esc(v)+'" '+(r.v===v?'selected':'')+'>'+esc(prefix+skillName(v))+'</option>';
+        }).join('')+'</select></label>';
+      }).join('');
+      if(target._html!==html){target.innerHTML=html;target._html=html}
+    }
+    node('Review').textContent=[b.classLabel,'КД '+b.ac+' · ОЗ '+b.hpLvl3+' · Инициатива '+fmtMod(b.mods.dex+b.initiativeBonus),b.features,slots,spellNames,'Закуп '+b.spentOs+' ОС · Остаток '+b.remainingOs+' ОС','После отправки анкету проверит мастер.'].filter(Boolean).join('\n');
+  }
+  function steps(){return order.filter(i=>i!==10||plan?.rows[10].length||plan?.spells.length)}
+  function refreshCgValidationUI(){
+    const path=steps();
+    let allowed=true;
+    const messages=[];
+    for(const id of order){
+      const n=path.indexOf(id), pill=node('Stepper').querySelector('[data-step="'+id+'"]');
+      pill.hidden=n<0; pill.style.display=n<0?'none':'';
+      if(n<0)continue;
+      pill.textContent=(n+1)+'. '+titles[order.indexOf(id)];
+      pill.classList.toggle('locked',!allowed);
+      pill.classList.toggle('active',id===currentCgStep);
+      const res=validateCgStep(id);
+      if(!res.ok)messages.push('<button type="button" class="btn" onclick="setCgStep('+id+')">'+(n+1)+'. '+esc(res.msg)+'</button>');
+      pill.classList.toggle('done',allowed&&res.ok&&id!==currentCgStep&&id!==7);
+      const pane=node('Step'+id), title=pane.querySelector('h3');
+      title.textContent='Шаг '+(n+1)+' из '+path.length+' • '+titles[order.indexOf(id)];
+      const warn=node('Warn'+id), next=node('Next'+id);
+      if(warn){warn.textContent=res.msg;warn.classList.toggle('show',!res.ok)}
+      if(next){next.disabled=!res.ok;next.textContent='Далее • '+titles[order.indexOf(path[n+1])]}
+      allowed=allowed&&res.ok;
+    }
+    node('Checklist').innerHTML=messages.length?'<strong>До отправки</strong>'+messages.join(''):'<strong>Все обязательные поля заполнены</strong>';
+    document.querySelectorAll('.cg-export-btn').forEach(btn=>{
+      btn.disabled=!allowed;btn.style.opacity=allowed?'':'0.45';
+      btn.title=allowed?'':'Сначала заверши обязательные шаги';
+    });
+  }
+  function getMaxUnlockedCgStep(){return steps().find(id=>!validateCgStep(id).ok)||7}
+  window.setCgStep=function(id){
+    const path=steps(), limit=getMaxUnlockedCgStep();
+    if(!path.includes(id))id=limit;
+    if(path.indexOf(id)>path.indexOf(limit))id=limit;
+    currentCgStep=id;
+    order.forEach(i=>node('Step'+i).classList.toggle('active',i===id));
+    if(id===6){window.renderCgShopList();renderCgCartUI()}
     refreshCgValidationUI();
-    if (typeof saveCgDraft === 'function') saveCgDraft();
+    saveCgDraft();
   };
-
-  window.stepCgWizard = function(delta) {
-    if (delta > 0) {
-      const check = validateCgStep(currentCgStep);
-      if (!check.ok) {
-        alert(check.msg);
-        return;
-      }
-    }
-    window.setCgStep(currentCgStep + delta);
+  window.stepCgWizard=delta=>{
+    const path=steps();
+    window.setCgStep(path[path.indexOf(currentCgStep)+delta]||currentCgStep);
+    node('Step'+currentCgStep).scrollIntoView({block:'start'});
   };
+  document.getElementById('tab-chargen').addEventListener('change',e=>{
+    const k=e.target.dataset.pick;
+    if(!k)return;
+    picks[k]=e.target.value;
+    window.updateChargenPreview();
+    const next=document.querySelector('[data-pick="'+CSS.escape(k)+'"]');
+    next?.focus({preventScroll:true});
+  });
 
   function getCgAutoGrants() {
     const race = CG_RACES.find(r => r.id === document.getElementById('cgRace')?.value) || CG_RACES[0];
     const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
-    const subclass = document.getElementById('cgSubclass')?.value || '';
+    const subclass = levels()[0]>=unlock(cls.id)?node('Subclass').value:'';
     const mcEnabled = !!document.getElementById('cgMulticlassToggle')?.checked;
     const mcId = document.getElementById('cgMcClass')?.value || '';
     const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcId && c.id !== cls.id) || null) : null;
@@ -11452,116 +11831,6 @@ function initAll() {
     return { race, cls, subclass, mcCls, skills, langs, tools, skillSources, langSources, toolSources, allowedClassSkills };
   }
 
-  function syncCgAutoProficiencies() {
-    const g = getCgAutoGrants();
-
-    // 1. Sync Languages (auto-check racial languages without consuming the 2 free picks)
-    document.querySelectorAll('.cg-lang-chk').forEach(chk => {
-      const val = chk.value;
-      const lbl = chk.closest('.dnd5e-check-lbl');
-      const oldTag = lbl?.querySelector('.cg-auto-tag');
-      if (oldTag) oldTag.remove();
-      if (g.langs.has(val)) {
-        chk.checked = true;
-        chk.disabled = true;
-        chk.dataset.autoGranted = '1';
-        lbl?.classList.add('cg-auto-granted');
-        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.langSources[val] || 'Авто'}</span>`);
-      } else {
-        if (chk.dataset.autoGranted === '1') {
-          chk.checked = false;
-          delete chk.dataset.autoGranted;
-        }
-        chk.disabled = false;
-        lbl?.classList.remove('cg-auto-granted');
-      }
-    });
-
-    // 2. Sync Skills (auto-check racial skills & mark recommended class skills)
-    document.querySelectorAll('.cg-skill-chk').forEach(chk => {
-      const val = chk.value;
-      const lbl = chk.closest('.dnd5e-check-lbl');
-      const oldTag = lbl?.querySelector('.cg-auto-tag');
-      if (oldTag) oldTag.remove();
-      if (g.skills.has(val)) {
-        chk.checked = true;
-        chk.disabled = true;
-        chk.dataset.autoGranted = '1';
-        lbl?.classList.add('cg-auto-granted');
-        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.skillSources[val] || 'Авто'}</span>`);
-      } else {
-        if (chk.dataset.autoGranted === '1') {
-          chk.checked = false;
-          delete chk.dataset.autoGranted;
-        }
-        chk.disabled = false;
-        lbl?.classList.remove('cg-auto-granted');
-        if (g.allowedClassSkills.has(val) && lbl) {
-          lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag" style="background:rgba(87,115,150,0.22); border-color:rgba(130,165,205,0.45); color:#c8dcf0;">${g.cls.name}</span>`);
-        }
-      }
-    });
-
-    // 3. Sync Tools (auto-check class/race tools)
-    document.querySelectorAll('.cg-tool-chk').forEach(chk => {
-      const val = chk.value;
-      const lbl = chk.closest('.dnd5e-check-lbl');
-      const oldTag = lbl?.querySelector('.cg-auto-tag');
-      if (oldTag) oldTag.remove();
-      if (g.tools.has(val)) {
-        chk.checked = true;
-        chk.disabled = true;
-        chk.dataset.autoGranted = '1';
-        lbl?.classList.add('cg-auto-granted');
-        if (lbl) lbl.insertAdjacentHTML('beforeend', `<span class="cg-auto-tag">${g.toolSources[val] || 'Авто'}</span>`);
-      } else {
-        if (chk.dataset.autoGranted === '1') {
-          chk.checked = false;
-          delete chk.dataset.autoGranted;
-        }
-        chk.disabled = false;
-        lbl?.classList.remove('cg-auto-granted');
-      }
-    });
-
-    // Update language counter (counting manual picks separately from auto-granted racial languages)
-    const manualLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1');
-    const cntEl = document.getElementById('cgLangCounter');
-    const autoLangCount = 1 + g.langs.size;
-    if (cntEl) cntEl.textContent = `Выбрано: ${manualLangs.length} / 2 (+ ${autoLangCount} авто)`;
-
-    // Update banner describing auto-granted proficiencies and remaining class/race choices
-    const banner = document.getElementById('cgAutoGrantsBanner');
-    if (banner) {
-      const autoSkillNames = Array.from(g.skills).map(id => CG_SKILLS.find(s => s.id === id)?.name || id);
-      const autoLangNames = [CG_BASE_LANGUAGE, ...Array.from(g.langs)];
-      const autoToolNames = Array.from(g.tools);
-      const classSkillListNames = g.cls.classSkills.includes('all')
-        ? 'любые 3 навыка'
-        : `${g.cls.skillChoices} навыка из списка класса (${g.cls.classSkills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ')})`;
-
-      const parts = [
-        `<b>Авто-владения (${g.race.name} • ${g.cls.name}):</b>`,
-        `• <b>Языки (авто):</b> ${autoLangNames.join(', ')}`,
-        autoSkillNames.length ? `• <b>Навыки от расы (авто):</b> ${autoSkillNames.join(', ')}` : null,
-        autoToolNames.length ? `• <b>Инструменты (авто):</b> ${autoToolNames.join(', ')}` : null,
-        `• <b>Доступно выбрать от класса «${g.cls.name}»:</b> ${classSkillListNames}` + (g.race.skillPickHint ? ` + <i>${g.race.skillPickHint}</i>` : '')
-      ].filter(Boolean);
-      banner.innerHTML = parts.join('<br>');
-    }
-  }
-
-  window.onCgLangToggle = function(chk) {
-    const manualChecked = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).filter(el => el.dataset.autoGranted !== '1');
-    if (manualChecked.length > 2) {
-      chk.checked = false;
-      alert('Можно выбрать не более 2 дополнительных языков сверх Континенталя и расовых!');
-      return;
-    }
-    syncCgAutoProficiencies();
-    window.updateChargenPreview();
-  };
-
   function renderPbGrid() {
     const grid = document.getElementById('cgPbGrid');
     if (!grid) return;
@@ -11627,7 +11896,7 @@ function initAll() {
     cgBonus = { str: 0, dex: 0, con: 0, int: 0, wis: 0, cha: 0, ...race.defaultBonuses };
     toggleCgHighElfCantripUi(race.id);
     renderPbGrid();
-    syncCgAutoProficiencies();
+
     window.updateChargenPreview();
   };
 
@@ -11650,7 +11919,7 @@ function initAll() {
       const primaryId = document.getElementById('cgClass')?.value || CG_CLASSES[0].id;
       populateCgMcClassOptions(primaryId);
     }
-    syncCgAutoProficiencies();
+
     window.updateChargenPreview();
   };
 
@@ -11660,12 +11929,12 @@ function initAll() {
     const subWrap = document.getElementById('cgMcSubWrap');
     const subSel = document.getElementById('cgMcSubclass');
     if (mcCls && subWrap && subSel) {
-      const hasEarlySub = ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id);
+      const hasEarlySub = levels()[1]>=unlock(mcCls.id);
       subWrap.style.display = hasEarlySub ? '' : 'none';
       subSel.innerHTML = mcCls.subclasses.map(sc => `<option value="${sc}">${sc}</option>`).join('');
     }
     refreshCgFeatOptions();
-    syncCgAutoProficiencies();
+
     window.updateChargenPreview();
   };
 
@@ -11680,7 +11949,7 @@ function initAll() {
       populateCgMcClassOptions(cls.id);
     }
     refreshCgFeatOptions();
-    syncCgAutoProficiencies();
+
     window.updateChargenPreview();
   };
 
@@ -11829,7 +12098,7 @@ function initAll() {
     }
     const existing = cgCart.find(c => c.id === id);
     if (existing) existing.qty += 1;
-    else cgCart.push({ id: item.id, name: item.name, price: item.price, qty: 1 });
+    else cgCart.push({ id: item.id, name: item.name, price: item.price, qty: 1, cat:item.cat, desc:item.desc });
     renderCgCartUI();
     window.updateChargenPreview();
   };
@@ -11859,19 +12128,13 @@ function initAll() {
     const name = rawName || 'Безымянный боец';
     const race = CG_RACES.find(r => r.id === document.getElementById('cgRace')?.value) || CG_RACES[0];
     const cls = CG_CLASSES.find(c => c.id === document.getElementById('cgClass')?.value) || CG_CLASSES[0];
-    const subclass = document.getElementById('cgSubclass')?.value || cls.subclasses[0];
+    const subclass = levels()[0]>=unlock(cls.id)?node('Subclass').value:'';
     const bg = CG_BACKGROUNDS.find(b => b.id === document.getElementById('cgBg')?.value) || CG_BACKGROUNDS[0];
     const featSelectVal = document.getElementById('cgFeat')?.value || CG_FEATS[0];
     const isCustomFeat = featSelectVal.includes('Свой вариант');
     const featCustom = isCustomFeat ? (document.getElementById('cgFeatCustom')?.value || '').trim() : '';
     const feat = isCustomFeat ? (featCustom || 'Не указана') : featSelectVal;
-    const bonusProfs = '';
-    const notes = (document.getElementById('cgNotes')?.value || '').trim();
-    const extraLangs = Array.from(document.querySelectorAll('.cg-lang-chk:checked')).map(el => el.value);
-    const langs = [CG_BASE_LANGUAGE, ...extraLangs.filter(l => l !== CG_BASE_LANGUAGE)];
-    const skills = Array.from(document.querySelectorAll('.cg-skill-chk:checked')).map(el => el.value);
-    const tools = Array.from(document.querySelectorAll('.cg-tool-chk:checked')).map(el => el.value);
-
+    const notes = (node('Notes')?.value || '').trim();
     const featDef = CG_FEAT_DEFS.find(f => f.name === featSelectVal);
     const featStat = (featDef && Array.isArray(featDef.halfStat) && featDef.halfStat.length)
       ? (document.getElementById('cgFeatStat')?.value || featDef.halfStat[0])
@@ -11893,7 +12156,7 @@ function initAll() {
     const mcRawId = document.getElementById('cgMcClass')?.value || '';
     const mcCls = mcEnabled ? (CG_CLASSES.find(c => c.id === mcRawId && c.id !== cls.id) || null) : null;
     const mcSplit = mcCls ? (document.getElementById('cgMcSplit')?.value || '2/1') : '3/0';
-    const mcSubclass = mcCls && ['cleric', 'sorcerer', 'warlock'].includes(mcCls.id)
+    const mcSubclass = mcCls && levels()[1]>=unlock(mcCls.id)
       ? (document.getElementById('cgMcSubclass')?.value || mcCls.subclasses[0])
       : '';
     const mcCheck = evaluateMulticlassEligibility(cls.id, mcEnabled, mcCls ? mcCls.id : '', totals);
@@ -11913,10 +12176,6 @@ function initAll() {
         sLv * (sAvg + mods.con + sExtra)
       );
     }
-
-    const classLabel = mcCls
-      ? `${cls.name} (${mcSplit.split('/')[0]} ур., ${subclass}) / ${mcCls.name} (${mcSplit.split('/')[1]} ур.${mcSubclass ? ', ' + mcSubclass : ''})`
-      : `${cls.name} (${subclass})`;
 
     const spentOs = getCgCartSpent();
     const remainingOs = roundOs(CG_BUDGET_LIMIT - spentOs);
@@ -11941,13 +12200,52 @@ function initAll() {
       if (lt) racialSpells.push({ ...lt, id: 'sp_racial_aasimar', prepared: true, racial: true, src: 'Аасимар (ХАР)' });
     }
 
-    return {
-      name, rawName, portrait: cgPortraitData, race, cls, subclass,
-      mcEnabled, mcCls, mcSplit, mcSubclass, mcCheck, classLabel,
-      bg, feat, featCheck, langs, extraLangs, tools, bonusProfs, notes, skills, totals, mods,
-      racialCantrip, racialSpells,
-      hpLvl3: effectiveHp3, gear: cgCart.map(c => ({ ...c })), spentOs, remainingOs
-    };
+    const base={name,rawName,portrait:cgPortraitData,race,cls,subclass,mcEnabled,mcCls,mcSplit,mcSubclass,mcCheck,bg,feat,featStat,featCheck,notes,totals,mods,racialCantrip,racialSpells,
+      hpLvl3:effectiveHp3+(feat==='Крепкий (PHB)'?6:0),gear:cgCart.map(c=>({...c})),spentOs,remainingOs};
+    return {...base,...makePlan(base)};
+  }
+const INVOCATIONS_CATALOG = [
+  { id:'inv_agonizing', name:'Мучительный взрыв', src:'PHB', req:'Потусторонний разряд', desc:'Добавляйте модификатор Харизмы к урону, наносимому при попадании Потусторонним разрядом (автоматически учитывается в книге заклинаний!).' },
+  { id:'inv_devils_sight', name:'Дьявольское зрение', src:'PHB', req:'—', desc:'Вы отлично видите в обычной и магической тьме на расстоянии 120 футов.' },
+  { id:'inv_repelling', name:'Отталкивающий взрыв', src:'PHB', req:'Потусторонний разряд', desc:'При попадании Потусторонним разрядом можно оттолкнуть существо на 10 футов по прямой от себя.' },
+  { id:'inv_armor_shadows', name:'Доспех теней', src:'PHB', req:'—', desc:'Вы можете накладывать на себя Доспехи мага (КД 13 + ЛОВ) неограниченно, без траты ячеек.' },
+  { id:'inv_mask_faces', name:'Маска многих лиц', src:'PHB', req:'—', desc:'Вы можете накладывать Маскировку неограниченно, без траты ячеек.' },
+  { id:'inv_eldritch_mind', name:'Потусторонний разум', src:'TCE', req:'—', desc:'Преимущество на спасброски Телосложения для поддержания концентрации на заклинаниях.' },
+  { id:'inv_improved_pact', name:'Улучшенное оружие договора', src:'XGE', req:'Договор клинка', desc:'Оружие договора получает +1 к атаке и урону, может быть луком/арбалетом и служит фокусировкой.' },
+  { id:'inv_thirsting', name:'Жаждущий клинок', src:'PHB', req:'5 ур., Договор клинка', desc:'Совершайте две атаки оружием договора вместо одной, когда используете действие Атака.' },
+  { id:'inv_ancient_secrets', name:'Книга древних тайн', src:'PHB', req:'Договор гримуара', desc:'Записывайте и творите ритуальные заклинания любых классов.' },
+  { id:'inv_eldritch_smite', name:'Потусторонняя кара', src:'XGE', req:'5 ур., Договор клинка', desc:'Потратьте ячейку колдуна при попадании оружием договора: +1к8 силового поля (+1к8 за круг ячейки) и сбивание с ног.' },
+  { id:'inv_fiendish_vigor', name:'Демоническая стойкость', src:'PHB', req:'—', desc:'Накладывайте на себя Псевдожизнь (1к4+4 врем. ОЗ) неограниченно, без траты ячеек.' },
+  { id:'inv_grasp_hadar', name:'Хватка Хадара', src:'XGE', req:'Потусторонний разряд', desc:'Раз в ход при попадании Потусторонним разрядом притяните цель на 10 футов к себе.' }
+];
+const MANEUVERS_CATALOG = [
+  { id:'man_precision', name:'Точная атака', src:'PHB', desc:'Добавьте кость превосходства к броску атаки (можно решить после броска d20, но до объявления попадания).' },
+  { id:'man_trip', name:'Сбивающая атака', src:'PHB', desc:'Добавьте кость превосходства к урону; цель (Большая или меньше) проходит спас. Силы или падает ничком.' },
+  { id:'man_riposte', name:'Ответный удар', src:'PHB', desc:'Реакцией, когда враг промахнулся по вам в ближнем бою: совершите рукопашную атаку и добавьте кость превосходства к урону.' },
+  { id:'man_menacing', name:'Угрожающая атака', src:'PHB', desc:'Добавьте кость к урону; цель проходит спас. Мудрости или Испугана до конца вашего следующего хода.' },
+  { id:'man_distracting', name:'Отвлекающий удар', src:'PHB', desc:'Добавьте кость к урону; следующая атака союзника по этой цели до вашего след. хода идёт с преимуществом.' },
+  { id:'man_parry', name:'Парирование', src:'PHB', desc:'Реакцией при получении урона в ближнем бою: уменьшите урон на [кость превосходства + мод. ЛОВ].' },
+  { id:'man_rally', name:'Воодушевляющий клич', src:'PHB', desc:'Бонусным действием дайте союзнику временные ОЗ = [кость превосходства + мод. ХАР].' },
+  { id:'man_ambush', name:'Засада', src:'TCE', desc:'Добавьте кость превосходства к проверке Скрытности или броску Инициативы.' }
+];
+const METAMAGIC_CATALOG = [
+  { id:'meta_quickened', name:'Ускоренное заклинание', cost:2, src:'PHB', desc:'За 2 ОЧ измените время накладывания заклинания с 1 действия на 1 бонусное действие.' },
+  { id:'meta_twinned', name:'Сдвоенное заклинание', cost:1, src:'PHB', desc:'Потратьте ОЧ = кругу заклинания (1 для заговора), чтобы нацелить одноцелевое заклинание на вторую цель.' },
+  { id:'meta_subtle', name:'Утончённое заклинание', cost:1, src:'PHB', desc:'За 1 ОЧ творите заклинание без вербальных и соматических компонентов (невозможно поймать Контрзаклинанием!).' },
+  { id:'meta_empowered', name:'Усиленное заклинание', cost:1, src:'PHB', desc:'За 1 ОЧ перебросьте до [мод. ХАР] костей урона заклинания.' },
+  { id:'meta_careful', name:'Осторожное заклинание', cost:1, src:'PHB', desc:'За 1 ОЧ выберите до [мод. ХАР] союзников — они автоматически преуспевают в спасброске от вашего заклинания.' },
+  { id:'meta_distant', name:'Далёкое заклинание', cost:1, src:'PHB', desc:'За 1 ОЧ удвойте дистанцию заклинания (или сделайте Касание = 30 фт.).' },
+  { id:'meta_heightened', name:'Повышенное заклинание', cost:3, src:'PHB', desc:'За 3 ОЧ дайте одной цели помеху на первый спасбросок против заклинания.' },
+  { id:'meta_transmuted', name:'Преобразованное заклинание', cost:1, src:'TCE', desc:'За 1 ОЧ смените тип урона (кислота/холод/огонь/молния/яд/звук) на другой из этого списка.' }
+];
+  function sheetFields(b){
+    const special=(key,items)=>(b.chosen[key]||[]).map((name,i)=>items.find(x=>x.name===name)||{name,id:'cg_'+key+i,desc:'Выбрано при создании персонажа'});
+    const sorc=b.classes.find(c=>c.name.startsWith('Чародей'))?.level||0;
+    const points=(sorc>=2?sorc:0)+(b.feat.startsWith('Метамагический')?2:0);
+    return {invocations:special('inv',INVOCATIONS_CATALOG),metamagic:special('meta',METAMAGIC_CATALOG),maneuvers:special('maneuver',MANEUVERS_CATALOG),sorcPoints:{cur:points,max:points},classes:b.classes,level:3,skillsExp:b.skillsExp,spells:b.spells,spellSlots:b.spellSlots,pactSlots:b.pactSlots,
+      armorState:b.armorState,initiativeBonus:b.initiativeBonus,ac:b.ac,speed:b.speed,tools:b.tools,
+      speedState:{baseSpeed:Math.min(b.speed,b.race.speed),classBonus:Math.max(0,b.speed-b.race.speed),longstrider:false,traumaPenalty:'auto'},
+      creationChoices:b.chosen,creationVersion:2};
   }
 
   function buildChargenJsonObject() {
@@ -11977,11 +12275,11 @@ function initAll() {
       feat: b.feat,
       hpMax: b.hpLvl3,
       hpCurrent: b.hpLvl3,
-      speed: b.race.speed,
-      initiative: b.mods.dex,
+      speed: b.speed,
+      initiative: b.mods.dex+b.initiativeBonus,
       abilities: { ...b.totals },
       modifiers: { ...b.mods },
-      savingThrowsProf: [...b.cls.saves],
+      savingThrowsProf: [...b.saves],
       skillsProf: [...b.skills],
       skillsNames: skillNames,
       languages: [...b.langs],
@@ -11994,31 +12292,34 @@ function initAll() {
       },
       racialSpells: Array.isArray(b.racialSpells) ? b.racialSpells : [],
       notes: b.notes,
+      ...sheetFields(b),
       dnd5eSheet: {
+        ...sheetFields(b),
         classSpec: `${b.classLabel} (${b.race.name})`,
         level: 3,
-        ac: 10 + b.mods.dex,
+        ac: b.ac,
         hpCurrent: b.hpLvl3,
         hpMax: b.hpLvl3,
-        speed: b.race.speed,
-        initiativeBonus: 0,
+        speed: b.speed,
+        initiativeBonus: b.initiativeBonus,
         inspiration: false,
         abilities: { ...b.totals },
-        savesProf: [...b.cls.saves],
+        savesProf: [...b.saves],
         skillsProf: [...b.skills],
-        skillsExp: [],
+        skillsExp: b.skillsExp,
         traumas: '',
         equipment: `Стартовый закуп (${b.spentOs}/120 ОС, ост. ${b.remainingOs} ОС): ${gearSummary}`,
-        features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\nИнструменты: ${b.tools && b.tools.length ? b.tools.join(', ') : 'Нет'}`
+        features: `${b.features}\nПредыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}\nИнструменты: ${b.tools && b.tools.length ? b.tools.join(', ') : 'Нет'}`
       }
     };
   }
 
   function ensureAllStepsValidForExport() {
+    window.updateChargenPreview();
     const maxUnlocked = getMaxUnlockedCgStep();
-    if (maxUnlocked < 7) {
+    if (maxUnlocked !== 7) {
       const check = validateCgStep(maxUnlocked);
-      alert(`Сначала заверши Шаг ${maxUnlocked}:\n${check.msg}`);
+      alert(`Сначала заверши Шаг ${steps().indexOf(maxUnlocked)+1}:\n${check.msg}`);
       window.setCgStep(maxUnlocked);
       return false;
     }
@@ -12026,7 +12327,9 @@ function initAll() {
   }
 
   window.updateChargenPreview = function() {
+    syncSubs();
     const b = getCurrentCgBuild();
+    renderPlan(b);
     const bgHintEl = document.getElementById('cgBgHint');
     if (bgHintEl) bgHintEl.innerHTML = `<b>Личное задание:</b> ${b.bg.hint}`;
 
@@ -12044,8 +12347,8 @@ function initAll() {
       mcReqEl.textContent = b.mcCheck.msg;
     }
     if (hpEl) hpEl.textContent = b.hpLvl3;
-    if (initEl) initEl.textContent = fmtMod(b.mods.dex);
-    if (spdEl) spdEl.textContent = b.race.speed + ' фт.';
+    if (initEl) initEl.textContent = fmtMod(b.mods.dex+b.initiativeBonus);
+    if (spdEl) spdEl.textContent = b.speed + ' фт.';
     if (budEl) {
       budEl.textContent = `${b.remainingOs} ОС`;
       budEl.style.color = b.remainingOs < 0 ? '#ff6b72' : 'var(--lantern-amber)';
@@ -12061,7 +12364,7 @@ function initAll() {
         </div>`).join('');
     }
 
-    const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
+    const savesNames = b.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || 'Не выбраны';
     const toolNames = (b.tools && b.tools.length) ? b.tools.join(', ') : 'Не выбраны';
     const langNames = b.langs.join(', ');
@@ -12083,6 +12386,7 @@ function initAll() {
         <li><b>Языки (${b.langs.length}):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
         <li><b>Инструменты:</b> ${toolNames}</li>
+        <li><b>КД:</b> ${b.ac}</li>
         <li><b>Стартовый закуп:</b> ${gearText}</li>
       `;
     }
@@ -12095,22 +12399,22 @@ function initAll() {
     const b = getCurrentCgBuild();
     const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || '—';
     const langNames = b.langs.length ? b.langs.join(', ') : '—';
-    const savesNames = b.cls.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
+    const savesNames = b.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const statsLine = CG_ABS.map(a => `${a.short}: ${b.totals[a.key]} (${fmtMod(b.mods[a.key])})`).join(' | ');
     const gearLines = b.gear.map(c => `  • ${c.name} (x${c.qty}) — ${roundOs(c.price * c.qty)} ОС`).join('\n');
     const text = [
       `⚔️ АНКЕТА НОВОБРАНЦА АВАНГАРДА (3 УРОВЕНЬ)`,
       `Имя: ${b.name}`,
       `Раса: ${b.race.name}`,
-      `Класс: ${b.cls.name} — ${b.subclass} (3 ур.)`,
+      `Класс: ${b.classLabel}`,
       `Предыстория: ${b.bg.name}`,
       `Бесплатная черта: ${b.feat}`,
       ``,
-      `ХИТЫ (ОЗ): ${b.hpLvl3} | ИНИЦИАТИВА: ${fmtMod(b.mods.dex)} | СКОРОСТЬ: ${b.race.speed} фт. | БМ: +2`,
+      `ХИТЫ (ОЗ): ${b.hpLvl3} | ИНИЦИАТИВА: ${fmtMod(b.mods.dex+b.initiativeBonus)} | СКОРОСТЬ: ${b.speed} фт. | БМ: +2`,
       `ХАРАКТЕРИСТИКИ: ${statsLine}`,
       `Спасброски: ${savesNames}`,
-      `Языки (3): ${langNames}`,
-      `Навыки: ${skillNames}`,
+      `Языки: ${langNames}`,
+      `Навыки: ${skillNames}`, b.features,b.spells.map(x=>x.name).join(', '),
       ``,
       `🎒 СТАРТОВЫЙ ЗАКУП (${b.spentOs} / 120 ОС • Остаток: ${b.remainingOs} ОС):`,
       gearLines,
@@ -12162,7 +12466,7 @@ function initAll() {
       { id: 'arm_padded', ac: 11 + dexMod }
     ];
     for (const r of armorRules) {
-      if (ids.has(r.id)) { baseAc = Math.max(baseAc, r.ac); break; }
+      if (ids.has(r.id)) { baseAc = r.ac; break; }
     }
     return baseAc + (hasShield ? 2 : 0);
   }
@@ -12393,24 +12697,24 @@ function initAll() {
   window.downloadChargenPdf = function() {
     if (!ensureAllStepsValidForExport()) return;
     const b = getCurrentCgBuild();
-    const ac = calcArmorClassFromGear(b.gear, b.mods.dex);
+    const ac = b.ac;
     const safeName = (b.name || 'character').replace(/[^a-zA-Zа-яА-Я0-9_-]+/g, '_').replace(/^_+|_+$/g, '') || 'character';
     window.exportCharacterSheetPdf({
       name: b.name,
       portrait: b.portrait || '',
-      subtitle: `${b.race.name} • ${b.cls.name} (${b.subclass})`,
+      subtitle: `${b.race.name} • ${b.classLabel}`,
       level: 3,
       profBonus: 2,
       ac: ac,
       hpCurrent: b.hpLvl3,
       hpMax: b.hpLvl3,
-      initiative: b.mods.dex,
-      speed: b.race.speed,
-      hitDice: `3к${b.cls.hd}`,
+      initiative: b.mods.dex+b.initiativeBonus,
+      speed: b.speed,
+      hitDice: b.mcCls?b.mcSplit[0]+"к"+b.cls.hd+" + "+b.mcSplit[2]+"к"+b.mcCls.hd:`3к${b.cls.hd}`,
       abilities: { ...b.totals },
-      savesProf: [...b.cls.saves],
+      savesProf: [...b.saves],
       skillsProf: [...b.skills],
-      skillsExp: [],
+      skillsExp: b.skillsExp,
       background: b.bg.name,
       bgHint: b.bg.hint,
       feat: b.feat,
@@ -12418,7 +12722,7 @@ function initAll() {
       bonusProfs: b.bonusProfs,
       gearItems: b.gear,
       budgetLabel: `Потрачено: ${b.spentOs} / 120 ОС (Ост. ${b.remainingOs} ОС)`,
-      notes: b.notes
+      notes: [b.notes,b.features,b.spells.map(x=>x.name).join(', ')].filter(Boolean).join('\n')
     }, `${safeName}_avangard_3lvl.pdf`);
   };
 
@@ -12429,7 +12733,7 @@ function initAll() {
       classSpec: hero.role || 'Боец Авангарда',
       level: 3, ac: 12, hpCurrent: 24, hpMax: 24, speed: 30, initiativeBonus: 0,
       abilities: { str:10, dex:10, con:10, int:10, wis:10, cha:10 },
-      savesProf: [], skillsProf: [], skillsExp: [], traumas: '', equipment: '', features: ''
+      savesProf: [], skillsProf: [], skillsExp: b.skillsExp, traumas: '', equipment: '', features: ''
     };
     const lvl = Number(sh.level) || 3;
     const pb = Math.ceil(lvl / 4) + 1;
@@ -12748,7 +13052,7 @@ window.addChargenToHeroes = function() {
     const baseDesc = b.notes || `Новобранец Второй Экспедиции. Предыстория: ${b.bg.name}. Стартовая черта: ${b.feat}.`;
     window.approveAndAddHeroToArchive({
       name: b.name,
-      role: `${b.cls.name} (${b.subclass}) • ${b.race.name}`,
+      role: `${b.classLabel} • ${b.race.name}`,
       img: b.portrait || '',
       desc: cgLinkNotes ? (baseDesc + '\n\n🕸️ Связи: ' + cgLinkNotes) : baseDesc,
       links: cgLinks,
@@ -12757,6 +13061,7 @@ window.addChargenToHeroes = function() {
   };
 
   window.resetChargenAll = function() {
+    picks={};
     if (document.getElementById('cgName')) document.getElementById('cgName').value = '';
     if (document.getElementById('cgRace')) document.getElementById('cgRace').selectedIndex = 0;
     if (document.getElementById('cgHighElfCantrip')) document.getElementById('cgHighElfCantrip').selectedIndex = 0;
@@ -12798,11 +13103,6 @@ window.addChargenToHeroes = function() {
     const clsSel = document.getElementById('cgClass');
     const bgSel = document.getElementById('cgBg');
     const featSel = document.getElementById('cgFeat');
-    const langWrap = document.getElementById('cgLangsList');
-    const skWrap = document.getElementById('cgSkillsList');
-    const tlWrap = document.getElementById('cgToolsList');
-    if (!raceSel || !clsSel || !bgSel || !featSel || !langWrap || !skWrap || !tlWrap) return;
-
     const raceGroups = [];
     CG_RACES.forEach(r => {
       const gName = r.group || 'Прочие';
@@ -12816,15 +13116,6 @@ window.addChargenToHeroes = function() {
     clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
     bgSel.innerHTML = CG_BACKGROUNDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
     featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
-    langWrap.innerHTML = CG_LANGUAGES.map(l => {
-      const hint = CG_LANGUAGE_HINTS[l] || 'Расовый язык народов Аратеи';
-      const titleAttr = hint.replace(/"/g, '&quot;');
-      const isSpecial = !!CG_LANGUAGE_HINTS[l];
-      return `<label class="dnd5e-check-lbl" title="${titleAttr}"><input type="checkbox" class="cg-lang-chk" value="${l}" onchange="onCgLangToggle(this)"><span>${l}${isSpecial ? ' <small style="color:var(--lantern-amber); opacity:0.85;">✦</small>' : ''}</span></label>`;
-    }).join('');
-    skWrap.innerHTML = CG_SKILLS.map(s => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-skill-chk" value="${s.id}" onchange="updateChargenPreview()"><span>${s.name} <small style="color:var(--text-mist);">(${s.ab.toUpperCase()})</small></span></label>`).join('');
-    tlWrap.innerHTML = CG_TOOLS.map(t => `<label class="dnd5e-check-lbl"><input type="checkbox" class="cg-tool-chk" value="${t}" onchange="updateChargenPreview()"><span>${t}</span></label>`).join('');
-
     window.onCgRaceChange();
     window.onCgClassChange();
     window.onCgFeatChange();
@@ -12857,7 +13148,7 @@ window.addChargenToHeroes = function() {
         return;
       }
       const draft = {
-        v: 1,
+        picks, v: 2,
         step: currentCgStep,
         name: document.getElementById('cgName')?.value || '',
         race: document.getElementById('cgRace')?.value || '',
@@ -12898,6 +13189,7 @@ window.addChargenToHeroes = function() {
     let draft = null;
     try { draft = JSON.parse(raw); } catch (_) { return; }
     if (!draft || typeof draft !== 'object') return;
+    if(draft.v!==2)try{localStorage.setItem(CG_DRAFT_KEY+'_before_v2',raw)}catch(_){}
 
     __cgRestoringDraft = true;
     try {
@@ -12933,9 +13225,10 @@ window.addChargenToHeroes = function() {
         if (draft.mcSubclass) setVal('cgMcSubclass', draft.mcSubclass);
       }
 
+      picks=draft.picks||{};
       if (draft.cgBase && typeof draft.cgBase === 'object') cgBase = { ...cgBase, ...draft.cgBase };
       if (draft.cgBonus && typeof draft.cgBonus === 'object') cgBonus = { ...cgBonus, ...draft.cgBonus };
-      if (typeof renderCgPbGrid === 'function') renderCgPbGrid();
+      renderPbGrid();
 
       if (draft.bg) setVal('cgBg', draft.bg);
       if (draft.feat) {
@@ -12945,7 +13238,7 @@ window.addChargenToHeroes = function() {
       if (draft.featCustom) setVal('cgFeatCustom', draft.featCustom);
       if (draft.featStat) setVal('cgFeatStat', draft.featStat);
 
-      if (typeof syncCgAutoProficiencies === 'function') syncCgAutoProficiencies();
+
       const applyChecks = (sel, arr) => {
         if (!Array.isArray(arr)) return;
         const s = new Set(arr);
@@ -12961,7 +13254,8 @@ window.addChargenToHeroes = function() {
         cgCart = draft.cart;
         renderCgCartUI();
       }
-      setVal('cgNotes', draft.notes || '');
+      const legacy=[...(draft.skills||[]).map(skillName),...(draft.tools||[]),...(draft.langs||[])];
+      setVal('cgNotes', [draft.notes,draft.v!==2&&legacy.length?'Старый черновик • перепроверь владения: '+legacy.join(', '):''].filter(Boolean).join('\n'));
       setVal('cgLinkNotesInp', draft.linkNotes || '');
       if (Array.isArray(draft.links) && draft.links.length) {
         window.__cgSelectedLinkIds = new Set(draft.links);
@@ -12970,7 +13264,7 @@ window.addChargenToHeroes = function() {
       }
 
       window.updateChargenPreview();
-      const targetStep = Math.max(1, Math.min(7, Number(draft.step) || 1));
+      const targetStep = Math.max(1, Math.min(10, Number(draft.step) || 1));
       window.setCgStep(targetStep);
     } finally {
       __cgRestoringDraft = false;
@@ -12984,7 +13278,8 @@ window.addChargenToHeroes = function() {
     }
   });
 
-  bootChargenUi();
+  __cgRestoringDraft=true;
+  try {bootChargenUi()} finally {__cgRestoringDraft=false}
   restoreCgDraft();
 })();
 
@@ -13652,9 +13947,7 @@ window.addChargenToHeroes = function() {
     const buildJsonFn = typeof window.buildChargenJsonObject === 'function'
       ? window.buildChargenJsonObject
       : (typeof buildChargenJsonObject === 'function' ? buildChargenJsonObject : null);
-    const calcAcFn = typeof window.calcArmorClassFromGear === 'function'
-      ? window.calcArmorClassFromGear
-      : (typeof calcArmorClassFromGear === 'function' ? calcArmorClassFromGear : null);
+
 
     if (!getBuildFn || !buildJsonFn) {
       alert('Конструктор персонажа ещё не загружен.');
@@ -13673,22 +13966,23 @@ window.addChargenToHeroes = function() {
     }
     const b = getBuildFn();
     const jsonObj = buildJsonFn();
-    const ac = calcAcFn ? calcAcFn(b.gear, b.mods.dex) : (10 + b.mods.dex);
+    const ac = b.ac;
     const gearSummary = b.gear.length
       ? b.gear.map(c => `${c.name} ×${c.qty} (${Math.round(c.price * c.qty * 100) / 100} ОС)`).join(', ')
       : '';
     const recordData = {
-      subtitle: `${b.race.name} • ${b.cls.name} (${b.subclass}) • 3 ур.`,
+      ...jsonObj.dnd5eSheet,
+      subtitle: `${b.race.name} • ${b.classLabel}`,
       portrait: b.portrait || '',
       ac: ac,
       hpCurrent: b.hpLvl3,
       hpMax: b.hpLvl3,
-      speed: b.race.speed,
+      speed: b.speed,
       osWallet: b.remainingOs,
       madness: 0,
       traumas: '',
       abilities: { ...b.totals },
-      savesProf: [...b.cls.saves],
+      savesProf: [...b.saves],
       skillsProf: [...b.skills],
       background: b.bg.name,
       feat: b.feat,
@@ -13702,17 +13996,18 @@ window.addChargenToHeroes = function() {
         name: c.name,
         qty: Math.max(1, Number(c.qty) || 1),
         desc: c.desc || '',
-        equipped: ['weapons'].includes(c.cat || ''),
+        equipped: c.id==='arm_shield'?b.armorState.shield:c.id==='arm_'+b.armorState.armorId,
         meta: (typeof window.classifyShopItemForSheet === 'function') ? window.classifyShopItemForSheet(c) : { kind: 'gear' }
       })),
-      features: `Предыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}${b.racialSpells && b.racialSpells.length ? '\nРасовый заговор: ' + b.racialSpells.map(s => `${s.name} (${s.src})`).join(', ') : ''}`,
-      spells: Array.isArray(b.racialSpells) && b.racialSpells.length ? b.racialSpells.map(s => ({ ...s })) : [],
+      features: `${b.features}\nПредыстория: ${b.bg.name}\nЧерта: ${b.feat}\nЯзыки: ${b.langs.join(', ')}${b.racialSpells && b.racialSpells.length ? '\nРасовый заговор: ' + b.racialSpells.map(s => `${s.name} (${s.src})`).join(', ') : ''}`,
+      spells:b.spells,
       notes: b.notes || '',
       links: (typeof window.getChargenSelectedLinks === 'function') ? window.getChargenSelectedLinks() : ['loc_citadel'],
       linkNotes: (document.getElementById('cgLinkNotesInp')?.value || '').trim(),
       approvalStatus: 'pending',
       rawExport: jsonObj
     };
+
     const { data, error } = await client.from('player_characters').insert({
       user_id: pcUser.id,
       player_name: pcUser.user_metadata?.player_name || pcUser.email.split('@')[0],

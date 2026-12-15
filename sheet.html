@@ -3838,6 +3838,10 @@ function getFighterInfo(d) {
   return { isFighter, fLvl, sub };
 }
 
+function creationStyle(d,key){
+  const name=d.creationChoices?.[key+'Style']?.[0];
+  return ({'Стрельба':'archery','Дуэлянт':'dueling','Защита':'protection','Оборона':'defense','Бой большим оружием':'gwf','Бой двумя оружиями':'twf','Перехват':'interception','Слепой бой':'blind_fighting','Метательное оружие':'thrown','Безоружный бой':'unarmed','Превосходство в бою':'superior_tech','Благословенный воитель':'blessed_warrior'})[name]||'';
+}
 function ensureFighterState(d) {
   const info = getFighterInfo(d);
   const pb = calcPb(d.level);
@@ -3849,7 +3853,7 @@ function ensureFighterState(d) {
 
   if (!d.fighterState || typeof d.fighterState !== 'object') {
     d.fighterState = {
-      style: '',
+      style: creationStyle(d,'fighter'),
       secondWindCur: swMax,
       actionSurgeCur: asMax,
       indomitableCur: indMax,
@@ -4619,7 +4623,7 @@ function ensurePaladinState(d) {
   const harnessMax = info.pLvl >= 15 ? 3 : (info.pLvl >= 7 ? 2 : 1);
   if (!d.paladinState || typeof d.paladinState !== 'object') {
     d.paladinState = {
-      style: '',
+      style: creationStyle(d,'paladin'),
       lohCur: lohMax,
       lohMaxLast: lohMax,
       cdCur: 1,
@@ -8165,7 +8169,7 @@ function renderAll() {
 
   const joatBonus = typeof getBardJackBonus === 'function' ? getBardJackBonus(d) : 0;
   const swashInit = typeof getRogueInitBonus === 'function' ? getRogueInitBonus(d) : 0;
-  document.getElementById('csInit').textContent = fmtMod(dexMod + joatBonus + swashInit);
+  document.getElementById('csInit').textContent = fmtMod(dexMod + joatBonus + swashInit + creationInitiative(d));
 
   document.getElementById('csSpeed').textContent = spdCalc.total + ' фт.';
   const spdSub = document.getElementById('csSpeedSub');
@@ -8868,12 +8872,16 @@ function toggleInspiration() {
   markDirty(); renderAll();
 }
 
+function creationInitiative(d){
+  if(d.creationVersion!==2)return 0;
+  return (d.feat==='Бдительный (PHB)'?5:0)+((d.classes||[]).some(c=>c.name.includes('Военная магия'))?calcMod(d.abilities.int):0);
+}
 function rollInitiative() {
   const d = activeRecord.data;
   const dexMod = calcMod(d.abilities.dex);
   const joat = typeof getBardJackBonus === 'function' ? getBardJackBonus(d) : 0;
   const swash = typeof getRogueInitBonus === 'function' ? getRogueInitBonus(d) : 0;
-  const initTotal = dexMod + joat + swash;
+  const initTotal = dexMod + joat + swash + creationInitiative(d);
   let tags = '';
   if (joat > 0) tags += ` [Мастер +${joat}]`;
   if (swash > 0) tags += ` [Лихая удаль +${swash}]`;
@@ -12663,7 +12671,7 @@ function computeHpCalc(d) {
     ...(Array.isArray(d.customFeatures) ? d.customFeatures.map(f => (f.name || '') + ' ' + (f.desc || '')) : [])
   ].join(' ').toLowerCase();
 
-  if (featText.includes('стойкий') || featText.includes('tough')) {
+  if (d.creationVersion===2 ? d.feat==='Крепкий (PHB)' : featText.includes('стойкий') || featText.includes('tough')) {
     const b = totalLvl * 2;
     total += b;
     parts.push(`Стойкий (+${b})`);
