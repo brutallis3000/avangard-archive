@@ -15,14 +15,13 @@ create function winter26.tick() returns void language plpgsql security definer s
 declare w winter26.keep; n int; loss int; h int; need int;
 begin
  select (r.w).* into w from winter26.realm r where id=1 for update;
- while w.day<least(date '2027-01-16', (now() at time zone 'Europe/Moscow'+interval '1 hour')::date) loop
+ while w.day<(now() at time zone 'Europe/Moscow'+interval '1 hour')::date loop
  select count(*) into n from winter26.army where (p).day=w.day and (p).ap<5;
  need:=3+n; h:=10+3*n+least(12,(w.day-date '2026-12-15')/2);
  loss:=greatest(0,h-w.guard-2*least(need,w.food));
  w.report:=to_char(w.day,'DD.MM')||' · Натиск '||h||' · Караул '||w.guard||' · Израсходовано припасов '||least(need,w.food)||' · Урон стенам '||loss;
  w.wall:=w.wall-loss; w.food:=w.food-least(need,w.food); w.guard:=0;
  if w.wall<=0 then w.breaches:=w.breaches+1; w.wall:=40;w.report:=w.report||' · Прорыв! Гарнизон отступил на внутренний рубеж.'; end if;
- if w.day='2027-01-15' then w.report:=w.report||case when w.boss=0 then ' · Победа! Разлом запечатан.' else ' · Сезон окончен. Владыка ускользнул.' end;end if;
  insert into winter26.events(line) values(w.report);
  w.day:=w.day+1;
  update winter26.realm set w=tick.w where id=1;
@@ -40,23 +39,24 @@ declare
  gain int:=0; logbook jsonb; roster jsonb; n int; power int; victory boolean:=false;
 begin
  if demo then
- w:=row('2027-01-12',85,12,0,4,8,180,0,'Учения. Результаты не влияют на общий мир.');
+ w:=row((now() at time zone 'Europe/Moscow'+interval '1 hour')::date,85,12,0,4,8,180,0,'Учения. Результаты не влияют на общий мир.');
  if practice ? 'w' then w:=jsonb_populate_record(w,practice->'w');p:=jsonb_populate_record(p,practice->'p');end if;
- roster:='[{"id":"demo","name":"Искра","class":"Чародей"}]';
+ roster:='[{"id":"demo","name":"Искра","class":"Чародей","abilities":{"cha":16}}]';
  else
  perform winter26.tick();
  select (r.w).* into w from winter26.realm r where id=1;
  select (a.p).* into p from winter26.army a where uid=u;
- select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^data:image/(png|jpeg|webp);base64,' and length(data->>'portrait')<500000 then data->>'portrait' end,'class',coalesce(data#>>'{classes,0,name}',split_part(data->>'subtitle','•',2)))) into roster from public.player_characters where user_id=u and data->>'approvalStatus'='approved';
+ select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^data:image/(png|jpeg|webp);base64,' and length(data->>'portrait')<500000 then data->>'portrait' end,'abilities',data->'abilities','class',coalesce(nullif(data#>>'{classes,0,name}',''),split_part(data->>'subtitle','•',2)))) into roster from public.player_characters where user_id=u and data->>'approvalStatus'='approved';
  end if;
  if p.day is null then p:=row(w.day,5,0,0,24,0,'',2,'',0,'Страж',0);
- elsif p.day<>w.day then p.day:=w.day;p.ap:=5;p.hp:=24;p.enemy:=0;p.zone:='';p.rev:=p.rev+1;p.hero:='';end if;
+ elsif p.day<>w.day then p.day:=w.day;p.ap:=5;p.hp:=24;p.rev:=p.rev+1;
+   if p.zone<>'boss' or w.boss=0 or not exists(select 1 from public.player_characters where user_id=u and id::text=p.hero and data->>'approvalStatus'='approved') then p.enemy:=0;p.zone:='';p.hero:='';end if;
+ end if;
 
  if w.boss=0 and p.zone='boss' then p.enemy:=0;p.zone:='';end if;
  if act<>'read' then
  if not demo and u is null then raise exception 'Сначала войди в аккаунт';end if;
  if expected is distinct from p.rev then raise exception 'Ход уже изменился. Обнови сводку';end if;
- if w.day>'2027-01-15' then raise exception 'Сезон завершён';end if;
  if demo then p.hero:='demo';p.title:='Искра';p.bonus:=3;
  else
  select * into c from public.player_characters where user_id=u and id::text=hero_id and data->>'approvalStatus'='approved';
@@ -107,7 +107,7 @@ begin
  w.runes:=w.runes+1;w.guard:=w.guard+3+power;note:='Изучена руна · оборона +'||(3+power);
  when 'hunt','boss' then
  if p.hp<1 then raise exception 'Сначала в лазарет';end if;
- if act='boss' and (w.boss=0 or w.day<'2027-01-12' or w.runes<8) then raise exception 'Разлом закрыт';end if;
+ if act='boss' and (w.boss=0 or w.runes<8) then raise exception 'Разлом закрыт';end if;
  p.zone:=act;p.enemy:=case when act='hunt' then 22 else w.boss end;p.mana:=2;note:='Отряд вступил в бой';
  else raise exception 'Неизвестный приказ';end case;
  p.ap:=p.ap-1;gain:=case when act in ('heal','hunt','boss') then 0 else 3 end;
@@ -129,4 +129,4 @@ end$$;
 revoke execute on function public.av_night(text,text,jsonb,int) from public;
 grant execute on function public.av_night(text,text,jsonb,int) to anon,authenticated;
 create extension if not exists pg_cron;
-select cron.schedule('winter26-watch','0 20 * * *',$job$select winter26.tick() where current_date <= date '2027-01-16'$job$);
+select cron.schedule('winter26-watch','0 20 * * *',$job$select winter26.tick()$job$);
