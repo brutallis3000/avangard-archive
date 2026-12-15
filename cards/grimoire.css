@@ -109,3 +109,81 @@ dialog .opening .grid .tile:nth-child(n){animation:unseal 1.08s cubic-bezier(.18
 .arena .units>div>b{min-width:19px;font-size:14px;line-height:20px}
 .arena .rank{min-height:102px}
 }
+
+.matchActions{display:flex;gap:6px}
+.matchActions [data-a=expand]{color:var(--gold);border-color:#95774e}
+.fit{display:grid;height:100%;padding:max(3px,env(safe-area-inset-top)) max(6px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));grid-template-columns:100%;grid-template-rows:clamp(34px,5vh,52px) minmax(0,1fr) clamp(30px,4vh,44px) 19% clamp(52px,7vh,80px);background:radial-gradient(ellipse at bottom,#18283c,#080c14);font-size:clamp(12px,1.55vh,16px)}
+.fit>:not(.match,.arena,.hand,.forecast,.palm,.notice,p){display:none}
+.fit>.notice{position:absolute;z-index:5;top:10%;left:10%;width:80%;pointer-events:none}
+.fit>.match,.fit>.palm,.fit>.forecast,.fit .forecast .line{margin:0;gap:5px;flex-wrap:nowrap}
+.fit>.match h2{font-size:clamp(16px,2.4vh,24px)}
+.fit :is(.match,.palm,.forecast) button{padding:4px 12px;white-space:nowrap;font-size:inherit}
+.fit .arena{display:grid;grid-template-rows:12% repeat(3,minmax(0,1fr)) 5px repeat(3,minmax(0,1fr)) 7%;grid-template-columns:100%;min-height:0}
+.fit .backs,.fit .score:first-child{grid-area:1/1}
+.fit .backs{width:50%;justify-self:center;container-type:size;padding:0;gap:min(.5vw,7px);background:none}
+.fit .backs span{width:min(8%,60cqh)}
+.fit .score,.fit .rank{min-height:0;padding:0 1vw;gap:5px}
+.fit .score{font-size:clamp(12px,2vh,20px)}
+.fit .score>b,.fit .rank>b{font-size:clamp(14px,2.4vh,24px)}
+.fit .divide{line-height:5px;font-size:8px}
+.fit .rank{grid-template-columns:10% minmax(0,1fr) 6%}
+.fit .units,.fit .hand{container-type:size;height:100%;padding:0 4px;align-items:center;gap:min(.65vw,10px);overflow:visible}
+.fit .arena .units>div,.fit .hand>div{flex:0 1 auto;min-width:0;max-width:none;width:62cqh}
+.fit .hand{justify-content:center}
+.fit .hand>div{width:63cqh}
+.fit .units .tile{aspect-ratio:1/1.4}
+.fit .units .label strong{font-size:clamp(8px,11cqh,13px)}
+.fit .units>div>b,.fit .hand :is(.mark,.power){font-size:clamp(11px,1.65vh,18px);line-height:1.2;padding:1px 3px;min-width:0;top:1px}
+.fit .hand .power,.fit .units>div>b{left:1px}
+.fit .hand .mark{right:1px}
+.fit .hand .label strong{font-size:clamp(10px,9cqh,16px)}
+.fit .forecast{display:flex;align-items:center;justify-content:space-between;padding:2px 8px;line-height:1.2}
+.fit .forecast>div:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fit .forecast .line{flex:none}
+.fit .forecast strong{white-space:nowrap;width:auto}
+.fit>p:not(.notice){align-self:center;text-align:center;color:var(--dim)}
+@media(max-width:850px),(max-height:650px){
+ .fit .forecast strong span,.fit .hand .label em{display:none}
+ .fit :is(.match,.palm,.forecast) button{padding:4px 6px}
+ .fit .rank small{font-size:10px}
+ .fit .rank{grid-template-columns:72px minmax(0,1fr) 26px}
+ .fit .hand .label{padding:10% 3% 3%;justify-content:center}
+}
+@media(max-width:600px){
+ .matchActions button,.match .matchActions button{padding:6px;font-size:11px}
+ .fit{grid-template-rows:34px minmax(0,1fr) 30px 24% 58px;font-size:11px}
+ .fit .match h2,.fit .match b{font-size:11px}
+ .fit .matchActions{gap:2px}
+ .fit .backs{width:40%;margin-right:15%}
+ .fit .score small{font-size:9px}
+ .fit .hand{flex-wrap:wrap;align-content:center;gap:3px}
+ .fit .hand>div{flex:none;width:min(30cqh,18%)}
+ .fit .hand .label strong{font-size:8px}
+ .fit .hand .mark,.fit .hand .power{font-size:10px}
+ .fit .forecast{display:grid;grid-template-columns:100%;gap:0;padding:1px 4px}
+ .fit .forecast br{display:none}
+ .fit .forecast>div:first-child{font-size:0}
+ .fit .forecast :is(b,button){font-size:11px}
+ .fit .forecast>div:first-child button{float:right;font-size:11px}
+ .fit .forecast b{line-height:24px}
+ .fit .palm small{font-size:9px}
+ .fit .units{gap:2px}
+ .fit .rank{grid-template-columns:55px minmax(0,1fr) 20px}
+ .fit .rank small{font-size:9px}
+}
+@media(max-height:520px){
+ .fit{grid-template-rows:28px minmax(0,1fr) 24px 18% 29px;font-size:10px}
+ .fit .arena{grid-template-rows:12% repeat(3,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr)) 9%}
+ .fit .forecast br,.fit .units .label,.fit .hand .label,.fit .divide{font-size:0}
+ .fit .forecast br,.fit .units .label,.fit .hand .label{display:none}
+ .fit .forecast>div:first-child{font-size:0}
+ .fit .forecast b,.fit .forecast>div:first-child button{font-size:10px}
+ .fit .forecast{display:flex}
+ .fit .hand{flex-wrap:nowrap}
+ .fit .hand>div{width:62cqh;flex-shrink:1}
+ .fit .hand .art{height:100%}
+ .fit .score,.fit .score small,.fit .match h2,.fit .match b{font-size:10px}
+ .fit .rank>b,.fit .score>b{font-size:12px}
+ .fit .backs span{font-size:9px}
+ .fit :is(.match,.palm,.forecast) button{padding:3px 6px}
+}
