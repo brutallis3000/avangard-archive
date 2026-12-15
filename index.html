@@ -14898,6 +14898,25 @@ function getXpProgressInfo(d) {
     }
   };
 
+  // Use only explicit archive links. Never copy fallback art into a player's sheet.
+  function showCabinetPortrait(container,ch) {
+    if(!container || !ch)return;
+    const heroes=Array.isArray(db?.heroes)?db.heroes:[];
+    const linked=ch.data?.linkedHeroId;
+    const byCabinet=ch.id && heroes.find(h=>h?.cabinetCharId && String(h.cabinetCharId)===String(ch.id));
+    const byHero=linked && heroes.find(h=>h && String(h.id)===String(linked) &&
+      (!h.cabinetCharId || String(h.cabinetCharId)===String(ch.id)));
+    const sources=[...new Set([ch.data?.portrait,byCabinet?.img,byHero?.img]
+      .map(src=>typeof src==='string'?src.trim():'').filter(Boolean))];
+    if(!sources.length)return;
+    const img=new Image();
+    img.alt='';
+    img.referrerPolicy='no-referrer';
+    img.onload=()=>container.replaceChildren(img);
+    img.onerror=()=>{if(sources.length)img.src=sources.shift()};
+    img.src=sources.shift();
+  }
+
   function renderCabinet() {
     const root = document.getElementById('pcRoot');
     if (!root) return;
@@ -14986,7 +15005,7 @@ function getXpProgressInfo(d) {
     const charsListHtml = pcCharacters.length
       ? pcCharacters.map(ch => {
           const cd = ch.data || {};
-          const ava = cd.portrait ? `<img src="${esc(cd.portrait)}" alt="">` : '<svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> </svg>';
+          const ava = '<svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /> </svg>';
           const isPending = cd.approvalStatus !== 'approved';
           const stLabel = isPending ? '⏳ На согласовании • ' : '';
           const ownerTag = isGmMode ? `<div style="font-size:0.68rem; color:#8cd4c0;">${esc(ch.player_name || 'Неизвестен')}${ch.user_id === pcUser.id ? ' (ты)' : ''}</div>` : '';
@@ -15113,7 +15132,7 @@ function getXpProgressInfo(d) {
         <div>
           ${activeChar ? `
 <div class="cg-card caRecord" data-id="${esc(activeChar.id)}">
-<div class="caHead"><div class="caPortrait">${d.portrait?'<img alt="" src="'+esc(d.portrait)+'">':'<svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 19 6-6" />   <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5" />   <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586" />   <path d="m16 16 4 4" />   <path d="m19 21 2-2" />   <path d="m5 14 4 4" />   <path d="m5 21-2-2" />   <path d="M7.5 16.5 4 20" /> </svg>'}</div>
+<div class="caHead"><div class="caPortrait"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 19 6-6" />   <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5" />   <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586" />   <path d="m16 16 4 4" />   <path d="m19 21 2-2" />   <path d="m5 14 4 4" />   <path d="m5 21-2-2" />   <path d="M7.5 16.5 4 20" /> </svg></div>
 <div class="caIdentity">
                   <input aria-label="Имя героя" type="text" id="pcInpCharName" class="gm-input" style="font-family:'Cinzel',serif; font-size:1.15rem; font-weight:700; margin:4px 0 0 0; padding:6px 10px;" value="${esc(activeChar.char_name)}">
                   <div class="dossier-type">${esc(d.subtitle || 'Боец Авангарда')}</div>
@@ -15367,6 +15386,8 @@ function getXpProgressInfo(d) {
         </div>
       </div>
     `;
+    root.querySelectorAll('.pc-char-item .pc-mini-ava').forEach((el,i)=>showCabinetPortrait(el,pcCharacters[i]));
+    showCabinetPortrait(root.querySelector('.caRecord .caPortrait'),activeChar);
     caInit(keepPage,oldQuery,oldTop);
     if (activeChar && typeof window.renderPcLinksPicker === 'function') {
       ensureCabinetLinksDraft(activeChar, d);
