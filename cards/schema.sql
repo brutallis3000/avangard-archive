@@ -112,10 +112,11 @@ begin
    insert into grimoire.hero_awards(hero,recipient,granted_by) values(target,owner_uid,u) on conflict do nothing;
    if not found then raise exception 'Карта уже выдана'; end if;
    if owner_uid<>u then
-    update grimoire.players set bag=array_append(bag,0),rev=rev+1 where uid=owner_uid and not 0=any(bag);
+    update grimoire.players set bag=array_append(bag,0),gilt=case when 0=any(gilt) then gilt else array_append(gilt,0) end,rev=rev+1 where uid=owner_uid and not 0=any(bag);
    end if;
  end if;
  if not 0=any(p.bag) and exists(select from grimoire.hero_awards where recipient=u) then p.bag:=array_append(p.bag,0);end if;
+ if 0=any(p.bag) and not 0=any(p.gilt) then p.gilt:=array_append(p.gilt,0);end if;
  if act in ('host','join','play','swap','pass','leave') and payload->>'rules' is distinct from 'lines' then raise exception 'Обнови страницу для новой версии дуэлей';end if;
  if act<>'read' and (payload->>'rev')::int is distinct from p.rev then raise exception 'Коллекция изменилась. Обнови страницу';end if;
  select * into g from grimoire.games where not finished and p.id in (a,b) limit 1;

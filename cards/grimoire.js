@@ -130,14 +130,14 @@ function awardPanel(){
  if(!s.gm)return '';
  const list=s.roster||[],pending=list.filter(h=>!h.issued);
  return `<details class="rules"><summary>Мастер · Выдача личных карт</summary>
- <p>Выбери согласованного героя. Игрок получит «Знамя героя» с его портретом. Если у игрока уже есть знамя, добавится выбор портрета.</p>
+ <p>Выбери согласованного героя. Игрок получит золотое «Знамя героя» с его портретом. Если у игрока уже есть знамя, добавится выбор портрета.</p>
  ${pending.length?`<div class="line"><label>Герой и игрок<select id="recipient"><option value="">Выбери героя</option>${pending.map(h=>`<option value="${esc(h.id)}">${esc(h.name)} · ${esc(h.player||'Без имени')} · ${esc(h.id.slice(0,6))}</option>`).join('')}</select></label>${btn('confirmAward','Выдать карту','',true,'gold')}</div>`:'<p>Нет согласованных героев, ожидающих выдачи.</p>'}
  <p>Уже выдано · ${list.filter(h=>h.issued).map(h=>esc(h.name)).join(', ')||'—'}</p></details>`
 }
 function album(){
  const all=cards.map((_,i)=>i).filter(i=>i||count(0)).sort((a,b)=>Number(!!count(b))-Number(!!count(a))||a-b);
  return rewardsPanel()+packPanel()+awardPanel()+title('Коллекция',`<select aria-label="Фильтр карт" id="filter">${['Все','Собраны','Повторы','Золотые','Обычные','Редкие','Легендарные','Боги Пантеона','◈ Авангард','➶ Дозор','♜ Оплот',...new Set(all.map(i=>card(i)[1]))].map(t=>`<option ${filter===t?'selected':''}>${t}</option>`).join('')}</select>`)+
- (count(0)?`<div class="line personal"><span>Знамя героя · одна карта в колоде</span>${faces.length?`<select id="face" aria-label="Портрет героя">${faces.map((c,i)=>`<option value="${i}" ${face===i?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div>`:'')+
+ (count(0)?`<div class="line personal"><span>★ Золотое знамя героя · одна карта в колоде</span>${faces.length?`<select id="face" aria-label="Портрет героя">${faces.map((c,i)=>`<option value="${i}" ${face===i?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div>`:'')+
  '<div class="rarityKey">'+['Маршалы','Павшие'].map(group=>{
   const ids=all.filter(i=>card(i)[1]===group);
   return btn('group',group+' · '+ids.filter(i=>count(i)).length+'/'+ids.length,group,false,filter===group?'active':'')
@@ -296,8 +296,8 @@ function paint(){
  <p>До двух побед или трёх раундов. В конце сравниваются победы, возможна ничья. Карты из коллекции не расходуются.</p>
  <p>На старте 16 разных обычных карт и 1 бесплатный набор. Ещё один выдаётся при первом заходе в Гримуар в новый день после 00:00 МСК. За пропущенные дни наборы не копятся. За 3 победы в PvP за неделю даётся 1 набор. Новая неделя начинается в понедельник в 00:00 МСК. Мастер может выдать по набору за участие в сессии D&D и за особое достижение. ОС не расходуются.</p>
  <p>В 3% наборов выпадает бог. Каждый бог даёт 15 силы, независимо от Знамени и Метели. Только один бог в колоде.</p>
- <p>У каждой карты 1% шанса стать золотой. Оформление навсегда закрепляется за этой картой в твоём альбоме и видно на поле. Обмен повторами передаёт обычную копию. Сила остаётся прежней.</p>
- <p>В наборе 5 разных карт, минимум одна редкая или легендарная. ● Обычная, ◆ редкая, ♛ легендарная, ✦ легендарный бог, ✧ личная. Личную карту выдаёт только мастер. Согласование героя само по себе карту не даёт. Для героев без портрета используется герб. Наборы бесплатные, очки снабжения и листы героев не затрагиваются.</p></details>
+ <p>У каждой карты из набора 1% шанса стать золотой. Оформление навсегда закрепляется за этой картой в твоём альбоме и видно на поле. Обмен повторами передаёт обычную копию. Сила остаётся прежней.</p>
+ <p>В наборе 5 разных карт, минимум одна редкая или легендарная. ● Обычная, ◆ редкая, ♛ легендарная, ✦ легендарный бог, ✧ личная. Личную карту выдаёт только мастер, и она всегда золотая. Согласование героя само по себе карту не даёт. Для героев без портрета используется герб. Наборы бесплатные, очки снабжения и листы героев не затрагиваются.</p></details>
  ${mode==='Колода'?editor():mode==='Обмен'?market():mode==='Дуэль'?duel():album()}
  <footer><a href="#night">Архив · Долгая ночь</a></footer>`
  if(rewardOpen&&$('#packGM')){$('#packGM').open=true;$('#rewardName').value=rewardName;$('#rewardKind').value=rewardKind}
@@ -332,7 +332,7 @@ async function rpc(act='read',payload={},silent=false){
  if(data.gm&&!data.roster)data.roster=s.roster;
  delete data.heroes;s=data;
  if(act==='reward')err='Набор выдан. Игрок получит его при обновлении Гримуара.';
- if(act==='award')err='Личная карта выдана. Игрок увидит её после обновления альбома.';
+ if(act==='award')err='Золотая личная карта выдана. Игрок увидит её после обновления альбома.';
  if(act==='join'||act==='host')choice=null;
  if(act==='deck'){draft=null;err='Колода сохранена.'}
  if(act==='pack'){mode='Альбом';filter='Все';reveal(s.prize)}
@@ -362,7 +362,7 @@ root.addEventListener('click',async e=>{
  if(a==='giveReward'){dialog.close();return rpc('reward',{hero:b.dataset.x,event:$('#rewardName').value.trim(),category:$('#rewardKind').value})}
  if(a==='confirmAward'){
  const h=s.roster?.find(h=>h.id===$('#recipient').value&&!h.issued);
- if(h)show('<h2>Выдать личную карту?</h2><p>'+esc(h.name)+' · '+esc(h.player||'Без имени')+'</p>'+btn('award','Подтвердить выдачу',h.id,false,'gold'));
+ if(h)show('<h2>Выдать золотую личную карту?</h2><p>'+esc(h.name)+' · '+esc(h.player||'Без имени')+'</p>'+btn('award','Подтвердить выдачу',h.id,false,'gold'));
  return
  }
  if(a==='award'){dialog.close();return rpc('award',{hero:b.dataset.x})}
@@ -381,7 +381,7 @@ root.addEventListener('click',async e=>{
  else if(a==='train'){if(s.deck.filter(divine).length>1)err='Оставь в колоде одного бога.';else startBot()}
  else if(a==='choose'){choice=choice===i?null:i}
  else if(a==='info'||a==='rival'){zoom(i,true,a==='rival');return}
- else if(a==='neutral'){show('<h2>Знамя героя</h2><p>'+desc[1]+'</p>');return}
+ else if(a==='neutral'){show('<h2>★ Золотое знамя героя</h2><p>'+desc[1]+'</p>');return}
  else if(['play','swap','pass'].includes(a)){
  choice=null;
  if(bot)practice(a,i);
