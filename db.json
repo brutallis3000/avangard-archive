@@ -1624,7 +1624,8 @@
         "loc_order_fort",
         "hero_1797357539016",
         "hero_benedict",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_juan"
       ]
     },
     {
@@ -1828,7 +1829,8 @@
         "hero_river",
         "hero_ierahim",
         "hero_nikki",
-        "hero_rudra"
+        "hero_rudra",
+        "hero_juan"
       ]
     },
     {
@@ -1870,7 +1872,8 @@
         "npc_garn",
         "hero_rozan",
         "loc_dawnfort",
-        "hero_richard"
+        "hero_richard",
+        "hero_juan"
       ]
     },
     {
@@ -3494,7 +3497,8 @@
         "bld_farms",
         "hero_kelgar",
         "hero_valentin",
-        "npc_jeyra"
+        "npc_jeyra",
+        "hero_juan"
       ],
       "quote": "Духи леса прошептали мне имя «Мактог» — Сын, который достоин своей ноши.",
       "details": [
@@ -3521,52 +3525,247 @@
     {
       "id": "hero_juan",
       "name": "Хуан Гарсия",
-      "role": "Авантюрист",
+      "role": "Дварф (Холмовой, +1 ОЗ / ур.) • Жрец (Домен Жизни) • 3 ур.",
       "status": "fallen",
       "img": "./static/av/53b1256fd38370614adb.jpg",
       "desc": "Инициатор сбора на Ставку Разведки, охотник на Розана.\nПогиб, спасая жизнь Эленвару в битве против Мэритана Ясного на аванпосту Мантикора Северный",
       "links": [
         "loc_kraggard",
-        "hero_rozan"
+        "hero_rozan",
+        "loc_citadel",
+        "hero_mirgrob",
+        "hero_elenvar",
+        "loc_three_pines",
+        "hero_mortimer",
+        "hero_richard"
       ],
       "dnd5e": {
-        "classSpec": "Авантюрист",
+        "ac": 15,
+        "hpMax": 30,
         "level": 3,
-        "ac": 18,
-        "hpCurrent": 0,
-        "hpMax": 28,
         "speed": 25,
-        "initiativeBonus": 2,
-        "inspiration": false,
+        "tools": [
+          "Инструменты кузнеца"
+        ],
+        "spells": [
+          {
+            "id": "cg_spell_0",
+            "dmg": "1d4",
+            "src": "Домен Жизни",
+            "conc": true,
+            "desc": "До 3 существ добавляют 1к4 к броскам атаки и спасброскам, пока держится концентрация (1 мин).",
+            "name": "Благословение",
+            "time": "1 действие",
+            "level": 1,
+            "range": "30 фт.",
+            "attack": false,
+            "ritual": false,
+            "school": "Очарование",
+            "classes": [
+              "cleric",
+              "paladin"
+            ],
+            "dmgType": "бонус",
+            "prepared": true,
+            "alwaysPrepared": true
+          },
+          {
+            "id": "cg_spell_1",
+            "dmg": "1d8",
+            "src": "Домен Жизни",
+            "conc": false,
+            "desc": "Восстанавливает существу при касании 1к8 + модификатор заклинателя ОЗ.",
+            "name": "Лечение ран",
+            "time": "1 действие",
+            "level": 1,
+            "range": "Касание",
+            "attack": false,
+            "ritual": false,
+            "school": "Воплощение",
+            "classes": [
+              "bard",
+              "cleric",
+              "druid",
+              "paladin",
+              "ranger"
+            ],
+            "dmgType": "лечение",
+            "prepared": true,
+            "alwaysPrepared": true
+          },
+          {
+            "id": "cg_spell_2",
+            "dmg": "1d8",
+            "src": "Домен Жизни",
+            "conc": false,
+            "desc": "Без концентрации! Парящее призрачное оружие бьёт бонусным действием на 1к8 + мод. заклинателя силового поля.",
+            "name": "Божественное оружие",
+            "time": "1 бон. действие",
+            "level": 2,
+            "range": "60 фт.",
+            "attack": true,
+            "ritual": false,
+            "school": "Воплощение",
+            "classes": [
+              "cleric"
+            ],
+            "dmgType": "силовое поле",
+            "prepared": true,
+            "alwaysPrepared": true
+          },
+          {
+            "id": "cg_spell_3",
+            "dmg": "",
+            "src": "Домен Жизни",
+            "conc": false,
+            "desc": "Снимает одну болезнь или состояние: Ослеплённый, Оглохший, Парализованный или Отравленный.",
+            "name": "Малое восстановление",
+            "time": "1 действие",
+            "level": 2,
+            "range": "Касание",
+            "attack": false,
+            "ritual": false,
+            "school": "Ограждение",
+            "classes": [
+              "bard",
+              "cleric",
+              "druid",
+              "paladin",
+              "ranger"
+            ],
+            "dmgType": "",
+            "prepared": true,
+            "alwaysPrepared": true
+          }
+        ],
+        "classes": [
+          {
+            "name": "Жрец (Домен Жизни)",
+            "level": 3,
+            "subclass": "Домен Жизни"
+          }
+        ],
+        "traumas": "",
+        "features": "Жрец · Божественный домен · Божественный канал\nАвангард • Природа, Восприятие, Убеждение\nИнструменты • Инструменты кузнеца\nКомпетентность • Проницательность\nПредыстория: Праведник — «Соблюдение добродетелей»\nЧерта: Эксперт в навыках (TCE)\nЯзыки: Континенталь (Общий), Дварфийский\nИнструменты: Инструменты кузнеца",
         "abilities": {
-          "str": 12,
-          "dex": 14,
+          "cha": 10,
           "con": 16,
+          "dex": 13,
           "int": 10,
-          "wis": 16,
-          "cha": 8
+          "str": 10,
+          "wis": 17
+        },
+        "classSpec": "Жрец (Домен Жизни) • 3 ур. (Дварф (Холмовой, +1 ОЗ/ур.))",
+        "equipment": "Стартовый закуп (60/120 ОС, ост. 60 ОС): Боевой топор ×1 (10 ОС), Чешуйчатый доспех ×1 (50 ОС)",
+        "hpCurrent": 30,
+        "maneuvers": [],
+        "metamagic": [],
+        "pactSlots": {
+          "cur": 0,
+          "max": 0,
+          "slotLevel": 1
         },
         "savesProf": [
           "wis",
           "cha"
         ],
-        "skillsProf": [
-          "insight",
-          "medicine",
-          "performance",
-          "persuasion",
-          "religion",
-          "survival"
-        ],
         "skillsExp": [
           "insight"
         ],
-        "traumas": "Шрам от когтей искаженного медведя.\nШрам от Меча Мэритана Ясного",
-        "equipment": "",
-        "features": "Эксперт в навыке"
+        "armorState": {
+          "shield": false,
+          "armorId": "scale_mail",
+          "miscBonus": 0,
+          "miscLabel": "",
+          "armorBonus": 0,
+          "shieldBonus": 0,
+          "fightingStyleDefense": false
+        },
+        "skillsProf": [
+          "religion",
+          "medicine",
+          "insight",
+          "nature",
+          "perception",
+          "persuasion"
+        ],
+        "sorcPoints": {
+          "cur": 0,
+          "max": 0
+        },
+        "speedState": {
+          "baseSpeed": 25,
+          "classBonus": 0,
+          "longstrider": false,
+          "traumaPenalty": "auto"
+        },
+        "spellSlots": {
+          "1": {
+            "cur": 4,
+            "max": 4
+          },
+          "2": {
+            "cur": 2,
+            "max": 2
+          }
+        },
+        "inspiration": false,
+        "invocations": [],
+        "creationChoices": {
+          "armor": [
+            "Чешуйчатый доспех"
+          ],
+          "bonus": [
+            "nature",
+            "perception",
+            "persuasion"
+          ],
+          "dwarf": [
+            "Инструменты кузнеца"
+          ],
+          "featExp": [
+            "insight"
+          ],
+          "classSkills": [
+            "religion",
+            "medicine"
+          ],
+          "clericKnown": [],
+          "skillExpert": [
+            "insight"
+          ],
+          "clericЗаговоры": []
+        },
+        "creationVersion": 2,
+        "initiativeBonus": 0,
+        "deferredSpellOptions": [
+          "Священное пламя",
+          "Погребальный звон",
+          "Указание",
+          "Чудотворство",
+          "Свет",
+          "Починка",
+          "Лечащее слово",
+          "Щит веры",
+          "Направляющий снаряд",
+          "Нанесение ран",
+          "Тишина",
+          "Удержание личности",
+          "Помощь",
+          "Защита от добра и зла",
+          "Обнаружение магии",
+          "Приказ",
+          "Обнаружение зла и добра",
+          "Очищение пищи и питья",
+          "Убежище",
+          "Порча",
+          "Сотворение или уничтожение воды"
+        ]
       },
       "quote": "Я буду СИЯТЬ",
-      "details": []
+      "details": [],
+      "cabinetCharId": "2da6f144-5cee-47e5-9445-f1e93235b1db",
+      "wasPreexistingVeteran": true
     },
     {
       "id": "hero_mortimer",
@@ -3577,7 +3776,8 @@
       "desc": "Участник вылазок в Краггард и против Лесной сестры.",
       "links": [
         "loc_kraggard",
-        "npc_forest_sister"
+        "npc_forest_sister",
+        "hero_juan"
       ]
     },
     {
@@ -3688,7 +3888,8 @@
         "npc_forest_sister",
         "loc_three_pines",
         "npc_garn",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_juan"
       ],
       "quote": "Сегодня на том берегу самым благородным сердцем обладал не рыцарь в сияющих латах, а тот, кого многие назвали бы чудовищем. За тролля Игмунда!",
       "details": [
@@ -7600,7 +7801,7 @@
       "completedAt": ""
     },
     "hero_juan": {
-      "bgKey": "hunter",
+      "bgKey": "righteous",
       "checked": [],
       "note": "",
       "completed": false,
@@ -7783,7 +7984,7 @@
     "hero_meri": 1,
     "hero_benedict": 2
   },
-  "_updatedAt": 1797370847739,
+  "_updatedAt": 1797371019939,
   "codexRules": {
     "rule-economy": "<ul class=\"dossier-list\">\n          <li><b>Курс:</b> 1 Золотая Монета (ЗМ) = <b>1 Очко Снабжения (ОС)</b>.</li>\n          <li><b>Старт и награда:</b> новый боец стартует с 3-го уровня и <b>120 ОС</b> (благодаря КП 3-го ранга). После каждой миссии участники гарантированно получают <b>+25 ОС</b> даже при провале.</li>\n          <li><b>Продажа и расходники:</b> ненужное снаряжение сдаётся на склад за <b>50% стоимости</b>. Базовые вещи за 0 ОС выдаются один раз при сборе на вылазку.</li>\n          <li><b>Улучшения:</b> серебрение оружия в Арсенале — <b>100 ОС</b>; магическое укрепление доспехов на Латном дворе — от <b>100 ОС</b>; изготовление протезов — в Мастерских.</li>\n        </ul>",
     "rule-traumas": "<ul class=\"dossier-list\">\n          <li><b>Физические травмы:</b> после каждой миссии при наличии Лазарета кидается <b>1к6</b> — на <b>«6»</b> травма исцеляется самостоятельно. Для гарантированного лечения используйте Действие Цитадели <b>«Лечение и реабилитация»</b>.</li>\n          <li><b>Очки безумия:</b> накапливаются от психополя Рыцарей Ясного Взора, аномалий и провалов проверки Медицины при введении Сыворотки мозгового сока.</li>\n          <li><b>Психотерапия и защита:</b> доктор Фулько Миллер снимает безумие в Лазарете; против фиолетового тумана защищает <b>Противогаз</b> (прочность 5), а против психополя Ясновзорых — препарат Октавии Мендар.</li>\n        </ul>",
