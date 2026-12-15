@@ -14323,6 +14323,42 @@ function getXpProgressInfo(d) {
     cur.addEventListener('input',meter);max.addEventListener('input',meter);meter()
   }
 
+  window.linkRavenTelegram = async function(button) {
+    if (button.disabled || !pcUser) return;
+    const owner = pcUser.id;
+    const status = button.nextElementSibling;
+    button.disabled = true;
+    status.textContent = 'Готовим ссылку…';
+    try {
+      const {data, error} = await sbClient.rpc('raven_link');
+      if (!button.isConnected || pcUser?.id !== owner) return;
+      if (error?.message === 'Already linked') {
+        status.textContent = 'Telegram уже привязан.';
+        return;
+      }
+      if (error || typeof data !== 'string' ||
+          !/^https:\/\/t\.me\/AvangardRavenBot\?start=[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(data)) {
+        throw new Error('Invalid link');
+      }
+      const link = document.createElement('a');
+      link.href = data;
+      link.target = '_blank';
+      link.rel = 'noopener noreferrer';
+      link.className = 'btn';
+      link.textContent = 'Открыть Ворона в Telegram';
+      status.replaceChildren(link, ' Нажми «Запустить» в боте. Ссылка личная, действует 5 минут.');
+      button.hidden = true;
+      setTimeout(() => {
+        status.textContent = 'Срок ссылки истёк.';
+        button.hidden = false;
+        button.disabled = false;
+      }, 300000);
+    } catch {
+      status.textContent = 'Не удалось получить ссылку. Проверь вход в кабинет и попробуй снова.';
+      button.disabled = false;
+    }
+  };
+
   function renderCabinet() {
     const root = document.getElementById('pcRoot');
     if (!root) return;
@@ -14495,6 +14531,8 @@ function getXpProgressInfo(d) {
           </h2>
 </div></div>
         <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn" onclick="linkRavenTelegram(this)">Привязать Telegram</button>
+          <span role="status" style="align-self:center;white-space:normal"></span>
           <button type="button" class="btn" onclick="closeCabinetModal(); switchTab('chargen')"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 12h14" />   <path d="M12 5v14" /> </svg> Создать персонажа</button>
           <button type="button" class="btn btn-blood" onclick="logoutPcAccount()"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="m16 17 5-5-5-5" />   <path d="M21 12H9" />   <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" /> </svg> Выйти</button>
         </div>
