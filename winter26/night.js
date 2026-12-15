@@ -65,7 +65,7 @@ async function run(act='read',mode=demo,reset=false){
  if(!state)paint();
  ui.inert=true;
  try{
- const client=window.getNightClient();
+ const client=window.getNightClient() || await waitForRootSupabase();
  if(!client)throw Error('Нет связи с Цитаделью');
  const {data,error:e}=await client.rpc('av_night',{act,hero_id:hero,expected:state?.p.rev??-1,practice:mode?(reset||!demo?{}:{p:state.p,w:state.w}):null});
  if(e)throw e;
