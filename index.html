@@ -2456,11 +2456,11 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="al-result" role="status">Выбери ставку и открой сундук</div>
     <div class="al-controls" role="group" aria-label="Условная ставка">
       <button type="button" aria-pressed="false">10 ОС</button>
-      <button type="button" aria-pressed="true">25 ОС</button>
-      <button type="button" aria-pressed="false">50 ОС</button>
+      <button type="button" aria-pressed="true">50 ОС</button>
+      <button type="button" aria-pressed="false">100 ОС</button>
     </div>
     <button type="button" class="al-open">Открыть сундук</button>
-    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%.</p>
+    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%. При ставке 100 ОС минимальная цена приза — 50 ОС.</p>
     <ol aria-label="Последние открытия"></ol>
   </div>
 </section>
@@ -4961,6 +4961,7 @@ function saveDB() {
 }
 
 function switchTab(tabId) {
+  if(tabId!=='chest' && location.hash==='#chest')history.replaceState(history.state,'',location.pathname+location.search);
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
   document.querySelectorAll('.section').forEach(s => s.classList.toggle('active', s.id === 'tab-' + tabId));
   syncWideMapClass();
@@ -20434,9 +20435,9 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
     link.onerror=()=>link.remove();
     document.head.append(link);
   }
-  function catalog(){
+  function catalog(stake=selectedStake()){
     const items=typeof db==='undefined'?[]:db?.shopItems;
-    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0)
+    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0 && (stake!==100 || +i.price>=50))
       .map(i=>({name:i.name,price:+i.price,id:i.id}));
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -20474,7 +20475,13 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
     const pool=catalog();
     if(pool.length){draw(pool,9,selectedStake());reel.style.transform=position(4)}
   }
-  document.querySelector('[data-tab="chest"]').addEventListener('click',preview);
+  const chestTab=document.querySelector('[data-tab="chest"]');
+  chestTab.addEventListener('click',preview);
+  function openChestFromLink(){
+    if(location.hash==='#chest')chestTab.click();
+  }
+  window.addEventListener('hashchange',openChestFromLink);
+  openChestFromLink();
   bets.forEach(b=>b.onclick=()=>{
     if(open.disabled || b.getAttribute('aria-pressed')==='true')return;
     bets.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
