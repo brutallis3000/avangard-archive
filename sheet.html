@@ -7332,9 +7332,9 @@ function undoLastAction() {
     const now=activeRecord.data.inventory||[];
     if((prev.inventory||[]).some(a=>{
       const b=now.find(i=>i.id===a.id);
-      return !b||a.qty>b.qty||a.avReview!==b.avReview
+      return (a.shopId&&(!b||a.qty>b.qty))||(a.avReview&&(!b||a.avReview!==b.avReview))
     })){
-      showToast('Сумка','Возврат списанного предмета нужно согласовать с мастером.','!');return
+      showToast('Сумка','Возврат складского или согласованного предмета нужно согласовать с мастером.','!');return
     }
   }
   isUndoing = true;
@@ -8138,13 +8138,11 @@ function renderAll() {
   }
   if (topXpBarEl) topXpBarEl.style.width = xpInfo.pct + '%';
   if (topXpGmEl) {
-    let xpActionHtml = isGmMode
-      ? `<button type="button" class="btn btn-sm btn-amber" style="padding:1px 7px; min-height:20px; font-size:0.65rem;" onclick="gmEditSheetXp()">👑 Изменить XP</button>`
+    let xpActionHtml = !!activeRecord
+      ? `<button type="button" class="btn btn-sm btn-amber" style="padding:1px 7px; min-height:20px; font-size:0.65rem;" onclick="gmEditSheetXp()">✎ Изменить XP</button>`
       : ``;
     if (xpInfo.canLevelUp && d.level < 20) {
-      xpActionHtml = `<button type="button" class="btn btn-sm btn-heal" style="padding:1px 7px; min-height:20px; font-size:0.65rem; box-shadow:0 0 8px rgba(76,196,147,0.6);" onclick="openLevelUpModal()">⬆️ Повысить уровень!</button> ` + xpActionHtml;
-    } else if (!isGmMode) {
-      xpActionHtml = `<span style="color:var(--text-mist); font-size:0.65rem;">🔒 Только ГМ</span>`;
+      xpActionHtml += `<button type="button" class="btn btn-sm btn-heal" style="padding:1px 7px; min-height:20px; font-size:0.65rem; box-shadow:0 0 8px rgba(76,196,147,0.6);" onclick="openLevelUpModal()">⬆️ Повысить уровень!</button> ` + xpActionHtml;
     }
     topXpGmEl.innerHTML = xpActionHtml;
   }
@@ -8338,7 +8336,7 @@ function renderAll() {
   if (lockBadge) lockBadge.textContent = statsEditMode ? '' : '';
   if (editBanner) editBanner.style.display = statsEditMode ? 'flex' : 'none';
   const lvlEditBtn = document.getElementById('btnEditLevelForced');
-  if (lvlEditBtn) lvlEditBtn.style.display = isGmMode ? '' : 'none';
+  if (lvlEditBtn) lvlEditBtn.style.display = '';
   if (editBtn) {
     editBtn.classList.toggle('btn-amber', statsEditMode);
     editBtn.classList.toggle('active', statsEditMode);
@@ -8426,6 +8424,16 @@ function renderAll() {
         <span class="skill-bonus ${val > 0 ? 'pos' : ''}">${fmtMod(val)}</span>
       </div>`;
   }).join('');
+  const thieves='Воровские инструменты';
+  if(d.skillsExp.includes(thieves)||d.tools?.includes?.(thieves)||d.skillsProf.includes(thieves)){
+    const expert=d.skillsExp.includes(thieves);
+    const val=calcMod(d.abilities.dex)+pb*(expert?2:1)+fieldLuck;
+    document.getElementById('skillsList').insertAdjacentHTML('beforeend',`
+      <div class="skill-row rollable-stat" data-roll-name="Навык: Воровские инструменты" data-roll-bonus="${val}">
+        <div class="skill-left"><button class="prof-btn ${expert?'exp':'prof'}" title="Переключить экспертность" onclick="event.stopPropagation();toggleToolExpertise()">${expert?'2':'1'}</button>
+        <span class="skill-name">Воровские инструменты</span><span class="skill-ab">ЛОВ</span></div>
+        <span class="skill-bonus">${fmtMod(val)}</span></div>`);
+  }
 
   const getSkillTotal = (id, ab) => {
     const mult = d.skillsExp.includes(id) ? 2 : (d.skillsProf.includes(id) ? 1 : 0);
@@ -8646,7 +8654,7 @@ function renderAll() {
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
   const eqArea = document.getElementById('bagEquipArea');
-  if(eqArea)eqArea.readOnly=!commandPost.can()&&!sheetSync.local(activeRecord);
+  if(eqArea)eqArea.readOnly=false;
   if (eqArea && eqArea.value !== (d.equipment || '')) eqArea.value = d.equipment || '';
   renderMonkCombatPanel(d);
   renderRangerAndDrakeUI(d);
@@ -8672,7 +8680,6 @@ function renderAll() {
 
 /* ====== LEVEL UP ====== */
 function openLevelUpModal() {
- if(!getXpProgressInfo(activeRecord.data).canLevelUp&&!isGmMode){switchPane('level');return;}
   const d = activeRecord.data;
   const curLvl = d.level || 1;
   if (curLvl >= 20) return alert('Достигнут максимальный 20-й уровень!');
@@ -8822,10 +8829,7 @@ function addTempHpPrompt() {
 
 
 function gmEditSheetXp() {
-  if (!isGmMode || !activeRecord) {
-    alert('Изменять опыт может только Мастер!');
-    return;
-  }
+  if(!activeRecord)return;
   const d = activeRecord.data;
   const info = getXpProgressInfo(d);
   const raw = prompt(`Текущий опыт «${activeRecord.char_name}»: ${info.xp} XP.\nВведи новое значение опыта (или +число для прибавки, например +500):`, String(info.xp));
@@ -8863,7 +8867,15 @@ function editQuickStat(key) {
   if (raw === null) return;
   const n = parseInt(raw, 10);
   if (isNaN(n)) return;
-  if (key === 'level') d.level = Math.max(1, Math.min(20, n));
+  if (key === 'level') {
+    const parts=parseCharacterClasses(d);
+    if(parts.length>1)return openMulticlassModal();
+    d.level = Math.max(1, Math.min(20, n));
+    if(parts.length===1){
+      d.classes=[{...parts[0],level:d.level}];
+      d.subtitle=(d.subtitle?.includes('•')?d.subtitle.split('•')[0].trim()+' • ':'')+parts[0].name+' • '+d.level+' ур.';
+    }
+  }
   else if (key === 'hpMax') { d.hpMax = Math.max(1, n);d.forgeBaseHp=d.hpMax; if (d.hpCurrent > d.hpMax) d.hpCurrent = d.hpMax; }
   markDirty(); renderAll();
 }
@@ -8922,7 +8934,6 @@ function onTraumaChange(val) {
 }
 
 function onEquipChange(val) {
-  if(!commandPost.can()&&!sheetSync.local(activeRecord))return;
   activeRecord.data.equipment = val;
   markDirty();
 }
@@ -9263,6 +9274,13 @@ function toggleSaveProf(key) {
   markDirty(); renderAll();
 }
 
+function toggleToolExpertise(){
+  const d=activeRecord.data, key='Воровские инструменты';
+  if(!Array.isArray(d.tools))d.tools=d.tools?[d.tools]:[];
+  if(!d.tools.includes(key))d.tools.push(key);
+  d.skillsExp=d.skillsExp.includes(key)?d.skillsExp.filter(x=>x!==key):[...d.skillsExp,key];
+  markDirty();renderAll();
+}
 function cycleSkillProf(skillId) {
   const d = activeRecord.data;
   const isProf = d.skillsProf.includes(skillId);
@@ -13787,7 +13805,7 @@ function useInventoryConsumable(idx) {
 }
 
 function stepInventoryQty(idx, delta) {
-  if(delta>0&&!commandPost.can()&&!sheetSync.local(activeRecord))return trade.offer(idx,true);
+  if(activeRecord.data.inventory[idx]?.shopId&&delta>0&&!commandPost.can()&&!sheetSync.local(activeRecord))return trade.offer(idx,true);
   const item = activeRecord.data.inventory[idx];
   if (!item) return;
   const next = (Number(item.qty) || 1) + delta;
@@ -13806,7 +13824,7 @@ function stepInventoryQty(idx, delta) {
 
 function openAddInventoryModal() {
   openModal(`
-    <h3 style="color:var(--moon-silver); margin-bottom:8px;">📦 Добавить предмет в инвентарь</h3>
+    <h3 style="color:var(--moon-silver); margin-bottom:8px;">📦 Добавить предмет в инвентарь</h3><p class="hint">Личные вещи добавляются сразу. Покупки на складе подтверждает мастер.</p>
     <label class="lbl">Название предмета</label>
     <input type="text" id="mInvName" class="inp" placeholder="Например: Кольчуга / Зелье лечения / Кинжал">
     <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
@@ -13844,7 +13862,7 @@ function openAddInventoryModal() {
     <label class="lbl">Описание / заметка</label>
     <input type="text" id="mInvDesc" class="inp" placeholder="Кратко свойства...">
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-      <button type="button" class="btn btn-amber" onclick="saveNewInventoryModal()">${commandPost.can()||sheetSync.local(activeRecord)?"Добавить":"Запросить у мастера"}</button>
+      <button type="button" class="btn btn-amber" onclick="saveNewInventoryModal()">Добавить в лист</button>
       <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
     </div>
   `);
@@ -13882,9 +13900,6 @@ function saveNewInventoryModal() {
     equipped: false,
     meta
   };
-  if(!commandPost.can()&&!sheetSync.local(activeRecord)){
-    closeModal();return trade.submit({type:'add',name,qty,item})
-  }
   activeRecord.data.inventory.push(item);
   markDirty(); renderAll(); closeModal();
 }
@@ -13982,7 +13997,7 @@ function renderInventory() {
           <div style="display:flex; gap:4px; align-items:center;">
             ${(it.forgeMods?commandPost.ready(it)&&it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
           <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
-            ${commandPost.can()||sheetSync.local(activeRecord)?'<button type="button" class="btn btn-sm" onclick="stepInventoryQty('+idx+', 1)">+</button>':''}
+            ${!it.shopId||commandPost.can()||sheetSync.local(activeRecord)?'<button type="button" class="btn btn-sm" onclick="stepInventoryQty('+idx+', 1)">+</button>':''}
           </div>
         </div>
         ${it.desc ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; line-height:1.38;">${esc(it.desc)}</div>` : ''}
@@ -15656,7 +15671,7 @@ function renderProgress(){
  }
  root.innerHTML=`<article class="card"><div class="card-head"><h2>Таблица роста</h2><button class="btn" onclick="compact=!compact;renderProgress()">${compact?'Все уровни':'Текущий уровень'}</button></div>
  <div class="bones">${cs.map((v,j)=>`<button class="btn ${j===classFocus?'btn-amber':''}" onclick="classFocus=${j};renderProgress()">${esc(v.name)} · ${v.level}</button>`).join('')}</div>
- <p class="hint">Опыт начисляет мастер. ${xp.isMax?'Достигнут предел.':'До следующего уровня '+Math.max(0,xp.nextThreshold-xp.xp)+' XP.'} Ячейки указаны по кругам, от первого к девятому. Расчёт по каталогу листа без ручных поправок.${cs.length>1?' Уровни остальных классов зафиксированы.':''}</p>
+ <p class="hint">Опыт можно изменить в шапке листа. ${xp.isMax?'Достигнут предел.':'До следующего уровня '+Math.max(0,xp.nextThreshold-xp.xp)+' XP.'} Ячейки указаны по кругам, от первого к девятому. Расчёт по каталогу листа без ручных поправок.${cs.length>1?' Уровни остальных классов зафиксированы.':''}</p>
  <div class="progressWrap"><table><thead><tr><th>Ур.</th><th>БМ</th><th>Опыт</th><th>Ячейки</th><th>Умения класса</th></tr></thead><tbody>${rows}</tbody></table></div></article>`
 }
 document.querySelector('.hp-strip-wrap>.hp-bar-track').onkeydown=e=>{if(['Enter',' '].includes(e.key)){e.preventDefault();goCombat()}};
@@ -16341,7 +16356,7 @@ const trade=(()=>{
  function controls(t,i){
    if(!commandPost.ready(t))return '';
    if(locked(activeRecord.data,t))return '<small>Заявка на рассмотрении</small>';
-   return btn('Продать Интенданту','offer('+i+')')+(!gm()&&!t.forgeMods?btn('Запросить ещё','offer('+i+',true)'):'')
+   return btn('Продать Интенданту','offer('+i+')')+(!gm()&&t.shopId&&!t.forgeMods?btn('Запросить ещё','offer('+i+',true)'):'')
  }
  function render(d){
    const rows=list(d);
@@ -16448,7 +16463,7 @@ const commandPost=(()=>{
  }
  function flag(item){
    if(sheetSync.local(activeRecord)&&!window.avDemo)return;
-   item.avReview=can()?'approved':'pending';
+   if(!item.avReview)return; // Existing reviews remain under GM control.
    if(!ready(item)){item.equipped=false;item.attuned=false}
  }
  async function review(i,yes){

@@ -11136,7 +11136,7 @@ function initAll() {
       : '';
     const ctx = { race, cls, subclass, mcCls, mcSubclass };
 
-    featSel.innerHTML = CG_FEAT_DEFS.map(f => {
+    featSel.innerHTML = CG_FEAT_DEFS.filter(f=>f.name!=='Искусный (TCE)').map(f => {
       const check = evaluateFeatEligibility(f.name, ctx);
       const tag = !check.ok ? ' [недоступно для расы/класса]' : '';
       return `<option value="${f.name}" ${!check.ok ? 'disabled style="color:#8a96a8;"' : ''}>${f.name}${tag}</option>`;
@@ -11495,6 +11495,10 @@ const PALADIN_OATH_SPELLS = {
   let picks={}, plan;
   const bonusPattern=o=>CG_ABS.map(a=>o[a.key]||0).filter(Boolean).sort().join(', ');
   const skillName=id=>CG_SKILLS.find(x=>x.id===id)?.name||id;
+  function cgSkillTotal(b,id,expert=b.skillsExp.includes(id)){
+    const ab=CG_SKILLS.find(s=>s.id===id)?.ab || 'dex';
+    return skillName(id)+' '+fmtMod(b.mods[ab]+(expert?4:2))+(expert?' ★×2':'');
+  }
   function levels(){
     const mc=node('MulticlassToggle').checked;
     const n=mc&&node('McSplit').value==='1/2'?1:mc?2:3;
@@ -11541,7 +11545,7 @@ const PALADIN_OATH_SPELLS = {
         const k=key+'_'+j, raw=picks[k]??initial;
         const v=opts.includes(raw)&&!used.has(raw)?raw:'';
         if(v){used.add(v);vals.push(v)}else if(step!==10)fail(step,'Заполни поле «'+title+'»'+(count>1?' №'+(j+1):'')+'.');
-        rows[step].push({k,title,j,count,v,opts,used});
+        rows[step].push({k,title,j,count,v,opts,used,expert:group==="exp"});
       }
       chosen[key]=vals;
       return vals;
@@ -11553,7 +11557,7 @@ const PALADIN_OATH_SPELLS = {
     const lv=id=>parts.find(c=>c.id===id)?.level||0;
     const hasSub=name=>parts.some(c=>c.sub===name);
     if(hasSub('Домен Знаний')){
-      prof('knowledge','Знания • навыки',2,['arcana','history','nature','religion']).forEach(x=>expertise.add(x));
+      prof('knowledge','Знания • навыки с экспертностью (БМ ×2)',2,['arcana','history','nature','religion']).forEach(x=>expertise.add(x));
       prof('knowLang','Знания • языки',2,CG_LANGUAGES);
     }
     if(race.id.startsWith('dwarf'))prof('dwarf','Ремесло дварфа',1,crafts.filter(t=>/кузнеца|пивовара|каменщика/.test(t)));
@@ -11570,15 +11574,15 @@ const PALADIN_OATH_SPELLS = {
     if(lv('ranger'))prof('rangerLang','Искусный исследователь • языки',2,CG_LANGUAGES);
     if(feat.startsWith('Знаток '))prof('skilled','Знаток',3,[...ids,...tools]);
     if(feat.startsWith('Лингвист '))prof('ling','Лингвист',3,CG_LANGUAGES);
-    if(/^(Эксперт в навыках|Искусный )/.test(feat))prof('skillExpert','Эксперт в навыках',1,ids);
+    if(/^(Эксперт в навыках|Искусный )/.test(feat))prof('skillExpert','Черта • новое владение',1,ids);
     const bonus=prof('bonus','Авангард • свободное владение',3,all);
     const known=[...taken.prof], skills=known.filter(x=>ids.includes(x));
     const langs=[CG_BASE_LANGUAGE,...known.filter(x=>CG_LANGUAGES.includes(x))];
     const learned=known.filter(x=>!ids.includes(x)&&!langs.includes(x));
-    if(lv('rogue'))ask(5,'rogueExp','Компетентность плута',2,[...skills,'Воровские инструменты'],'exp');
-    if(lv('bard')===3)ask(5,'bardExp','Компетентность барда',2,skills,'exp');
-    if(lv('ranger'))ask(5,'rangerExp','Искусный исследователь',1,skills,'exp');
-    if(/^(Эксперт в навыках|Искусный )/.test(feat))ask(5,'featExp','Компетентность от черты',1,skills,'exp');
+    if(lv('rogue'))ask(5,'rogueExp','Плут • экспертность (БМ ×2)',2,[...skills,'Воровские инструменты'],'exp');
+    if(lv('bard')===3)ask(5,'bardExp','Бард • экспертность (БМ ×2)',2,skills,'exp');
+    if(lv('ranger'))ask(5,'rangerExp','Исследователь • экспертность (БМ ×2)',1,skills,'exp');
+    if(/^(Эксперт в навыках|Искусный )/.test(feat))ask(5,'featExp','Черта • экспертность (БМ ×2)',1,skills,'exp');
     if(/^(Оборонительный дуэлянт|Осторожный)/.test(feat)&&b.totals.dex<13)fail(8,'Нужна Ловкость 13 или выше.');
     if(/^(Лидер |Вдохновляющий лидер )/.test(feat)&&b.totals.cha<13)fail(8,'Нужна Харизма 13 или выше.');
     if(feat.startsWith('Ритуальный заклинатель')&&Math.max(b.totals.wis,b.totals.int)<13)fail(8,'Нужен Интеллект или Мудрость от 13.');
@@ -11728,7 +11732,7 @@ const PALADIN_OATH_SPELLS = {
     const saves=[...cls.saves];
     if(/^(Крепкий духом|Стойкий )/.test(feat)&&!saves.includes(b.featStat))saves.push(b.featStat);
     const bonusProfs=bonus.map(skillName).join(', ');
-    const features=[...notes,...rows[9].filter(r=>r.v).map(r=>r.title+' — '+r.v),'Авангард • '+bonusProfs,'Инструменты • '+learned.join(', '),'Компетентность • '+[...expertise].map(skillName).join(', ')].join('\n');
+    const features=[...notes,...rows[9].filter(r=>r.v).map(r=>r.title+' — '+r.v),'Авангард • '+bonusProfs,'Инструменты • '+learned.join(', '),...(expertise.size?['Экспертность (БМ ×2) • '+[...expertise].map(skillName).join(', ')]:[])].join('\n');
     const later=rows[10].filter(r=>!r.v);
     const magicLater=later.length?'В книге заклинаний останется заполнить полей: '+later.length+'.'+(needsBlast?' Для воззвания нужен Потусторонний разряд.':''):'';
     const extraSources=[...new Set(later.flatMap(r=>r.opts))];
@@ -11755,7 +11759,7 @@ const PALADIN_OATH_SPELLS = {
     plan=b;
     const spellNames=b.spells.map(s=>s.name+(s.prepared?'':' (книга)')).join(', ');
     const slots=Object.entries(b.spellSlots).map(([k,v])=>k+' круг × '+v.max).concat(b.pactSlots.max?['Договор × '+b.pactSlots.max]:[]).join(' · ');
-    const info={5:'Автоматически • '+[CG_BASE_LANGUAGE,...b.fixedList.map(skillName)].join(', ')+'. Выбери владения по источникам. Три от Авангарда можно потратить на любые навыки, инструменты или языки.',9:b.features.split('\n').slice(0,b.classes.length).join('\n'),10:[slots,spellNames].filter(Boolean).join('\n')||'Можно выбрать позже.',6:'Класс доспеха '+b.ac+' · Осталось '+b.remainingOs+' ОС'};
+    const info={5:'Автоматически • '+[CG_BASE_LANGUAGE,...b.fixedList.map(skillName)].join(', ')+'. Выбери владения по источникам. Три от Авангарда можно потратить на любые навыки, инструменты или языки.'+(b.rows[5].some(r=>r.expert)||b.skillsExp.length?' Экспертность удваивает только бонус мастерства (+4 вместо +2). Выбери освоенный навык, в том числе только что полученный. Повторно удвоить его нельзя.':'')+(b.skillsExp.length?' ★ '+b.skillsExp.map(id=>cgSkillTotal(b,id)).join(', '):''),9:b.features.split('\n').slice(0,b.classes.length).join('\n'),10:[slots,spellNames].filter(Boolean).join('\n')||'Можно выбрать позже.',6:'Класс доспеха '+b.ac+' · Осталось '+b.remainingOs+' ОС'};
     for(const step of [5,9,10,6]){
       const target=node('Fields'+step), rows=b.rows[step];
       const html='<p class="cg2-note">'+(rows.length?'<b>Выбрано '+rows.filter(r=>r.v).length+' из '+rows.length+'</b><br>':'')+esc(info[step])+'</p>'+rows.map(r=>{
@@ -11763,7 +11767,7 @@ const PALADIN_OATH_SPELLS = {
         return (step===10?'<div class="cgSpellChoice">':'')+'<label>'+esc(label)+'<select class="gm-input" data-pick="'+esc(r.k)+'"><option value="">'+(step===10?'Выбрать позже':'Выбери…')+'</option>'+r.opts.filter(v=>v===r.v||!r.used.has(v)).map(v=>{
           const sp=step===10?book.find(s=>s.name===v):null;
           const prefix=sp?.level?sp.level+' • ':CG_LANGUAGES.includes(v)?'Язык • ':'';
-          return '<option value="'+esc(v)+'" '+(r.v===v?'selected':'')+'>'+esc(prefix+skillName(v))+'</option>';
+          return '<option value="'+esc(v)+'" '+(r.v===v?'selected':'')+'>'+esc(r.expert?cgSkillTotal(b,v,true):prefix+skillName(v))+'</option>';
         }).join('')+'</select></label>'+(step===10?spellHelp(r)+'</div>':'');
       }).join('');
       if(target._html!==html){target.innerHTML=html;target._html=html}
@@ -12506,8 +12510,8 @@ const METAMAGIC_CATALOG = [
     }
 
     const savesNames = b.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
-    const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || 'Не выбраны';
-    const toolNames = (b.tools && b.tools.length) ? b.tools.join(', ') : 'Не выбраны';
+    const skillNames = b.skills.map(id => cgSkillTotal(b,id)).join(', ') || 'Не выбраны';
+    const toolNames = (b.tools && b.tools.length) ? b.tools.map(id=>b.skillsExp.includes(id)?cgSkillTotal(b,id):id).join(', ') : 'Не выбраны';
     const langNames = b.langs.join(', ');
     const skCntEl = document.getElementById('cgSkillCounter');
     if (skCntEl) skCntEl.textContent = `Выбрано: ${b.skills.length}`;
@@ -12526,6 +12530,7 @@ const METAMAGIC_CATALOG = [
         <li><b>Спасброски (Вл.):</b> ${savesNames}</li>
         <li><b>Языки (${b.langs.length}):</b> ${langNames}</li>
         <li><b>Навыки:</b> ${skillNames}</li>
+        ${b.skillsExp.length?'<li><b>★ Экспертность:</b> '+b.skillsExp.map(skillName).join(', ')+' · БМ ×2</li>':''}
         <li><b>Инструменты:</b> ${toolNames}</li>
         <li><b>КД:</b> ${b.ac}</li>
         <li><b>Стартовый закуп:</b> ${gearText}</li>
@@ -12538,7 +12543,7 @@ const METAMAGIC_CATALOG = [
   window.copyChargenSheet = function() {
     if (!ensureAllStepsValidForExport()) return;
     const b = getCurrentCgBuild();
-    const skillNames = b.skills.map(id => CG_SKILLS.find(s => s.id === id)?.name || id).join(', ') || '—';
+    const skillNames = b.skills.map(id => cgSkillTotal(b,id)).join(', ') || '—';
     const langNames = b.langs.length ? b.langs.join(', ') : '—';
     const savesNames = b.saves.map(k => CG_ABS.find(a => a.key === k)?.short || k).join(', ');
     const statsLine = CG_ABS.map(a => `${a.short}: ${b.totals[a.key]} (${fmtMod(b.mods[a.key])})`).join(' | ');
@@ -12650,7 +12655,7 @@ const METAMAGIC_CATALOG = [
       const dotBg = isExp ? '#8f1d24' : (isProf ? '#a66c2a' : 'transparent');
       const dotBorder = isExp ? '#8f1d24' : '#a66c2a';
       return `<div style="display:flex; justify-content:space-between; align-items:center; padding:2.5px 0; border-bottom:1px dashed #dfd8cb; font-size:10.5px;">
-        <span><span style="display:inline-block; width:7px; height:7px; border-radius:50%; border:1.5px solid ${dotBorder}; background:${dotBg}; margin-right:6px;"></span>${s.name} <span style="color:#788292; font-size:9px;">(${s.ab.toUpperCase()})</span></span>
+        <span><span style="display:inline-block; width:7px; height:7px; border-radius:50%; border:1.5px solid ${dotBorder}; background:${dotBg}; margin-right:6px;"></span>${s.name}${isExp?' ×2':''} <span style="color:#788292; font-size:9px;">(${s.ab.toUpperCase()})</span></span>
         <strong style="font-family:'Cinzel',serif; color:${(isProf || isExp) ? '#8f1d24' : '#2c3442'};">${fmtMod(val)}</strong>
       </div>`;
     }).join('');
@@ -13286,7 +13291,7 @@ window.addChargenToHeroes = function() {
     ).join('');
     clsSel.innerHTML = CG_CLASSES.map(c => `<option value="${c.id}">${c.name} (к${c.hd})</option>`).join('');
     bgSel.innerHTML = CG_BACKGROUNDS.map(b => `<option value="${b.id}">${b.name}</option>`).join('');
-    featSel.innerHTML = CG_FEATS.map(f => `<option value="${f}">${f}</option>`).join('');
+    featSel.innerHTML = CG_FEATS.filter(f=>f!=='Искусный (TCE)').map(f => `<option value="${f}">${f}</option>`).join('');
     window.onCgRaceChange();
     window.onCgClassChange();
     window.onCgFeatChange();
@@ -13405,7 +13410,7 @@ window.addChargenToHeroes = function() {
 
       if (draft.bg) setVal('cgBg', draft.bg);
       if (draft.feat) {
-        setVal('cgFeat', draft.feat);
+        setVal('cgFeat', draft.feat==='Искусный (TCE)'?'Эксперт в навыках (TCE)':draft.feat);
         window.onCgFeatChange();
       }
       if (draft.featCustom) setVal('cgFeatCustom', draft.featCustom);
@@ -13723,6 +13728,14 @@ window.addChargenToHeroes = function() {
       const ov = ovMap[String(ch.id)];
       const isApproved = d.approvalStatus === 'approved';
       if (!isApproved) return;
+      const activeSkills = data => {
+        const original=data.rawExport?.dnd5eSheet || {};
+        const level=Number(data.level||original.level)||3;
+        return {level,profBonus:2+Math.floor((level-1)/4),
+          ...(data.abilities?{abilities:data.abilities}:{}),
+          skillsProf:data.skillsProf??original.skillsProf??[],
+          skillsExp:data.skillsExp??original.skillsExp??[]};
+      };
 
       const cabIdStr = String(ch.id);
       const nameNorm = String(ch.char_name || '').trim().toLowerCase();
@@ -13745,6 +13758,13 @@ window.addChargenToHeroes = function() {
         if (existingHero) {
           const mergedData = Object.assign({}, (ov && ov.data) || {}, d);
           const actualLvl = Number(mergedData.level) || 0;
+          if(existingHero.dnd5e && Array.isArray(mergedData.skillsProf) &&
+             (String(existingHero.cabinetCharId||'')===cabIdStr || String(existingHero.id)===String(d.linkedHeroId))){
+            const fields=activeSkills(mergedData);
+            if(Object.keys(fields).some(k=>JSON.stringify(existingHero.dnd5e[k])!==JSON.stringify(fields[k]))){
+              Object.assign(existingHero.dnd5e,fields);changed=true;
+            }
+          }
           let targetRole = formatHeroRoleForArchive(mergedData.subtitle || existingHero.role || '', actualLvl || mergedData.level);
           if (targetRole && existingHero.role !== targetRole) {
             existingHero.role = targetRole;
@@ -13796,7 +13816,7 @@ window.addChargenToHeroes = function() {
           img: mergedData.portrait || '',
           desc: fullDesc,
           links: chosenLinks,
-          dnd5e: sheetPayload
+          dnd5e: {...sheetPayload,...activeSkills(mergedData)}
         });
         if (typeof window.syncMutualLinksInDb === 'function') {
           window.syncMutualLinksInDb(newId, chosenLinks);
@@ -14159,6 +14179,7 @@ window.addChargenToHeroes = function() {
       abilities: { ...b.totals },
       savesProf: [...b.saves],
       skillsProf: [...b.skills],
+      skillsExp: [...b.skillsExp],
       background: b.bg.name,
       feat: b.feat,
       languages: b.langs.join(', '),
@@ -14635,22 +14656,6 @@ function getXpProgressInfo(d) {
     const isPub = !!document.getElementById('pcChkPublic')?.checked;
     const newCharName = (document.getElementById('pcInpCharName')?.value || ch.char_name).trim() || ch.char_name;
 
-    const prevHpCur = ch.data?.hpCurrent;
-    const prevHpMax = ch.data?.hpMax;
-    const prevOs = ch.data?.osWallet;
-    const statsChanged = (
-      String(d.hpCurrent) !== String(prevHpCur) ||
-      String(d.hpMax) !== String(prevHpMax) ||
-      String(d.osWallet) !== String(prevOs)
-    );
-    let revokedNotice = '';
-    if (d.approvalStatus === 'approved' && statsChanged && !isGmMode) {
-      d.approvalStatus = 'pending';
-      d.cabinetCharId = charId;
-
-      revokedNotice = ' Изменены ХП или ОС — персонаж снят из «Бойцы и Павшие» и отправлен на повторное согласование Мастеру.';
-    }
-
     let trQuery = client
       .from('player_characters')
       .update({ char_name: newCharName, is_public: isPub, data: d, updated_at: window.avStamp(ch) })
@@ -14665,7 +14670,6 @@ function getXpProgressInfo(d) {
     if (isGmMode || d.approvalStatus === 'approved') {
       applyCabinetLinksToArchiveHero(ch, d, d.links, newLinkNotes);
     }
-    if(revokedNotice)window.revokeApprovedHeroByPlayerEdit(charId,newCharName,d);
     try {
       const ovMap = JSON.parse(localStorage.getItem('avangard_gm_approved_overrides') || '{}');
       if (ovMap[String(charId)]) {
@@ -14674,7 +14678,7 @@ function getXpProgressInfo(d) {
       }
     } catch (_) {}
     await loadPlayerData();
-    setPcBanner('ok', 'Состояние персонажа, ОС и инвентарь сохранены в облако!' + revokedNotice);
+    setPcBanner('ok', 'Состояние персонажа, ОС и инвентарь сохранены в облако!');
   };
 
   window.deletePcCharacter = async function(charId) {
@@ -14795,17 +14799,18 @@ function getXpProgressInfo(d) {
       name: ch.char_name,
       portrait: d.portrait || '',
       subtitle: d.subtitle || 'Боец Авангарда',
-      level: 3,
-      profBonus: 2,
+      level: d.level || 3,
+      profBonus: 2+Math.floor(((d.level||3)-1)/4),
       ac: d.ac || (10 + dexMod),
       hpCurrent: d.hpCurrent ?? d.hpMax ?? 24,
       hpMax: d.hpMax ?? 24,
       initiative: dexMod,
       speed: d.speed || 30,
-      hitDice: '3 ур.',
+      hitDice: (d.level||3)+' ур.',
       abilities: abs,
       savesProf: d.savesProf || [],
-      skillsProf: d.skillsProf || [],
+      skillsProf: d.skillsProf ?? d.rawExport?.dnd5eSheet?.skillsProf ?? [],
+      skillsExp: d.skillsExp ?? d.rawExport?.dnd5eSheet?.skillsExp ?? [],
       background: d.background || '',
       feat: d.feat || '',
       languages: d.languages || '',
@@ -15691,7 +15696,11 @@ function getXpProgressInfo(d) {
         img: d.portrait || '',
         desc: fullGmDesc,
         links: chosenLinks,
-        dnd5e: sheetPayload
+        dnd5e: {...sheetPayload,level:d.level||sheetPayload.level||3,
+          profBonus:2+Math.floor(((d.level||sheetPayload.level||3)-1)/4),
+          abilities:d.abilities||sheetPayload.abilities,
+          skillsProf:d.skillsProf??sheetPayload.skillsProf??[],
+          skillsExp:d.skillsExp??sheetPayload.skillsExp??[]}
       }, (newId) => { createdHeroId = newId; });
       if (!ok) return;
     } else if (typeof db !== 'undefined' && Array.isArray(db.heroes)) {
@@ -15705,7 +15714,11 @@ function getXpProgressInfo(d) {
         img: d.portrait || '',
         desc: d.notes || d.features || 'Новобранец Второй Экспедиции.',
         links: ['loc_citadel'],
-        dnd5e: sheetPayload
+        dnd5e: {...sheetPayload,level:d.level||sheetPayload.level||3,
+          profBonus:2+Math.floor(((d.level||sheetPayload.level||3)-1)/4),
+          abilities:d.abilities||sheetPayload.abilities,
+          skillsProf:d.skillsProf??sheetPayload.skillsProf??[],
+          skillsExp:d.skillsExp??sheetPayload.skillsExp??[]}
       });
       if (typeof saveDB === 'function') saveDB();
       if (typeof renderHeroes === 'function') renderHeroes(currentHeroesFilter);
@@ -18488,7 +18501,8 @@ function renderCitadelPanorama() {
       hpTotal += Number(sh.hpMax) || 24;
       const wis = Number(sh.abilities?.wis) || 10;
       const wisMod = Math.floor((wis - 10) / 2);
-      const prof = (Array.isArray(sh.skillsProf) && sh.skillsProf.some(s => /вниман|perception/i.test(s))) ? (Number(sh.profBonus) || 2) : 0;
+      const sees = list => Array.isArray(list) && list.some(s=>/вниман|восприят|perception/i.test(s));
+      const prof = (sees(sh.skillsExp)?2:sees(sh.skillsProf)?1:0)*(Number(sh.profBonus)||2+Math.floor(((sh.level||3)-1)/4));
       const pp = 10 + wisMod + prof;
       if (pp > maxPP) maxPP = pp;
     });
