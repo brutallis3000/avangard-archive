@@ -8,6 +8,7 @@ const GM_EMAILS = new Set([
 ]);
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
+let buttonsReady = false;
 Deno.serve(async (req: Request) => {
   const token = env("RAVEN_BOT_TOKEN");
   const secret = env("RAVEN_WEBHOOK_SECRET");
@@ -219,6 +220,19 @@ Deno.serve(async (req: Request) => {
     const tgId = Number(from.id);
     const chatId = Number(message.chat.id);
 
+    if (!callback && !buttonsReady) {
+      const info = await telegram("getWebhookInfo", {});
+      const endpoint = url + "/functions/v1/avangard-raven";
+      if (info.url === endpoint) {
+        if (info.allowed_updates?.length && !info.allowed_updates.includes("callback_query")) {
+          await telegram("setWebhook", {
+            url: endpoint, secret_token: secret,
+            allowed_updates: [...info.allowed_updates, "callback_query"],
+          });
+        }
+        buttonsReady = true;
+      }
+    }
     if (callback) {
       await answerCallback(callback.id);
       const account = await getLinkedAccount(tgId);
@@ -273,7 +287,7 @@ Deno.serve(async (req: Request) => {
     }
     return reply(200);
   } catch (error) {
-    console.error("avangard-raven update failed", error);
+    console.error("avangard-raven update failed");
     return reply(500);
   }
 });
