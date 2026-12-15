@@ -18,3 +18,36 @@ footer{padding:20px 0;font-size:12px;text-align:right}
 @media(max-width:940px){dialog .grid{grid-template-columns:repeat(auto-fit,minmax(143px,1fr))}.grid{gap:12px;grid-template-columns:repeat(auto-fill,minmax(147px,1fr))}.label strong{font-size:14px}}
 @media(max-width:590px){.banner{padding:18px 14px}.banner small{font-size:9px}.banner .gold{padding:10px 12px}.banner .line{font-size:12px}.tabs{gap:4px}.tabs button{padding:11px 0;font-size:12px}.grid,dialog .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.box{display:grid;grid-template-columns:minmax(0,1fr)}dialog{padding:11px}.detail{display:block}.detail .tile{max-width:175px;margin:0 auto 15px}.label em{font-size:10px}.label small{font-size:8px}.label strong{font-size:13px}.power,.mark{font-size:16px;padding:4px 7px}.record{font-size:12px}.line>select{max-width:100%}.status{gap:6px}summary{font-size:12px}.tag{font-size:10px;top:43%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+:host{min-width:0}
+.banner{background-position:50% 49%}
+div:has(>.match)>.banner{display:none}
+.match{margin:12px 0}.match h2{font-size:23px}
+.arena{--edge:#b0874f59;isolation:isolate;border:1px solid #6f5c45;border-radius:16px;overflow:hidden;background:linear-gradient(#2c101de8,#0b1420ed 48%,#102939e8),url(../winter26/valley.webp) center/cover}
+.score,.rank{display:grid;align-items:center;padding:0 16px;gap:12px}
+.score{grid-template-columns:1fr auto 54px;background:#080e17ab;min-height:44px;font:18px Georgia}
+.score>b{font:700 26px Georgia;text-align:center}
+.rank{grid-template-columns:106px minmax(0,1fr) 54px;min-height:58px;border-top:1px solid var(--edge)}
+.rank small{font-size:13px;color:#d4c8b7}.rank>b{font:20px Georgia;text-align:center}
+.rank.frozen{background:#6689bb55}.rank.aim{box-shadow:inset 0 0 25px #e4ad5236;background-color:#ae895222}
+.divide{text-align:center;background:linear-gradient(90deg,transparent,#87633391,transparent);color:#eac48b;font-size:12px;line-height:14px}
+.units,.hand{display:flex;gap:7px;overflow:auto;scrollbar-width:thin;padding:5px 2px}
+.units>div{position:relative;flex:0 0 49px}
+.units .tile{aspect-ratio:1;border-radius:7px;display:block}.units .art{height:100%}.units .label,.units .tile:after,.units .power,.units .mark{display:none}
+.units>div>b{position:absolute;bottom:0;right:0;background:#090e15ea;color:#ffe1a6;border-radius:6px;min-width:19px;text-align:center;pointer-events:none}
+.hand{padding:10px 4px;gap:10px;align-items:start;scroll-snap-type:x proximity}
+.hand>div{flex:1 0 108px;max-width:145px;scroll-snap-align:start}
+.hand .tile{border-radius:10px}.hand .power,.hand .mark{padding:2px 6px;font-size:15px;top:6px}.hand .power{left:6px}.hand .mark{right:6px}
+.hand .label small{display:none}.hand .label{padding:15% 7% 9%}.hand .label strong{font-size:13px}.hand .label em{font-size:10px}
+.picked .tile{box-shadow:0 0 0 3px #ffd189;transform:translateY(-5px)}
+.forecast,.result{border:1px solid #495163;background:#121d2c;border-radius:10px;padding:12px;margin:6px 0}.forecast .line{margin-top:9px}
+.results{display:flex;gap:8px;flex-wrap:wrap}.palm{margin-top:10px}.palm [data-a=pass]{background:#553044;padding:8px 26px}
+[data-a=info],[data-a=choose]{touch-action:manipulation}
+@media(max-width:680px){
+.rank,.score{padding:0 6px;gap:4px}.rank{grid-template-columns:73px minmax(0,1fr) 27px;min-height:43px}.rank small{font-size:10px}.rank>b{font-size:16px}
+.score{grid-template-columns:1fr auto 28px;font-size:15px;min-height:34px}.score>b{font-size:19px}.score small{font-size:11px}
+.units{gap:4px;padding:3px 1px}.units>div{flex-basis:36px}.units>div>b{font-size:11px;min-width:15px}
+.match{gap:6px}.match h2{font-size:18px}.match button,.palm [data-a=pass]{padding:8px 12px}.match b{font-size:12px}
+.palm{gap:4px}.palm small{font-size:11px}.hand>div{flex-basis:100px}.hand .label strong{font-size:12px}
+.forecast{font-size:13px}.forecast strong{width:100%}.line.forecast{gap:6px}
+}
+.distribution{display:flex;flex-wrap:wrap;gap:14px;color:#c1cfe0;font-size:13px;margin:10px 0 16px}.distribution span{padding:5px 8px;background:#17202e;border-radius:6px}.score small{font:13px system-ui}.units .tile:hover{transform:none}.units .tile{cursor:zoom-in}.units .art img{object-position:center 25%}@media(max-width:500px){.distribution{gap:4px;font-size:11px}.score small{font-size:11px}}
