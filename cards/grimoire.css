@@ -271,3 +271,12 @@ dialog:has(.detail){width:min(96vw,1140px);max-width:1140px;max-height:96dvh;pad
 .tile .label em{max-width:100%;text-overflow:ellipsis;white-space:nowrap;overflow:hidden}
 .detail .tile .label em{white-space:normal}
 .detail>div>b{color:var(--gold);font:600 19px Georgia}
+
+/* Golden personal standard. Keep its seal clear of the face and the strength counter. */
+.tile.bannerHero .art{background:radial-gradient(ellipse at 50% 40%,#5b4022,#161524 67%,#090a12)}
+.tile.bannerHero .art img{object-position:center 25%}
+.bannerHero .heroCrest{position:absolute;z-index:5;pointer-events:none;right:5%;top:38%;width:23%;aspect-ratio:1;border:1px solid #ffdc8a;border-radius:50%;background:#090704 url('../static/av/00d64188a7ac40c111d5.webp') center 15%/151% auto no-repeat;box-shadow:0 0 0 2px #38200d,0 1px 9px #000b,0 0 10px #ffc55c8a}
+.detail .bannerHero .heroCrest{width:20%;top:42%;border-width:2px}
+.units .bannerHero .heroCrest,.backs .bannerHero .heroCrest{width:30%;top:auto;bottom:5%;left:5%;right:auto;box-shadow:0 1px 3px #000}
+.tile.bannerHero:not(:has(.art img)) .heroCrest{width:54%;inset:14% auto auto 23%}
+.units .tile.bannerHero:not(:has(.art img)) .heroCrest,.backs .tile.bannerHero:not(:has(.art img)) .heroCrest{width:66%;inset:15% auto auto 17%}
