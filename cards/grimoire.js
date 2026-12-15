@@ -109,9 +109,17 @@ function zoom(i,inspect=false,foreign=false,deckView=false){
  const h=card(i);
  show(`<div class="detail">${tile(i,'close',false,foreign)}<div><small>${(foreign?s.battle?.foil?.includes(i):isGold(i))?'★ Золотая версия · ':''}${rarity(i)} · ${marks[row(i)]}</small><h2>${esc(h[0])}</h2><p>${esc(h[3])}</p><b>${talents[kind(i)]}</b><p>${desc[kind(i)]}</p><p>${count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${deckView?deckAction(i,true):count(i)&&!inspect?btn('edit','В редактор колоды',i,false,'gold'):''}</div></div>`)
 }
+function awardPanel(){
+ if(!s.gm)return '';
+ const list=s.roster||[],pending=list.filter(h=>!h.issued);
+ return `<details class="rules"><summary>Мастер · Выдача личных карт</summary>
+ <p>Выбери согласованного героя. Игрок получит «Знамя героя» с его портретом. Если у игрока уже есть знамя, добавится выбор портрета.</p>
+ ${pending.length?`<div class="line"><label>Герой и игрок<select id="recipient"><option value="">Выбери героя</option>${pending.map(h=>`<option value="${esc(h.id)}">${esc(h.name)} · ${esc(h.player||'Без имени')} · ${esc(h.id.slice(0,6))}</option>`).join('')}</select></label>${btn('confirmAward','Выдать карту','',true,'gold')}</div>`:'<p>Нет согласованных героев, ожидающих выдачи.</p>'}
+ <p>Уже выдано · ${list.filter(h=>h.issued).map(h=>esc(h.name)).join(', ')||'—'}</p></details>`
+}
 function album(){
  const all=cards.map((_,i)=>i).filter(i=>i||count(0)).sort((a,b)=>Number(!!count(b))-Number(!!count(a))||a-b);
- return title('Коллекция',`<select aria-label="Фильтр карт" id="filter">${['Все','Собраны','Повторы','Золотые','Обычные','Редкие','Легендарные','Боги Пантеона','◈ Авангард','➶ Дозор','♜ Оплот',...new Set(all.map(i=>card(i)[1]))].map(t=>`<option ${filter===t?'selected':''}>${t}</option>`).join('')}</select>`)+
+ return awardPanel()+title('Коллекция',`<select aria-label="Фильтр карт" id="filter">${['Все','Собраны','Повторы','Золотые','Обычные','Редкие','Легендарные','Боги Пантеона','◈ Авангард','➶ Дозор','♜ Оплот',...new Set(all.map(i=>card(i)[1]))].map(t=>`<option ${filter===t?'selected':''}>${t}</option>`).join('')}</select>`)+
  (count(0)?`<div class="line personal"><span>Знамя героя · одна карта в колоде</span>${faces.length?`<select id="face" aria-label="Портрет героя">${faces.map((c,i)=>`<option value="${i}" ${face===i?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:''}</div>`:'')+
  '<div class="rarityKey">'+['Маршалы','Павшие'].map(group=>{
   const ids=all.filter(i=>card(i)[1]===group);
@@ -256,7 +264,7 @@ new MutationObserver(()=>{
 }).observe(section,{attributes:true,attributeFilter:['class']});
 function paint(){
  dismiss();
- const open=$('details.rules')?.open;const scroll=$('.hand')?.scrollLeft||0;
+ const open=$('details.rules')?.open,awardsOpen=$('#recipient')?.closest('details')?.open;const scroll=$('.hand')?.scrollLeft||0;
  ui.innerHTML=`<section class="banner"><small>Вторая экспедиция　 /　 Пантеон</small><h1>Гримуар Мардиты</h1>
  <div class="line"><span>${unique().filter(Boolean).length} / 120 карт　 ·　 ★ ${s.gilt?.length||0}　 ·　 ${s.wins} побед</span>${btn('pack','Открыть набор · '+s.packs,'',!s.packs||loading,'gold')}</div></section>
  <div class="tabs">${['Альбом','Колода','Дуэль','Обмен'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
@@ -271,9 +279,10 @@ function paint(){
  <p>В начале у тебя 4 бесплатных набора. Ещё один выдаётся при первом заходе в Гримуар в новый день после 00:00 МСК. За пропущенные дни наборы не копятся. Победы идут в статистику PvP. ОС не расходуются.</p>
  <p>В 8% наборов выпадает бог. Каждый бог даёт 15 силы, независимо от Знамени и Метели. Только один бог в колоде.</p>
  <p>У каждой карты 2% шанса стать золотой. Оформление навсегда закрепляется за этой картой в твоём альбоме и видно на поле. Обмен повторами передаёт обычную копию. Сила остаётся прежней.</p>
- <p>В наборе 5 разных карт, минимум одна редкая или легендарная. ● Обычная, ◆ редкая, ♛ легендарная, ✦ легендарный бог, ✧ личная. Персональная карта выдаётся за согласованного героя. Для героев без портрета используется герб. Наборы бесплатные, очки снабжения и листы героев не затрагиваются.</p></details>
+ <p>В наборе 5 разных карт, минимум одна редкая или легендарная. ● Обычная, ◆ редкая, ♛ легендарная, ✦ легендарный бог, ✧ личная. Личную карту выдаёт только мастер. Согласование героя само по себе карту не даёт. Для героев без портрета используется герб. Наборы бесплатные, очки снабжения и листы героев не затрагиваются.</p></details>
  ${mode==='Колода'?editor():mode==='Обмен'?market():mode==='Дуэль'?duel():album()}
  <footer><a href="#night">Архив · Долгая ночь</a></footer>`
+ if(awardsOpen&&$('#recipient'))$('#recipient').closest('details').open=true;
  if($('.hand'))$('.hand').scrollLeft=scroll;
  if(ui.classList.contains('fit'))setScreen(!!$('[data-a=expand]'));
  entrances();
@@ -294,14 +303,16 @@ async function rpc(act='read',payload={},silent=false){
  const {data:{session}}=await client.auth.getSession();
  if(!session){if(gameKey){s=structuredClone(base);faces=[];gameKey='';draft=null;bot=null;face=0}return}
  if(gameKey&&session.user.id!==gameKey){s=structuredClone(base);faces=[];draft=null;bot=null;face=0;gameKey='';act='read'}
- const {data,error}=await client.rpc('av_cards',{act,payload:{rules:'lines',rev:s.rev,...payload,faces:!silent&&act==='read'?'yes':'no'}});
+ const {data,error}=await client.rpc('av_cards',{act,payload:{rules:'lines',rev:s.rev,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}});
  if(error)throw error;
  gameKey=session.user.id;
- if(!silent&&act==='read'){
+ if(!silent&&(act==='read'||act==='award')){
  faces=(data.heroes||[]).map(h=>({...h,pic:h.portrait||db.heroes.find(k=>k.cabinetCharId===h.id)?.img}));
  if(face>=faces.length)face=0;
  }
+ if(data.gm&&!data.roster)data.roster=s.roster;
  delete data.heroes;s=data;
+ if(act==='award')err='Личная карта выдана. Игрок увидит её после обновления альбома.';
  if(act==='join'||act==='host')choice=null;
  if(act==='deck'){draft=null;err='Колода сохранена.'}
  if(act==='pack'){mode='Альбом';filter='Все';reveal(s.prize)}
@@ -309,7 +320,7 @@ async function rpc(act='read',payload={},silent=false){
  }catch(e){err=e.message||'Нет связи. Обнови Гримуар.'}
  finally{busy=false;loading=false;if(offerTraining){offerTraining=false;if(!s.battle&&s.deck.filter(divine).length<=1)startBot()}if(!silent||old!==JSON.stringify(s)||err)paint()}
 }
-ui.onchange=e=>{if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){face=+e.target.value;paint()}};
+ui.onchange=e=>{if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){face=+e.target.value;paint()}};
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
@@ -322,6 +333,12 @@ root.addEventListener('click',async e=>{
  if(busy)return;
  err='';
  if((a==='add'||a==='remove')&&dialog.open)dialog.close();
+ if(a==='confirmAward'){
+ const h=s.roster?.find(h=>h.id===$('#recipient').value&&!h.issued);
+ if(h)show('<h2>Выдать личную карту?</h2><p>'+esc(h.name)+' · '+esc(h.player||'Без имени')+'</p>'+btn('award','Подтвердить выдачу',h.id,false,'gold'));
+ return
+ }
+ if(a==='award'){dialog.close();return rpc('award',{hero:b.dataset.x})}
  if(a==='page'){mode=b.dataset.x;if(s.me&&['Дуэль','Обмен'].includes(mode)){paint();return rpc()}}
  else if(a==='login'){window.openCabinetModal();return}
  else if(a==='edit'){dialog.close();mode='Колода';draft??=s.deck.slice();if(divine(i)&&!draft.includes(i)&&draft.some(divine))err='В колоде уже есть бог.';else if(!draft.includes(i)&&draft.length<16)draft.push(i);else if(!draft.includes(i))err='Убери одну карту, затем выбери нужную в запасе.'}

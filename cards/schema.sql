@@ -38,9 +38,26 @@ create function grimoire.line_score(ours int[],theirs int[]) returns int languag
  case when not shelter and exists(select from opp where opp.r=lines.r and k=3) then 2*mortal else 0 end),0)::int from lines
 $$;
 revoke execute on function grimoire.line_score(int[],int[]) from public,anon,authenticated;
+-- Mirror the existing character GM policy at install time, without publishing private addresses.
+create table grimoire.hero_awards(
+ hero uuid primary key references public.player_characters(id) on delete cascade,
+ recipient uuid not null references auth.users(id) on delete cascade,
+ granted_by uuid not null, granted_at timestamptz not null default now()
+);
+revoke all on grimoire.hero_awards from public,anon,authenticated;
+do $install$
+declare gm_rule text;
+begin
+ select qual into strict gm_rule from pg_policies where schemaname='public' and tablename='player_characters' and policyname='gm_all_player_characters';
+ if gm_rule is null or position('auth.jwt()' in gm_rule)=0 then raise exception 'Missing GM policy';end if;
+ execute format('create function grimoire.is_card_gm() returns boolean language sql stable set search_path='''' as %L','select coalesce(('||gm_rule||'),false)');
+end $install$;
+revoke all on function grimoire.is_card_gm() from public,anon,authenticated;
+
 create function public.av_cards(act text default 'read',payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
+ gm boolean:=grimoire.is_card_gm(); roster jsonb; target uuid; owner_uid uuid;
  u uuid:=auth.uid(); p grimoire.players; o grimoire.offers; g grimoire.games;
  x int:=(payload->>'x')::int; y int:=(payload->>'y')::int;
  today date:=(now() at time zone 'Europe/Moscow')::date;
@@ -55,12 +72,23 @@ begin
    p.deck:=p.deck||array[49,50,51,52,53,54,55,56,57,58];p.packs:=p.packs+1;
  end if;
  if p.day<today then p.day:=today;p.packs:=p.packs+1;end if;
- if not 0=any(p.bag) and exists(select from public.player_characters where user_id=u and data->>'approvalStatus'='approved') then p.bag:=array_append(p.bag,0);end if;
+ if act='award' then
+   if not gm then raise exception 'Только мастер может выдавать карты'; end if;
+   target:=(payload->>'hero')::uuid;
+   select user_id into owner_uid from public.player_characters where id=target and data->>'approvalStatus'='approved' for update;
+   if owner_uid is null then raise exception 'Нужен согласованный персонаж'; end if;
+   insert into grimoire.hero_awards(hero,recipient,granted_by) values(target,owner_uid,u) on conflict do nothing;
+   if not found then raise exception 'Карта уже выдана'; end if;
+   if owner_uid<>u then
+    update grimoire.players set bag=array_append(bag,0),rev=rev+1 where uid=owner_uid and not 0=any(bag);
+   end if;
+ end if;
+ if not 0=any(p.bag) and exists(select from grimoire.hero_awards where recipient=u) then p.bag:=array_append(p.bag,0);end if;
  if act in ('host','join','play','swap','pass','leave') and payload->>'rules' is distinct from 'lines' then raise exception 'Обнови страницу для новой версии дуэлей';end if;
  if act<>'read' and (payload->>'rev')::int is distinct from p.rev then raise exception 'Коллекция изменилась. Обнови страницу';end if;
  select * into g from grimoire.games where not finished and p.id in (a,b) limit 1;
  case act
- when 'read' then null;
+ when 'read','award' then null;
  when 'pack' then
  if p.packs<1 then raise exception 'Новый набор в полночь по Москве';end if;
  select array_agg(v) into prize from (select v from generate_series(1,120) v where not v=any(gods) order by random() limit 5) z;
@@ -149,8 +177,13 @@ begin
  else raise exception 'Неизвестный ход';
  end case;
  update grimoire.players set day=p.day,gilt=p.gilt,bag=p.bag,deck=p.deck,packs=p.packs,rev=rev+case when act='read' then 0 else 1 end where id=p.id returning * into p;
- if payload->>'faces'='yes' then
- select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^(https://|data:image/(jpeg|jpg|webp|png);base64,|\./static/av/)' then data->>'portrait' end)) into heroes from public.player_characters where user_id=u and data->>'approvalStatus'='approved';
+ if payload->>'faces'='yes' or act='award' then
+ select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^(https://|data:image/(jpeg|jpg|webp|png);base64,|\./static/av/)' then data->>'portrait' end)) into heroes from public.player_characters where user_id=u and id in (select hero from grimoire.hero_awards where recipient=u);
+ if gm then
+  select coalesce(jsonb_agg(jsonb_build_object('id',c.id,'name',left(c.char_name,48),'player',left(c.player_name,48),'issued',a.hero is not null) order by c.char_name),'[]'::jsonb) into roster
+  from public.player_characters c left join grimoire.hero_awards a on a.hero=c.id
+  where c.user_id is not null and c.data->>'approvalStatus'='approved';
+ end if;
  end if;
  select jsonb_agg(to_jsonb(t)) into market from grimoire.offers t;
  select jsonb_agg(jsonb_build_object('id',id,'a',a)) into lobby from grimoire.games where b is null and not finished;
@@ -162,7 +195,7 @@ begin
  'sizes',jsonb_build_array(cardinality(g.da),coalesce(cardinality(g.db),0)));
  end if;
  select jsonb_agg(to_jsonb(t) order by updated desc) into recent from (select id,a,b,wa,wb,result,rounds,updated from grimoire.games where finished and p.id in (a,b) order by updated desc limit 4)t;
- return jsonb_build_object('me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
+ return jsonb_build_object('gm',gm,'roster',roster,'me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
 end$$;
 revoke execute on function public.av_cards(text,jsonb) from public,anon;
 grant execute on function public.av_cards(text,jsonb) to authenticated;
