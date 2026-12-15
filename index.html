@@ -2460,7 +2460,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button type="button" aria-pressed="false">100 ОС</button>
     </div>
     <button type="button" class="al-open">Открыть сундук</button>
-    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%. При ставке 100 ОС минимальная цена приза — 50 ОС.</p>
+    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%. При ставке 100 ОС минимальная цена приза — 25 ОС.</p>
     <ol aria-label="Последние открытия"></ol>
   </div>
 </section>
@@ -20437,7 +20437,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   }
   function catalog(stake=selectedStake()){
     const items=typeof db==='undefined'?[]:db?.shopItems;
-    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0 && (stake!==100 || +i.price>=50))
+    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0 && (stake!==100 || +i.price>=25))
       .map(i=>({name:i.name,price:+i.price,id:i.id}));
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
