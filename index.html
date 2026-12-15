@@ -2768,9 +2768,10 @@ if (typeof window.hideAvangardSplash !== 'function') {
                 <button type="button" class="btn btn-blood" style="padding:4px 9px; font-size:0.7rem;" onclick="resetCgAbilities()">Сброс (8)</button>
               </div>
             </div>
+            <div id="cgArrayHint" class="cg2-note" aria-live="polite"></div>
             <div class="pb-grid" id="cgPbGrid"></div>
             <div style="font-size:0.74rem; color:var(--text-mist); margin-top:8px;">
-              💡 Распредели все <b>27 очков</b> Point-Buy, чтобы перейти дальше. По правилам TCE расовые бонусы можно раскидать как <b>+2 / +1</b> или <b>+1 / +1 / +1</b> (обычный человек: <b>+1 ко всем 6</b>).
+              В карточках показаны база и бонусы расы. В сводке справа или ниже учтена также черта. <span id="cgRacePoints"></span>
             </div>
             <div id="cgWarn3" class="cg-step-warn"></div>
             <div class="cg-step-nav">
@@ -11831,7 +11832,67 @@ const PALADIN_OATH_SPELLS = {
     return { race, cls, subclass, mcCls, skills, langs, tools, skillSources, langSources, toolSources, allowedClassSkills };
   }
 
+  const cgPriorities = {
+    barbarian: 'str con dex wis cha int',
+    fighter:   'str con dex wis int cha',
+    paladin:   'str cha con wis dex int',
+    rogue:     'dex con wis int cha str',
+    monk:      'dex wis con str int cha',
+    ranger:    'dex wis con str int cha',
+    wizard:    'int con dex wis cha str',
+    cleric:    'wis con str dex cha int',
+    druid:     'wis con dex int cha str',
+    bard:      'cha dex con wis int str',
+    warlock:   'cha con dex wis int str',
+    sorcerer:  'cha con dex wis int str'
+  };
+  let cgStandardMode=false, cgStandardKey='';
+  function standardPlan(){
+    const primary=node('Class').value||'bard';
+    const secondary=node('MulticlassToggle').checked?node('McClass').value:'';
+    const priority=cgPriorities[primary].split(' ');
+    if(secondary && cgPriorities[secondary]){
+      const other=cgPriorities[secondary].split(' ')[0];
+      if(priority.indexOf(other)>1 && !(secondary==='fighter'&&priority[0]==='dex')){
+        priority.splice(priority.indexOf(other),1);
+        priority.splice(1,0,other);
+      }
+    }
+    const values=[15,14,13,12,10,8];
+    const assign=a=>Object.fromEntries(priority.map((key,i)=>[key,a[i]]));
+    const base=assign(values);
+    if(!secondary)return base;
+    // Keep the highest possible scores in class order, subject to both prerequisites.
+    function fit(left,arr){
+      if(!left.length){
+        const scores=assign(arr);
+        const totals=Object.fromEntries(priority.map(k=>[k,scores[k]+(cgBonus[k]||0)]));
+        return checkSingleMcReq(primary,totals).ok && checkSingleMcReq(secondary,totals).ok ? scores : null;
+      }
+      for(const value of left){
+        const result=fit(left.filter(x=>x!==value),[...arr,value]);
+        if(result)return result;
+      }
+      return null;
+    }
+    return fit(values,[])||base;
+  }
+  function syncStandardPlan(){
+    const cls=CG_CLASSES.find(c=>c.id===node('Class').value)||CG_CLASSES[0];
+    const mc=node('MulticlassToggle').checked?node('McClass').value:'';
+    const key=[cls.id,mc,...CG_ABS.map(a=>cgBonus[a.key])].join('/');
+    if(key===cgStandardKey)return;
+    cgStandardKey=key;
+    const scores=standardPlan();
+    const top=Object.entries(scores).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,v])=>CG_AB_LABELS[k]+' '+v).join(' · ');
+    const partner=CG_CLASSES.find(c=>c.id===mc);
+    node('ArrayHint').textContent='Стандартный набор • '+cls.name+(partner?' / '+partner.name:'')+' — '+top+'. До бонусов расы и черты.';
+    if(cgStandardMode){cgBase=scores;renderPbGrid()}
+  }
+
   function renderPbGrid() {
+    const race=CG_RACES.find(r=>r.id===node('Race').value)||CG_RACES[0];
+    node('RacePoints').textContent='Бонусы расы: +'+bonusPattern(race.defaultBonuses).split(', ').join(' / +')+'.';
     const grid = document.getElementById('cgPbGrid');
     if (!grid) return;
     const spent = getPbSpent();
@@ -11866,6 +11927,7 @@ const PALADIN_OATH_SPELLS = {
     if (next < 8 || next > 15) return;
     const nextSpent = getPbSpent() - (PB_COSTS[cgBase[key]] || 0) + (PB_COSTS[next] || 0);
     if (delta > 0 && nextSpent > 27) return;
+    cgStandardMode=false;
     cgBase[key] = next;
     renderPbGrid();
     refreshCgFeatOptions();
@@ -11879,12 +11941,14 @@ const PALADIN_OATH_SPELLS = {
   };
 
   window.applyCgStandardArray = function() {
-    cgBase = { str: 15, dex: 14, con: 13, int: 12, wis: 10, cha: 8 };
+    cgStandardMode=true;
+    cgBase=standardPlan();
     renderPbGrid();
     window.updateChargenPreview();
   };
 
   window.resetCgAbilities = function() {
+    cgStandardMode=false;
     cgBase = { str: 8, dex: 8, con: 8, int: 8, wis: 8, cha: 8 };
     renderPbGrid();
     window.updateChargenPreview();
@@ -12328,6 +12392,7 @@ const METAMAGIC_CATALOG = [
 
   window.updateChargenPreview = function() {
     syncSubs();
+    syncStandardPlan();
     const b = getCurrentCgBuild();
     renderPlan(b);
     const bgHintEl = document.getElementById('cgBgHint');
@@ -13062,6 +13127,7 @@ window.addChargenToHeroes = function() {
 
   window.resetChargenAll = function() {
     picks={};
+    cgStandardMode=false;
     if (document.getElementById('cgName')) document.getElementById('cgName').value = '';
     if (document.getElementById('cgRace')) document.getElementById('cgRace').selectedIndex = 0;
     if (document.getElementById('cgHighElfCantrip')) document.getElementById('cgHighElfCantrip').selectedIndex = 0;
@@ -13159,7 +13225,7 @@ window.addChargenToHeroes = function() {
         mcClass: document.getElementById('cgMcClass')?.value || '',
         mcSplit: document.getElementById('cgMcSplit')?.value || '2/1',
         mcSubclass: document.getElementById('cgMcSubclass')?.value || '',
-        cgBase: { ...cgBase },
+        cgStandardMode, cgBase: { ...cgBase },
         cgBonus: { ...cgBonus },
         bg: document.getElementById('cgBg')?.value || '',
         feat: document.getElementById('cgFeat')?.value || '',
@@ -13226,6 +13292,8 @@ window.addChargenToHeroes = function() {
       }
 
       picks=draft.picks||{};
+      cgStandardMode=draft.cgStandardMode===true;
+      cgStandardKey='';
       if (draft.cgBase && typeof draft.cgBase === 'object') cgBase = { ...cgBase, ...draft.cgBase };
       if (draft.cgBonus && typeof draft.cgBonus === 'object') cgBonus = { ...cgBonus, ...draft.cgBonus };
       renderPbGrid();
