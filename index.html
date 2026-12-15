@@ -13216,7 +13216,7 @@ window.addChargenToHeroes = function() {
       if (!ch || !ch.char_name) return;
       const d = Object.assign({}, ch.data || {});
       const ov = ovMap[String(ch.id)];
-      const isApproved = d.approvalStatus === 'approved' || Boolean(ov);
+      const isApproved = d.approvalStatus === 'approved';
       if (!isApproved) return;
 
       const cabIdStr = String(ch.id);
@@ -13807,6 +13807,7 @@ function getXpProgressInfo(d) {
       if (!name || name.length < 2) return;
 
       const norm = name.toLowerCase();
+      if((d.consumedInventoryKeys||[]).includes(norm))return;
       const exists = d.inventory.some(ex => String(ex.name || '').trim().toLowerCase() === norm);
       if (!exists) {
         const shopMatch = (typeof db !== 'undefined' && Array.isArray(db.shopItems))
@@ -14114,8 +14115,11 @@ function getXpProgressInfo(d) {
     }
 
     d.traumas = (document.getElementById('pcInpTraumas')?.value || '').trim();
-    d.equipment = (document.getElementById('pcInpEquip')?.value || '').trim();
-    syncCabinetEquipmentToInventory(d, d.equipment);
+    const newGear=document.getElementById('pcInpEquip')?.value;
+    if(isGmMode && newGear!=null && newGear.trim()!==(d.equipment||'').trim()){
+      d.equipment=newGear.trim();
+      syncCabinetEquipmentToInventory(d,d.equipment)
+    }
     const draftLinks = ensureCabinetLinksDraft(ch, d);
     d.links = Array.from(new Set(draftLinks.map(String)));
     const newLinkNotes = (document.getElementById('pcInpLinkNotes')?.value ?? d.linkNotes ?? '').trim();
@@ -14426,6 +14430,7 @@ function getXpProgressInfo(d) {
       ? pcNotes.filter(n => n.character_id === activeChar.id || !n.character_id)
       : pcNotes;
 
+    const bagCount=h=>(Array.isArray(h.avTrade)?h.avTrade.length:0)+(Array.isArray(h.inventory)?h.inventory.filter(i=>i?.avReview==='pending').length:0);
     const pendingCount = pcCharacters.filter(c => (c.data || {}).approvalStatus !== 'approved').length;
     const allPendingOrders = [];
     pcCharacters.forEach(ch => {
@@ -14444,7 +14449,7 @@ function getXpProgressInfo(d) {
               <div class="pc-mini-ava">${ava}</div>
               <div style="min-width:0; flex:1;">
                 <div style="font-family:'Cinzel',serif; font-size:0.9rem; color:var(--moon-silver); font-weight:700; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(ch.char_name)}</div>
-                ${ownerTag}
+                ${ownerTag}${bagCount(cd)?'<b style="color:#ffd590">Сумка · '+bagCount(cd)+'</b>':''}
                 <div style="font-size:0.74rem; color:var(--lantern-amber); white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(cd.subtitle || 'Боец Авангарда')}</div>
 <div class="caValues">${isPending?'<em>На согласовании</em>':''}<span>${esc(String(cd.hpCurrent??'—'))} / ${esc(String(cd.hpMax??'—'))} ХП</span> · ${esc(String(cd.osWallet??0))} ОС</div>
               </div>
@@ -14567,6 +14572,7 @@ function getXpProgressInfo(d) {
                   <div>${getApprovalBadgeHtml(d)}</div>
                 </div>
 <div class="caActions">
+                  ${bagCount(d)?`<a class="btn btn-gm" href="./sheet.html?id=${encodeURIComponent(activeChar.id)}#bag">Заявки в сумке · ${bagCount(d)}</a>`:''}
                   <a href="./sheet.html?id=${encodeURIComponent(activeChar.id)}" class="btn btn-gm" style="padding:5px 10px; font-size:0.72rem; text-decoration:none;"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="m13 19 6-6" />   <path d="M14.5 17.5 3.586 6.586A2 2 0 0 1 3 5.172V3h2.172a2 2 0 0 1 1.414.586L17.5 14.5" />   <path d="m14.828 6.172 2.586-2.586A2 2 0 0 1 18.828 3H21v2.172a2 2 0 0 1-.586 1.414l-2.586 2.586" />   <path d="m16 16 4 4" />   <path d="m19 21 2-2" />   <path d="m5 14 4 4" />   <path d="m5 21-2-2" />   <path d="M7.5 16.5 4 20" /> </svg> Боевой лист</a>
                   <button type="button" class="btn btn-publish" style="padding:5px 10px; font-size:0.72rem;" onclick="exportPcCharPdf('${activeChar.id}')"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z" />   <path d="M14 2v5a1 1 0 0 0 1 1h5" />   <path d="M12 18v-6" />   <path d="m9 15 3 3 3-3" /> </svg> PDF</button>
                   ${(isGmMode || String(activeChar.user_id || '') === String(pcUser.id || ''))
@@ -14784,7 +14790,8 @@ function getXpProgressInfo(d) {
               </div>
 </div><div data-viewpc="gear">
               <label class="gm-label">Снаряжение и инвентарь</label>
-              <textarea id="pcInpEquip" style="height:75px;">${esc(d.equipment || '')}</textarea>
+              ${isGmMode?'':'<p>Для добавления и продажи предметов открой сумку в боевом листе.</p>'}
+              <textarea ${isGmMode?'':'readonly'} id="pcInpEquip" style="height:75px;">${esc(d.equipment || '')}</textarea>
 </div><div data-viewpc="notes">
 
 
@@ -14941,7 +14948,7 @@ function getXpProgressInfo(d) {
         const resolvedMeta = it.meta || fallbackMeta;
         const existingIdx = d.inventory.findIndex(ex =>
           ((it.shopId && ex.shopId === it.shopId) || String(ex.name || '').trim().toLowerCase() === String(it.name || '').trim().toLowerCase())
-          && !ex.equipped
+          && !ex.equipped && !ex.forgeMods && !ex.avReview
         );
         if (existingIdx !== -1) {
           d.inventory[existingIdx].qty = (Number(d.inventory[existingIdx].qty) || 1) + qty;
@@ -14959,17 +14966,7 @@ function getXpProgressInfo(d) {
       }
       addedNames.push(`${it.name} (×${qty})`);
 
-      if (typeof db !== 'undefined' && db.warehouseStock && it.shopId && db.warehouseStock[it.shopId]) {
-        db.warehouseStock[it.shopId].current = Math.max(0, (db.warehouseStock[it.shopId].current || 0) - qty);
-        stockChanged = true;
-      }
     });
-
-    if (stockChanged && typeof saveDB === 'function') {
-      saveDB();
-      if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
-      if (typeof renderShop === 'function') renderShop();
-    }
 
     const oldEq = (d.equipment || '').trim();
     const newLine = '📦 Склад (' + (ord.createdAt || '') + '): ' + addedNames.join(', ');
@@ -14992,6 +14989,20 @@ function getXpProgressInfo(d) {
       setPcBanner('err', '⚠️ Supabase заблокировал запись заказа в чужую карточку (выполни SQL-политику gm_all_player_characters для mddudin@mail.ru).');
       alert('⚠️ Supabase не обновил карточку игрока! Выполни SQL для mddudin@mail.ru в Supabase SQL Editor, иначе вещи не сохранятся у игрока.');
       return;
+    }
+
+    (ord.items||[]).forEach(it=>{
+      const qty=Math.max(1,Number(it.qty)||1);
+      if (typeof db !== 'undefined' && db.warehouseStock && it.shopId && db.warehouseStock[it.shopId]) {
+        db.warehouseStock[it.shopId].current = Math.max(0, (db.warehouseStock[it.shopId].current || 0) - qty);
+        stockChanged = true;
+      }
+    });
+
+    if (stockChanged && typeof saveDB === 'function') {
+      saveDB();
+      if (typeof renderWarehouseStock === 'function') renderWarehouseStock();
+      if (typeof renderShop === 'function') renderShop();
     }
 
     try {
