@@ -2460,7 +2460,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button type="button" aria-pressed="false">50 ОС</button>
     </div>
     <button type="button" class="al-open">Открыть сундук</button>
-    <p>Ставка нужна только для сравнения с базовой ценой приза. Шансы у всех предметов равны.</p>
+    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%.</p>
     <ol aria-label="Последние открытия"></ol>
   </div>
 </section>
@@ -20423,14 +20423,25 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   };
   function catalog(){
     const items=typeof db==='undefined'?[]:db?.shopItems;
-    return (Array.isArray(items)?items:[]).filter(i=>i?.name && !['services','workshop'].includes(i.cat) && Number.isFinite(+i.price) && +i.price>0)
+    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0)
       .map(i=>({name:i.name,price:+i.price,icon:String(i.id).startsWith('arm_')?'armor':i.cat}));
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
   const price=n=>n.toLocaleString('ru-RU')+' ОС';
-  function draw(pool,count){
+  function draw(pool,count,stake){
+    const lower=pool.filter(i=>i.price<stake);
+    const equal=pool.filter(i=>i.price===stake);
+    const higher=pool.filter(i=>i.price>stake);
+    const premium=higher.filter(i=>i.price>stake*3);
+    const regular=higher.filter(i=>i.price<=stake*3);
+    function prize(){
+      const roll=Math.random();
+      const group=roll<.50?lower:roll<.65?equal:
+        (premium.length && regular.length ? (roll<.98?regular:premium) : higher);
+      return pick(group.length?group:pool);
+    }
     const cards=Array.from({length:count},()=>{
-      const item=pick(pool), el=document.createElement('div');
+      const item=prize(), el=document.createElement('div');
       const path=Object.hasOwn(icons,item.icon)?icons[item.icon]:icons.gear;
       el.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg><strong></strong><span></span>';
       el.querySelector('strong').textContent=item.name;
@@ -20442,26 +20453,33 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
     return cards;
   }
   const position=i=>'translateX('+(-156*(i+.5))+'px)';
+  const selectedStake=()=>parseInt(bets.find(b=>b.getAttribute('aria-pressed')==='true').textContent,10);
   function preview(){
     if(reel.childElementCount)return;
     const pool=catalog();
-    if(pool.length){draw(pool,9);reel.style.transform=position(4)}
+    if(pool.length){draw(pool,9,selectedStake());reel.style.transform=position(4)}
   }
   document.querySelector('[data-tab="chest"]').addEventListener('click',preview);
-  bets.forEach(b=>b.onclick=()=>bets.forEach(x=>x.setAttribute('aria-pressed',String(x===b))));
+  bets.forEach(b=>b.onclick=()=>{
+    if(open.disabled || b.getAttribute('aria-pressed')==='true')return;
+    bets.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+    reel.replaceChildren();
+    preview();
+    result.textContent='Ставка — '+price(selectedStake());
+  });
   open.onclick=async()=>{
     if(open.disabled)return;
     const pool=catalog();
     if(!pool.length){result.textContent='Склад ещё не загрузился. Попробуй снова.';return}
-    const stake=parseInt(bets.find(b=>b.getAttribute('aria-pressed')==='true').textContent,10);
+    const stake=selectedStake();
     const buttons=[open,...bets];
     buttons.forEach(b=>b.disabled=true);
     try{
-      const cards=draw(pool,34), winner=cards[29];
+      const cards=draw(pool,56,stake), winner=cards[51];
       result.textContent='Интендант перебирает припасы…';
-      reel.style.transform=position(29);
+      reel.style.transform=position(51);
       if(reel.animate && !matchMedia('(prefers-reduced-motion: reduce)').matches){
-        await reel.animate([{transform:position(4)},{transform:position(29)}],{duration:3800,easing:'cubic-bezier(.12,.55,.18,1)'}).finished.catch(()=>{});
+        await reel.animate([{transform:position(4)},{transform:position(51)}],{duration:7000,easing:'cubic-bezier(.16,.42,.26,1)'}).finished.catch(()=>{});
       }
       winner.el.classList.add('al-win');
       const {name,price:value}=winner.item;
