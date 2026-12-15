@@ -247,3 +247,13 @@ dialog:has(.detail){width:min(96vw,1140px);max-width:1140px;max-height:96dvh;pad
  .detail .tile{width:min(100%,48dvh,400px);margin:0 auto 15px}
  dialog:has(.detail) .close{position:sticky;top:0;z-index:6}
 }
+
+.training{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0}
+.training button{display:flex;flex-direction:column;align-items:start;gap:8px;text-align:left;padding:18px;background:linear-gradient(125deg,#203337,#101820);border-color:#487464}
+.training button:nth-child(2){background:linear-gradient(125deg,#35312b,#151822);border-color:#876a43}
+.training button:last-child{background:linear-gradient(125deg,#492032,#1c1622);border-color:#a44c60}
+.training button:hover:enabled{border-color:var(--gold)}
+.training b{font:22px Georgia;color:#fff2da}
+.training span{color:#dbe1e6}
+.training small{color:var(--gold)}
+@media(max-width:680px){.training{grid-template-columns:1fr;gap:8px}.training button{gap:4px;padding:12px}}

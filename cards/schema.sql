@@ -75,11 +75,96 @@ begin
 end $starter$;
 revoke all on function grimoire.starter() from public,anon,authenticated;
 alter table grimoire.players alter column bag drop default,alter column deck drop default,alter column packs set default 1;
+alter table grimoire.pack_rewards drop constraint pack_rewards_category_check;
+alter table grimoire.pack_rewards add constraint pack_rewards_category_check check(category in ('weekly','session','achievement','raven'));
+create table grimoire.raven_matches(
+ uid uuid primary key references auth.users on delete cascade,
+ token uuid not null default gen_random_uuid(),hand int[] not null,reserve int[] not null,foe int[] not null,
+ mine int[] not null default '{}',enemy int[] not null default '{}',pa boolean default false,pb boolean default false,
+ wa int default 0,wb int default 0,swaps int default 2,step int default 0,rounds jsonb default '[]'
+);
+revoke all on grimoire.raven_matches from public,anon,authenticated;
+
+create function grimoire.raven_turn(u uuid,deck int[],action text,v int,request jsonb) returns jsonb
+language plpgsql set search_path='' as $raven$
+declare
+ m grimoire.raven_matches; pile int[]; opponents int[]; gods int[]:=array[24,104,105,106,107,108,113,114,115,116,117,118,119,120];
+ ai boolean:=false; done boolean:=false; won_pack boolean:=false; sa int; sb int; margin int; best int; conserve boolean;
+begin
+ if action='start' then
+  if cardinality(deck)<>16 or (select count(*) from unnest(deck) i where i=any(gods))>1 then raise exception 'Проверь колоду';end if;
+  select array_agg(i order by random()) into pile from unnest(deck)i;
+  select array_agg(i order by random()) into opponents from unnest(grimoire.starter())i;
+  delete from grimoire.raven_matches where uid=u;
+  insert into grimoire.raven_matches(uid,hand,reserve,foe) values(u,pile[1:10],pile[11:16],array_prepend(gods[1+floor(random()*cardinality(gods))::int],opponents[1:9])) returning * into m;
+ else
+  select * into m from grimoire.raven_matches where uid=u for update;
+  if not found or m.token::text is distinct from request->>'token' or m.step is distinct from (request->>'step')::int then raise exception 'Матч изменился. Обнови Гримуар.';end if;
+  if action='stop' then delete from grimoire.raven_matches where uid=u;return null;end if;
+  if action is null or action not in ('play','swap','pass') or (action<>'pass' and (v is null or not v=any(m.hand))) then raise exception 'Недоступный ход';end if;
+  m.step:=m.step+1;
+  if action='swap' then
+   if m.swaps<1 then raise exception 'Замены закончились';end if;
+   m.hand[array_position(m.hand,v)]:=m.reserve[1];m.reserve:=m.reserve[2:];m.swaps:=m.swaps-1;
+  else
+   m.swaps:=0;
+   if action='pass' then m.pa:=true;
+   else m.mine:=array_append(m.mine,v);m.hand:=array_remove(m.hand,v);m.pa:=cardinality(m.hand)=0;end if;
+   ai:=not m.pb;
+   loop
+    if m.pa and m.pb then
+     sa:=grimoire.line_score(m.mine,m.enemy);sb:=grimoire.line_score(m.enemy,m.mine);
+     m.wa:=m.wa+(sa>sb)::int;m.wb:=m.wb+(sb>sa)::int;
+     m.rounds:=m.rounds||jsonb_build_array(jsonb_build_object('a',sa,'b',sb,'left',m.mine,'right',m.enemy));
+     m.pa:=cardinality(m.hand)=0;m.pb:=cardinality(m.foe)=0;
+     done:=greatest(m.wa,m.wb)=2 or jsonb_array_length(m.rounds)=3 or (m.pa and m.pb);
+     exit when done;
+     m.mine:='{}';m.enemy:='{}';ai:=m.pa or (sb>sa and not m.pb);
+    end if;
+    exit when not ai;
+    margin:=grimoire.line_score(m.enemy,m.mine)-grimoire.line_score(m.mine,m.enemy);
+    conserve:=m.wa=0 and jsonb_array_length(m.rounds)<2;
+    -- Look one move ahead. Save the god when a cheaper play can win the round.
+    with tries as materialized (
+      select i,array_append(m.enemy,i) field from unnest(m.foe)i
+    ), scores as materialized (
+      select i,grimoire.line_score(field,m.mine)-grimoire.line_score(m.mine,field) gap from tries
+    )
+    select i,gap into v,best from scores
+    order by (gap>0) desc,case when gap>0 then (i=any(gods))::int else 0 end,
+      case when gap>0 then gap else -gap end, i limit 1;
+    if v is null or (m.pa and margin>0) or (conserve and ((margin>=8 and cardinality(m.foe)<=cardinality(m.hand)) or (margin< -13 and best<=0))) then
+     m.pb:=true;
+    else
+     if best<=0 and cardinality(m.foe)>1 then
+      with pairs as (select x,y,m.enemy||array[x,y] field from unnest(m.foe)x cross join unnest(m.foe)y where x<>y),
+      options as (select x,y,grimoire.line_score(field,m.mine)-grimoire.line_score(m.mine,field) gap from pairs)
+      select x into v from options order by (gap>0) desc,case when gap>0 then (x=any(gods) or y=any(gods))::int else 0 end,
+        case when gap>0 then gap else -gap end,(x=any(gods)),x limit 1;
+     end if;
+     m.enemy:=array_append(m.enemy,v);m.foe:=array_remove(m.foe,v);m.pb:=cardinality(m.foe)=0;
+    end if;
+    ai:=m.pa;
+   end loop;
+  end if;
+  if done then
+   delete from grimoire.raven_matches where uid=u;
+   if m.wa>m.wb then
+    insert into grimoire.pack_rewards(recipient,category,event_key) values(u,'raven',to_char(date_trunc('week',now() at time zone 'Europe/Moscow'),'YYYY-MM-DD')) on conflict do nothing;
+    won_pack:=found;
+   end if;
+  else
+   update grimoire.raven_matches set hand=m.hand,reserve=m.reserve,foe=m.foe,mine=m.mine,enemy=m.enemy,pa=m.pa,pb=m.pb,wa=m.wa,wb=m.wb,swaps=m.swaps,step=m.step,rounds=m.rounds where uid=u;
+  end if;
+ end if;
+ return jsonb_build_object('bot',true,'level','raven','token',m.token,'step',m.step,'hand',m.hand,'foeSize',cardinality(m.foe),'boards',jsonb_build_array(m.mine,m.enemy),'pass',jsonb_build_array(m.pa,m.pb),'wa',m.wa,'wb',m.wb,'turn',1,'a',1,'b',2,'swaps',m.swaps,'rounds',m.rounds,'done',done,'wonPack',won_pack);
+end $raven$;
+revoke all on function grimoire.raven_turn(uuid,int[],text,int,jsonb) from public,anon,authenticated;
 create function public.av_cards(act text default 'read',payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
  week_start date:=date_trunc('week',now() at time zone 'Europe/Moscow')::date;
- weekly int; reward_type text; event_name text; earned int; rewards jsonb;
+ raven jsonb; weekly int; reward_type text; event_name text; earned int; rewards jsonb;
  gm boolean:=grimoire.is_card_gm(); roster jsonb; target uuid; owner_uid uuid;
  u uuid:=auth.uid(); p grimoire.players; o grimoire.offers; g grimoire.games;
  x int:=(payload->>'x')::int; y int:=(payload->>'y')::int;
@@ -122,6 +207,9 @@ begin
  select * into g from grimoire.games where not finished and p.id in (a,b) limit 1;
  case act
  when 'read','award','reward' then null;
+ when 'raven' then
+ if g.id is not null then raise exception 'Сначала закончи дуэль с игроком';end if;
+ raven:=grimoire.raven_turn(u,p.deck,payload->>'move',x,payload);
  when 'pack' then
  if p.packs<1 then raise exception 'Новый набор в полночь по Москве';end if;
  select array_agg(v) into prize from (select v from generate_series(1,120) v where not v=any(gods) order by random() limit 5) z;
@@ -239,7 +327,7 @@ begin
  'sizes',jsonb_build_array(cardinality(g.da),coalesce(cardinality(g.db),0)));
  end if;
  select jsonb_agg(to_jsonb(t) order by updated desc) into recent from (select id,a,b,wa,wb,result,rounds,updated from grimoire.games where finished and p.id in (a,b) order by updated desc limit 4)t;
- return jsonb_build_object('weekly',weekly,'rewards',rewards,'gm',gm,'roster',roster,'me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
+ return jsonb_build_object('raven',raven,'ravenPaid',exists(select from grimoire.pack_rewards where recipient=u and category='raven' and event_key=to_char(week_start,'YYYY-MM-DD')),'weekly',weekly,'rewards',rewards,'gm',gm,'roster',roster,'me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
 end$$;
 revoke execute on function public.av_cards(text,jsonb) from public,anon;
 grant execute on function public.av_cards(text,jsonb) to authenticated;
