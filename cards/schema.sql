@@ -25,16 +25,17 @@ alter table grimoire.games
  add column reserve_a int[],add column reserve_b int[],add column turn_id int,
  add column swaps_a int default 2,add column swaps_b int default 2,
  add column step int not null default 0;
+alter table grimoire.players add column gilt int[] not null default '{}';
 create function grimoire.line_score(ours int[],theirs int[]) returns int language sql immutable set search_path='' as $$
- with codes as(select array[1,5,16,15,9,2,1,0,6,5,16,3,9,14,7,0,6,17,4,3,9,2,7,12,1,11,15,3,13,16,13,16,12,5,9,15,9,8,13,0,0,5,4,15,9,2,7,12,6,11,16,3,9,14,1,6,16,5,10,15,9,8,7,0,6,17,4,9,10,2,7,12,0,5,16,3,3,8,1,7,6,5,10,15,3,10,13,0,6,17,4,9,15,2,7,12,0,17,16,16,15,14,13,12,16,5,10,15,3,1,2,6,16] as m),
- troops as(select m[i+1]/6 r,m[i+1]%6 k from codes,unnest(ours) i),
- opp as(select m[i+1]/6 r,m[i+1]%6 k from codes,unnest(theirs) i),
- lines as(select r,count(*)::int n,sum((array[7,4,5,4,5,4])[k+1])::int base,
+ with codes as(select array[1,5,16,15,9,2,1,0,6,5,16,3,9,14,7,0,6,17,4,3,9,2,7,12,1,11,15,3,13,16,13,16,12,5,9,15,9,8,13,0,0,5,4,15,9,2,7,12,6,11,16,3,9,14,1,6,16,5,10,15,9,8,7,0,6,17,4,9,10,2,7,12,0,5,16,3,3,8,1,7,6,5,10,15,3,10,13,0,6,17,4,9,15,2,7,12,0,17,16,16,15,14,13,12,16,5,10,15,3,1,2,6,16,12,6,0,12,6,0,6,0] as m),
+ troops as(select m[i+1]/6 r,case when i in (24,104,105,106,107,108,113,114,115,116,117,118,119,120) then 6 else m[i+1]%6 end k from codes,unnest(ours) i),
+ opp as(select m[i+1]/6 r,case when i in (24,104,105,106,107,108,113,114,115,116,117,118,119,120) then 6 else m[i+1]%6 end k from codes,unnest(theirs) i),
+ lines as(select r,count(*)::int n,count(*) filter(where k<>6)::int mortal,sum((array[7,4,5,4,5,4,15])[k+1])::int base,
  count(*) filter(where k=1)::int banners,count(*) filter(where k=2)::int lone,
  bool_or(k=4) shelter,count(*) filter(where k=5)::int links from troops group by r)
- select coalesce(sum(base+2*banners*(n-1)+case when n=1 then 3*lone else 0 end+
+ select coalesce(sum(base+2*banners*(mortal-1)+case when n=1 then 3*lone else 0 end+
  2*links*((select count(*) from lines)-1)-
- case when not shelter and exists(select from opp where opp.r=lines.r and k=3) then 2*n else 0 end),0)::int from lines
+ case when not shelter and exists(select from opp where opp.r=lines.r and k=3) then 2*mortal else 0 end),0)::int from lines
 $$;
 revoke execute on function grimoire.line_score(int[],int[]) from public,anon,authenticated;
 create function public.av_cards(act text default 'read',payload jsonb default '{}')
@@ -43,7 +44,7 @@ declare
  u uuid:=auth.uid(); p grimoire.players; o grimoire.offers; g grimoire.games;
  x int:=(payload->>'x')::int; y int:=(payload->>'y')::int;
  today date:=(now() at time zone 'Europe/Moscow')::date;
- cards int[]; prize int[]; heroes jsonb; market jsonb; lobby jsonb; battle jsonb; recent jsonb; pa int; pb int; firstseat boolean;
+ gods constant int[]:=array[24,104,105,106,107,108,113,114,115,116,117,118,119,120]; prize_pick int; shine int[]:='{}'; cards int[]; prize int[]; heroes jsonb; market jsonb; lobby jsonb; battle jsonb; recent jsonb; pa int; pb int; firstseat boolean;
 begin
  if u is null then raise exception 'Войди в кабинет';end if;
  perform pg_advisory_xact_lock(2626515);
@@ -62,15 +63,22 @@ begin
  when 'read' then null;
  when 'pack' then
  if p.packs<1 then raise exception 'Новый набор в полночь по Москве';end if;
- select array_agg(v) into prize from (select v from generate_series(1,112) v order by random() limit 5) z;
- if not exists(select from unnest(prize) v where v%5=0) then prize[5]:=5*(1+floor(random()*22)::int);end if;
+ select array_agg(v) into prize from (select v from generate_series(1,120) v where not v=any(gods) order by random() limit 5) z;
+ if random()<0.08 then prize[5]:=gods[1+floor(random()*cardinality(gods))::int];
+ elsif not exists(select from unnest(prize) v where v%5=0) then
+ select v into prize_pick from generate_series(5,120,5) v where not v=any(gods) order by random() limit 1;
+ prize[5]:=prize_pick;
+ end if;
+ select coalesce(array_agg(v),'{}') into shine from unnest(prize)v where random()<0.02;
+ p.gilt:=array(select distinct v from unnest(p.gilt||shine)v order by v);
  p.bag:=p.bag||prize;p.packs:=p.packs-1;
  when 'deck' then
  select array_agg(v::int) into cards from jsonb_array_elements_text(payload->'deck') v;
  if cardinality(cards) is distinct from 16 or not cards<@p.bag or (select count(distinct c) from unnest(cards)c)<>16 then raise exception 'Собери 16 разных карт из своей коллекции';end if;
+ if (select count(*) from unnest(cards)v where v=any(gods))>1 then raise exception 'В колоде может быть только один бог';end if;
  p.deck:=cards;
  when 'offer' then
- if x is null or y is null or x not between 1 and 112 or y not between 1 and 112 or x=y or cardinality(array_positions(p.bag,x))<2 then raise exception 'Для обмена нужен повтор';end if;
+ if x is null or y is null or x not between 1 and 120 or y not between 1 and 120 or x=y or cardinality(array_positions(p.bag,x))<2 then raise exception 'Для обмена нужен повтор';end if;
  insert into grimoire.offers(owner,give,want) values(p.id,x,y) on conflict(owner) do update set give=x,want=y,id=default;
  when 'withdraw' then delete from grimoire.offers where owner=p.id;
  when 'trade' then
@@ -82,10 +90,12 @@ begin
  delete from grimoire.offers where owner=o.owner or (owner=p.id and give=o.want and cardinality(array_positions(p.bag,o.want))<2);
  when 'host' then
  if g.id is not null then raise exception 'У тебя уже есть стол';end if;
+ if (select count(*) from unnest(p.deck)v where v=any(gods))>1 then raise exception 'Оставь в колоде одного бога';end if;
  select array_agg(v order by random()) into cards from unnest(p.deck)v;
  insert into grimoire.games(a,da,reserve_a,turn_id) values(p.id,cards[1:10],cards[11:16],p.id) returning * into g;
  when 'join' then
  if g.id is not null then raise exception 'Сначала закрой свой стол';end if;
+ if (select count(*) from unnest(p.deck)v where v=any(gods))>1 then raise exception 'Оставь в колоде одного бога';end if;
  select array_agg(v order by random()) into cards from unnest(p.deck)v;
  update grimoire.games set b=p.id,db=cards[1:10],reserve_b=cards[11:16],turn_id=case when random()<0.5 then a else p.id end,updated=now() where id=x and a<>p.id and not finished and b is null returning * into g;
  if not found then raise exception 'Стол уже занят';end if;
@@ -138,7 +148,7 @@ begin
  end if;
  else raise exception 'Неизвестный ход';
  end case;
- update grimoire.players set day=p.day,bag=p.bag,deck=p.deck,packs=p.packs,rev=rev+case when act='read' then 0 else 1 end where id=p.id returning * into p;
+ update grimoire.players set day=p.day,gilt=p.gilt,bag=p.bag,deck=p.deck,packs=p.packs,rev=rev+case when act='read' then 0 else 1 end where id=p.id returning * into p;
  if payload->>'faces'='yes' then
  select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^(https://|data:image/(jpeg|jpg|webp|png);base64,|\./static/av/)' then data->>'portrait' end)) into heroes from public.player_characters where user_id=u and data->>'approvalStatus'='approved';
  end if;
@@ -148,10 +158,11 @@ begin
  firstseat:=g.a=p.id;
  battle:=jsonb_build_object('id',g.id,'a',g.a,'b',g.b,'wa',g.wa,'wb',g.wb,'rounds',g.rounds,'hand',case when firstseat then g.da else g.db end,'turn',g.turn_id,'step',g.step,'swaps',case when firstseat then g.swaps_a else g.swaps_b end,
  'boards',jsonb_build_array(g.board_a,g.board_b),'pass',jsonb_build_array(g.pa_pass,g.pb_pass),
+ 'foil',array(select v from grimoire.players rival,unnest(rival.gilt)v where rival.id=case when firstseat then g.b else g.a end and v=any(case when firstseat then g.board_b else g.board_a end)),
  'sizes',jsonb_build_array(cardinality(g.da),coalesce(cardinality(g.db),0)));
  end if;
  select jsonb_agg(to_jsonb(t) order by updated desc) into recent from (select id,a,b,wa,wb,result,rounds,updated from grimoire.games where finished and p.id in (a,b) order by updated desc limit 4)t;
- return jsonb_build_object('me',p.id,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
+ return jsonb_build_object('me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
 end$$;
 revoke execute on function public.av_cards(text,jsonb) from public,anon;
 grant execute on function public.av_cards(text,jsonb) to authenticated;
