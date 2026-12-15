@@ -106,7 +106,7 @@ async function rpc(act='read',payload={},silent=false){
  }catch(e){err=e.message||'Нет связи. Обнови Гримуар.'}
  finally{busy=false;loading=false;if(!silent||old!==JSON.stringify(s)||err)paint()}
 }
-root.onchange=e=>{if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){face=+e.target.value;paint()}};
+ui.onchange=e=>{if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){face=+e.target.value;paint()}};
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
