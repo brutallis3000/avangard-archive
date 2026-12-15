@@ -306,3 +306,13 @@ dialog:has(.detail){width:min(96vw,1140px);max-width:1140px;max-height:96dvh;pad
 }
 
 .art.landArt{background-image:url(lands.webp);background-size:400% 300%;background-repeat:no-repeat}
+
+.finder{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:stretch}
+.finder input{min-width:0;flex:1 1 235px;background:#0a121e;color:inherit;font:inherit;border:1px solid var(--rim);border-radius:9px;padding:10px 13px}
+.finder input:focus{outline:1px solid var(--gold)}
+.finder select{flex:1 0 auto;max-width:100%}
+button.cardLink{display:inline;padding:0;background:none;color:var(--gold);border:0;border-radius:2px;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px;white-space:normal;font:inherit;text-align:inherit}
+button.cardLink:hover,button.cardLink:focus-visible{color:white;text-decoration-style:solid}
+.breakdown{border-left:2px solid var(--gold);padding-left:12px}
+#swapOut{margin:5px 0;max-width:min(100%,290px)}
+@media(max-width:540px){.finder input{flex-basis:100%}.finder select,.finder button{flex:1 1 128px;min-width:0;padding:9px 5px;font-size:13px}}
