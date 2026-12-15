@@ -9611,6 +9611,54 @@ const SPELL_CATALOG = [
   { name:'Синаптический разряд', level:5, classes:['bard','sorcerer','warlock','wizard'], school:'Очарование', time:'1 действие', range:'120 фт.', conc:false, ritual:false, attack:false, dmg:'8d6', dmgType:'психический', src:'XGE', desc:'Сфера 20 фт.: спасбросок Интеллекта или 8к6 психического урона + штраф −1к6 к атакам и проверкам.' }
 ];
 
+(()=>{
+  const book=SPELL_CATALOG;
+  for(const [ids,names,school] of [
+    ['warlock','Доспех Агатиса|Руки Хадара|Защита от добра и зла|Понимание языков|Ведьмин снаряд'],
+    ['wizard sorcerer bard warlock','Очарование личности|Иллюзорный образ','Очарование'],
+    ['wizard sorcerer','Огненные ладони|Цветной шар','Воплощение'],
+    ['wizard sorcerer bard','Маскировка|Безмолвный образ','Иллюзия'],
+    ['druid ranger','Чудо-ягоды|Прыжок|Длинноногий странник|Разговор с животными|Обнаружение магии'],
+    ['cleric paladin','Приказ|Защита от добра и зла|Обнаружение магии|Обнаружение зла и добра|Очищение пищи и питья'],
+    ['cleric','Убежище|Порча|Сотворение или уничтожение воды'],
+    ['paladin','Божественное благоволение|Вызов на дуэль|Палящая кара'],
+    ['bard wizard','Обнаружение магии|Понимание языков|Жуткий смех Таши']
+  ])for(const name of names.split('|')){
+    if(name==='Иллюзорный образ')continue;
+    let sp=book.find(x=>x.name===name);
+    if(!sp){sp={name,level:1,classes:[],school:school||''};book.push(sp)}
+    sp.classes=[...new Set([...sp.classes,...ids.split(' ')])];
+  }
+  const spellTips={
+    'Доспех Агатиса':'Даёт временные хиты. Пока они держатся, за попадание по тебе в ближнем бою враг получает урон холодом.',
+    'Руки Хадара':'Тёмные щупальца бьют существ вокруг тебя. При провале спасброска они теряют реакцию на короткое время.',
+    'Защита от добра и зла':'Защищает союзника от атак, испуга, очарования и одержимости со стороны некоторых сверхъестественных существ.',
+    'Понимание языков':'Позволяет понимать буквальный смысл незнакомой речи и письменности.',
+    'Ведьмин снаряд':'При попадании связывает тебя с целью молнией. Можно продолжать наносить урон действием.',
+    'Очарование личности':'Гуманоид при провале спасброска временно считает тебя приятелем. После окончания он понимает, что был очарован.',
+    'Огненные ладони':'Огонь в коротком конусе поражает всех перед тобой, в том числе союзников.',
+    'Цветной шар':'Дальняя атака с выбором типа урона. Для заклинания нужен алмаз.',
+    'Маскировка':'Меняет твой внешний вид иллюзией. Прикосновение может выдать обман.',
+    'Безмолвный образ':'Создаёт управляемую зрительную иллюзию без звуков и запахов.',
+    'Чудо-ягоды':'Создаёт десять ягод. Каждая восстанавливает один хит и насыщает на день.',
+    'Прыжок':'Утраивает дальность прыжка цели.',
+    'Длинноногий странник':'Увеличивает скорость цели на 10 футов на час.',
+    'Разговор с животными':'Позволяет понимать зверей и разговаривать с ними.',
+    'Обнаружение магии':'Помогает почувствовать магию поблизости и определить её школу.',
+    'Приказ':'Одно слово может заставить цель потратить следующий ход на исполнение приказа.',
+    'Обнаружение зла и добра':'Помогает найти поблизости определённые виды сверхъестественных существ и освящённые места.',
+    'Очищение пищи и питья':'Удаляет яды и болезни из немагической еды и воды.',
+    'Убежище':'Врагу придётся пройти спасбросок, чтобы атаковать защищённую цель напрямую.',
+    'Порча':'При провале спасброска цели вычитают 1к4 из бросков атаки и спасбросков.',
+    'Сотворение или уничтожение воды':'Создаёт или убирает воду, позволяет вызвать дождь или рассеять туман.',
+    'Божественное благоволение':'Добавляет 1к4 урона излучением к попаданиям оружием.',
+    'Вызов на дуэль':'Мешает одному противнику атаковать твоих союзников и отходить от тебя.',
+    'Палящая кара':'Следующее попадание в ближнем бою поджигает цель.',
+    'Жуткий смех Таши':'При провале спасброска цель падает и временно не может действовать из-за смеха.',
+    'Причинение страха':'При провале спасброска цель начинает тебя бояться.'
+  };
+  for(const entry of book)if(!entry.desc)entry.desc=spellTips[entry.name]||'';
+})();
 let spellFilter = 'all';
 
 function detectCasterClasses(d) {
@@ -9712,7 +9760,11 @@ function detectRacialMagic(d) {
   };
 }
 
+function deferredSpell(d,s){
+  return d.deferredSpellOptions?.includes(s.name) || (s.classes?.includes('cleric') && d.classes?.some(c=>c.name.includes('Божественная душа')));
+}
 function hasMagicAccess(d) {
+  if(d.deferredSpellOptions?.length)return true;
   if (d.forceEnableMagic) return true;
   if (detectCasterClasses(d).length > 0) return true;
   if (detectRacialMagic(d).hasInnate) return true;
@@ -10203,7 +10255,7 @@ function renderCatalogModalList() {
       const allowedByClass = casterCls.length > 0 && Array.isArray(s.classes) && s.classes.some(c => casterCls.includes(c));
       const allowedByRace = isSpellAllowedByRacialMagic(s, racial);
       if (casterCls.length > 0 || racial.hasInnate) {
-        if (!allowedByClass && !allowedByRace) return false;
+        if (!allowedByClass && !allowedByRace && !deferredSpell(d,s)) return false;
       }
     }
     if (!q) return true;
@@ -10239,7 +10291,7 @@ function addFromCatalog(catIdx) {
   if (!catMagicalSecretsMode && !d.forceEnableMagic && (casterCls.length > 0 || racial.hasInnate)) {
     const allowedByClass = casterCls.length > 0 && Array.isArray(s.classes) && s.classes.some(c => casterCls.includes(c));
     const allowedByRace = isSpellAllowedByRacialMagic(s, racial);
-    if (!allowedByClass && !allowedByRace) {
+    if (!allowedByClass && !allowedByRace && !deferredSpell(d,s)) {
       alert(`Заклинание «${s.name}» недоступно твоему классу и расе!`);
       return;
     }
@@ -10478,6 +10530,7 @@ function computeSpellQuotas(d) {
     const lvl = Math.max(0, Math.min(9, Number(s.level) || 0));
     byCircle[lvl] = (byCircle[lvl] || 0) + 1;
     if (lvl > 0) {
+      if(s.alwaysPrepared||s.racial)return;
       leveledTotal += 1;
       if (s.prepared !== false) preparedLeveled += 1;
     }

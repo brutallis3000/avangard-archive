@@ -2641,6 +2641,15 @@ if (typeof window.hideAvangardSplash !== 'function') {
  #tab-chargen #cgStep7 [style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
  #tab-chargen #cgStep7 .btn{max-width:100%}
 }
+#cgLater{display:block;margin-top:12px;min-height:44px;background:#233b36;color:#b9f1d8;border-color:#48776c}
+#cgLater[hidden],#cgMagicIntro[hidden]{display:none}
+.cgSpellChoice{min-width:0;font:14px/1.5 var(--av-font,sans-serif);color:#ccd6e2}
+.cgSpellGuide summary{cursor:pointer;padding:9px 0;color:#e9c290}
+.cgSpellGuide>div{max-height:42vh;overflow:auto;overscroll-behavior:contain}
+.cgSpellGuide article,.cgSpellSummary{padding:10px 12px;border-radius:10px;background:#101721;border:1px solid #2f3c50;margin:6px 0;overflow-wrap:anywhere}
+.cgSpellChoice small{color:#a7bfd4}
+.cgSpellGuide button{margin-top:8px;min-height:40px}
+#cgFields10{align-items:start}
 #tab-chargen #cgStepper{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;scroll-margin-top:145px}
 #cgStepper .cg-step-pill,#cgChecklist .btn{white-space:normal;overflow-wrap:anywhere;min-height:44px;text-align:left}
 #tab-chargen .cg2-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:14px;margin:16px 0}
@@ -2815,7 +2824,12 @@ if (typeof window.hideAvangardSplash !== 'function') {
  <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
  <button type="button" class="btn cg-next-btn" id="cgNext5" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep9"><h3></h3><div class="cg2-grid" id="cgFields9"></div><div id="cgWarn9" class="cg-step-warn"></div>
  <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
- <button type="button" class="btn cg-next-btn" id="cgNext9" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep10"><h3></h3><div class="cg2-grid" id="cgFields10"></div><div id="cgWarn10" class="cg-step-warn"></div>
+ <button type="button" class="btn cg-next-btn" id="cgNext9" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep10"><h3></h3><div class="cg2-note" id="cgMagicIntro">
+      <strong>Магию можно выбрать позже</strong><br>
+      Уже выбранное сохранится. Остальное добавишь в листе персонажа через «Книгу заклинаний» → «Из справочника».
+      <button type="button" class="btn" id="cgLater" onclick="stepCgWizard(1)">Выбрать позже → К закупу</button>
+    </div>
+    <div class="cg2-grid" id="cgFields10"></div><div id="cgWarn10" class="cg-step-warn"></div>
  <div class="cg-step-nav"><button type="button" class="btn" onclick="stepCgWizard(-1)">◀ Назад</button>
  <button type="button" class="btn cg-next-btn" id="cgNext10" onclick="stepCgWizard(1)">Далее</button></div></div><div class="cg-card cg-step-pane" id="cgStep6">
             <h3>Шаг 6 из 7 • Стартовый закуп новобранца (120 ОС)</h3>
@@ -11438,6 +11452,35 @@ const PALADIN_OATH_SPELLS = {
     if(!sp){sp={name,level:1,classes:[],school:school||''};book.push(sp)}
     sp.classes=[...new Set([...sp.classes,...ids.split(' ')])];
   }
+  const spellTips={
+    'Доспех Агатиса':'Даёт временные хиты. Пока они держатся, за попадание по тебе в ближнем бою враг получает урон холодом.',
+    'Руки Хадара':'Тёмные щупальца бьют существ вокруг тебя. При провале спасброска они теряют реакцию на короткое время.',
+    'Защита от добра и зла':'Защищает союзника от атак, испуга, очарования и одержимости со стороны некоторых сверхъестественных существ.',
+    'Понимание языков':'Позволяет понимать буквальный смысл незнакомой речи и письменности.',
+    'Ведьмин снаряд':'При попадании связывает тебя с целью молнией. Можно продолжать наносить урон действием.',
+    'Очарование личности':'Гуманоид при провале спасброска временно считает тебя приятелем. После окончания он понимает, что был очарован.',
+    'Огненные ладони':'Огонь в коротком конусе поражает всех перед тобой, в том числе союзников.',
+    'Цветной шар':'Дальняя атака с выбором типа урона. Для заклинания нужен алмаз.',
+    'Маскировка':'Меняет твой внешний вид иллюзией. Прикосновение может выдать обман.',
+    'Безмолвный образ':'Создаёт управляемую зрительную иллюзию без звуков и запахов.',
+    'Чудо-ягоды':'Создаёт десять ягод. Каждая восстанавливает один хит и насыщает на день.',
+    'Прыжок':'Утраивает дальность прыжка цели.',
+    'Длинноногий странник':'Увеличивает скорость цели на 10 футов на час.',
+    'Разговор с животными':'Позволяет понимать зверей и разговаривать с ними.',
+    'Обнаружение магии':'Помогает почувствовать магию поблизости и определить её школу.',
+    'Приказ':'Одно слово может заставить цель потратить следующий ход на исполнение приказа.',
+    'Обнаружение зла и добра':'Помогает найти поблизости определённые виды сверхъестественных существ и освящённые места.',
+    'Очищение пищи и питья':'Удаляет яды и болезни из немагической еды и воды.',
+    'Убежище':'Врагу придётся пройти спасбросок, чтобы атаковать защищённую цель напрямую.',
+    'Порча':'При провале спасброска цели вычитают 1к4 из бросков атаки и спасбросков.',
+    'Сотворение или уничтожение воды':'Создаёт или убирает воду, позволяет вызвать дождь или рассеять туман.',
+    'Божественное благоволение':'Добавляет 1к4 урона излучением к попаданиям оружием.',
+    'Вызов на дуэль':'Мешает одному противнику атаковать твоих союзников и отходить от тебя.',
+    'Палящая кара':'Следующее попадание в ближнем бою поджигает цель.',
+    'Жуткий смех Таши':'При провале спасброска цель падает и временно не может действовать из-за смеха.',
+    'Причинение страха':'При провале спасброска цель начинает тебя бояться.'
+  };
+  for(const entry of book)if(!entry.desc)entry.desc=spellTips[entry.name]||'';
 
   // New characters only. Keep the saved sheet schema and legacy draft step IDs.
   const node=id=>document.getElementById('cg'+id);
@@ -11492,7 +11535,7 @@ const PALADIN_OATH_SPELLS = {
       for(let j=0;j<count;j++){
         const k=key+'_'+j, raw=picks[k]??initial;
         const v=opts.includes(raw)&&!used.has(raw)?raw:'';
-        if(v){used.add(v);vals.push(v)}else fail(step,'Заполни поле «'+title+'»'+(count>1?' №'+(j+1):'')+'.');
+        if(v){used.add(v);vals.push(v)}else if(step!==10)fail(step,'Заполни поле «'+title+'»'+(count>1?' №'+(j+1):'')+'.');
         rows[step].push({k,title,j,count,v,opts,used});
       }
       chosen[key]=vals;
@@ -11561,10 +11604,10 @@ const PALADIN_OATH_SPELLS = {
     if(maneuvers)choice('maneuver','Манёвры',maneuvers,'Обезоруживание|Атака с финтом|Маневрирующая атака|Ответный удар|Отвлекающий удар|Толкающая атака|Точная атака|Угрожающая атака|Парирование|Сбивающая атака|Спасительная работа ног|Атака с выпадом|Приказ атаковать|Провоцирующая атака|Воодушевляющий клич|Широкая атака|Засада|Тактическая оценка|Быстрый бросок|Подмена|Подготовка|Командирское присутствие');
     if(subclass==='Мистический лучник'){
       choice('shot','Магический выстрел',2,'Изгоняющая стрела|Обманная стрела|Взрывная стрела|Теневая стрела|Цепкая стрела|Пронзающая стрела|Ищущая стрела|Ослабляющая стрела');
-      choice('shotSpell','Заговор лучника',1,'Фокусы|Искусство друидов');
+      ask(10,'shotSpell','Заговор лучника',1,'Фокусы|Искусство друидов'.split('|'));
     }
     if(subclass==='Путь Четырех Стихий')choice('element','Дисциплина стихий',1,'Кулак четырёх громов|Кулак несжатого воздуха|Огненные клыки|Водяной кнут|Формирование текущей реки|Вихрь пепельных искр');
-    if(hasSub('Божественная душа'))choice('divine','Связь с божеством',1,'Лечение ран|Нанесение ран|Благословение|Порча|Защита от добра и зла');
+    if(hasSub('Божественная душа'))ask(10,'divine','Связь с божеством',1,'Лечение ран|Нанесение ран|Благословение|Порча|Защита от добра и зла'.split('|'));
     const spellSlots={}, pactSlots={cur:0,max:0,slotLevel:1};
     let caster=0;
     function put(name,level,src,prepared=true,extra={}){
@@ -11645,7 +11688,8 @@ const PALADIN_OATH_SPELLS = {
       for(const x of ask(10,'touched',feat,1,opts.split('|')))put(x,1,feat);
     }
     if(feat.startsWith('Телепортация фей'))put('Туманный шаг',2,feat);
-    if(chosen.inv?.some(x=>/разряд|копьё|Мучительный|Отталкивающий взрыв|Хватка Хадара/.test(x))&&!spells.some(s=>s.name==='Потусторонний разряд'))fail(10,'Для выбранного воззвания нужен Потусторонний разряд.');
+    const needsBlast=chosen.inv?.some(x=>/разряд|копьё|Мучительный|Отталкивающий взрыв|Хватка Хадара/.test(x))&&!spells.some(s=>s.name==='Потусторонний разряд');
+    if(needsBlast&&chosen.warlockЗаговоры?.length===2)fail(10,'Для воззвания нужен Потусторонний разряд. Выбери его или оставь один заговор на потом.');
     for(const [inv,gift] of [['Дар вечно живых','Цепь'],['Книга древних тайн','Гримуар'],['Улучшенное оружие договора','Клинок']])if(chosen.inv?.includes(inv)&&!chosen.pact?.includes(gift))fail(9,inv+' требует договора «'+gift+'».');
     if(hasSub('Наследник драконьей крови')&&!langs.includes('Драконий'))langs.push('Драконий');
     if(race.id==='elf_drow')put('Огонь фей',1,'Дроу • 1/день',true,{racial:true});
@@ -11680,26 +11724,46 @@ const PALADIN_OATH_SPELLS = {
     if(/^(Крепкий духом|Стойкий )/.test(feat)&&!saves.includes(b.featStat))saves.push(b.featStat);
     const bonusProfs=bonus.map(skillName).join(', ');
     const features=[...notes,...rows[9].filter(r=>r.v).map(r=>r.title+' — '+r.v),'Авангард • '+bonusProfs,'Инструменты • '+learned.join(', '),'Компетентность • '+[...expertise].map(skillName).join(', ')].join('\n');
-    return {rows,errors,fixedList,notes,spells,spellSlots,pactSlots,armorState,ac,initiativeBonus,speed,classes,classLabel,skills,langs,tools:learned,saves,skillsExp:[...expertise],bonusProfs,features,chosen};
+    const later=rows[10].filter(r=>!r.v);
+    const magicLater=later.length?'В книге заклинаний останется заполнить полей: '+later.length+'.'+(needsBlast?' Для воззвания нужен Потусторонний разряд.':''):'';
+    const extraSources=[...new Set(later.flatMap(r=>r.opts))];
+    return {magicLater,extraSources,rows,errors,fixedList,notes,spells,spellSlots,pactSlots,armorState,ac,initiativeBonus,speed,classes,classLabel,skills,langs,tools:learned,saves,skillsExp:[...expertise],bonusProfs,features,chosen};
   }
+  function spellHelp(row){
+    const choices=row.opts.filter(v=>v===row.v||!row.used.has(v));
+    if(!choices.length)return '<small>Сначала добавь заклинания в книгу или вернись к этому позже.</small>';
+    const brief=name=>{
+      const sp=book.find(x=>x.name===name);
+      const tags=[sp?.level===0?'Заговор':sp?.level?sp.level+' круг':'',sp?.time,sp?.range,sp?.conc?'Концентрация':'',sp?.ritual?'Ритуал':''].filter(Boolean);
+      return '<strong>'+esc(name)+'</strong><br><small>'+esc(tags.join(' · '))+'</small><div>'+esc(sp?.desc||spellTips[name]||'Описание можно уточнить у мастера.')+'</div>';
+    };
+    return (row.v?'<div class="cgSpellSummary">'+brief(row.v)+'</div>':'')+
+      '<details class="cgSpellGuide"><summary>Что делают заклинания?</summary><div>'+choices.map(name=>'<article>'+brief(name)+'<button type="button" class="btn" data-learn="'+esc(row.k)+'" data-spell="'+esc(name)+'">Выбрать</button></article>').join('')+'</div></details>';
+  }
+  node('Fields10').addEventListener('click',e=>{
+    const button=e.target.closest('button[data-learn]');
+    if(!button)return;
+    const field=Array.from(node('Fields10').querySelectorAll('select')).find(x=>x.dataset.pick===button.dataset.learn);
+    if(field){field.value=button.dataset.spell;field.dispatchEvent(new Event('change',{bubbles:true}))}
+  });
   function renderPlan(b){
     plan=b;
     const spellNames=b.spells.map(s=>s.name+(s.prepared?'':' (книга)')).join(', ');
     const slots=Object.entries(b.spellSlots).map(([k,v])=>k+' круг × '+v.max).concat(b.pactSlots.max?['Договор × '+b.pactSlots.max]:[]).join(' · ');
-    const info={5:'Автоматически • '+[CG_BASE_LANGUAGE,...b.fixedList.map(skillName)].join(', ')+'. Выбери владения по источникам. Три от Авангарда можно потратить на любые навыки, инструменты или языки.',9:b.features.split('\n').slice(0,b.classes.length).join('\n'),10:[slots,spellNames].filter(Boolean).join('\n')||'Выбор заклинаний не требуется.',6:'Класс доспеха '+b.ac+' · Осталось '+b.remainingOs+' ОС'};
+    const info={5:'Автоматически • '+[CG_BASE_LANGUAGE,...b.fixedList.map(skillName)].join(', ')+'. Выбери владения по источникам. Три от Авангарда можно потратить на любые навыки, инструменты или языки.',9:b.features.split('\n').slice(0,b.classes.length).join('\n'),10:[slots,spellNames].filter(Boolean).join('\n')||'Можно выбрать позже.',6:'Класс доспеха '+b.ac+' · Осталось '+b.remainingOs+' ОС'};
     for(const step of [5,9,10,6]){
       const target=node('Fields'+step), rows=b.rows[step];
       const html='<p class="cg2-note">'+(rows.length?'<b>Выбрано '+rows.filter(r=>r.v).length+' из '+rows.length+'</b><br>':'')+esc(info[step])+'</p>'+rows.map(r=>{
         const label=r.title+(r.count>1?' '+(r.j+1)+'/'+r.count:'');
-        return '<label>'+esc(label)+'<select class="gm-input" data-pick="'+esc(r.k)+'"><option value="">Выбери…</option>'+r.opts.filter(v=>v===r.v||!r.used.has(v)).map(v=>{
+        return (step===10?'<div class="cgSpellChoice">':'')+'<label>'+esc(label)+'<select class="gm-input" data-pick="'+esc(r.k)+'"><option value="">'+(step===10?'Выбрать позже':'Выбери…')+'</option>'+r.opts.filter(v=>v===r.v||!r.used.has(v)).map(v=>{
           const sp=step===10?book.find(s=>s.name===v):null;
           const prefix=sp?.level?sp.level+' • ':CG_LANGUAGES.includes(v)?'Язык • ':'';
           return '<option value="'+esc(v)+'" '+(r.v===v?'selected':'')+'>'+esc(prefix+skillName(v))+'</option>';
-        }).join('')+'</select></label>';
+        }).join('')+'</select></label>'+(step===10?spellHelp(r)+'</div>':'');
       }).join('');
       if(target._html!==html){target.innerHTML=html;target._html=html}
     }
-    node('Review').textContent=[b.classLabel,'КД '+b.ac+' · ОЗ '+b.hpLvl3+' · Инициатива '+fmtMod(b.mods.dex+b.initiativeBonus),b.features,slots,spellNames,'Закуп '+b.spentOs+' ОС · Остаток '+b.remainingOs+' ОС','После отправки анкету проверит мастер.'].filter(Boolean).join('\n');
+    node('Review').textContent=[b.classLabel,'КД '+b.ac+' · ОЗ '+b.hpLvl3+' · Инициатива '+fmtMod(b.mods.dex+b.initiativeBonus),b.features,slots,spellNames,b.magicLater,'Закуп '+b.spentOs+' ОС · Остаток '+b.remainingOs+' ОС','После отправки анкету проверит мастер.'].filter(Boolean).join('\n');
   }
   function steps(){return order.filter(i=>i!==10||plan?.rows[10].length||plan?.spells.length)}
   function refreshCgValidationUI(){
@@ -11720,7 +11784,14 @@ const PALADIN_OATH_SPELLS = {
       title.textContent='Шаг '+(n+1)+' из '+path.length+' • '+titles[order.indexOf(id)];
       const warn=node('Warn'+id), next=node('Next'+id);
       if(warn){warn.textContent=res.msg;warn.classList.toggle('show',!res.ok)}
+      if(id===10){
+        node('Later').disabled=!res.ok;
+        node('Later').hidden=!plan.magicLater;
+        node('MagicIntro').hidden=!plan.rows[10].length;
+        if(plan.magicLater)pill.classList.remove('done');
+      }
       if(next){next.disabled=!res.ok;next.textContent='Далее • '+titles[order.indexOf(path[n+1])]}
+      if(id===10&&plan.magicLater&&res.ok)next.textContent='Продолжить к закупу';
       allowed=allowed&&res.ok;
     }
     node('Checklist').innerHTML=messages.length?'<strong>До отправки</strong>'+messages.join(''):'<strong>Все обязательные поля заполнены</strong>';
@@ -12309,7 +12380,7 @@ const METAMAGIC_CATALOG = [
     return {invocations:special('inv',INVOCATIONS_CATALOG),metamagic:special('meta',METAMAGIC_CATALOG),maneuvers:special('maneuver',MANEUVERS_CATALOG),sorcPoints:{cur:points,max:points},classes:b.classes,level:3,skillsExp:b.skillsExp,spells:b.spells,spellSlots:b.spellSlots,pactSlots:b.pactSlots,
       armorState:b.armorState,initiativeBonus:b.initiativeBonus,ac:b.ac,speed:b.speed,tools:b.tools,
       speedState:{baseSpeed:Math.min(b.speed,b.race.speed),classBonus:Math.max(0,b.speed-b.race.speed),longstrider:false,traumaPenalty:'auto'},
-      creationChoices:b.chosen,creationVersion:2};
+      creationChoices:b.chosen,creationVersion:2, deferredSpellOptions:b.extraSources};
   }
 
   function buildChargenJsonObject() {
