@@ -54,9 +54,32 @@ begin
 end $install$;
 revoke all on function grimoire.is_card_gm() from public,anon,authenticated;
 
+create table grimoire.pack_rewards(
+ recipient uuid not null references auth.users(id) on delete cascade,
+ category text not null check(category in ('weekly','session','achievement')),
+ event_key text not null check(length(event_key) between 1 and 100),
+ granted_by uuid, granted_at timestamptz not null default now(), claimed boolean not null default false,
+ primary key(recipient,category,event_key)
+);
+revoke all on grimoire.pack_rewards from public,anon,authenticated;
+create function grimoire.starter() returns int[] language plpgsql volatile set search_path='' as $starter$
+declare codes int[]:=array[1,5,16,15,9,2,1,0,6,5,16,3,9,14,7,0,6,17,4,3,9,2,7,12,1,11,15,3,13,16,13,16,12,5,9,15,9,8,13,0,0,5,4,15,9,2,7,12,6,11,16,3,9,14,1,6,16,5,10,15,9,8,7,0,6,17,4,9,10,2,7,12,0,5,16,3,3,8,1,7,6,5,10,15,3,10,13,0,6,17,4,9,15,2,7,12,0,17,16,16,15,14,13,12,16,5,10,15,3,1,2,6,16,12,6,0,12,6,0,6,0]; skip_row int:=floor(random()*3)::int; other_row int:=(skip_row+1+floor(random()*2)::int)%3; result int[];
+begin
+ select array_agg(v order by random()) into result from (
+  select distinct on (codes[v+1]) v from generate_series(1,120) v
+  where v%5<>0 and not v=any(array[24,104,105,106,107,108,113,114,115,116,117,118,119,120]) and codes[v+1] not in (skip_row*6+2,other_row*6+5)
+  order by codes[v+1],random()
+ ) chosen;
+ if cardinality(result) is distinct from 16 then raise exception 'Ошибка стартовой колоды';end if;
+ return result;
+end $starter$;
+revoke all on function grimoire.starter() from public,anon,authenticated;
+alter table grimoire.players alter column bag drop default,alter column deck drop default,alter column packs set default 1;
 create function public.av_cards(act text default 'read',payload jsonb default '{}')
 returns jsonb language plpgsql security definer set search_path='' as $$
 declare
+ week_start date:=date_trunc('week',now() at time zone 'Europe/Moscow')::date;
+ weekly int; reward_type text; event_name text; earned int; rewards jsonb;
  gm boolean:=grimoire.is_card_gm(); roster jsonb; target uuid; owner_uid uuid;
  u uuid:=auth.uid(); p grimoire.players; o grimoire.offers; g grimoire.games;
  x int:=(payload->>'x')::int; y int:=(payload->>'y')::int;
@@ -65,13 +88,22 @@ declare
 begin
  if u is null then raise exception 'Войди в кабинет';end if;
  perform pg_advisory_xact_lock(2626515);
- insert into grimoire.players(uid) values(u) on conflict(uid) do nothing;
  select * into p from grimoire.players where uid=u;
- if cardinality(p.deck)=6 then
-   p.bag:=p.bag||array[49,50,51,52,53,54,55,56,57,58,67,92,102,104];
-   p.deck:=p.deck||array[49,50,51,52,53,54,55,56,57,58];p.packs:=p.packs+1;
+ if not found then
+  cards:=grimoire.starter();
+  insert into grimoire.players(uid,bag,deck,packs) values(u,cards,cards,1) returning * into p;
  end if;
  if p.day<today then p.day:=today;p.packs:=p.packs+1;end if;
+ if act='reward' then
+  if not gm then raise exception 'Только мастер может выдавать наборы';end if;
+  reward_type:=payload->>'category';
+  event_name:=lower(btrim(regexp_replace(payload->>'event','[[:space:]]+',' ','g')));
+  if reward_type is null or reward_type not in ('session','achievement') or event_name is null or length(event_name) not between 1 and 100 then raise exception 'Укажи тип и название события';end if;
+  select user_id into owner_uid from public.player_characters where id=(payload->>'hero')::uuid and data->>'approvalStatus'='approved' for update;
+  if owner_uid is null then raise exception 'Нужен согласованный персонаж';end if;
+  insert into grimoire.pack_rewards(recipient,category,event_key,granted_by) values(owner_uid,reward_type,event_name,u) on conflict do nothing;
+  if not found then raise exception 'Этот игрок уже получил набор за это событие';end if;
+ end if;
  if act='award' then
    if not gm then raise exception 'Только мастер может выдавать карты'; end if;
    target:=(payload->>'hero')::uuid;
@@ -88,16 +120,16 @@ begin
  if act<>'read' and (payload->>'rev')::int is distinct from p.rev then raise exception 'Коллекция изменилась. Обнови страницу';end if;
  select * into g from grimoire.games where not finished and p.id in (a,b) limit 1;
  case act
- when 'read','award' then null;
+ when 'read','award','reward' then null;
  when 'pack' then
  if p.packs<1 then raise exception 'Новый набор в полночь по Москве';end if;
  select array_agg(v) into prize from (select v from generate_series(1,120) v where not v=any(gods) order by random() limit 5) z;
- if random()<0.08 then prize[5]:=gods[1+floor(random()*cardinality(gods))::int];
+ if random()<0.03 then prize[5]:=gods[1+floor(random()*cardinality(gods))::int];
  elsif not exists(select from unnest(prize) v where v%5=0) then
  select v into prize_pick from generate_series(5,120,5) v where not v=any(gods) order by random() limit 1;
  prize[5]:=prize_pick;
  end if;
- select coalesce(array_agg(v),'{}') into shine from unnest(prize)v where random()<0.02;
+ select coalesce(array_agg(v),'{}') into shine from unnest(prize)v where random()<0.01;
  p.gilt:=array(select distinct v from unnest(p.gilt||shine)v order by v);
  p.bag:=p.bag||prize;p.packs:=p.packs-1;
  when 'deck' then
@@ -172,10 +204,21 @@ begin
  update grimoire.games set board_a=g.board_a,board_b=g.board_b,pa_pass=g.pa_pass,pb_pass=g.pb_pass,
  reserve_a=g.reserve_a,reserve_b=g.reserve_b,turn_id=g.turn_id,swaps_a=g.swaps_a,swaps_b=g.swaps_b,step=g.step,
  da=g.da,db=g.db,wa=g.wa,wb=g.wb,last=g.last,rounds=g.rounds,finished=g.finished,result=g.result,updated=now() where id=g.id;
- if g.finished then update grimoire.players set wins=wins+1 where id=g.result;end if;
+ if g.finished and g.result>0 then
+  update grimoire.players set wins=wins+1 where id=g.result;
+  if (select count(*) from grimoire.games where finished and result=g.result and updated >= (week_start::timestamp at time zone 'Europe/Moscow'))>=3 then
+   insert into grimoire.pack_rewards(recipient,category,event_key)
+   select uid,'weekly',to_char(week_start,'YYYY-MM-DD') from grimoire.players where id=g.result on conflict do nothing;
+  end if;
+ end if;
  end if;
  else raise exception 'Неизвестный ход';
  end case;
+ select count(*) into weekly from grimoire.games where finished and result=p.id and updated >= (week_start::timestamp at time zone 'Europe/Moscow');
+ update grimoire.pack_rewards set claimed=true where recipient=u and not claimed;
+ get diagnostics earned=row_count;
+ p.packs:=p.packs+earned;
+ select jsonb_agg(to_jsonb(t)) into rewards from (select category,event_key from grimoire.pack_rewards where recipient=u order by granted_at desc limit 4)t;
  update grimoire.players set day=p.day,gilt=p.gilt,bag=p.bag,deck=p.deck,packs=p.packs,rev=rev+case when act='read' then 0 else 1 end where id=p.id returning * into p;
  if payload->>'faces'='yes' or act='award' then
  select jsonb_agg(jsonb_build_object('id',id,'name',left(char_name,48),'portrait',case when data->>'portrait' ~ '^(https://|data:image/(jpeg|jpg|webp|png);base64,|\./static/av/)' then data->>'portrait' end)) into heroes from public.player_characters where user_id=u and id in (select hero from grimoire.hero_awards where recipient=u);
@@ -195,7 +238,7 @@ begin
  'sizes',jsonb_build_array(cardinality(g.da),coalesce(cardinality(g.db),0)));
  end if;
  select jsonb_agg(to_jsonb(t) order by updated desc) into recent from (select id,a,b,wa,wb,result,rounds,updated from grimoire.games where finished and p.id in (a,b) order by updated desc limit 4)t;
- return jsonb_build_object('gm',gm,'roster',roster,'me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
+ return jsonb_build_object('weekly',weekly,'rewards',rewards,'gm',gm,'roster',roster,'me',p.id,'gilt',p.gilt,'shine',shine,'rev',p.rev,'deck',p.deck,'bag',p.bag,'packs',p.packs,'wins',p.wins,'heroes',heroes,'prize',prize,'market',market,'lobby',lobby,'battle',battle,'recent',recent);
 end$$;
 revoke execute on function public.av_cards(text,jsonb) from public,anon;
 grant execute on function public.av_cards(text,jsonb) to authenticated;

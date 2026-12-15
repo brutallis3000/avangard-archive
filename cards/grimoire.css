@@ -217,3 +217,33 @@ dialog .opening .grid .tile:nth-child(n){animation:unseal 1.08s cubic-bezier(.18
  .tile .rarity{border:0;box-shadow:none;padding:0;width:10px;height:10px}
  .units .tile .rarity{right:0;top:auto;bottom:1px}
 }
+
+/* Compact insignia and full-size inspection */
+.tile .rarity,.hand .tile .rarity{left:5%;top:auto;bottom:57%;transform:none;padding:2px;border-radius:50%;width:clamp(15px,12cqw,22px);aspect-ratio:1;height:auto}
+.tile .rarity span{display:none}
+.tile .rarity i{font-size:clamp(9px,7cqw,14px)}
+.units .tile .rarity{inset:2px 2px auto auto;width:14px;height:14px;padding:0}
+.tile .label{padding-top:12%}
+@container(max-width:72px){
+ .hand .tile .rarity,.units .tile .rarity{width:10px;height:10px;padding:0}
+ .units .tile .rarity{top:auto;bottom:1px}
+ .hand .tile .rarity{bottom:49%}
+}
+dialog:has(.detail){width:min(96vw,1140px);max-width:1140px;max-height:96dvh;padding:14px 20px 20px}
+.detail{grid-template-columns:min(51%,55dvh,490px) minmax(0,1fr);gap:clamp(18px,3vw,46px)}
+.detail .tile{max-width:none;margin:auto;cursor:zoom-out}
+.detail .tile .label strong{font-size:clamp(20px,7cqw,34px)}
+.detail .tile .label small,.detail .tile .label em{font-size:clamp(12px,4cqw,19px)}
+.detail .tile .power,.detail .tile .mark{font-size:clamp(20px,8cqw,37px)}
+.detail .tile:hover{transform:none}
+.detail .tile .rarity{width:auto;aspect-ratio:auto;bottom:auto;top:3%;left:50%;transform:translateX(-50%);border-radius:6px;padding:3px 6px;font-size:clamp(8px,2.7cqw,11px)}
+.detail .tile .rarity span{display:inline}
+.detail>div{overflow-wrap:anywhere}
+#packGM input{display:block;width:100%;font:inherit;background:#0a121b;color:inherit;padding:10px;border:1px solid var(--rim);border-radius:8px}
+#packGM label{min-width:min(100%,180px)}
+@media(max-width:680px){
+ dialog:has(.detail){padding:10px}
+ .detail{display:block}
+ .detail .tile{width:min(100%,48dvh,400px);margin:0 auto 15px}
+ dialog:has(.detail) .close{position:sticky;top:0;z-index:6}
+}
