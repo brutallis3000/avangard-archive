@@ -1377,7 +1377,8 @@
         "loc_order_fort",
         "npc_hill",
         "npc_ben",
-        "npc_ludwig_volkmar"
+        "npc_ludwig_volkmar",
+        "hero_aiden"
       ]
     },
     {
@@ -1393,7 +1394,8 @@
         "loc_citadel",
         "npc_hanna",
         "sec_jeyra",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_aiden"
       ],
       "godStatus": "alive",
       "quote": "",
@@ -1498,7 +1500,9 @@
       "domain": "Тайные знания и магия",
       "symbol": "Свиток с руной",
       "desc": "Покровитель знаний, рун и тайных учений.",
-      "links": []
+      "links": [
+        "hero_aiden"
+      ]
     },
     {
       "id": "god_erulat",
@@ -1626,7 +1630,8 @@
         "hero_benedict",
         "hero_valentin",
         "hero_juan",
-        "hero_lissil"
+        "hero_lissil",
+        "hero_aiden"
       ]
     },
     {
@@ -1706,7 +1711,8 @@
         "hero_kelgar",
         "hero_river",
         "npc_amidhel",
-        "sec_shibayla"
+        "sec_shibayla",
+        "hero_aiden"
       ]
     },
     {
@@ -1728,7 +1734,8 @@
         "npc_cicada",
         "npc_flytrap",
         "hero_river",
-        "hero_elenvar"
+        "hero_elenvar",
+        "hero_aiden"
       ]
     },
     {
@@ -1831,7 +1838,8 @@
         "hero_ierahim",
         "hero_nikki",
         "hero_rudra",
-        "hero_juan"
+        "hero_juan",
+        "hero_aiden"
       ]
     },
     {
@@ -1874,7 +1882,8 @@
         "hero_rozan",
         "loc_dawnfort",
         "hero_richard",
-        "hero_juan"
+        "hero_juan",
+        "hero_aiden"
       ]
     },
     {
@@ -1902,7 +1911,8 @@
         "hero_eorin",
         "loc_three_pines",
         "loc_citadel",
-        "npc_unknown_frontier"
+        "npc_unknown_frontier",
+        "hero_aiden"
       ]
     },
     {
@@ -2019,7 +2029,8 @@
         "npc_hill",
         "npc_hubert",
         "npc_ben",
-        "loc_citadel"
+        "loc_citadel",
+        "hero_aiden"
       ]
     },
     {
@@ -2042,7 +2053,8 @@
         "npc_valtres",
         "npc_hanna",
         "hero_ingvar",
-        "hero_pustelga"
+        "hero_pustelga",
+        "hero_aiden"
       ]
     },
     {
@@ -2090,7 +2102,8 @@
         "loc_cicada",
         "loc_silkworms",
         "npc_cicada",
-        "hero_river"
+        "hero_river",
+        "hero_aiden"
       ]
     },
     {
@@ -2143,7 +2156,8 @@
       "links": [
         "loc_kisar",
         "loc_frita",
-        "sec_ancient_temples"
+        "sec_ancient_temples",
+        "hero_aiden"
       ]
     },
     {
@@ -2166,7 +2180,8 @@
         "hero_ragnar",
         "hero_kaskar",
         "npc_zahariy",
-        "chr_necrofey_hive"
+        "chr_necrofey_hive",
+        "hero_aiden"
       ]
     },
     {
@@ -2702,7 +2717,8 @@
         "npc_trizar",
         "npc_dorban",
         "npc_jeyra",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_aiden"
       ],
       "quote": "Пришелец Кегадор сначала отнял у людей Истинное Солнце, пришло время показать богам, что мы справимся силой нашего ума, воли и света.",
       "details": [
@@ -2715,7 +2731,7 @@
     {
       "id": "hero_aiden",
       "name": "Эйден Рекс",
-      "role": "Волшебник Прорицания • Ветеран Аргиса",
+      "role": "Человек (не альтернативный) • Волшебник (Школа Прорицания) • 3 ур.",
       "status": "alive",
       "img": "./static/av/5f32c23dbd159c44be47.jpg",
       "desc": "Вернулся живым из Аргиса (потеряв фирменную шляпу и плащ). Закрыл сбор на туземскую турель (+400 ОС, итог 1000/1000) и пережил ночной кризис после предательства доктора Миллера. Остановил(а) предателя Фулько Миллера и защитил(а) эвакуированных беженцев от расправы.",
@@ -2727,8 +2743,175 @@
         "hero_lucius",
         "hero_lissil",
         "bld_library",
-        "hero_valentin"
-      ]
+        "hero_valentin",
+        "hero_aiden",
+        "npc_jeyra",
+        "hero_pustelga",
+        "hero_elenvar",
+        "loc_shibayla",
+        "loc_cicada",
+        "loc_silkworms",
+        "loc_kraggard",
+        "loc_three_pines",
+        "loc_dawnfort",
+        "loc_order_fort",
+        "loc_podgornaya",
+        "loc_fairy_temple",
+        "loc_star_catacombs",
+        "loc_necrofey_hive",
+        "god_jeyra",
+        "god_kegador",
+        "god_stregonar",
+        "hero_elvar",
+        "hero_kaskar",
+        "hero_ragnar",
+        "hero_luceriel",
+        "npc_heidi",
+        "bld_tavern"
+      ],
+      "cabinetCharId": "442001f5-a568-4ef8-a1cc-c4d04b9631e8",
+      "wasPreexistingVeteran": true,
+      "dnd5e": {
+        "ac": 12,
+        "hpMax": 23,
+        "level": 3,
+        "speed": 30,
+        "tools": [],
+        "spells": [],
+        "classes": [
+          {
+            "name": "Волшебник (Школа Прорицания)",
+            "level": 3,
+            "subclass": "Школа Прорицания"
+          }
+        ],
+        "traumas": "",
+        "features": "Волшебник · Магическое восстановление · Магическая традиция\nАвангард • Восприятие, Убеждение, Первичная речь\nИнструменты • \nКомпетентность • \nПредыстория: Народный герой — «Легендарная судьба»\nЧерта: Стойкий (PHB)\nЯзыки: Континенталь (Общий), Рунический, Первичная речь\nИнструменты: Нет",
+        "abilities": {
+          "cha": 10,
+          "con": 16,
+          "dex": 14,
+          "int": 16,
+          "str": 9,
+          "wis": 14
+        },
+        "classSpec": "Волшебник (Школа Прорицания) • 3 ур. (Человек (не альтернативный))",
+        "equipment": "Стартовый закуп (0/120 ОС, ост. 120 ОС): Базовый набор новичка (Ведро, Мел, Мыло, Перо, Точильный камень, Трутница, Фляга/кружка) ×1 (0 ОС)",
+        "hpCurrent": 23,
+        "maneuvers": [],
+        "metamagic": [],
+        "pactSlots": {
+          "cur": 0,
+          "max": 0,
+          "slotLevel": 1
+        },
+        "savesProf": [
+          "int",
+          "wis",
+          "con"
+        ],
+        "skillsExp": [],
+        "armorState": {
+          "shield": false,
+          "armorId": "none",
+          "miscBonus": 0,
+          "miscLabel": "",
+          "armorBonus": 0,
+          "shieldBonus": 0,
+          "fightingStyleDefense": false
+        },
+        "skillsProf": [
+          "arcana",
+          "investigation",
+          "perception",
+          "persuasion"
+        ],
+        "sorcPoints": {
+          "cur": 0,
+          "max": 0
+        },
+        "speedState": {
+          "baseSpeed": 30,
+          "classBonus": 0,
+          "longstrider": false,
+          "traumaPenalty": "auto"
+        },
+        "spellSlots": {
+          "1": {
+            "cur": 4,
+            "max": 4
+          },
+          "2": {
+            "cur": 2,
+            "max": 2
+          }
+        },
+        "inspiration": false,
+        "invocations": [],
+        "creationChoices": {
+          "bonus": [
+            "perception",
+            "persuasion",
+            "Первичная речь"
+          ],
+          "bookMore": [],
+          "language": [
+            "Рунический"
+          ],
+          "prepared": [],
+          "classSkills": [
+            "arcana",
+            "investigation"
+          ],
+          "wizardЗаговоры": [],
+          "wizardКнига • 1 круг": []
+        },
+        "creationVersion": 2,
+        "initiativeBonus": 0,
+        "deferredSpellOptions": [
+          "Огненный снаряд",
+          "Погребальный звон",
+          "Луч холода",
+          "Клинок зелёного пламени",
+          "Громовой клинок",
+          "Волшебная рука",
+          "Малая иллюзия",
+          "Фокусы",
+          "Свет",
+          "Пляшущие огоньки",
+          "Сообщение",
+          "Починка",
+          "Леденящее прикосновение",
+          "Электрошок",
+          "Брызги кислоты",
+          "Расщепление разума",
+          "Защита от оружия",
+          "Щит",
+          "Доспехи мага",
+          "Волшебная стрела",
+          "Усыпление",
+          "Поглощение стихий",
+          "Волна грома",
+          "Опознание",
+          "Поиск фамильяра",
+          "Понимание языков",
+          "Очарование личности",
+          "Огненные ладони",
+          "Цветной шар",
+          "Маскировка",
+          "Безмолвный образ",
+          "Обнаружение магии",
+          "Жуткий смех Таши",
+          "Туманный шаг",
+          "Удержание личности",
+          "Палящий луч",
+          "Невидимость",
+          "Тьма",
+          "Паутина",
+          "Внушение"
+        ],
+        "profBonus": 2
+      }
     },
     {
       "id": "hero_river",
@@ -3399,7 +3582,8 @@
         "loc_rattling",
         "npc_trizar",
         "hero_kelgar",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_aiden"
       ]
     },
     {
@@ -3504,7 +3688,8 @@
         "hero_kelgar",
         "hero_valentin",
         "npc_jeyra",
-        "hero_juan"
+        "hero_juan",
+        "hero_aiden"
       ],
       "quote": "Духи леса прошептали мне имя «Мактог» — Сын, который достоин своей ноши.",
       "details": [
@@ -4587,7 +4772,8 @@
         "hero_lucius",
         "npc_heidi",
         "npc_miller",
-        "hero_valentin"
+        "hero_valentin",
+        "hero_aiden"
       ],
       "quote": "Жизнь за жизнь. Мои силы не бесконечны, дети мои.",
       "details": [
@@ -8323,7 +8509,7 @@
     "hero_meri": 1,
     "hero_benedict": 2
   },
-  "_updatedAt": 1797371844078,
+  "_updatedAt": 1797371872254,
   "codexRules": {
     "rule-economy": "<ul class=\"dossier-list\">\n          <li><b>Курс:</b> 1 Золотая Монета (ЗМ) = <b>1 Очко Снабжения (ОС)</b>.</li>\n          <li><b>Старт и награда:</b> новый боец стартует с 3-го уровня и <b>120 ОС</b> (благодаря КП 3-го ранга). После каждой миссии участники гарантированно получают <b>+25 ОС</b> даже при провале.</li>\n          <li><b>Продажа и расходники:</b> ненужное снаряжение сдаётся на склад за <b>50% стоимости</b>. Базовые вещи за 0 ОС выдаются один раз при сборе на вылазку.</li>\n          <li><b>Улучшения:</b> серебрение оружия в Арсенале — <b>100 ОС</b>; магическое укрепление доспехов на Латном дворе — от <b>100 ОС</b>; изготовление протезов — в Мастерских.</li>\n        </ul>",
     "rule-traumas": "<ul class=\"dossier-list\">\n          <li><b>Физические травмы:</b> после каждой миссии при наличии Лазарета кидается <b>1к6</b> — на <b>«6»</b> травма исцеляется самостоятельно. Для гарантированного лечения используйте Действие Цитадели <b>«Лечение и реабилитация»</b>.</li>\n          <li><b>Очки безумия:</b> накапливаются от психополя Рыцарей Ясного Взора, аномалий и провалов проверки Медицины при введении Сыворотки мозгового сока.</li>\n          <li><b>Психотерапия и защита:</b> доктор Фулько Миллер снимает безумие в Лазарете; против фиолетового тумана защищает <b>Противогаз</b> (прочность 5), а против психополя Ясновзорых — препарат Октавии Мендар.</li>\n        </ul>",
