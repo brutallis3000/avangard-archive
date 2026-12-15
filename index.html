@@ -2460,8 +2460,19 @@ if (typeof window.hideAvangardSplash !== 'function') {
       <button type="button" aria-pressed="false">100 ОС</button>
     </div>
     <button type="button" class="al-open">Открыть сундук</button>
-    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%. При ставке 100 ОС минимальная цена приза — 25 ОС.</p>
+    <p>По базовым ценам склада шанс получить приз дороже ставки — 35%, ровно по ставке — 15%, дешевле — 50%. Минимальная цена приза при ставке 50 ОС — 10 ОС, при ставке 100 ОС — 25 ОС.</p>
     <ol aria-label="Последние открытия"></ol>
+    <dialog id="al-prize" aria-labelledby="al-name" aria-describedby="al-value">
+      <form method="dialog">
+        <button class="al-close" aria-label="Закрыть">×</button>
+        <b class="al-tier"></b>
+        <div class="al-halo" aria-hidden="true"><i></i></div>
+        <h3 id="al-name"></h3>
+        <p id="al-value"></p>
+        <button class="al-open al-again" value="again" type="button">Открыть ещё</button>
+        <button class="al-back" autofocus>К сундуку</button>
+      </form>
+    </dialog>
   </div>
 </section>
   <section id="tab-warehouse" class="section">
@@ -20410,6 +20421,29 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
 .av-loot button[aria-pressed=true]{border-color:#efbb76;color:#ffda99;background:#3c2920}
 .av-loot .al-open{margin-top:12px;width:min(260px,90%);background:linear-gradient(#f5d399,#cf955b);color:#28180e;font-weight:700}
 .av-loot button:disabled{opacity:.65;cursor:wait}
+#al-prize{--glow:#c2a6ff;margin:auto;padding:0;width:min(410px,94vw);max-height:92vh;max-height:92dvh;border:1px solid var(--glow);border-radius:22px;color:#fff;background:radial-gradient(ellipse at 50% 34%,#ffffff10,transparent 65%),#0b111c;box-shadow:0 24px 100px #000b;text-align:center;overflow:auto;overscroll-behavior:contain}
+#al-prize[data-gold]{--glow:#ffcb78}
+#al-prize::backdrop{background:#03060cd9;backdrop-filter:blur(6px)}
+#al-prize form{padding:32px 16px 14px;overflow:hidden}
+#al-prize .al-close{position:absolute;top:6px;right:6px;width:44px;padding:0;font:26px/1 sans-serif}
+#al-prize :is(.al-back,.al-close){background:transparent;border:0;color:#d4deed}
+#al-prize .al-tier{display:block;color:var(--glow);text-transform:uppercase;letter-spacing:.16em;font-size:12px}
+#al-prize .al-halo{position:relative;margin:24px auto;width:min(178px,46vw,32vh);aspect-ratio:1;display:grid;place-items:center;isolation:isolate}
+#al-prize .al-halo:before,#al-prize .al-halo:after{content:"";position:absolute;inset:-6%;border-radius:50%;border:1px solid var(--glow);opacity:.65;box-shadow:0 0 34px -6px var(--glow),inset 0 0 32px -9px var(--glow);z-index:-1}
+#al-prize .al-halo:before{inset:-42%;border:0;background:repeating-conic-gradient(var(--glow) 0deg,transparent 5deg 15deg);mask-image:radial-gradient(#000 10%,transparent 69%);opacity:.46}
+#al-prize .al-art{width:100%;height:100%;border-radius:50%}
+#al-prize h3{font:bold clamp(21px,5vw,27px)/1.15 Georgia,serif;letter-spacing:0;overflow-wrap:anywhere}
+#al-prize #al-value{font-size:16px;color:var(--glow);margin:10px auto}
+#al-prize .al-back{display:block;margin:4px auto 0}
+#al-prize button:hover{filter:brightness(1.2)}
+@media(prefers-reduced-motion:no-preference){
+ #al-prize[open]{animation:alReveal .42s cubic-bezier(.2,.8,.2,1.2)}
+ #al-prize[open] .al-halo:before{animation:alRays 5s ease-out}
+ #al-prize[open] .al-art{animation:alDrop .63s cubic-bezier(.22,.79,.25,1.22)}
+}
+@keyframes alReveal{from{opacity:0;transform:translateY(25px) scale(.85)}}
+@keyframes alDrop{from{transform:scale(.35) rotate(-12deg);filter:brightness(3)}}
+@keyframes alRays{from{transform:rotate(-80deg);opacity:1}to{transform:rotate(0)}}
 .av-loot li{list-style:none;padding:8px 0;border-top:1px solid #303948}
 </style>
 <script>
@@ -20418,6 +20452,25 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   const reel=root.querySelector('.al-reel'), result=root.querySelector('.al-result');
   const bets=[...root.querySelectorAll('.al-controls button')], open=root.querySelector('.al-open');
   const history=root.querySelector('ol');
+  const prizeDialog=root.querySelector('#al-prize');
+  prizeDialog.querySelector('.al-again').onclick=()=>{
+    prizeDialog.close();
+    open.focus({preventScroll:true});
+    open.click();
+  };
+  prizeDialog.addEventListener('click',e=>{
+    if(e.target===prizeDialog)prizeDialog.close();
+  });
+  function revealPrize(item,stake){
+    if(!root.closest('.section.active') || !prizeDialog.showModal)return;
+    const gold=item.price>stake*3;
+    prizeDialog.toggleAttribute('data-gold',gold);
+    prizeDialog.querySelector('.al-tier').textContent=gold?'Легендарный приз':'Редкий приз';
+    paintItem(prizeDialog.querySelector('i'),item.id);
+    prizeDialog.querySelector('#al-name').textContent=item.name;
+    prizeDialog.querySelector('#al-value').textContent=price(item.price)+' · на '+price(item.price-stake)+' дороже ставки';
+    prizeDialog.showModal();
+  }
   // Five 5×5 sheets followed by a 3×3 sheet. Cell 131 is the raven chest.
   const artIndex=new Map(["wpn_dagger","wpn_shortsword","wpn_rapier","wpn_scimitar","wpn_longsword","wpn_greatsword","wpn_battleaxe","wpn_greataxe","wpn_warhammer","wpn_maul","wpn_spear","wpn_handaxe","wpn_mace","wpn_quarterstaff","wpn_light_xbow","wpn_shortbow","wpn_longbow","wpn_arrows20","wpn_bolts20","arm_shield","arm_leather","arm_studded","arm_hide","arm_chain_shirt","arm_scale_mail","arm_breastplate","arm_half_plate","arm_ring_mail","arm_chain_mail","arm_splint","wpn_club","wpn_greatclub","wpn_javelin","wpn_light_hammer","wpn_sickle","wpn_dart","wpn_sling","wpn_sling_bullets20","wpn_halberd","wpn_glaive","wpn_pike","wpn_lance","wpn_war_pick","wpn_morningstar","wpn_flail","wpn_whip","wpn_trident","wpn_hand_xbow","wpn_heavy_xbow","wpn_blowgun","wpn_blowgun_needles50","wpn_net","arm_padded","arm_plate","itm_bomb","itm_gasmask","itm_climb_bolt","itm_brain_serum","itm_heal_pot","itm_thunder_shard","itm_alch_fire","itm_antitoxin","itm_holy_water","itm_poison","itm_backpack","itm_rations","itm_bedroll","itm_blanket","itm_tent","itm_healer_kit","itm_climber_kit","itm_rope_hemp","itm_rope_silk","itm_grappling","itm_trap","itm_manacles","itm_chain","itm_caltrops","itm_lantern_bull","itm_lantern_hood","itm_lamp","itm_oil","itm_torch","itm_crowbar","itm_shovel","itm_pickaxe","itm_hammer_sledge","itm_hammer","itm_pitons","itm_spikes","itm_ram","itm_block","itm_ladder","itm_pole","itm_comp_pouch","itm_book","itm_paper","itm_parchment","itm_ink","itm_map_case","itm_bolt_case","itm_quiver","itm_spyglass","itm_magnifying","itm_mirror","itm_hourglass","itm_lock","itm_signet","itm_whistle","itm_bell","itm_fishing","itm_clothes_trav","itm_clothes_comm","itm_clothes_cost","itm_clothes_fine","itm_robes","itm_waterskin","itm_bottle","itm_vial","itm_chest","itm_barrel","itm_pot","itm_mess_kit","itm_sack","itm_basket","itm_pouch","itm_wax","itm_candle","itm_abacus","itm_scales","itm_scroll_cantrip"].map((id,n)=>[id,n]));
   function paintItem(el,id){
@@ -20437,7 +20490,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   }
   function catalog(stake=selectedStake()){
     const items=typeof db==='undefined'?[]:db?.shopItems;
-    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0 && (stake!==100 || +i.price>=25))
+    return (Array.isArray(items)?items:[]).filter(i=>i?.name && i.cat!=='services' && Number.isFinite(+i.price) && +i.price>0 && +i.price >= (stake===100 ? 25 : stake===50 ? 10 : 0))
       .map(i=>({name:i.name,price:+i.price,id:i.id}));
   }
   const pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -20512,6 +20565,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
       history.prepend(entry);
       if(history.children.length>5)history.lastChild.remove();
       open.textContent='Открыть ещё';
+      if(diff>0)revealPrize(winner.item,stake);
     }finally{buttons.forEach(b=>b.disabled=false)}
   };
 })();
