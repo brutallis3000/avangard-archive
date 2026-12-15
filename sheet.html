@@ -1813,6 +1813,36 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .card-head:has(#invItemsCnt) h2{order:-1;width:100%}
 .fg .btn.btn-amber{background:#e8bc78!important;border-color:#edc588!important;color:#22180e!important}
 .fgLine{margin-top:5px}
+</style><style>#avSyncWarning:not([hidden]){display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:8px 0;padding:10px;border:1px solid #8e6140;border-radius:10px;color:#ffdcad;background:#30231d;font:500 13px/1.45 var(--av-font,system-ui);overflow-wrap:anywhere;max-height:28dvh;overflow:auto}
+#avSyncWarning span{flex:1 1 270px}
+body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
+.avPanel label{display:block;color:#cad6e5;font-size:13px;margin:12px 0}
+.avPanel .inp{width:100%;margin-top:5px;min-width:0;font-size:15px;min-height:40px}
+.avPair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.avLine{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0}
+.avLine h3{margin-right:auto;overflow-wrap:anywhere}
+.avBlock,.avUnit{padding:12px 14px;border:1px solid #344355;border-radius:12px;background:#111b28;margin:10px 0;color:#e3eaf2;font-size:14px;min-width:0;overflow-wrap:anywhere}
+.avUnit{background:#0b131e}
+.avBlock summary{cursor:pointer;color:#f5ce94;font-weight:600;line-height:1.55}
+.avBlock small,.avUnit small{display:block;color:#adbed0;font-size:12px;margin:6px 0;line-height:1.55}
+.avPanel .btn-amber,.avLine .btn-amber{color:#24190e!important;background:#ecc183!important;border-color:#ecc183!important}
+#avFail{margin:8px 0;color:#ffaba5}
+#avPets{grid-column:1/-1;min-width:0}
+.avText{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}
+.avPanel textarea.inp{height:auto;min-height:75px;resize:vertical;line-height:1.45}
+.avPanel .avBlock summary{font-size:14px}
+.avPanel input[type=checkbox]{accent-color:#e8bc78}
+#jrState,#avRead{color:#ffd39e}
+#avJournal .avLine strong{margin-right:auto;font-size:17px}
+#avJournal summary{padding:5px 0}
+#avJournal{grid-column:1/-1}
+.avOrderRow{display:grid;grid-template-columns:minmax(0,1fr) 68px 36px;gap:6px;align-items:center;margin-top:8px}
+.avOrderRow .inp{margin:0}
+.avGold{color:#f5c77d;margin-left:auto}
+#avWorld,#avMaster,#avOrder{grid-column:1/-1}
+#avWorld{background:radial-gradient(ellipse at 90% 0%,#49321c70,transparent 58%),#121c28}
+.avLine .btn{min-height:34px}
+@media(max-width:550px){.avPanel .inp{font-size:16px}.avPanel button{min-height:38px}}
 </style></head>
 <body>
 <div class="gothic-bg"></div>
@@ -1845,7 +1875,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
       </div>
     </div>
 
-    <div class="hp-strip-wrap">
+    <div id="avSyncWarning" role="status" hidden></div><div class="hp-strip-wrap">
       <div class="hp-strip-meta">
         <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
           <span style="cursor:pointer;" onclick="goCombat()" title="Перейти к бою"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> <strong id="topHpText" style="color:#b8f5de;">24 / 24</strong> <span id="topTempText" style="color:#7abdff;"></span></span>
@@ -1933,7 +1963,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
       </div>
     </div>
 
-    </div><div id="ftFast"></div><div id="fgCombat"></div><!-- HP & DEATH SAVES -->
+    </div><div id="ftFast"></div><div id="fgCombat"></div><div id="avTactics" class="avLine"></div><div id="avOrder"></div><div id="avPets"></div><!-- HP & DEATH SAVES -->
     <div class="card">
       <div class="card-head">
         <h2><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5" />   <path d="M3.22 13H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27" /> </svg> Здоровье</h2>
@@ -2295,7 +2325,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 
   <!-- TAB 4: BAG & OS -->
   <section id="pane-bag" class="tab-pane">
-    <div class="card" id="ftKit"></div><div id="bagPendingBanner" class="card" style="display:none; border-color:var(--lantern-amber); background:rgba(46, 32, 13, 0.55);"></div>
+    <div class="card" id="ftKit"></div><div id="avTrade" hidden class="card avBlock" style="overflow-wrap:anywhere"></div><div id="bagPendingBanner" class="card" style="display:none; border-color:var(--lantern-amber); background:rgba(46, 32, 13, 0.55);"></div>
 
     <div class="card">
       <div class="card-head">
@@ -2331,14 +2361,14 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 
     <div class="card">
       <div class="card-head">
-        <h2>📜 Текстовый список снаряжения и заметок</h2>
+        <h2>📜 Записи о выдаче снаряжения</h2>
       </div>
       <textarea id="bagEquipArea" class="inp" style="height:140px; line-height:1.5;" placeholder="Дополнительный список снаряжения, трофеев и расходников..." oninput="onEquipChange(this.value)"></textarea>
     </div>
   </section>
 
   <!-- TAB 5: NOTES, ALLIES & HOSTILE NPCS -->
-  <section id="pane-notes" class="tab-pane">
+  <section id="pane-notes" class="tab-pane"><div class="avBlock" id="avMaster"></div><div class="avBlock" id="avJournal"></div><div class="avBlock" id="avWorld"></div>
     <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-bottom:12px;">
       <div style="font-family:'Cinzel',serif; font-size:0.95rem; font-weight:700; color:var(--lantern-amber);">📓 Записи и Досье Экспедиции</div>
       <button type="button" class="btn btn-sm btn-amber" onclick="addCustomNoteSectionPrompt()">📁 + Новая секция</button>
@@ -7089,7 +7119,7 @@ function calcDynamicFeatureMaxUses(f, d) {
   return Number(f.maxUses) || 0;
 }
 
-function autoSyncFeatures(d) {
+function autoSyncFeatures(d,write=true) {
   if (!Array.isArray(d.customFeatures)) d.customFeatures = [];
   const eligible = getEligibleFeaturesForCharacter(d).filter(f => f.class_req !== 'Черта');
   let addedAny = false;
@@ -7161,7 +7191,7 @@ function autoSyncFeatures(d) {
     });
   }
 
-  if (addedAny) markDirty();
+  if (addedAny&&write) markDirty();
 }
 
 const SUPABASE_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
@@ -7236,7 +7266,7 @@ let sb = null;
 let user = null;
 let allChars = [];
 let activeRecord = null; // Supabase row { id, user_id, char_name, data, ... }
-let isGmMode = sessionStorage.getItem('avangard_gm_mode') === '1';
+let isGmMode = false;
 let rollMode = 'norm'; // norm | adv | dis
 let skillSort = 'alpha'; // alpha | stat
 let powerAttack = false;
@@ -7292,6 +7322,16 @@ function saveStateForUndo(nextSnapshot) {
 
 function undoLastAction() {
   if (undoStack.length === 0) return;
+  if(!commandPost.can()&&!sheetSync.local(activeRecord)){
+    const prev=JSON.parse(undoStack[undoStack.length-1]);
+    const now=activeRecord.data.inventory||[];
+    if((prev.inventory||[]).some(a=>{
+      const b=now.find(i=>i.id===a.id);
+      return !b||a.qty>b.qty||a.avReview!==b.avReview
+    })){
+      showToast('Сумка','Возврат списанного предмета нужно согласовать с мастером.','!');return
+    }
+  }
   isUndoing = true;
   activeRecord.data = JSON.parse(undoStack.pop());
   markDirty(true);
@@ -7309,36 +7349,178 @@ function updateUndoButtonUI() {
   }
 }
 
-let __autoSaveTimer = null;
-function markDirty(skipUndo = false) {
-  if (!activeRecord) return;
-  zeroHp.sync(activeRecord.data);
-  const nextSnapshot = JSON.stringify(activeRecord.data);
-  if (skipUndo !== true) saveStateForUndo(nextSnapshot);
-  lastSheetSnapshot = nextSnapshot;
-  isDirty = true;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill dirty'; p.textContent = '● Не сохр.'; }
-  if (activeRecord && activeRecord.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
-    markSaved();
-    return;
-  }
-  clearTimeout(__autoSaveTimer);
-  __autoSaveTimer = setTimeout(() => {
-    if (isDirty && activeRecord && activeRecord.id !== '__local_demo__') {
-      saveSheetToCloud().catch(() => {});
-    }
-  }, 900);
+// Each queue belongs to one row. A stale browser must never overwrite a later save.
+const sheetSync=(()=>{
+ const states=new WeakMap(), copy=x=>x===undefined?undefined:JSON.parse(JSON.stringify(x));
+ const obj=x=>x&&typeof x==='object'&&!Array.isArray(x);
+ const own=(o,k)=>Object.prototype.hasOwnProperty.call(o,k);
+ const unsafe=new Set(['__proto__','prototype','constructor']);
+ function equal(a,b){
+   if(a===b)return true;
+   if(!a||!b||typeof a!=='object'||typeof b!=='object'||Array.isArray(a)!==Array.isArray(b))return false;
+   const keys=Object.keys(a);
+   return keys.length===Object.keys(b).length&&keys.every(k=>own(b,k)&&equal(a[k],b[k]))
+ }
+ // Arrays are atomic. Independent object fields can be merged, overlapping edits need review.
+ function merge(base,mine,remote,path='',conflicts=[]){
+   if(equal(mine,base))return remote;
+   if(equal(base,remote)||equal(mine,remote))return mine;
+   if(obj(mine)&&obj(remote)&&(obj(base)||base===undefined)){
+     const out={};
+     for(const k of new Set([...Object.keys(mine),...Object.keys(remote),...Object.keys(base||{})])){
+       if(unsafe.has(k))continue;
+       const v=merge(base?.[k],mine[k],remote[k],path?path+'.'+k:k,conflicts);
+       if(v!==undefined)out[k]=v
+     }
+     return out
+   }
+   conflicts.push(path);return mine
+ }
+ const local=r=>r?.id==='__local_demo__';
+ function init(r){
+   if(!r||local(r)||states.has(r))return;
+   const key='av:pending:3:'+user.id+':'+r.id;
+   const st={key,owner:user.id,base:copy(r.data||{}),generation:0,dirty:false,retries:0};
+   states.set(r,st);
+   try{
+     const prev=JSON.parse(sessionStorage.getItem(key));
+     if(prev&&obj(prev.data)&&obj(prev.base)&&!equal(prev.data,r.data)){
+       st.base=prev.base;r.data=prev.data;st.dirty=true;st.recovered=true
+     }else sessionStorage.removeItem(key)
+   }catch{}
+ }
+ function draft(r,s){
+   try{sessionStorage.setItem(s.key,JSON.stringify({base:s.base,data:r.data}));s.noBackup=false}catch{s.noBackup=true}
+ }
+ function ui(r){
+   if(r!==activeRecord)return;
+   const s=states.get(r),p=document.getElementById('saveStatePill'),bar=document.getElementById('avSyncWarning');
+   if(!p||!bar)return;
+   isDirty=!!s?.dirty;
+   p.className='save-pill '+(s?.dirty||s?.error?'dirty':'ok');
+   p.textContent=local(r)?'На устройстве':s?.error?'Не сохранено':s?.busy?'Сохраняю…':s?.dirty?'Есть правки':s?.verified?'✓ Проверено':'Из облака';
+   const msg=s?.error||(s?.recovered?'В этой вкладке остался черновик. Сверь изменения перед отправкой.':s?.noBackup?'Не хватает места для черновика. Не закрывай вкладку до сохранения.':'');
+   bar.hidden=!msg;
+   bar.innerHTML=msg?'<span>'+esc(msg)+'</span><button class="btn btn-sm" onclick="saveSheetToCloud()">Сверить и сохранить</button><button class="btn btn-sm" onclick="exportCharacterJson()">Скачать JSON</button><button class="btn btn-sm" onclick="sheetSync.discard()">Загрузить из базы</button>':''
+ }
+ function dirty(r){
+   if(local(r)){
+     try{localStorage.setItem('avangard_sheet_demo_v1',JSON.stringify(r));ui(r)}
+     catch{isDirty=true;document.getElementById('saveStatePill').textContent='Ошибка памяти'}return
+   }
+   init(r);const s=states.get(r);s.generation++;s.dirty=true;s.retries=0;
+   draft(r,s);ui(r);clearTimeout(s.timer);
+   if(!s.recovered&&!s.conflict)s.timer=setTimeout(()=>flush(r),600)
+ }
+ function query(r,s,write){
+   if(user?.id!==s.owner||!getClient())throw Error('Сеанс изменился. Войди снова.');
+   let q=getClient().from('player_characters');
+   q=write?q.update(write):q.select('id,user_id,char_name,data,updated_at');
+   q=q.eq('id',r.id);if(!isGmMode)q=q.eq('user_id',s.owner);
+   return q
+ }
+ async function read(r,s){
+   const {data,error}=await query(r,s);
+   if(error)throw Error('Не удалось прочитать лист из базы.');
+   if(data?.length!==1||String(data[0].id)!==String(r.id)||!obj(data[0].data)||!own(data[0],'updated_at'))throw Error('Карточка недоступна или нет прав на чтение.');
+   return data[0]
+ }
+ async function run(r,s){
+   for(let tries=0;tries<6;tries++){
+     const found=await read(r,s),rev=s.generation;
+     const mine=copy(r.data),clashes=[];
+     if(s.dirty&&!equal(mine.avTrade,s.base.avTrade)&&!equal(found.data.avTrade,s.base.avTrade)&&!equal(mine,found.data)){
+       s.conflict=true;throw Error('Список заявок изменился. Загрузи лист из базы перед новым решением.')
+     }
+     if(s.dirty&&!equal(mine.avTrade,s.base.avTrade)&&!equal(mine.inventory,s.base.inventory)&&
+       (!equal(s.base.inventory,found.data.inventory)||!equal(s.base.osWallet,found.data.osWallet)||s.base.approvalStatus!==found.data.approvalStatus)&&!equal(mine,found.data)){
+       s.conflict=true;throw Error('Сумка, статус или баланс изменились. Загрузи лист из базы и сверь заявку.')
+     }
+     const merged=s.dirty?merge(s.base,mine,found.data,"",clashes):found.data;
+     if(clashes.length){
+       s.conflict=true;
+       throw Error('Одни и те же поля изменены в двух местах ('+clashes.slice(0,4).join(', ')+'). Запись остановлена. Скачай черновик перед загрузкой из базы.')
+     }
+     let result=found;
+     if(!equal(found.data,merged)){
+       const stamp=new Date(Math.max(Date.now(),(Date.parse(found.updated_at)||0)+1)).toISOString();
+       let q=query(r,s,{data:merged,updated_at:stamp});
+       q=found.updated_at==null?q.is('updated_at',null):q.eq('updated_at',found.updated_at);
+       const {data,error}=await q.select('id,updated_at');
+       if(error)throw Error('Запись отклонена. Проверь доступ к персонажу и соединение.');
+       if(data?.length!==1||String(data[0].id)!==String(r.id)){
+         if(tries<2)continue;
+         throw Error('База не подтвердила обновление. Проверь права или повтори позже.')
+       }
+       result=await read(r,s);
+       if(!equal(result.data,merged)){
+         s.conflict=true;
+         throw Error('После записи данные изменились. Сохрани копию и сверь версии.')
+       }
+     }
+     const changed=!equal(mine,merged);
+     if(s.generation!==rev||!equal(mine,copy(r.data))){
+       // Only the captured local snapshot is acknowledged. Rebase later edits on the next pass.
+       s.base=mine;draft(r,s);continue
+     }
+     s.base=copy(result.data);r.updated_at=result.updated_at;
+     const renamed=result.char_name&&result.char_name!==r.char_name;
+     if(renamed)r.char_name=result.char_name;
+     if(changed)r.data=copy(result.data);
+     if((changed||renamed)&&r===activeRecord){
+       ensureSheetData(r);renderAll();resetSheetUndo()
+     }
+     s.dirty=false;s.error='';s.recovered=false;s.noBackup=false;s.conflict=false;s.verified=true;s.retries=0;
+     try{sessionStorage.removeItem(s.key)}catch{}
+     return true
+   }
+   throw Error('Лист продолжает меняться. Повторю сохранение.')
+ }
+ function flush(r=activeRecord,manual=false){
+   if(!r)return Promise.resolve(false);
+   if(local(r)){dirty(r);return Promise.resolve(!isDirty)}
+   init(r);const s=states.get(r);
+   if(s.busy)return s.busy;
+   if((s.recovered||s.conflict)&&!manual){ui(r);return Promise.resolve(false)}
+   clearTimeout(s.timer);s.error='';s.conflict=false;s.recovered=false;
+   s.busy=run(r,s).catch(e=>{
+     s.error=e.message||'Нет связи с базой.';
+     if(s.dirty){
+       draft(r,s);
+       if(!s.conflict&&s.retries++<3)s.timer=setTimeout(()=>flush(r),3000*s.retries)
+     }
+     return false
+   }).finally(()=>{s.busy=null;ui(r)});
+   ui(r);return s.busy
+ }
+ async function discard(){
+   const r=activeRecord,s=states.get(r);
+   if(!s||s.busy||!confirm('Заменить несохранённые изменения версией из базы?'))return;
+   const rev=s.generation;
+   try{
+     const row=await read(r,s);
+     if(r!==activeRecord||s.generation!==rev||s.busy)return;
+     clearTimeout(s.timer);sessionStorage.removeItem(s.key);
+     Object.assign(r,row);states.delete(r);init(r);ensureSheetData(r);renderAll();resetSheetUndo()
+   }catch(e){s.error=e.message}
+   ui(r)
+ }
+ function pending(r){return !!states.get(r)?.dirty}
+ function sendPending(){for(const r of allChars||[])if(pending(r))flush(r)}
+ window.addEventListener('online',sendPending);
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)sendPending()});
+ window.addEventListener('beforeunload',e=>{if((allChars||[]).some(pending)){e.preventDefault();e.returnValue=''}});
+ return {init,dirty,ui,flush,pending,discard,local}
+})();
+
+function markDirty(skipUndo=false){
+ if(!activeRecord)return;
+ zeroHp.sync(activeRecord.data);
+ const snapshot=JSON.stringify(activeRecord.data);
+ if(skipUndo!==true)saveStateForUndo(snapshot);
+ lastSheetSnapshot=snapshot;sheetSync.dirty(activeRecord)
 }
-
-function markSaved() {
-  isDirty = false;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill ok'; p.textContent = '✓ Сохранено'; }
-}
-
-
+function markSaved(){sheetSync.ui(activeRecord)}
 function sanitizeClassesAndSubtitle(d) {
   if (!d || typeof d !== 'object') return false;
   let changed = false;
@@ -7429,7 +7611,7 @@ function parseCharacterClasses(d) {
 function ensureSheetData(rec) {
   if (!rec.data || typeof rec.data !== 'object') rec.data = {};
   const d = rec.data;
-  if (sanitizeClassesAndSubtitle(d)) { setTimeout(() => { if (typeof markDirty === "function") markDirty(); }, 50); }
+  sanitizeClassesAndSubtitle(d);
   if (!d.abilities) d.abilities = { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 };
   if (!Array.isArray(d.savesProf)) d.savesProf = [];
   if (!Array.isArray(d.skillsProf)) d.skillsProf = [];
@@ -7536,7 +7718,7 @@ function ensureSheetData(rec) {
       return true;
     });
     if (d.weapons.length !== beforeLen && typeof markDirty === 'function') {
-      setTimeout(() => markDirty(true), 60);
+      if(rec===activeRecord&&sheetSync.pending(rec))queueMicrotask(()=>{if(rec===activeRecord)markDirty(true)});
     }
   }
   ensureNotesData(d);
@@ -7626,12 +7808,12 @@ async function bootSheet() {
     activeRecord = makeDemoRecord();
   }
 
-  ensureSheetData(activeRecord);
+  sheetSync.init(activeRecord);ensureSheetData(activeRecord);
   renderAll();
   resetSheetUndo();
   markSaved();
   document.querySelector(".rail").inert=false;
-  switchPane("stats");
+  switchPane(location.hash==="#bag"?"bag":"stats");
   checkAutoOpenLevelUp();
 }
 
@@ -7653,10 +7835,18 @@ function showAuthNotice(htmlMsg) {
   el.innerHTML = `<div style="font-size:0.84rem; color:#ffe0a8; line-height:1.45;">⚠️ ${htmlMsg}</div>`;
 }
 
-function switchCharacter(charId) {
+async function switchCharacter(charId) {
   const found = allChars.find(c => String(c.id) === String(charId));
   if (!found) return;
-  activeRecord = found;
+  const previous=activeRecord,sel=document.getElementById('charSwitcher');
+  if(found===previous)return;
+  sel.value=previous.id;
+  if(sheetSync.pending(previous)){
+    sel.disabled=true;
+    try{if(!await sheetSync.flush(previous)||sheetSync.pending(previous)||activeRecord!==previous)return}finally{sel.disabled=false}
+  }
+  closeModal();hideRollToast();sel.value=found.id;
+  activeRecord = found;sheetSync.init(found);
   ensureSheetData(activeRecord);
   const url = new URL(location.href);
   url.searchParams.set('id', found.id);
@@ -7667,35 +7857,11 @@ function switchCharacter(charId) {
   checkAutoOpenLevelUp();
 }
 
-async function saveSheetToCloud() {
-  if (!activeRecord) return;
-  if (activeRecord.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(activeRecord));
-    markSaved();
-    showToast('Сохранение', 'Локальный лист сохранён в браузере', '✓');
-    return;
-  }
-  const client = getClient();
-  if (!client || !user) return;
-  const p = document.getElementById('saveStatePill');
-  if (p) { p.className = 'save-pill dirty'; p.textContent = '⏳ Сохр...'; }
-
-  let q = client.from('player_characters')
-    .update({ data: activeRecord.data, updated_at: new Date().toISOString() })
-    .eq('id', activeRecord.id);
-  if (!isGmMode) q = q.eq('user_id', user.id);
-  const { data: updRows, error } = await q.select();
-  if (error) {
-    if (p) { p.className = 'save-pill'; p.textContent = '❌ Ошибка'; }
-    alert('Ошибка сохранения в Supabase: ' + error.message);
-    return;
-  }
-  if (!Array.isArray(updRows) || updRows.length === 0) {
-    if (p) { p.className = 'save-pill'; p.textContent = '⚠️ Нет прав'; }
-    alert('⚠️ Supabase не сохранил изменения (проверь RLS-политику UPDATE в Supabase).');
-    return;
-  }
-  markSaved();
+async function saveSheetToCloud(){
+ const r=activeRecord;
+ const ok=await sheetSync.flush(r,true);
+ if(ok&&r===activeRecord)showToast('Сохранение',sheetSync.local(r)?'Только в этом браузере':'Данные сверены с базой','✓');
+ return ok
 }
 
 /* ====== NAVIGATION ====== */
@@ -7808,6 +7974,7 @@ function rollD20WithMod(baseBonus, label, extraModStr) {
     : `1к20 [${chosen}] ${baseBonus >= 0 ? '+' : '−'} ${Math.abs(baseBonus)}`;
   
   detail += extraDetail;
+  detail+=tactics.outcome(label,total,chosen,chosen===20);
   const flag = chosen === 20 ? 'crit' : (chosen === 1 ? 'fumble' : '');
   const labelOut = chosen === 20 ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
   pushRollLog(labelOut, detail, total);
@@ -7872,6 +8039,7 @@ function rollD20Check(bonus, label, forceMode = null, critMin = 20) {
   detail+=effect.text+statusRoll.note;
   const total = chosen + bonus + effect.sum;
   const isCrit = chosen >= (Number(critMin) || 20);
+  detail+=tactics.outcome(label,total,chosen,isCrit);
   const flag = isCrit ? 'crit' : (chosen === 1 ? 'fumble' : '');
   const labelOut = isCrit ? `🔥 КРИТ! ${label}` : (chosen === 1 ? `💀 ПРОВАЛ! ${label}` : label);
   pushRollLog(labelOut, detail, total);
@@ -7930,7 +8098,7 @@ function renderAll() {
   if (!activeRecord) return;
   const d = ensureSheetData(activeRecord);
   zeroHp.sync(d);
-  autoSyncFeatures(d);
+  autoSyncFeatures(d,false);
   ensureHitDiceResources(d);
   recalcMaxHp(d);
   const pb = calcPb(d.level);
@@ -8473,6 +8641,7 @@ function renderAll() {
   // TAB 4: BAG & OS
   document.getElementById('bagOsTotal').textContent = `${d.osWallet} ОС`;
   const eqArea = document.getElementById('bagEquipArea');
+  if(eqArea)eqArea.readOnly=!commandPost.can()&&!sheetSync.local(activeRecord);
   if (eqArea && eqArea.value !== (d.equipment || '')) eqArea.value = d.equipment || '';
   renderMonkCombatPanel(d);
   renderRangerAndDrakeUI(d);
@@ -8488,7 +8657,7 @@ function renderAll() {
   renderSpellbook();
   renderAdvancedMechanics();
   renderInventory();
-  field.render();forge.render();field.bags();renderBelt();zeroHp.render();
+  field.render();forge.render();expedition.fieldUI();tactics.render();journal.render();commandPost.render();campaign.render();campaign.tracker();field.bags();renderBelt();zeroHp.render();
   renderNotesTab();
   initSwipeGestures();
   if (typeof updateVisualFxAndHeroArt === 'function') updateVisualFxAndHeroArt(d);
@@ -8744,6 +8913,7 @@ function onTraumaChange(val) {
 }
 
 function onEquipChange(val) {
+  if(!commandPost.can()&&!sheetSync.local(activeRecord))return;
   activeRecord.data.equipment = val;
   markDirty();
 }
@@ -9178,7 +9348,7 @@ function doLongRest() {
   if(activeRecord.data.fieldLife?.state==='dead')return;
   if (!confirm('Провести Длинный отдых? Восстановятся все хиты, все ресурсы и снимется 1 уровень истощения.')) return;
   const d = activeRecord.data;
-  avEffects.expire(d,"long");field.endFocus(d);delete d.fieldTurn;
+  tactics.rest(d,"long");avEffects.expire(d,"long");field.endFocus(d);delete d.fieldTurn;
   d.hpCurrent = d.hpMax;
   d.tempHp = 0;
   d.deathSaves = { succ: 0, fail: 0 };
@@ -9810,9 +9980,10 @@ function toggleSpellPrepared(idx) {
 function castSpell(idx) {
   const d = activeRecord.data;
   const sp = d.spells[idx];
-  if (!sp) return;
+  if (!sp||!expedition.ready(sp)) return;
 
   if (sp.level === 0) {
+    if(!expedition.ready(sp))return;activateSpellConcentration(sp);expedition.apply(sp);if(sp.avCast||sp.conc){markDirty();renderAll()}
     triggerSpellRollOrToast(sp, 0);
     return;
   }
@@ -9830,10 +10001,7 @@ function castSpell(idx) {
 
   if (!avail.length) {
     if (!confirm(`Свободных ячеек ${sp.level}-го круга и выше нет! Сотворить «${sp.name}» без траты ячейки (как ритуал/свиток)?`)) return;
-    activateSpellConcentration(sp);
-    sp.forgeCast=sp.level;syncSpiritualWeaponToCombat(sp, sp.level);
-    markDirty(); renderAll();
-    triggerSpellRollOrToast(sp, sp.level);
+    spendSlotAndCast(idx,'free',sp.level);
     return;
   }
 
@@ -9902,13 +10070,13 @@ function spendSlotAndCast(idx, slotType, castLvl) {
   const d = activeRecord.data;
   const sp = d.spells[idx];
   if (!sp) return;
-  if(castLvl<sp.level||castLvl>9)return;
+  if(castLvl<sp.level||castLvl>9||!expedition.ready(sp))return;
   if (slotType === 'pact' && d.pactSlots?.cur > 0 && +d.pactSlots.slotLevel===+castLvl) d.pactSlots.cur -= 1;
   else if (slotType === 'std' && d.spellSlots[castLvl] && d.spellSlots[castLvl].cur > 0) d.spellSlots[castLvl].cur -= 1;
   else if(slotType!=='free'||+castLvl!==+sp.level)return;
   sp.forgeCast=castLvl;
   activateSpellConcentration(sp);
-  syncSpellBuffOnCast(sp);
+  expedition.apply(sp);syncSpellBuffOnCast(sp);
   syncSpiritualWeaponToCombat(sp, castLvl);
   markDirty(); renderAll();
   triggerSpellRollOrToast(sp, castLvl);
@@ -10127,6 +10295,7 @@ function saveSpellEditorModal(idx) {
     time: (document.getElementById('mSpTime')?.value || '1 действие').trim(),
     range: (document.getElementById('mSpRange')?.value || '60 фт.').trim(),
     dmg: (document.getElementById('mSpDmg')?.value || '').trim(),
+    avCast:idx>=0?activeRecord.data.spells[idx].avCast:undefined,
     forgeScale:inc==='0'?'off':inc,
     dmgType: (document.getElementById('mSpDmgType')?.value || '').trim(),
     conc: !!document.getElementById('mSpConc')?.checked,
@@ -10555,7 +10724,7 @@ function renderSpellbook() {
             </div>
             ${sp.desc ? `<div class="spell-desc">${esc(sp.desc)}</div>` : ''}
             <div class="spell-actions">
-              <button type="button" class="btn btn-sm btn-amber" onclick="castSpell(${origIdx})">⚡ Сотворить${isCantrip ? '' : ' (' + sp.level + ' кр.)'}</button>
+              <button type="button" class="btn btn-sm btn-amber" onclick="expedition.magic(${origIdx})">Призыв и компоненты${sp.avCast?.pet||sp.avCast?.material?" ✓":""}</button><button type="button" class="btn btn-sm btn-amber" onclick="castSpell(${origIdx})">⚡ Сотворить${isCantrip ? '' : ' (' + sp.level + ' кр.)'}</button>
               ${sp.dmg ? (() => {
                 const isSwBtn = isSpiritualWeaponSpell(sp);
                 const activeSwBtn = isSwBtn ? (d.weapons || []).find(w => w.id === 'spell_spiritual_weapon') : null;
@@ -11097,7 +11266,7 @@ function saveCompanionModal(idx) {
     dmgType: (document.getElementById('mCmpType')?.value || '').trim(),
     notes: (document.getElementById('mCmpNotes')?.value || '').trim()
   };
-  if (idx >= 0) activeRecord.data.companions[idx] = obj;
+  if (idx >= 0) activeRecord.data.companions[idx] = {...activeRecord.data.companions[idx],...obj};
   else activeRecord.data.companions.push(obj);
   markDirty(); renderAll(); closeModal();
 }
@@ -13358,7 +13527,7 @@ function ensureInventoryData(d) {
       });
     }
   }
-  // Also sync any items added in Cabinet text equipment field that aren't in d.inventory yet
+  else return; // A structured inventory is authoritative. Old text receipts aren't new grants.
   const rawEq = String(d.equipment || '').trim();
   if (rawEq) {
     rawEq.split(/\n+/).forEach(line => {
@@ -13401,6 +13570,7 @@ function toggleInventoryEquip(idx,batch=false) {
   const item = d.inventory[idx];
   if (!item) return;
   const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
+  if(!commandPost.ready(item))return;
   const nextState = !item.equipped;
   item.equipped = nextState;
 
@@ -13499,7 +13669,7 @@ function executeInventoryConsumable(idx) {
   const d = activeRecord && activeRecord.data;
   if (!d || !Array.isArray(d.inventory)) return;
   const item = d.inventory[idx];
-  if (!item) return;
+  if (!item||!commandPost.ready(item)) return;
   const meta = item.meta || inferInventoryMeta(item.shopId, item.name);
 
   if (meta.roll) {
@@ -13555,6 +13725,7 @@ function useInventoryConsumable(idx) {
 }
 
 function stepInventoryQty(idx, delta) {
+  if(delta>0&&!commandPost.can()&&!sheetSync.local(activeRecord))return trade.offer(idx,true);
   const item = activeRecord.data.inventory[idx];
   if (!item) return;
   const next = (Number(item.qty) || 1) + delta;
@@ -13611,7 +13782,7 @@ function openAddInventoryModal() {
     <label class="lbl">Описание / заметка</label>
     <input type="text" id="mInvDesc" class="inp" placeholder="Кратко свойства...">
     <div style="display:flex; gap:8px; justify-content:flex-end; margin-top:12px;">
-      <button type="button" class="btn btn-amber" onclick="saveNewInventoryModal()">💾 Добавить</button>
+      <button type="button" class="btn btn-amber" onclick="saveNewInventoryModal()">${commandPost.can()||sheetSync.local(activeRecord)?"Добавить":"Запросить у мастера"}</button>
       <button type="button" class="btn btn-blood" onclick="closeModal()">Отмена</button>
     </div>
   `);
@@ -13640,15 +13811,19 @@ function saveNewInventoryModal() {
     meta.roll = (document.getElementById('mInvRoll')?.value || '').trim();
     meta.rollLabel = '🧪 ' + name;
   }
-  activeRecord.data.inventory.push({
-    id: 'inv_custom_' + Date.now(),
+  const item={
+    id: 'inv_custom_' + crypto.randomUUID(),
     shopId: '',
     name,
     qty,
     desc,
     equipped: false,
     meta
-  });
+  };
+  if(!commandPost.can()&&!sheetSync.local(activeRecord)){
+    closeModal();return trade.submit({type:'add',name,qty,item})
+  }
+  activeRecord.data.inventory.push(item);
   markDirty(); renderAll(); closeModal();
 }
 
@@ -13659,7 +13834,7 @@ function renderQuickConsumables(d) {
   const consumables = [];
   (d.inventory || []).forEach((it, idx) => {
     const qty = Number(it.qty) || 0;
-    if (qty <= 0) return;
+    if (qty <= 0||!commandPost.ready(it)) return;
     const meta = it.meta || inferInventoryMeta(it.shopId, it.name);
     if (meta.kind === 'consumable') {
       consumables.push({ it, idx, qty, meta });
@@ -13689,6 +13864,7 @@ function renderInventory() {
   ensureInventoryData(d);
   renderQuickConsumables(d);
 
+  trade.render(d);
   // Show pending warehouse orders banner if player has any awaiting GM approval
   const pendBan = document.getElementById('bagPendingBanner');
   const pOrders = Array.isArray(d.pendingOrders) ? d.pendingOrders : [];
@@ -13730,9 +13906,10 @@ function renderInventory() {
       actionBtn = `<button type="button" class="btn btn-sm btn-heal" onclick="useInventoryConsumable(${idx})">🧪 Использовать${meta.roll ? ' (' + esc(meta.roll) + ')' : ''}</button>`;
     }
 
+    actionBtn+=trade.controls(it,idx);
     return `
       <div data-pack="${esc(it.fieldBag||'Рюкзак')}" class="inv-item-card ${it.equipped ? 'equipped' : ''}">
-        <div class="inv-item-top">
+        <div class="inv-item-top" style="flex-wrap:wrap;overflow-wrap:anywhere">
           <div>
             <div class="inv-item-name">${esc(it.name)} <span style="color:var(--lantern-amber); font-size:0.82rem;">×${it.qty}</span></div>
             <div style="margin-top:3px; display:flex; gap:4px; flex-wrap:wrap;">
@@ -13741,9 +13918,9 @@ function renderInventory() {
             </div>
           </div>
           <div style="display:flex; gap:4px; align-items:center;">
-            ${(it.forgeMods?it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
+            ${(it.forgeMods?commandPost.ready(it)&&it.requiresAttunement:it.requiresAttunement || /настройк|кольцо защиты|плащ защиты|камень удачи|наручи стрельбы|рукавицы силы|обруч интеллекта|амулет здоровья/i.test((it.name||'')+' '+(it.desc||''))) ? `<button type="button" class="btn btn-sm ${it.attuned ? 'btn-amber active' : ''}" onclick="toggleInventoryAttune(${idx})" title="Настройка на магический предмет (макс. 3)">🔮 ${it.attuned ? 'Настроен' : 'Настроиться'}</button>` : ''}
           <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, -1)">−</button>
-            <button type="button" class="btn btn-sm" onclick="stepInventoryQty(${idx}, 1)">+</button>
+            ${commandPost.can()||sheetSync.local(activeRecord)?'<button type="button" class="btn btn-sm" onclick="stepInventoryQty('+idx+', 1)">+</button>':''}
           </div>
         </div>
         ${it.desc ? `<div style="font-size:0.75rem; color:var(--text-mist); margin-top:5px; line-height:1.38;">${esc(it.desc)}</div>` : ''}
@@ -13762,6 +13939,7 @@ fetch('./db.json?nc=' + Date.now())
   .then(r => r.ok ? r.json() : null)
   .then(dbData => {
     if (!dbData) return;
+    window.avWorldSnapshot=dbData;window.avAcceptWorld?.(dbData);
     if (Array.isArray(dbData.npcs) && dbData.npcs.length) {
       ARCHIVE_NPCS_CATALOG = dbData.npcs.map(n => ({
         id: n.id || '', name: n.name || '', group: n.group || 'local', role: n.role || '', desc: String(n.desc || '').slice(0, 280)
@@ -14420,6 +14598,7 @@ function toggleInventoryAttune(idx) {
   const item = d.inventory[idx];
   if (!item) return;
   const stats = computeGrimoireInventoryStats(d);
+  if(!commandPost.ready(item))return showToast('Настройка','Сначала нужно одобрение мастера','!');
   if (!item.attuned && stats.attunedCount >= 3) {
     alert('По правилам D&D 5e нельзя быть настроенным более чем на 3 магических предмета одновременно (3 / 3)!');
     return;
@@ -14948,7 +15127,7 @@ async function submitVerifiedWarehouseOrder() {
     alert('Не удалось определить персонажа для заявки.');
     return;
   }
-  const d = rec.data;
+  sheetSync.init(rec);const d = rec.data;
   const curOs = getWhModalOsBalance(rec);
   const totalCost = Math.round(__whModalCart.reduce((s, c) => s + (Number(c.price) || 0) * (Number(c.qty) || 1), 0) * 100) / 100;
   if (totalCost > curOs) {
@@ -14980,20 +15159,11 @@ async function submitVerifiedWarehouseOrder() {
   });
 
   __whModalCart = [];
-  if (rec === activeRecord) {
-    markDirty();
-    renderAll();
-  } else if (rec.id === '__local_demo__') {
-    localStorage.setItem('avangard_sheet_demo_v1', JSON.stringify(rec));
-  } else {
-    const client = getClient();
-    if (client && user) {
-      let q = client.from('player_characters').update({ data: d, updated_at: new Date().toISOString() }).eq('id', rec.id);
-      if (!isGmMode) q = q.eq('user_id', user.id);
-      await q;
-    }
+  if(rec===activeRecord){markDirty();renderAll()}else sheetSync.dirty(rec);
+  if(!await sheetSync.flush(rec)){
+    closeModal();showToast('Нет подтверждения','Проверь сохранение этого бойца. Не повторяй заказ.','!');return
   }
-
+  if(sheetSync.local(rec)){closeModal();showToast('Демо','Заявка осталась в браузере','—');return}
   closeModal();
   showToast('📨 Заявка отправлена Мастеру', `Заказ на ${totalCost} ОС добавлен в заявки бойца «${rec.char_name || 'Боец'}»`, '✓');
 }
@@ -15002,7 +15172,7 @@ window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal()
 window.addEventListener('load', bootSheet);
 window.addEventListener('beforeprint',()=>{if(activeRecord)renderProgress()});
   function restoreShortRestAbilities(d) {
-  avEffects.expire(d,"short");
+  tactics.rest(d,"short");avEffects.expire(d,"short");
   (d.resources || []).forEach(r => {
     if (r.rest === 'short') { r.cur = r.max; r.active = false; }
   });
@@ -15432,7 +15602,7 @@ function renderBelt(){
  const d=activeRecord.data,box=document.querySelector('#belt');
  const quick=(d.spells||[]).map((sp,i)=>sp.avStar?`<button class="btn" onclick="castSpell(${i})">★ ${esc(sp.name)} <small>${Number(sp.level)||'Заговор'}</small></button>${sp.attack&&sp.dmg?'<button class="btn" title="Бросок урона без расхода ячейки" onclick="rollSpellDmgOnly('+i+')">Урон · '+esc(sp.name)+' · '+esc(forge.hint(sp,sp.forgeCast))+'</button>':''}`:'').join('');
  const pinned=(d.fieldSlots||[]).slice(3).filter(id=>id&&d.inventory.some(it=>it.id===id));
- const consum=(d.inventory||[]).map((it,i)=>it.qty>0&&(!pinned.length||pinned.includes(it.id))&&it.meta?.kind==='consumable'?`<button class="btn" onclick="useInventoryConsumable(${i})">${esc(it.name)} ×${Number(it.qty)}</button>`:'').join('');
+ const consum=(d.inventory||[]).map((it,i)=>commandPost.ready(it)&&it.qty>0&&(!pinned.length||pinned.includes(it.id))&&it.meta?.kind==='consumable'?`<button class="btn" onclick="useInventoryConsumable(${i})">${esc(it.name)} ×${Number(it.qty)}</button>`:'').join('');
  box.hidden=!quick&&!consum;
  box.innerHTML='<div class="bones"><b>Под рукой</b>'+quick+consum+'</div>'
 }
@@ -15469,7 +15639,7 @@ const field = (() => {
    preview()
  }
  function endFocus(d){
-   avEffects.expire(d,"focus");
+   avEffects.expire(d,"focus");if(d.companions?.some(c=>c.avFocus))d.companions=d.companions.filter(c=>!c.avFocus);
    if(/ускорение/i.test(d.concentrationSpell))d.armorState.tempEffects.haste=false;
    if(/щит веры/i.test(d.concentrationSpell))d.armorState.tempEffects.shieldOfFaith=false;
    d.concentrationSpell='';if(d.fieldTurn)d.fieldTurn.pending=[]
@@ -15594,7 +15764,7 @@ const field = (() => {
  function ammo(w){
    const d=hero(),type=/арбалет/i.test(w.name)?2:/(^|\s)лук($|\s|\()/i.test(w.name)?1:0;
    if(!type||!d.fieldAmmo||w.isSpellWeapon)return true;
-   const i=d.inventory.find(i=>ammoType(i)===type&&i.qty>0);
+   const i=d.inventory.find(i=>commandPost.ready(i)&&ammoType(i)===type&&i.qty>0);
    if(!i){alert('Запас исчерпан. Проверь сумку или отключи автосписание.');return false}
    if(--i.qty<=0){recordConsumedInventoryKey(d,i);d.inventory.splice(d.inventory.indexOf(i),1)}
    pushEventLog('Расход',i.name+' · осталось '+i.qty);commit();return true
@@ -15782,6 +15952,586 @@ const zeroHp=(()=>{
  return {sync,damage,render,reveal,correct,save,stabilize}
 })();
 </script><script>// Named modifiers are evaluated on demand. Base scores are never rewritten.
+const expedition=(()=>{
+ const $=id=>document.getElementById(id),d=()=>activeRecord.data;
+ const save=()=>{markDirty();renderAll()};
+ const button=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="expedition.'+fn+'">'+title+'</button>';
+ const cantrips=['огненный снаряд','священное пламя','погребальный звон','луч холода','злая насмешка','терновый кнут','сотворение пламени','леденящее прикосновение','электрошок','брызги кислоты','расщепление разума'];
+ const tier=()=>1+[5,11,17].filter(n=>+d().level>=n).length;
+ const key=s=>s.name.toLowerCase().trim().replace(/ё/g,'е');
+ function dice(s){
+   if(!cantrips.includes(key(s))||s.forgeScale==='off')return s.dmg;
+   return String(s.dmg||'').replace(/^1([dк]\d+)$/i,(_,die)=>tier()+die)
+ }
+ function rays(s){return key(s)==='потусторонний разряд'&&s.forgeScale!=='off'?tier():1}
+ function open(title,body){
+   openModal('<div class="efPanel avPanel"><div class="avLine"><h3>'+esc(title)+'</h3><button class="btn" aria-label="Закрыть" onclick="closeModal()">×</button></div>'+body+'</div>');
+   $('modalCard').scrollTop=0
+ }
+ const list=()=>[...COMPANION_PRESETS,...d().companions.filter(c=>!c.avGroup)];
+ function magic(i){
+   const sp=d().spells[i],cfg=sp.avCast||{},inv=d().inventory;
+   const opts=list();
+   open(sp.name,`<small>Выбери поведение при сотворении. Обычный бросок урона не расходует компоненты.</small>
+   <label>Призыв<select id="avPet" class="inp"><option value="">Не призывать</option>${opts.map((a,j)=>'<option value="'+j+'" '+(cfg.pet?.name===a.name?'selected':'')+'>'+esc(a.name)+'</option>').join('')}${cfg.pet&&!opts.some(a=>a.name===cfg.pet.name)?'<option value="saved" selected>'+esc(cfg.pet.name)+'</option>':''}</select></label>
+   <div class="avPair"><label>Существ<input type="number" min="1" max="32" class="inp" id="avCount" value="${Number(cfg.count)||1}"></label>
+   <label>Бонус инициативы<input class="inp" id="avInit" type="number" min="-10" max="30" value="${Number(cfg.init)||0}"></label></div>
+   <small>${sp.conc?'Призванная группа исчезнет при потере концентрации.':'Группу можно распустить вручную.'}</small>
+   <label>Расходуемый компонент<select id="avMaterial" class="inp"><option value="">Без списания</option>${inv.map((a,j)=>a.id&&!a.equipped&&!a.attuned?'<option value="'+j+'" '+(a.id===cfg.material?'selected':'')+'>'+esc(a.name)+' × '+Number(a.qty)+'</option>':'').join('')}${cfg.material&&!inv.some(a=>commandPost.ready(a)&&a.id===cfg.material&&!a.equipped&&!a.attuned)?'<option value="missing" selected>Недоступен · '+esc(cfg.materialName)+'</option>':''}</select></label>
+   <label>Количество за применение<input class="inp" id="avCost" type="number" min="1" max="999" value="${Number(cfg.cost)||1}"></label>
+   <div id="avFail" role="alert"></div>${button('Сохранить','configure('+i+')','btn-amber')}`)
+ }
+ function configure(i){
+   const sp=d().spells[i],prev=sp.avCast||{},n=$('avPet').value,m=$('avMaterial').value;
+   if(['avCount','avInit','avCost'].some(id=>!$(id).value||!$(id).checkValidity()))return $('avFail').textContent='Проверь количество и инициативу.';
+   const pet=n===''?null:n==='saved'?prev.pet:list()[+n],mat=m===''?null:m==='missing'?{id:prev.material,name:prev.materialName}:d().inventory[+m];
+   sp.avCast={pet:pet?{name:pet.name,hp:pet.hpMax||pet.hp,ac:pet.ac,speed:pet.speed,atk:pet.atk,dmg:pet.dmg,dmgType:pet.dmgType,notes:pet.notes}:null,count:+$('avCount').value,init:+$('avInit').value,material:mat?.id||'',materialName:mat?.name||'',cost:+$('avCost').value};
+   closeModal();save()
+ }
+ function material(s){
+   const cfg=s.avCast;if(!cfg?.material)return null;
+   return d().inventory.find(a=>commandPost.ready(a)&&a.id===cfg.material&&!a.equipped&&!a.attuned&&a.qty>=cfg.cost)
+ }
+ function ready(s){
+   if(s.avCast?.material&&!material(s)){showToast('Не хватает компонента',s.avCast.materialName+' × '+s.avCast.cost,'!');return false}
+   if(s.avCast?.pet&&d().companions.filter(c=>!(s.conc&&c.avFocus)).length+s.avCast.count>40){showToast('Слишком много спутников','Распусти прежнюю группу','!');return false}
+   return true
+ }
+ function apply(s){
+   const h=d(),cfg=s.avCast,mat=material(s);
+   if(mat){
+     mat.qty-=cfg.cost;
+     if(!mat.qty){recordConsumedInventoryKey(h,mat);h.inventory.splice(h.inventory.indexOf(mat),1)}
+     pushEventLog('Компонент',mat.name+' × '+cfg.cost)
+   }
+   if(s.conc)h.companions=h.companions.filter(c=>!c.avFocus);
+   if(!cfg?.pet)return;
+   const g='summon_'+crypto.randomUUID(),init=1+Math.floor(Math.random()*20)+cfg.init;
+   for(let j=0;j<cfg.count;j++)h.companions.push({...cfg.pet,name:cfg.pet.name+(cfg.count>1?' №'+(j+1):''),id:g+'_'+j,hpCur:cfg.pet.hp,hpMax:cfg.pet.hp,avGroup:g,avOrigin:s.name,avFocus:s.conc?s.name:'',avInit:init,avInitMod:cfg.init,avUsed:[]});
+   pushEventLog('Призыв',cfg.pet.name+' × '+cfg.count+' · инициатива '+init)
+ }
+ function fieldUI(){
+   const pets=d().companions||[];
+   const groups=new Map();
+   pets.forEach((c,i)=>{const k=c.avGroup||'manual';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(i)});
+   $('avPets').innerHTML=Array.from(groups.values()).map(ids=>{
+     const h=pets[ids[0]];
+     return '<details class="avBlock" '+(ids.some(i=>pets[i].avOpen)?'open':'')+'><summary>'+esc(h.avOrigin||'Спутники')+' · '+ids.length+(h.avFocus?' · Концентрация':'')+'</summary>'+
+       ids.map(i=>{const c=pets[i];return '<div class="avUnit"><b>'+esc(c.name)+'</b><small>ХП '+Number(c.hpCur)+' / '+Number(c.hpMax)+' · КД '+Number(c.ac)+'</small><div class="avLine">'+button('Иниц. '+(c.avInit??'—'),'unit('+i+',-1)')+['Действие','Бонус','Реакция'].map((a,j)=>button((c.avUsed?.[j]?'✓ ':'')+a,'unit('+i+','+j+')',c.avUsed?.[j]?'ftUsed':'')).join('')+button('Новый ход','unit('+i+',3)')+'</div></div>'}).join('')+
+       (h.avGroup?button('Распустить группу','dismiss('+ids[0]+')','btn-blood'):'')+'</details>'
+   }).join('')
+ }
+ function unit(i,n){
+   const c=d().companions[i];c.avUsed??=[];
+   if(n<0)c.avInit=1+Math.floor(Math.random()*20)+(c.avInitMod||0);
+   else if(n===3)c.avUsed=[];else c.avUsed[n]=!c.avUsed[n];
+   c.avOpen=true;save()
+ }
+ function dismiss(i){const g=d().companions[i]?.avGroup;if(!g)return;d().companions=d().companions.filter(c=>c.avGroup!==g);save()}
+ return {dice,rays,button,open,magic,configure,ready,apply,fieldUI,unit,dismiss}
+})();
+
+const tactics=(()=>{
+ const $=id=>document.getElementById(id),d=()=>activeRecord.data,btn=expedition.button;
+ const button=(name,action,style='')=>'<button type="button" class="btn btn-sm '+style+'" onclick="tactics.'+action+'">'+name+'</button>';
+ const commit=()=>{markDirty();renderAll()};
+ const need={always:'Всегда',low:'Меньше половины ХП',full:'Полные ХП',focus:'Есть концентрация',aura:'Аура союзника',target:'Выбрана цель'};
+ function applies(e,h){
+   if(!e.when||e.when==='always')return true;
+   if(e.when==='low')return h.hpCurrent>0&&2*h.hpCurrent<h.hpMax;
+   if(e.when==='full')return h.hpCurrent===h.hpMax;
+   if(e.when==='focus')return !!h.concentrationSpell;
+   if(e.when==='aura')return !!e.inAura;
+   if(e.when==='target')return !!e.target&&e.target.trim().toLowerCase()===h.avTarget?.name?.trim().toLowerCase();
+   return false
+ }
+ function label(e){return !e.when||e.when==='always'?'':' · '+need[e.when]+(e.when==='target'?' '+e.target:'')}
+ function controls(e){
+   return `<label>Когда действует<select id="avWhen" onchange="tactics.when()" class="inp">${Object.entries(need).map(([v,n])=>'<option value="'+v+'" '+(v===e.when?'selected':'')+'>'+n+'</option>').join('')}</select></label>
+   <div id="avTargetField" ${e.when==='target'?'':'hidden'}><label>Имя цели<input class="inp" id="avTargetName" maxlength="60" value="${esc(e.target||d().avTarget?.name)}"></label></div>
+   <div id="avAuraField" ${e.when==='aura'?'':'hidden'}><label><input id="avInside" type="checkbox" ${e.inAura?'checked':''}> Сейчас в радиусе ауры</label><small>Положение меняется вручную во вкладке «Бой».</small></div>`
+ }
+ function when(){$('avTargetField').hidden=$('avWhen').value!=='target';$('avAuraField').hidden=$('avWhen').value!=='aura'}
+ function render(){
+   const h=d(),t=h.avTarget,buttons=[button(t?.name?esc(t.name)+(t.ac?' · КД '+t.ac:''):'Выбрать цель','target()')];
+   (h.avEffects||[]).forEach((e,i)=>{if(e.on&&e.when==='aura')buttons.push(button(esc(e.name)+(e.inAura?' · В ауре':' · Вне ауры'),'aura('+i+')',e.inAura?'ftReady':''))});
+   h.inventory.forEach((it,i)=>{if(commandPost.ready(it)&&it.avCharges&&it.equipped&&(!it.requiresAttunement||it.attuned))buttons.push(button(esc(it.name)+' · '+it.avCharges.left+'/'+it.avCharges.max,'charge('+i+',-1)'))});
+   $('avTactics').innerHTML=buttons.join('')
+ }
+ function aura(i){const e=d().avEffects[i];e.inAura=!e.inAura;commit()}
+ function target(){
+   const t=d().avTarget||{};
+   expedition.open('Цель атаки',`<label>Имя<input class="inp" id="avEnemy" value="${esc(t.name)}" maxlength="60"></label>
+   <div class="avPair"><label>КД цели<input type="number" id="avAC" min="1" max="99" class="inp" value="${Number(t.ac)||''}" placeholder="Неизвестен"></label>
+   <label>Укрытие<select class="inp" id="avCover">${[0,2,5].map(x=>'<option value="'+x+'" '+(t.cover===x?'selected':'')+'>+'+x+'</option>').join('')}</select></label></div>
+   <label><input type="checkbox" id="avSpend" ${d().avSpend?'checked':''}> Отмечать действие при первой атаке оружием</label>
+   <small>Попадание определяется по КД с учётом укрытия. ХП других персонажей не меняются.</small>
+   <div class="avLine">${button('Снять цель','set(true)')}${button('Применить','set(false)','btn-amber')}</div>`)
+ }
+ function set(clear){
+   const h=d(),name=$('avEnemy').value.trim(),ac=$('avAC');
+   if(!clear&&(!name||!ac.checkValidity()))return showToast('Проверь цель','Укажи имя, КД от 1 до 99 или оставь поле КД пустым.','!');
+   h.avSpend=$('avSpend').checked;
+   h.avTarget=clear?null:{name,ac:Number(ac.value)||null,cover:+$('avCover').value};
+   closeModal();commit()
+ }
+ function outcome(label,total,n,crit){
+   const h=d(),t=h.avTarget,tags=avEffects.matches(label);
+   if(!tags.includes('attack'))return '';
+   if(h.avSpend&&tags.includes('weapon')&&!h.fieldTurn?.used?.[0])field.toggle(0);
+   if(!t?.ac)return '';
+   const ac=Number(t.ac)+(Number(t.cover)||0);
+   return ' · '+t.name+' КД '+ac+' · '+((n!==1&&(crit||total>=ac))?'Попадание':'Промах')
+ }
+ function fields(a){
+   return `<div class="avPair"><label>Заряды<input type="number" class="inp" min="0" max="999" id="avMax" value="${Number(a.avCharges?.max)||0}"></label>
+   <label>Восстановление<select class="inp" id="avRecharge">${Object.entries({long:'Долгий отдых',short:'Любой отдых',manual:'Вручную'}).map(([v,t])=>'<option value="'+v+'" '+(a.avCharges?.rest===v?'selected':'')+'>'+t+'</option>').join('')}</select></label></div>
+   <small>0 — без зарядов. Заряды тратятся по нажатию. Постоянные бонусы экипировки сохраняются.</small>`
+ }
+ function actions(it,i){
+   const q=it.avCharges;
+   return q?'<div class="avLine"><b>Заряды '+q.left+' / '+q.max+'</b>'+button('−1','charge('+i+',-1)')+button('+1','charge('+i+',1)')+'</div>':''
+ }
+ function charge(i,n){
+   const it=d().inventory[i],q=it.avCharges;if(!q)return;
+   if(n<0&&(!it.equipped||it.requiresAttunement&&!it.attuned))return showToast('Предмет не активен','Надень и настрой предмет','!');
+   if(q.left+n<0||q.left+n>q.max)return showToast('Заряды',it.name,q.left+'/'+q.max);
+   q.left+=n;pushEventLog('Заряды',it.name+' · '+q.left+'/'+q.max);commit()
+ }
+ function rest(h,type){for(const i of h.inventory||[]){const c=i.avCharges;if(c&&(c.rest==='short'||type==='long'&&c.rest==='long'))c.left=c.max}}
+ return {applies,label,controls,when,render,target,set,aura,outcome,fields,actions,charge,rest}
+})();
+
+const journal=(()=>{
+ const $=id=>document.getElementById(id),copy=v=>JSON.parse(JSON.stringify(v));
+ const titles={origin:'Биография',goal:'Цели',ideal:'Идеалы',fear:'Страхи',bond:'Привязанности'};
+ const sections={avBio:'Досье',forgeAttacks:'Атаки',avEffects:'Эффекты',notesData:'Общие заметки'};
+ const button=(name,action,style='')=>'<button type="button" class="btn btn-sm '+style+'" onclick="journal.'+action+'">'+name+'</button>';
+ const key=(r,part)=>'av3:'+part+':'+(user?.id||'demo')+':'+r.id;
+ const read=(k,fallback=[])=>{try{return JSON.parse(sessionStorage.getItem(k))??fallback}catch{return fallback}};
+ const open=expedition.open;
+ let entry=null,staged=null,cycle=0;
+ function render(){
+   const r=activeRecord;
+   $('avJournal').innerHTML=`<div class="avLine"><strong>Досье экспедиции</strong>${button('Изменить','bio()')}</div>
+   ${Object.entries(titles).map(([k,title])=>r.data.avBio?.[k]?'<details><summary>'+title+'</summary><p class="avText">'+esc(r.data.avBio[k])+'</p></details>':'').join('')}
+   <div class="avLine">${button('Дневник','diary()','btn-amber')}${button('Версии','versions()')}${button('Импорт JSON','pick()')}<button class="btn btn-sm" onclick="exportCharacterJson()">Экспорт</button></div>
+   <small>Досье и общие заметки входят в данные героя и могут быть видны у публичного персонажа. Для личных записей выбирай «Дневник». Записи доступны автору и мастерам с правами базы.</small>`
+ }
+ function bio(){
+   const bio=activeRecord.data.avBio||{};
+   open('Досье персонажа','<small>Сведения для общей карточки. Не добавляй сюда личные записи.</small>'+Object.entries(titles).map(([k,v])=>'<label>'+v+'<textarea id="bio_'+k+'" rows="2" maxlength="2400" class="inp">'+esc(bio[k])+'</textarea></label>').join('')+button('Сохранить','saveBio()','btn-amber'))
+ }
+ function saveBio(){
+   activeRecord.data.avBio=Object.fromEntries(Object.keys(titles).map(k=>[k,$('bio_'+k).value.trim()]));
+   markDirty();renderAll();closeModal()
+ }
+ const localNotes=r=>read(key(r,'localNotes'));
+ async function diary(prefill=''){
+   const r=activeRecord,n=++cycle,demo=sheetSync.local(r);
+   open('Дневник','<small id="jrLoad">Загружаю записи…</small>');
+   const anchor=$('jrLoad');let rows;
+   try{
+     if(demo)rows=localNotes(r);
+     else{
+       const res=await getClient().from('player_notes').select('id,title,content,updated_at,character_id').eq('user_id',user.id).order('updated_at',{ascending:false});
+       if(res.error||!Array.isArray(res.data))throw Error();
+       rows=res.data.filter(x=>x.character_id==null||x.character_id===r.id)
+     }
+   }catch{anchor.textContent='Не удалось получить дневник. Закрой окно и попробуй снова.';return}
+   if(!anchor.isConnected||n!==cycle||r!==activeRecord)return;
+   entry={rows,r};
+   open('Дневник',`<small>${demo?'Демо · записи только в этой вкладке.':'Твои записи из кабинета · '+esc(r.char_name)+'. Дневник не входит в JSON героя.'}</small>
+   <label>Заголовок<input id="jrTitle" class="inp" maxlength="160" placeholder="Название вылазки" value="${esc(prefill)}"></label>
+   <label>Запись<textarea class="inp" id="jrBody" maxlength="12000" rows="4" placeholder="Что произошло на сессии…"></textarea></label>
+   <div class="avLine">${button('Добавить запись','write()','btn-amber')}<span id="jrState" role="status"></span></div>
+   <div id="jrEntries">${rows.map((x,i)=>'<details class="avBlock"><summary>'+esc(x.title)+'</summary><small>'+esc(String(x.updated_at||'').slice(0,10))+(x.character_id==null?' · Все герои':'')+'</small><p class="avText">'+esc(x.content)+'</p>'+button('Редактировать','edit('+i+')')+'</details>').join('')||'<small>Пока нет записей</small>'}</div>`);
+   const old=read(key(r,'noteDraft'),null);
+   if(old&&!prefill){
+     $('jrBody').value=old.content;$('jrTitle').value=old.title;
+     entry.old=old.old||null;$('jrState').textContent='Черновик';
+     if(entry.old)$('jrState').previousElementSibling.textContent='Сохранить правки'
+   }
+   $('jrTitle').oninput=$('jrBody').oninput=backup
+ }
+ function backup(){
+   try{sessionStorage.setItem(key(entry.r,'noteDraft'),JSON.stringify({title:$('jrTitle').value,content:$('jrBody').value,old:entry.old}))}catch{$('jrState').textContent='Нет места для черновика'}
+ }
+ function edit(i){
+   if(($('jrTitle').value||$('jrBody').value)&&!confirm('Заменить текущий черновик?'))return;
+   const x=entry.rows[i];entry.old=x;$('jrTitle').value=x.title;$('jrBody').value=x.content;
+   $('jrState').previousElementSibling.textContent='Сохранить правки';$('modalCard').scrollTop=0;backup()
+ }
+ async function write(){
+   const e=entry,{r,old}=e,state=$('jrState'),submit=state.previousElementSibling;
+   if(e.pending||r!==activeRecord)return;
+   const content=$('jrBody').value.trim(),title=$('jrTitle').value.trim()||'Запись с сессии';
+   if(!content){state.textContent='Добавь текст записи';return}
+   e.pending=true;submit.disabled=true;
+   const entryId=old?.id||e.newId||(e.newId=crypto.randomUUID());
+   const keyDraft=key(r,'noteDraft');backup();
+   const stamp=new Date(Math.max(Date.now(),(Date.parse(old?.updated_at)||0)+1)).toISOString();
+   const values={title,content,updated_at:stamp};
+   const row={...values,id:entryId,character_id:old?old.character_id:r.id,user_id:user?.id};
+   const fields=[$('jrTitle'),$('jrBody')];fields.forEach(x=>x.disabled=true);
+   try{
+     if(sheetSync.local(r)){
+       sessionStorage.setItem(key(r,'localNotes'),JSON.stringify([row,...localNotes(r).filter(x=>x.id!==entryId)]))
+     }else{
+       const table=getClient().from('player_notes');
+       let q;
+       if(old){
+         q=table.update(values).eq('id',old.id).eq('user_id',user.id);
+         q=old.updated_at?q.eq('updated_at',old.updated_at):q.is('updated_at',null)
+       }else q=table.insert(row);
+       const result=await q.select('id');
+       const check=await getClient().from('player_notes').select('title,content,character_id').eq('user_id',user.id).eq('id',entryId);
+       const stored=check.data?.[0];
+       if(check.error||stored?.content!==content||stored?.title!==title||stored?.character_id!==row.character_id)throw Error();
+     }
+     sessionStorage.removeItem(keyDraft);
+     if(state.isConnected&&r===activeRecord)await diary()
+   }catch{
+     state.textContent='Запись не подтверждена. Сверь дневник в кабинете. Черновик оставлен.';
+     e.pending=false;submit.disabled=false;fields.forEach(x=>x.disabled=false)
+   }
+ }
+ const clean=(v,n=2400)=>{if(typeof v!=='string'||v.length>n)throw Error('Некорректное текстовое поле');return v};
+ function list(a){if(!Array.isArray(a)||a.length>200)throw Error('Неверный список');return a}
+ function parse(x){
+   const h=x?.data||x,out={};if(!h||typeof h!=='object')throw Error('Нужен экспорт Авангарда');
+   if(h.avBio)out.avBio=Object.fromEntries(Object.keys(titles).map(k=>[k,clean(h.avBio[k]??'')]));
+   if(h.forgeAttacks)out.forgeAttacks=list(h.forgeAttacks).map(a=>{
+     if(!ABILITIES.some(v=>v.key===a.ab)||!Number.isInteger(a.plus)||Math.abs(a.plus)>30||!a.mods?.length)throw Error('Проверь атаку');
+     return {name:clean(a.name,70),ab:a.ab,plus:a.plus,prof:!!a.prof,mod:!!a.mod,mods:list(a.mods).map(m=>{
+       if(!forge.valid(m.value))throw Error('Проверь формулы атак');
+       return {to:clean(m.to,32),value:clean(m.value,44)}
+     })}
+   });
+   if(h.avEffects)out.avEffects=list(h.avEffects).map(e=>{
+     if(!e.mods?.length||e.mods.length>8||!Number.isInteger(e.turns)||e.turns<1||e.turns>999)throw Error('Проверь эффекты');
+     return {name:clean(e.name,70),source:clean(e.source||'',70),period:['turns','short','long','manual'].includes(e.period)?e.period:'manual',turns:e.turns,left:e.turns,pin:!!e.pin,link:'',once:!!e.once,on:false,when:['target','aura','low','full','focus'].includes(e.when)?e.when:'always',target:clean(e.target||'',60),mods:e.mods.map(m=>{
+       if(!/^[a-zA-Z]{1,36}$/.test(m.to)||!/^[-+]?(?:\d{1,3}|(?:[1-9]|1\d|20)?[кd](?:4|6|8|10|12|20))$/.test(m.value))throw Error('Проверь бонусы');
+       return {to:clean(m.to,36),value:clean(m.value,12)}
+     })}
+   });
+   if(h.notesData?.sections)out.notesData={sections:list(h.notesData.sections).map(a=>({title:clean(a.title,180),text:clean(a.text||'',50000),id:'note_'+crypto.randomUUID(),collapsed:false}))};
+   if(!Object.keys(out).length)throw Error('Нет подходящих разделов');
+   return out
+ }
+ function pick(){
+   open('Импорт JSON','<small>Выбери ранее скачанный лист. Перед заменой разделов будет предпросмотр.</small><input type="file" id="avFile" accept=".json,application/json" class="inp"><div id="avRead" role="alert"></div>');
+   const r=activeRecord;
+   $('avFile').onchange=async e=>{
+     const file=e.target.files[0];if(!file)return;
+     try{
+       if(file.size>8000000)throw Error('Файл больше 8 МБ');
+       const x=JSON.parse(await file.text());
+       if(e.target.isConnected&&r===activeRecord)preview(parse(x),x.char_name||'Файл')
+     }catch(err){if($('avRead'))$('avRead').textContent='Не удалось открыть файл. '+(err instanceof SyntaxError?'Проверь JSON.':err.message)}
+   }
+ }
+ function preview(parts,source){
+   staged={parts,r:activeRecord};
+   open('Проверка импорта','<small>'+esc(source)+' → '+esc(activeRecord.char_name)+'</small><p>Замена выбранных разделов. Эффекты будут выключены. Опыт, ОС, уровень, инвентарь, привязки и заявки сохранятся.</p>'+
+    Object.entries(parts).map(([k,v])=>'<label><input type="checkbox" class="avPart" value="'+k+'"> '+sections[k]+' · '+(v.sections?.length??v.length??Object.values(v).filter(Boolean).length)+'</label>').join('')+
+    '<div id="avRead" role="alert"></div>'+button('Заменить выбранное','apply()','btn-amber'))
+ }
+ function apply(){
+   if(staged?.r!==activeRecord)return;
+   const ids=[...document.querySelectorAll('.avPart:checked')].map(e=>e.value);
+   if(!ids.length){$('avRead').textContent='Выбери хотя бы один раздел.';return}
+   const r=activeRecord,k=key(r,'versions'),before={};
+   for(const id of ids)before[id]=r.data[id]??(id==='avBio'?{}:[]);
+   try{sessionStorage.setItem(k,JSON.stringify([{at:new Date().toLocaleString('ru-RU'),before},...read(k)].slice(0,5)))}catch{$('avRead').textContent='Нет места для резервной копии. Импорт остановлен.';return}
+   for(const id of ids)r.data[id]=id==='notesData'?{...r.data.notesData,sections:staged.parts[id].sections}:copy(staged.parts[id]);
+   markDirty();renderAll();closeModal();staged=null
+ }
+ function versions(){
+   const list=read(key(activeRecord,'versions'));
+   open('Перед импортом','<small>До пяти снимков изменённых разделов в этой вкладке. Для длительного хранения скачай JSON.</small>'+list.map((v,i)=>'<div class="avBlock">'+esc(v.at)+'<small>'+Object.keys(v.before).map(k=>sections[k]).join(' · ')+'</small>'+button('Открыть','restore('+i+')')+'</div>').join('')+(list.length?'':'<p>Импортов ещё нет.</p>'))
+ }
+ function restore(i){const v=read(key(activeRecord,'versions'))[i];if(v)preview(parse(v.before),v.at)}
+ return {render,bio,saveBio,diary,write,edit,pick,apply,versions,restore,parse}
+})();
+
+const trade=(()=>{
+ const $=id=>document.getElementById(id),copy=x=>JSON.parse(JSON.stringify(x));
+ const norm=x=>String(x||'').trim().toLowerCase().replace(/\s+/g,' ');
+ const gm=()=>commandPost.can(),money=n=>(n/100).toLocaleString('ru-RU',{maximumFractionDigits:2})+' ОС';
+ const count=n=>Number.isSafeInteger(n)&&n>0&&n<=99999;
+ const btn=(name,action,style='')=>'<button type="button" class="btn btn-sm '+style+'" onclick="trade.'+action+'">'+name+'</button>';
+ const find=(d,id)=>{const a=d.inventory.filter(t=>t.id===id);return id&&a.length===1?a[0]:null};
+ const list=d=>Array.isArray(d.avTrade)?d.avTrade:[];
+ const locked=(d,t)=>list(d).some(q=>q.target===t.id);
+ let draft=null,busy=false;
+ const warn=s=>showToast('Интендант',s,'!');
+ async function price(t){
+   const db=await loadCurrentWarehouse();
+   const matches=db.shopItems.filter(a=>t.shopId?a.id===t.shopId:norm(a.name)===norm(t.name));
+   if(matches.length!==1)return null;
+   const a=matches[0];
+   if(a.cat==='services'||a.id==='itm_silvering')return null;
+   const unit=Math.round(Number(a.price)*100);
+   return countPrice(unit)?{unit,shopId:a.id,title:a.name}:null
+ }
+ function countPrice(v){return Number.isSafeInteger(v)&&v>0&&v<=1e9}
+ function controls(t,i){
+   if(!commandPost.ready(t))return '';
+   if(locked(activeRecord.data,t))return '<small>Заявка на рассмотрении</small>';
+   return btn('Продать Интенданту','offer('+i+')')+(!gm()&&!t.forgeMods?btn('Запросить ещё','offer('+i+',true)'):'')
+ }
+ function render(d){
+   const rows=list(d);
+   $('avTrade').hidden=!rows.length;
+   $('avTrade').innerHTML=rows.length?'<strong>Заявки на инвентарь · '+rows.length+'</strong>'+rows.map((q,j)=>{
+     const sell=q.type==='sell';
+     const title=sell?'Продажа':q.type==='add'?'Новый предмет':'Пополнение';
+     const extra=sell?'<p>'+esc(q.title)+' · '+money(q.unit)+' × '+Number(q.qty)+' × 50% = <b>'+money(Math.floor(q.unit*q.qty/2))+'</b></p>':'';
+     return '<div class="avUnit"><b>'+title+' · '+esc(q.name)+' × '+Number(q.qty)+'</b>'+extra+
+     (q.item?'<p class="avText">'+esc(q.item.desc)+' · '+esc([q.item.meta?.kind,q.item.meta?.armorId,q.item.meta?.weapon?.dmg,q.item.meta?.roll].filter(Boolean).join(' · '))+'</p>':'')+
+     '<div class="avLine">'+(gm()?btn('Одобрить','decide('+j+',true)','btn-heal')+btn('Отклонить','decide('+j+',false)','btn-blood'):btn('Отозвать','decide('+j+',false)'))+'</div></div>'
+   }).join(''):''
+ }
+ async function offer(i,more=false){
+   const r=activeRecord,d=r.data,t=d.inventory[i];
+   if(!t||!commandPost.ready(t)||locked(d,t))return;
+   if(find(d,t.id)!==t)return warn('Нужен уникальный предмет. Обратись к мастеру.');
+   if(!more&&(t.equipped||t.attuned))return warn('Сначала сними предмет и настройку.');
+   if(more&&t.forgeMods)return;
+   if(!more&&d.approvalStatus==='pending')return warn('Дождись согласования героя.');
+   let rate={};
+   if(!more){
+     try{rate=await price(t)}catch{return warn('Не удалось загрузить цены склада.')}
+     if(!rate)return warn('Нет цены в каталоге. Оценку и выкуп согласуй с мастером.');
+   }
+   if(activeRecord!==r||r.data!==d||d.inventory[i]!==t||locked(d,t))return;
+   draft={r,d,t,more,rate};
+   expedition.open(more?'Пополнение сумки':'Продать Интенданту',
+     '<b>'+esc(t.name)+'</b><p>'+(more?'Укажи, сколько добавить.':'В сумке '+Number(t.qty)+' шт. · '+esc(rate.title)+' · '+money(rate.unit)+' за штуку без наценки')+'</p>'+
+     '<label>Количество<input id="tradeCount" class="inp" type="number" inputmode="numeric" min="1" max="'+(more?99999:Number(t.qty))+'" value="1" oninput="trade.calc()"></label><p id="tradeSum"></p>'+
+     '<small>Изменения вступят в силу после одобрения мастером.</small><div class="avLine">'+btn('Отправить заявку','send()','btn-amber')+'</div>');
+   calc()
+ }
+ function calc(){
+   const n=$('tradeCount').valueAsNumber,{more,t,rate}=draft;
+   const valid=count(n)&&(more||n<=t.qty&&n*rate.unit>=2);
+   $('tradeSum').textContent=!valid?'Проверь количество и сумму':more?'Добавить '+n+' шт.':'К получению 50% базовой цены · '+money(Math.floor(n*rate.unit/2));
+   return valid?n:0
+ }
+ function send(){
+   if(!draft||!$('tradeCount'))return;
+   const {r,d,t,more,rate}=draft,n=calc();
+   if(!n||r!==activeRecord||d!==r.data||find(d,t.id)!==t||locked(d,t)||(!more&&(t.attuned||t.equipped)))return;
+   draft=null;closeModal();
+   return submit({type:more?'more':'sell',name:t.name,target:t.id,qty:n,...rate})
+ }
+ function submit(q){
+   const r=activeRecord,d=r.data;
+   if(!count(q.qty))return warn('Укажи от 1 до 99999 шт.');
+   d.avTrade=[...list(d),{...q,id:crypto.randomUUID(),date:new Date().toISOString()}];
+   return commit(r,'Заявка · '+q.name+' × '+q.qty)
+ }
+ async function commit(r,msg){
+   pushEventLog('Интендант',msg);markDirty();renderAll();resetSheetUndo();
+   if(await sheetSync.flush(r,true)&&activeRecord===r)showToast('Интендант',msg,'✓')
+ }
+ async function decide(j,yes){
+   if(busy||yes&&!gm())return;
+   const r=activeRecord,d=r.data,q=list(d)[j];if(!q)return;
+   busy=true;
+   try{
+     let result=gm()?'Отклонено':'Отозвано';
+     if(yes){
+       if(!count(q.qty))return warn('Некорректное количество.');
+       const t=find(d,q.target);
+       if(q.type==='add'){
+         if(!q.item||q.item.name!==q.name||d.inventory.some(a=>a.id===q.item.id))return warn('Предмет уже есть или данные изменились.');
+         d.inventory.push({id:q.item.id,name:q.name,qty:q.qty,desc:q.item.desc,meta:copy(q.item.meta),equipped:false,shopId:''});
+         result='Добавлено'
+       }else{
+         if(!t||t.name!==q.name||!commandPost.ready(t))return warn('Предмет изменился. Отклони заявку.');
+         if(q.type==='sell'){
+           let rate;
+           try{rate=await price(t)}catch{return warn('Не удалось сверить цену. Повтори позже.')}
+           if(activeRecord!==r||r.data!==d||list(d)[j]!==q||!gm()||find(d,q.target)!==t)return;
+           if(!rate||rate.shopId!==q.shopId||rate.unit!==q.unit)return warn('Цена изменилась. Отклони заявку и запроси новую.');
+           if(t.equipped||t.attuned||!count(t.qty)||t.qty<q.qty||d.approvalStatus==='pending')return warn('Проверь количество, экипировку и статус героя.');
+           const credit=Math.floor(rate.unit*q.qty/2),wallet=Math.round(Number(d.osWallet)*100);
+           if(!credit||!Number.isSafeInteger(wallet+credit))return warn('Проверь сумму.');
+           t.qty-=q.qty;
+           if(!t.qty){recordConsumedInventoryKey(d,t);d.inventory.splice(d.inventory.indexOf(t),1)}
+           d.osWallet=(wallet+credit)/100;result='Продано · +'+money(credit)
+         }else if(q.type==='more'&&!t.forgeMods&&count(t.qty+q.qty)){t.qty+=q.qty;result='Добавлено'}
+         else return warn('Нельзя пополнить этот предмет.')
+       }
+     }
+     d.avTrade.splice(j,1);
+     await commit(r,result+' · '+q.name+' × '+q.qty)
+   }finally{busy=false}
+ }
+ return {controls,render,submit,offer,calc,send,decide}
+})();
+
+const commandPost=(()=>{
+ const $=id=>document.getElementById(id);
+ const btn=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="commandPost.'+fn+'">'+title+'</button>';
+ const can=()=>isGmMode&&!!activeRecord&&(!sheetSync.local(activeRecord)||window.avDemo===true);
+ const ready=i=>!i.avReview||i.avReview==='approved';
+ function tag(item,i){
+   if(!item.forgeMods||!item.avReview)return '';
+   const pending=item.avReview==='pending';
+   return '<div class="avLine"><small>'+(pending?'На проверке у мастера':ready(item)?'Одобрено':'Возвращено на доработку')+'</small>'+
+      (pending&&can()?btn('Одобрить','review('+i+',true)','btn-heal')+btn('Вернуть','review('+i+',false)','btn-blood'):'')+'</div>'
+ }
+ function flag(item){
+   if(sheetSync.local(activeRecord)&&!window.avDemo)return;
+   item.avReview=can()?'approved':'pending';
+   if(!ready(item)){item.equipped=false;item.attuned=false}
+ }
+ async function review(i,yes){
+   if(!can())return;
+   const r=activeRecord,it=r.data.inventory[i];
+   if(!it?.forgeMods||it.avReview!=='pending')return;
+   it.avReview=yes?'approved':'returned';it.equipped=false;it.attuned=false;
+   pushEventLog('Мастер',it.name+(yes?' · одобрено':' · на доработку'));
+   markDirty();renderAll();resetSheetUndo();await sheetSync.flush(r)
+ }
+ function render(){
+   const r=activeRecord,h=r.data,history=h.avAwards||[],pending=h.inventory.filter(x=>x.avReview==='pending').length;
+   $('avMaster').innerHTML='<div class="avLine"><strong>'+(can()?'Режим мастера':'Лист игрока')+'</strong>'+btn('Сверить с базой','refresh()')+(can()?btn('Награда и травмы','panel()','btn-amber'):'')+'</div>'+
+    (pending?'<small>Предметов на проверке в сумке · '+pending+'</small>':'')+
+    (history.length?'<details><summary>Награды · '+history.length+'</summary>'+history.slice().reverse().map(x=>'<div class="avUnit">'+esc(x.reason)+'<small>'+esc(x.date)+' · +'+Number(x.xp)+' XP · +'+Number(x.os)+' ОС</small></div>').join('')+'</details>':'')
+ }
+ async function refresh(){
+   if(sheetSync.local(activeRecord))return showToast('Демо','Только на устройстве','—');
+   const r=activeRecord;
+   if(await sheetSync.flush(r)&&r===activeRecord)showToast('Облако','Данные сверены','✓')
+ }
+ function panel(reason='',mid=''){
+   if(!can())return;
+   const h=activeRecord.data;
+   expedition.open('Мастер · '+activeRecord.char_name,`<small>Только для выбранного персонажа · ${Number(h.xp)||0} XP · ${Number(h.osWallet)||0} ОС</small>
+   <label>Основание<input id="avReason" class="inp" maxlength="160" value="${esc(reason)}" placeholder="Название миссии или решение мастера"></label>
+   <div class="avPair"><label>Добавить XP<input class="inp" type="number" min="0" max="999999" id="avXp" value="0"></label><label>Добавить ОС<input class="inp" type="number" min="0" max="999999" id="avOs" value="0"></label></div>
+   <label>Травмы и отметки<textarea id="avWounds" class="inp" maxlength="6000">${esc(h.traumas)}</textarea></label>
+   <small>Запись появится в данных героя. Личные записи веди в дневнике.</small><div class="avLine">${btn('Проверить','confirmAward()','btn-amber')}</div><div id="avReview"></div>`);
+   $('avReview').dataset.mission=mid
+ }
+ let pending;
+ function confirmAward(){
+   if(!can())return;
+   const r=activeRecord,h=r.data,reason=$('avReason').value.trim(),xp=$('avXp').valueAsNumber,os=$('avOs').valueAsNumber,traumas=$('avWounds').value.trim(),out=$('avReview'),mission=out.dataset.mission;
+   pending=null;
+   if(!reason||![xp,os].every(n=>Number.isInteger(n)&&n>=0&&n<=999999)||(!xp&&!os&&traumas===(h.traumas||''))){out.textContent='Укажи основание и изменения. Награды — целые числа от 0 до 999999.';return}
+   if(mission&&(xp||os)&&h.avAwards?.some(a=>a.mission===mission&&(a.xp||a.os))){out.textContent='Награда за эту миссию уже есть.';return}
+   pending={r,reason,xp,os,traumas,mission};
+   out.innerHTML='<div class="avUnit"><b>'+esc(r.char_name)+'</b><p>'+esc(reason)+'</p><p>XP '+Number(h.xp||0)+' → '+(Number(h.xp||0)+xp)+' · ОС '+Number(h.osWallet||0)+' → '+(Number(h.osWallet||0)+os)+'</p>Травмы · '+esc(traumas||'нет')+'<div class="avLine">'+btn('Подтвердить','award()','btn-heal')+'</div></div>';
+   for(const id of ['avReason','avXp','avOs','avWounds'])$(id).oninput=()=>{pending=null;out.textContent='Изменения требуют повторной проверки.'}
+ }
+ async function award(){
+   if(!can()||!pending||pending.r!==activeRecord||!$('avReview')?.isConnected)return;
+   const {r,reason,xp,os,traumas,mission}=pending;pending=null;
+   const h=r.data;
+   h.avAwards??=[];h.avAwards.push({reason,xp,os,mission,date:new Date().toISOString().slice(0,10)});
+   h.xp=(Number(h.xp)||0)+xp;h.osWallet=Math.round(((Number(h.osWallet)||0)+os)*100)/100;h.traumas=traumas;
+   closeModal();markDirty();renderAll();resetSheetUndo();
+   if(await sheetSync.flush(r)&&r===activeRecord)showToast(sheetSync.local(r)?'Демо':'Проверено',r.char_name+' · '+reason,'✓')
+ }
+ return {ready,tag,flag,can,review,render,refresh,panel,confirmAward,award}
+})();
+
+const campaign=(()=>{
+ const $=id=>document.getElementById(id);
+ const btn=(title,fn,k='')=>'<button type="button" class="btn btn-sm '+k+'" onclick="campaign.'+fn+'">'+title+'</button>';
+ let db=window.avWorldSnapshot||null,refreshId=0;window.avAcceptWorld=data=>set(data);
+ const set=data=>{db=data;if(activeRecord)render()};
+ const avatar=r=>(db?.heroes||[]).find(h=>h.id===r.data.linkedHeroId||String(h.cabinetCharId)===String(r.id));
+ const name=k=>{const a=(db?.heroes||[]).find(x=>x.id===k);return a?.name||k?.name||String(k||'')};
+ const roster=m=>(m.roster||[]).map(name);
+ function mine(m){
+   const r=activeRecord,a=avatar(r);
+   return (m.roster||[]).some(k=>k===a?.id||k===r.id||[r.char_name,a?.name].filter(Boolean).some(x=>name(k).trim().toLowerCase()===x.trim().toLowerCase()))
+ }
+ const matches=t=>String(t||'').split(/[,;\n]+/).some(x=>[activeRecord.char_name,avatar(activeRecord)?.name].filter(Boolean).includes(x.trim()));
+ function render(){
+   const b=$('avWorld');if(!b)return;
+   if(!db){b.innerHTML='<small>Архив не загружен</small>'+btn('Попробовать снова','reload()');return}
+   const r=activeRecord,cs=db.citadelState||{},all=db.missions||[],risk=db.apocalypseScore;
+   const mineCount=all.filter(mine).length;
+   b.innerHTML=`<div class="avLine"><strong>Вторая экспедиция</strong><span class="avGold">${Number.isFinite(+risk)?Number(risk)+' ОА':'—'}</span></div>
+   <small>${esc(avatar(r)?.name||'Нет привязки к архиву')} · В составе миссий — ${mineCount}</small>
+   <div class="avLine">${btn('Миссии','missions()','btn-amber')}${btn('Цитадель','citadel()')}${btn('Хроника','history()')}${btn('Связи','links()')}${btn('Обновить','reload()')}</div>
+   <small>${esc(cs.apocPhase||'')} · ${esc(cs.buildingsSummary||'')}</small>`
+ }
+ async function reload(){
+   const id=++refreshId;
+   try{const res=await fetch('./db.json?nc='+Date.now(),{cache:'no-store'});if(!res.ok)throw Error();const v=await res.json();if(id!==refreshId)return;set(v);showToast('Архив','Данные мира обновлены','✓')}
+   catch{showToast('Архив','Нет связи. Показаны последние загруженные данные.','!')}
+ }
+ function missions(filter=false){
+   const all=db?.missions||[];
+   expedition.open('Миссии',btn(filter?'Показать все':'Только мои','missions('+!filter+')')+all.map((m,i)=>{
+     if(filter&&!mine(m))return '';
+     const group=roster(m);
+     return `<div class="avBlock"><small>${esc(m.date)} · ${m.status==='done'?'Завершена':esc(m.status||'Анонс')}${mine(m)?' · В отряде':''}</small><b>${esc(m.title)}</b>
+     <small>${esc(m.locTitle||m.branch)} · ${esc(m.gm||'')}</small><p>${esc(group.join(', ')||'Состав не указан')}</p>
+     <div class="avLine">${btn('В дневник','note('+i+')')}${group.length?btn('Инициатива','roster('+i+')'):''}${commandPost.can()&&m.id&&mine(m)&&m.status==='done'?btn('Награда','reward('+i+')','btn-amber'):''}</div></div>`
+   }).join('')+(!all.length||filter&&!all.some(mine)?'<p>Подходящих миссий в Архиве нет.</p>':''))
+ }
+ function note(i){journal.diary(db.missions[i].title)}
+ function reward(i){
+   const m=db.missions[i];
+   if(m.id&&mine(m)&&m.status==='done')commandPost.panel(m.title,String(m.id))
+ }
+ function citadel(){
+   const cs=db.citadelState||{};
+   expedition.open('Цитадель · '+(Number(db.apocalypseScore)||0)+' ОА','<div class="avUnit">'+(cs.apocRisks||[]).map(x=>'<p>'+esc(x)+'</p>').join('')+'</div>'+
+    (db.buildings||[]).map(b=>'<details class="avBlock"><summary>'+esc(b.name)+' · '+esc(b.rank||b.status||'')+'</summary><small>'+esc(b.status)+'</small><p>'+esc(b.desc)+'</p></details>').join(''))
+ }
+ function history(){
+   const rows=(db.chronicle||[]).filter(x=>matches(x.squad));
+   expedition.open('Личная хроника','<small>Точные совпадения имени в составе вылазок и выдачи мастера.</small>'+
+    (activeRecord.data.avAwards||[]).map(x=>'<div class="avUnit">'+esc(x.date)+' · '+esc(x.reason)+'<small>+'+Number(x.xp)+' XP · +'+Number(x.os)+' ОС</small></div>').join('')+
+    rows.map(x=>'<details class="avBlock"><summary>'+esc(x.date)+' · '+esc(x.title)+'</summary><p class="avText">'+esc(x.text)+'</p></details>').join('')+
+    (!rows.length?'<p>Явных упоминаний героя пока нет.</p>':''))
+ }
+ function links(){
+   const a=avatar(activeRecord),ids=new Set([...(a?.links||[]),...(activeRecord.data.links||[])]);
+   const entities=['heroes','npcs','locations','buildings','pantheon','quests'].flatMap(k=>Array.isArray(db[k])?db[k]:[]);
+   const rows=entities.filter(x=>ids.has(x.id)||(a?.id&&x.links?.includes?.(a.id)));
+   expedition.open('Связи с Архивом','<small>По данным кабинета и Архива. Изменять связи можно в кабинете.</small>'+
+    (rows.map(x=>'<details class="avBlock"><summary>'+esc(x.name||x.title)+'</summary><p>'+esc(String(x.desc||x.role||'').slice(0,600))+'</p></details>').join('')||'<p>Совпадений нет.</p>'))
+ }
+ function order(names){
+   const r=activeRecord,h=r.data,cur=h.avOrder;
+   const entries=names?names.map(name=>({name,roll:0})):cur?.list||[{name:r.char_name,roll:0},...h.companions.map(c=>({name:c.name,roll:c.avInit||0}))];
+   expedition.open('Инициатива','<small>Трекер этого листа. Отметки не меняют ходы и ХП других игроков.</small><div id="avOrderRows"></div><div class="avLine">'+btn('＋ Участник','add()')+btn('Начать с первого','start()','btn-amber')+'</div>');
+   entries.forEach(a=>add(a))
+ }
+ function add(x={}){
+   const el=document.createElement('div');el.className='avOrderRow';
+   el.innerHTML='<input aria-label="Участник" class="inp" maxlength="80" placeholder="Имя" value="'+esc(x.name)+'"><input aria-label="Инициатива" class="inp" type="number" min="-50" max="99" value="'+(Number(x.roll)||0)+'"><button aria-label="Убрать" class="btn">×</button>';
+   el.lastChild.onclick=()=>el.remove();$('avOrderRows').append(el)
+ }
+ function start(){
+   const list=[...$('avOrderRows').children].map(r=>({name:r.children[0].value.trim(),roll:r.children[1].valueAsNumber})).filter(a=>a.name);
+   if(!list.length||list.some(a=>!Number.isInteger(a.roll)||a.roll>99||a.roll< -50))return showToast('Проверь участников','Укажи имя и целую инициативу','!');
+   activeRecord.data.avOrder={list:list.sort((a,b)=>b.roll-a.roll),turn:0};
+   closeModal();markDirty();renderAll();switchPane('combat')
+ }
+ function advance(dir){
+   const h=activeRecord.data;
+   if(dir===0)delete h.avOrder;else h.avOrder.turn=Math.max(0,h.avOrder.turn+dir);
+   markDirty();renderAll()
+ }
+ function tracker(){
+   const order=activeRecord.data.avOrder,l=order?.list||[],n=order?.turn||0;
+   $('avOrder').innerHTML=l.length?'<div class="avBlock"><b>Раунд '+(1+Math.floor(n/l.length))+' · '+esc(l[n%l.length].name)+'</b><small>'+l.map(x=>esc(x.name)+' '+Number(x.roll)).join(' · ')+'</small><div class="avLine">'+btn('Назад','advance(-1)')+btn('Дальше','advance(1)','btn-amber')+btn('Изменить','order()')+btn('Завершить','advance(0)')+'</div></div>':btn('Инициатива группы','order()')
+ }
+ return {set,render,reload,missions,note,reward,history,links,citadel,order,add,start,advance,tracker,roster:i=>order(roster(db.missions[i]))}
+})();
+
 const forge=(()=>{
  const $=id=>document.getElementById(id),hero=()=>activeRecord.data;
  const types=['Рубящий','Дробящий','Колющий','Огонь','Холод','Кислота','Яд','Молния','Звук','Психический','Некротический','Излучение','Силовое поле'];
@@ -15809,7 +16559,7 @@ const forge=(()=>{
    <label><input id="fgMod" type="checkbox" ${a.mod!==false?'checked':''}> Модификатор к первому урону</label>
    <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>`:
    `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
-   <label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
+   ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
    <small>Бонусы действуют при экипировке и выполнении настройки. Укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
    <div id="fgRows"></div>${btn(attack?'＋ Тип урона':'＋ Бонус','row()')}
    <div id="fgError" role="alert"></div><div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button>
@@ -15833,17 +16583,20 @@ const forge=(()=>{
      arr[i<0?arr.length:i]={name,mods,plus,ab:$('fgAb').value,prof:$('fgProf').checked,mod:$('fgMod').checked}
    }else{
      const item=i<0?{id:'fg_'+Date.now(),qty:1,meta:{kind:'gear'},equipped:false}:d.inventory[i];
+     const max=$('avMax').valueAsNumber;
+     if(!Number.isInteger(max)||max<0||max>999)return err('Укажи от 0 до 999 зарядов.');
+     item.avCharges=max?{max,left:Math.min(item.avCharges?.left??max,max),rest:$('avRecharge').value}:null;
      Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods});
      if(!item.requiresAttunement)item.attuned=false;
-     if(i<0)d.inventory.push(item)
+     commandPost.flag(item);if(i<0)d.inventory.push(item)
    }
    commit()
  }
  function items(d){
-   return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
+   return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&commandPost.ready(a)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
  }
  function itemActions(it,i){
-   return '<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber')+btn('Изменить','edit(false,'+i+')')
+   return commandPost.tag(it,i)+(commandPost.ready(it)?tactics.actions(it,i):'')+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+(commandPost.ready(it)?btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber'):'')+btn('Изменить','edit(false,'+i+')')
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
@@ -15903,6 +16656,7 @@ const forge=(()=>{
  function spell(sp,level){
    const key=sp.name.trim().toLowerCase().replace(/ё/g,'е'),lv=Math.max(+sp.level,+level||0),n=lv-sp.level;
    if(isSpiritualWeaponSpell(sp)&&!sp.forgeScale)return getSpiritualWeaponDice(lv);
+   if(+sp.level===0)return expedition.dice(sp);
    const add=sp.forgeScale==='off'?'':sp.forgeScale||(Object.hasOwn(scale,key)?scale[key]:'');
    if(!sp.dmg||!n||!sp.level||!add||!valid(norm(sp.dmg))||!valid(norm(add)))return sp.dmg;
    const base=norm(sp.dmg),extra=norm(add).replace(/^\+/,'');
@@ -15914,6 +16668,7 @@ const forge=(()=>{
    return base+((extra.startsWith('-')?'':'+')+extra).repeat(n)
  }
  function hint(sp,l){
+   if(expedition.rays(sp)>1)return expedition.rays(sp)+' × '+sp.dmg;
    const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
    return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
  }
@@ -15940,12 +16695,12 @@ const avEffects=(()=>{
  ['Скороход','Заклинание',600,[['speed','+10']]]
  ];
  const durationText=e=>e.period==='turns'?(e.on?e.left:e.turns)+' ход.':duration[e.period];
- const desc=e=>e.mods.map(m=>names[m.to]+' '+m.value).join(' · ');
+ const desc=e=>e.mods.map(m=>names[m.to]+' '+m.value).join(' · ')+tactics.label(e);
  function conflict(e,d){
    const te=d.armorState?.tempEffects||{};
    return ({'щит веры':te.shieldOfFaith,'щит':te.shieldSpell,'ускорение':te.haste,'скороход':d.speedState?.longstrider,'ярость':d.resources?.some(r=>r.active&&/ярость/i.test(r.name))})[key(e.name)]
  }
- function active(e,d){return e.on&&!conflict(e,d)&&(!e.link||e.link===d.concentrationSpell)}
+ function active(e,d){return e.on&&tactics.applies(e,d)&&!conflict(e,d)&&(!e.link||e.link===d.concentrationSpell)}
  function matches(label){
    if(/^⚔️ Атака:|^👊 Безоружный удар|^🗡️ Псионический клинок/.test(label))return ['attack','weapon'];
    if(/^🔮 Атака:|^🎯 Атака заклинанием/.test(label))return ['attack','magic'];
@@ -16037,7 +16792,7 @@ const avEffects=(()=>{
    <label id="efLen">Ходов<input class="inp" id="efTurns" type="number" min="1" max="999" value="${Number(e.turns)}"></label></div>
    <div class="efTop"><b>Модификаторы</b>${btn('+ Строка','add()','btn-sm')}</div><div id="efMods"></div>
    <small>Число или кости, например +2, −1к4. Для КД, скорости и СЛ укажи число.</small>
-   <label><input id="efPin" type="checkbox" ${e.pin?'checked':''}> Закрепить в бою</label>
+   ${tactics.controls(e)}<label><input id="efPin" type="checkbox" ${e.pin?'checked':''}> Закрепить в бою</label>
    <label><input id="efOnce" type="checkbox" ${e.once?'checked':''}> Снять после первого подходящего броска</label>
    ${spell||e.link?`<label><input id="efLink" type="checkbox" ${e.link?'checked':''}> До потери концентрации · ${esc(spell||e.link)}</label>`:''}
    <div id="efError" role="alert"></div><div class="efTop">${btn('Применить','save(true)','btn-amber')}${btn('Сохранить','save(false)')}${i>=0?btn('Удалить','remove()','btn-blood'):''}</div>`)
@@ -16053,6 +16808,8 @@ const avEffects=(()=>{
    read();const d=hero(),e=structuredClone(draft);
    e.name=$('efName').value.trim();e.source=$('efSource').value.trim();e.period=$('efPeriod').value;
    e.turns=e.period==='turns'?Number($('efTurns').value):10;
+   e.when=$('avWhen').value;e.target=$('avTargetName').value.trim();e.inAura=$('avInside').checked;
+   if(e.when==='target'&&!e.target)return error('Укажи имя цели.');
    e.once=$('efOnce').checked;e.pin=$('efPin').checked;e.link=$('efLink')?.checked?(d.concentrationSpell||e.link):'';
    if(!e.name)return error('Укажи название.');
    if(list(d).some((x,i)=>i!==index&&key(e.name)===key(x.name)))return error('Такое название уже есть. Открой сохранённый эффект.');
