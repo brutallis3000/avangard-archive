@@ -442,6 +442,7 @@ export function step(snapshot,b){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
   const book=g?.honors||{}
+  recordPaths(book)
   start(b.stage,x)
   Object.assign(g,{honors:book,usedDeck:x.slice(),changes:0,pursuits:0,defenses:0})
  }else{
@@ -470,18 +471,50 @@ export function visible(snapshot){
  return {...account,state:{...board,peek,stocks:stocks.map(s=>Array(s.length).fill(null)),hands:[hands[0],Array(hands[1].length).fill(null)]}}
 }
 
+// Keep alternatives: a later winning deck may fit only one of two similar builds.
+export function recordPaths(book, deck) {
+ if (book.variety >= 4 || (!deck && book.pathsVersion===2)) return
+ const keys = new Set(book.decks || [])
+ const fresh=deck && [...deck].sort((a,b)=>a-b).join(',')
+ if (fresh && book.pathsVersion===2 && keys.has(fresh)) return
+ if (fresh) keys.add(fresh)
+ if (!keys.size) return
+ const decks = [...keys].map(key=>key.split(',').map(Number))
+ const compatible = decks.map((cards,i)=>{
+  const ids = new Set(cards)
+  const earlier = new Set()
+  for (let j=0;j<i;j++) {
+   let shared=0
+   for (const id of decks[j]) if (ids.has(id) && ++shared>15) break
+   if (shared<=15) earlier.add(j)
+  }
+  return earlier
+ })
+ let best=[]
+ function search(candidates, chosen) {
+  if (chosen.length>best.length) best=chosen
+  while (best.length<4 && chosen.length+candidates.length>best.length) {
+   const i=candidates.pop()
+   search(candidates.filter(j=>compatible[i].has(j)), [...chosen,i])
+  }
+ }
+ search(decks.map((_,i)=>i),[])
+ book.pathsVersion=2
+ book.variety=best.length
+ book.decks=best.length===4?best.map(i=>decks[i].join(',')):[...keys]
+}
+
 function recordAdventure(b,d){
  const x=b.honors??={},k=b.k,w=b.done==="win"
  const pairs=[[0],[60,61],[31,103],[63],[67],[12,14],[36,74],[50,80],[21,39],[77,144]]
  const mark=(id,ok)=>{if(ok)x[id]=1}
  const plain=d=>!d.some(i=>legendary.includes(i)||divine(i))
- const signature=d=>d.slice().sort((a,b)=>a-b).join(',')
   x.battles=(x.battles||0)+Number(w)
   x.chain=w?(x.chain||0)+1:0;x.run=Math.max(x.run||0,x.chain)
   x.path=w?k===x.path?k+1:k===0?1:0:0;x.tour=Math.max(x.tour||0,x.path)
   mark('return',w&&x.lost===k);x.lost=b.done==='loss'?k:-1
   if(w){
-   if(d){x.decks=[...new Set([...(x.decks||[]),signature(d)])].slice(0,4);x.variety=x.decks.length}
+   if(d)recordPaths(x,d)
    mark('clean'+k,b.wins[1]===0&&b.wins[0]===2)
    mark('turn'+k,b.rounds[0]?.[0]<b.rounds[0]?.[1])
    mark('spare',b.hands[0].length>=2);mark('steady',b.changes===0)

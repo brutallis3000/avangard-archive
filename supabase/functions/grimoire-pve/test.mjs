@@ -1,4 +1,4 @@
-import {step,visible} from './engine.mjs'
+import {step,visible,recordPaths} from './engine.mjs'
 import assert from 'node:assert/strict'
 const deck=[0,12,14,21,36,31,80,103,96,78,74,68,27,39,53,77,61,144,43,42]
 assert.throws(()=>step({bag:[]},{act:'start',stage:0,x:deck}))
@@ -70,4 +70,25 @@ for(const k of [0,1,2,3]){
  assert.equal(pressure(k,[28],n),k===0?2:1)
  assert.equal(pressure(k,[0,15,39,85],n),4)
  assert.equal(pressure(k,[15],2),k===0?3:1)
+}
+
+{
+ const range=(start,n)=>Array.from({length:n},(_,i)=>start+i)
+ const original=range(0,20), similar=range(4,20)
+ const book={variety:2,decks:[original.join(','),similar.join(',')]}
+ recordPaths(book)
+ assert.equal(book.variety,1)
+ recordPaths(book,[...original].reverse())
+ assert.equal(book.variety,1)
+ recordPaths(book,range(5,20))
+ assert.equal(book.variety,2)
+ // Only the second historical deck is compatible with all three below.
+ const alt={variety:2,decks:[original.join(','),similar.join(',')]}
+ Object.assign(book,alt)
+ for(const n of [0,1,2])recordPaths(book,[...original.filter(i=>i<4||i<4+n*4||i>=8+n*4),...range(30+n*4,4)])
+ assert.equal(book.variety,4)
+ assert.equal(book.decks.length,4)
+ const earned=structuredClone(book)
+ recordPaths(book,original)
+ assert.deepEqual(book,earned)
 }
