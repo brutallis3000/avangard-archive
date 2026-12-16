@@ -16,6 +16,7 @@ Deno.serve(async req=>{
  if(body.length>4096)return reply({error:'Запрос слишком большой'})
  const {act,payload:b}=JSON.parse(body)
  if(typeof act!=='string'||!b||typeof b!=='object'||Array.isArray(b))return reply({error:'Проверь действие'})
+ if(b.catalogVersion!==157)return reply({error:'Гримуар обновился. Перезагрузи страницу для продолжения.'})
  async function sync(cmd,args){
   const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
   const data=await res.json()
