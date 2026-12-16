@@ -181,6 +181,18 @@ function move(g,k,i){
  g.boards=[[],[]];g.turn=g.pass[0]?g.b:g.pass[1]||a>b?g.a:g.b
  }else g.turn=g.pass[0]?g.b:g.pass[1]?g.a:side?g.a:g.b
 }
+// Expected margin without consuming randomness or seeing the other hand.
+function botMargin(i,b,a,rounds){
+ const [us,them]=deploy(i,b,a,rounds,'right',true)
+ if(i===61){
+  const targets=them.filter(v=>ordinaryIds.includes(v)&&profiles[v][1]<=4&&!us.includes(v))
+  if(targets.length)return targets.reduce((acc,v)=>{
+   const own=[...us,v],other=them.filter(z=>z!==v)
+   return acc+sum(own,other)-sum(other,own)
+  },0)/targets.length
+ }
+ return sum(us,them)-sum(them,us)
+}
 function robot(g){
  for(let k=0;!g.done&&g.turn===-1;k++){
  check(k<32)
@@ -188,14 +200,14 @@ function robot(g){
  let x,stop=g.pass[0]&&lead>0
  if(g.level==='easy'){stop||=!g.pass[0]&&lead>=5;x=hand[rand(hand.length)]}
  else{
- const order=hand.map(i=>{const [us,them]=deploy(i,b,a,g.rounds,'right',true);return [i,sum(us,them)-sum(them,us)]}).sort((u,v)=>u[1]-v[1])
+ const order=hand.map(i=>[i,botMargin(i,b,a,g.rounds)]).sort((u,v)=>u[1]-v[1])
  const ahead=order.find(v=>v[1]>0)
- stop||=g.rounds.length<2&&!g.wa&&((lead>=8&&hand.length<=g.hands[0].length)||(lead< -13&&!ahead))
+ stop||=g.rounds.length<2&&!g.wa&&((lead>=8&&hand.length<=g.hands[0].length)||(lead< -13&&!ahead&&b.length>=2&&hand.length<g.hands[0].length&&!g.pass[0]))
  x=(ahead||order.at(-1))?.[0]
  if(!stop&&g.level==='raven'){
  if(ahead)x=(order.find(([i,n])=>n>0&&!divine(i))||ahead)[0]
  else if(hand.length>1){
- const pairs=hand.flatMap(i=>hand.filter(j=>j!==i).map(j=>{const f=[...b,i,j],n=sum(f,a)-sum(a,f);return [i,n>0?n+(divine(i)||divine(j)?100:0):1000-n]}))
+ const pairs=hand.flatMap(i=>hand.filter(j=>j!==i).map(j=>{const [f,opp]=deploy(i,b,a,g.rounds,'right',true),n=botMargin(j,f,opp,g.rounds);return [i,n>0?n+(divine(i)||divine(j)?100:0):1000-n]}))
  x=pairs.sort((l,r)=>l[1]-r[1]||Number(divine(l[0]))-Number(divine(r[0])))[0][0]
  }
  }

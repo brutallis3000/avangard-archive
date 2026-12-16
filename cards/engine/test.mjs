@@ -18,10 +18,12 @@ for(const id of ids){
  assert.deepEqual(p.slots[0].cards,deck)
  assert.throws(()=>call(id,'loginPack'))
 }
-call(85,'offer',{x:6,y:7})
-call(939,'trade',{x:39})
-assert.equal(call(85).bag.at(-1),7)
+assert.throws(()=>call(85,'offer',{x:6,y:7}),/аукцион/)
+w.players[2].coins=10
+call(85,'listLot',{x:6,y:10})
+call(939,'purchaseLot',{x:39,y:10})
 assert.equal(call(939).bag.at(-1),6)
+assert.equal(call(85).coins,9)
 for(const slot of [0,1,2,3,4])call(611,'deck',{slot,deck,name:'Состав '+slot})
 assert.equal(call(611,'selectDeck',{slot:2}).activeSlot,2)
 assert.throws(()=>call(611,'selectDeck',{slot:5}))
@@ -53,4 +55,35 @@ const [guest,world]=simulate
 const profile=guest(world,1,'read')
 assert.equal(profile.coins,0);assert.equal(profile.packs,1)
 assert.equal(guest(world,1,'train',{x:'raven',rev:profile.rev}).battle.hand.length,10)
-console.log('Guest, migrated accounts, slots, trades, repeated PvP, rewards and bots OK')
+console.log('Guest, migrated accounts, slots, auction, repeated PvP, rewards and bots OK')
+
+import {strength,sum,deploy,profiles} from './rules.mjs'
+assert.equal(strength(110,[110],[]),11)
+assert.equal(strength(110,[110,7],[]),8)
+assert.equal(sum([110,109],[]),22)
+assert.equal(strength(111,[111],[58,85]),8)
+assert.equal(strength(111,[111],[7]),7)
+assert.equal(sum([58],[111]),4)
+assert.equal(sum([16],[111]),5)
+assert.equal(strength(112,[112],[]),7)
+assert.equal(strength(112,[112],[137]),10)
+assert.equal(strength(112,[112],[105]),10)
+assert.equal(strength(112,[112],[137,105]),10)
+assert.equal(sum([55,16,14],[])-sum([16,14],[]),10)
+assert.equal(sum([75,7,19],[])-sum([7,19],[]),10)
+assert.deepEqual(deploy(61,[],[19,110],[],'right'),[[61,19],[110]])
+assert.deepEqual(deploy(61,[],[110],[],'right'),[[61],[110]])
+for(const fn of [strength,sum,deploy])assert(js.includes(fn.toString()))
+assert(js.includes(JSON.stringify(profiles)))
+const engine=readFileSync(new URL('./game.mjs',import.meta.url),'utf8')
+assert(js.includes(engine.slice(engine.indexOf('function botMargin'),engine.indexOf('function finish'))))
+for(const level of ['veteran','raven']){
+ call(939,'train',{x:level})
+ const g=w.games.find(g=>g.a===939)
+ g.hands[0]=[105,14,16,17,18];g.hands[1]=[6,8,11,12,13]
+ g.boards[0]=[7]
+ call(939,'play',{x:105,y:g.id,step:g.step})
+ assert.equal(w.games[0].boards[1].length,1)
+ call(939,'leave',{y:g.id,step:w.games[0].step})
+}
+console.log('Balance 4.4, row protection, stacked effects, guest parity and bot deficit OK')
