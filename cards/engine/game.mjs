@@ -186,12 +186,12 @@ function ravenTurn(g){
     if(guard&&!defense)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
     const margin=sim.score(1)-sim.score(0),gain=(margin-before)*(side?1:-1)
-    const steal=i===61&&state.boards[1-side].some(x=>ordinaryIds.includes(x)&&profiles[x][1]<=4&&!state.boards[side].includes(x))
+    const steal=i===61&&z.diplomacyTargets(side).length>0
     const kills=next.magic.fx.deaths.filter(([s])=>s!==side)
     const denied=kills.reduce((n,[s,x])=>n+Math.min(2,(links[x]?.length||0)*.55)+([85,100,139].includes(x)?2:0),0)
     const cost=reserveValue(i,ids)
@@ -253,7 +253,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -307,6 +307,7 @@ function recordMove(g,side,k,i,target,before){
  const hits=fx?.hits||[]
  const notes=[]
  if(target==='skipDamage'&&fx)notes.push('skip')
+ if(fx&&i===61&&g.magic.diplomacy54&&!targets.length)notes.push('noRecruit')
  if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52)&&!hits.length&&!notes.length)notes.push('quiet')
  if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')
  const effect={targets,hits,notes,saves:fx?.saves||[],deaths:fx?.deaths||[]}
@@ -398,7 +399,7 @@ function magicBot(g){
     const sim=arc(next)
     sim.apply(1,i,v,true)
     const margin=sim.score(1)-sim.score(0),gain=margin-before
-    const steal=i===61&&state.boards[0].some(x=>ordinaryIds.includes(x)&&profiles[x][1]<=4&&!state.boards[1].includes(x))
+    const steal=i===61&&z.diplomacyTargets(1).length>0
     const cost=divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1]
     const score=gain+defense*.65+(steal?6:0)-(i===174&&gain<4?2:0)
     out.push({i,v,next,margin,cost,score})
