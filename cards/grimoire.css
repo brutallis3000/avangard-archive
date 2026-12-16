@@ -510,7 +510,7 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host button.tile[data-rarity].foil .label :is(small,em){color:#ffd27c}
 :host button.tile[data-rarity].foil .power{color:#fff3ba;background:radial-gradient(#623b0a,#1e0f04);border-color:#ffe693;box-shadow:0 0 0 1px #794306,0 0 8px #ffcb4b80}
 .foil .giltWork{display:block;position:absolute;inset:3.3cqw;z-index:2;pointer-events:none;border:1px solid #fbd576ad;border-radius:5cqw;box-shadow:inset 0 0 4cqw #e2a33036}
-.giltWork i{position:absolute;width:24%;aspect-ratio:1;top:-1px;left:-1px;transform-origin:center;background:radial-gradient(circle at 54% 54%,#fffbb0 0 4%,#e29a25 5% 7%,transparent 8%),linear-gradient(135deg,#fffbc0,#d2890e 33%,#ffdd72 55%,#fffce2 80%);clip-path:polygon(0 0,100% 0,80% 10%,53% 7%,64% 23%,45% 15%,31% 29%,56% 36%,71% 71%,36% 56%,29% 31%,15% 45%,23% 64%,7% 53%,10% 80%,0 100%)}
+.giltWork i{position:absolute;width:18%;aspect-ratio:1;top:-1px;left:-1px;transform-origin:center;background:radial-gradient(circle at 54% 54%,#fffbb0 0 4%,#e29a25 5% 7%,transparent 8%),linear-gradient(135deg,#fffbc0,#d2890e 33%,#ffdd72 55%,#fffce2 80%);clip-path:polygon(0 0,100% 0,80% 10%,53% 7%,64% 23%,45% 15%,31% 29%,56% 36%,71% 71%,36% 56%,29% 31%,15% 45%,23% 64%,7% 53%,10% 80%,0 100%)}
 .giltWork i:nth-child(2){left:auto;right:-1px;transform:rotate(90deg)}
 .giltWork i:nth-child(3){top:auto;bottom:-1px;transform:rotate(-90deg)}
 .giltWork i:nth-child(4){inset:auto -1px -1px auto;transform:rotate(180deg)}
@@ -522,3 +522,8 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host :is(.units,.backs,.hand) button.tile[data-rarity].foil{box-shadow:0 0 0 1px #ffe69d,0 0 7px #ffb11599}
 :host :is(.units,.backs,.hand) button.tile[data-rarity].foil:before{animation:none;background-position:65% 0}
 @media(prefers-reduced-motion:reduce){:host button.tile[data-rarity].foil:before{animation:none;background-position:62% 0}}
+
+:host button.tile[data-rarity].foil :is(.power,.mark,.tag){z-index:6}
+:host .detail button.tile[data-rarity].foil :is(.power,.mark){top:4.7cqw;background:#221709f5;border:2px solid #ffd675;box-shadow:0 0 0 2px #4c2707,0 2px 6px #000b}
+:host .detail button.tile[data-rarity].foil .power{left:4.7cqw}
+:host .detail button.tile[data-rarity].foil .mark{right:4.7cqw}
