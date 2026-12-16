@@ -194,8 +194,19 @@ function deploy(i,own,other,past,side,preview=false){
   const recruit=pick(b.filter(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!a.includes(v)));
   if(recruit!=null){b.splice(b.indexOf(recruit),1);a.push(recruit)}
  }
- return [a,b]
+ // Resolve each wave from the same snapshot on both sides.
+ if(i===61&&preview&&b.some(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!a.includes(v)))return [a,b]
+ return settleBoard(a,b)
+}
+function settleBoard(a,b){
+ for(;;){
+  const left=a.filter(v=>strength(v,a,b)>0)
+  const right=b.filter(v=>strength(v,b,a)>0)
+  if(left.length===a.length&&right.length===b.length)return [a,b]
+  a=left
+  b=right
+ }
 }
 const sum=(a,b,r)=>a.reduce((n,i)=>n+(r==null||r===row(i)?strength(i,a,b):0),0);
 function pick(a){return a.splice(Math.floor(Math.random()*a.length),1)[0]}
-export {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane}
+export {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,settleBoard,capError,pick,lane}
