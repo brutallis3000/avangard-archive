@@ -14969,6 +14969,53 @@ function getXpProgressInfo(d) {
     img.src=sources.shift();
   }
 
+  const marshalNames={npc_elmar:'Эльмар Гартман',npc_ulriel:'Ульриэль Андрагаст',npc_heidi:'Хольтер Хэйди',npc_charles:'Шарль де Морис-Тал'};
+  window.pcMarshalUsers=async function(panel,args={}){
+    if(!panel.open||!isGmMode||!pcUser||panel.dataset.loading)return;
+    const box=panel.querySelector('section');
+    panel.dataset.loading='1';
+    box.textContent='Загружаем пользователей…';
+    try{
+      const {data:users,error}=await sbClient.rpc('av_marshal_users',args);
+      if(error)throw error;
+      if(!panel.isConnected||!isGmMode)return;
+      const available=Object.keys(marshalNames).filter(k=>!users.some(u=>u.npc===k));
+      const options=available.map(k=>'<option value="'+k+'">'+marshalNames[k]+'</option>').join('');
+      box.innerHTML='<input type="search" class="gm-input" placeholder="Поиск по имени или почте" aria-label="Поиск пользователей"><p role="status"></p><div style="max-height:42vh;overflow:auto"></div>';
+      const list=box.querySelector('div'), search=box.querySelector('input');
+      box.querySelector('p').textContent=(args.target?'Привязка сохранена. ':'')+'Свободно маршалов — '+available.length+' из 4';
+      function show(){
+        list.replaceChildren();
+        users.forEach(u=>{
+          const label=(u.name?u.name+' · ':'')+u.email;
+          if(!label.toLowerCase().includes(search.value.trim().toLowerCase()))return;
+          const item=document.createElement('div');
+          item.style.cssText='display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #ffffff20;overflow-wrap:anywhere';
+          const title=document.createElement('span');
+          title.style.cssText='flex:1 1 200px;min-width:0';title.textContent=label;item.append(title);
+          if(u.npc)item.append('✦ '+marshalNames[u.npc]+(u.started?' · выдано':' · при первом входе в Гримуар'));
+          else if(!u.confirmed)item.append('Почта не подтверждена');
+          else if(options){
+            const select=document.createElement('select'), button=document.createElement('button');
+            select.className='gm-input';select.style.width='auto';select.setAttribute('aria-label','Маршал для '+label);
+            select.innerHTML='<option value="">Выбери маршала</option>'+options;
+            button.type='button';button.className='btn btn-gm';button.textContent='Привязать NPC';button.disabled=true;
+            select.onchange=()=>button.disabled=!select.value;
+            button.onclick=()=>{
+              if(select.value&&confirm('Выдать карту «'+marshalNames[select.value]+'» пользователю '+u.email+'? Привязка однократная.'))
+                window.pcMarshalUsers(panel,{target:u.uid,marshal:select.value});
+            };
+            item.append(select,button);
+          }
+          list.append(item);
+        });
+        if(!list.childElementCount)list.textContent='Никого не найдено';
+      }
+      search.oninput=show;show();
+    }catch(error){box.textContent=(error.message||'Не удалось получить список')+'. Закрой и открой раздел для обновления.'}
+    finally{delete panel.dataset.loading}
+  };
+
   function renderCabinet() {
     const root = document.getElementById('pcRoot');
     if (!root) return;
@@ -15152,6 +15199,7 @@ function getXpProgressInfo(d) {
       ${profileEditHtml}
       ${bannerHtml}
 
+      ${isGmMode ? '<details class="cg-card" style="margin-bottom:12px" ontoggle="pcMarshalUsers(this)"><summary style="cursor:pointer;color:var(--lantern-amber);font-weight:bold">Пользователи · Привязать NPC</summary><section style="padding-top:12px"></section></details>' : ''}
       <div class="pc-layout">
         <div class="cg-card caRoster">
 <button type="button" class="caRosterHead" aria-expanded="true" onclick="caRoster(this)">

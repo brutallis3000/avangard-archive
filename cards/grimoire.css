@@ -546,3 +546,15 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host button.tile[data-rarity].foil:nth-child(3n+1):before{animation-delay:-1.7s}
 
 :host button.tile .label small.clearSight{font-size:min(5.1cqw,17px);letter-spacing:.18cqw;white-space:nowrap}
+
+.hand .tile[data-a=choose]{touch-action:pan-x pinch-zoom;user-select:none;-webkit-touch-callout:none;cursor:grab}
+.fit.phone .hand .tile[data-a=choose]{touch-action:none}
+.hand .tile.lifted{opacity:.28}
+button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-events:none;transform:scale(1.05);opacity:.94;box-shadow:0 12px 24px #000b;border-color:#ffdf92;transition:none}
+.arena .rank.dropLane{outline:1px dashed #ffc85e;outline-offset:-2px;background-color:#ae895235}
+.arena .rank.dropReady{outline:2px solid #fff1b1;background-color:#cb942454;box-shadow:inset 0 0 20px #ffbc4780}
+:host .arena .units button.tile.marshal[data-rarity]{border:2px solid #ffdc84;box-shadow:0 0 0 1px #ffefbd,0 0 9px 2px #ffa822ab}
+.arena .units .marshal .commandSeal{position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;box-shadow:inset 0 0 8px #ffe387aa;background:linear-gradient(115deg,transparent 39%,#ffea9c55 49%,transparent 59%) 110% 0/320% 100% no-repeat;animation:commandLight 4s ease-in-out infinite}
+.commandSeal:before{content:"";position:absolute;left:5%;top:38%;width:24%;aspect-ratio:1;border:1px solid #ffdf97;border-radius:50%;background:#090704 url('../static/av/00d64188a7ac40c111d5.webp') center 15%/151% auto no-repeat;box-shadow:0 0 6px #ffc55c}
+@keyframes commandLight{0%,30%{background-position:110% 0}80%,100%{background-position:-10% 0}}
+@media(prefers-reduced-motion:reduce){.arena .units .marshal .commandSeal{animation:none}}
