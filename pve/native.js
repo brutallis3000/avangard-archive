@@ -340,6 +340,27 @@ section.vault{display:block;width:100%;max-width:none;border-radius:16px;padding
 .grid article .tile{width:100%}
 .match>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
 :host(.playing) .notice{margin:6px 0}
+/* Keep the battlefield, hand and action strip on the same centre line. */
+.arena .rank,.fit .arena .rank{
+ --side:clamp(82px,8%,120px);
+ grid-template-columns:var(--side) minmax(0,1fr) var(--side);
+}
+.arena .rank small{text-align:center}
+.arena .units,.hand{justify-content:safe center}
+.palm,.forecast,.forecast .line,.fit>.forecast{
+ justify-content:center;text-align:center;column-gap:clamp(8px,2vw,32px)
+}
+.hand+p{text-align:center}
+.fit>.palm{column-gap:clamp(6px,2vw,32px)}
+.fit>:is(.arena,.palm,.hand,.forecast,.match){min-width:0}
+@media(max-width:850px),(max-height:650px){
+ .arena .rank,.fit .arena .rank{--side:65px}
+ .palm,.fit>.palm,.forecast,.forecast .line,.fit>.forecast{column-gap:5px}
+}
+@media(max-width:600px){
+ .arena .rank,.fit .arena .rank{--side:55px}
+ .arena .rank small{font-size:9px}
+}
 .fit>.notice{display:none!important}
 @media(max-width:600px){.match>b{font-size:11px}.reserveBar button{padding:7px}.reserveBar{gap:4px}}
 `
