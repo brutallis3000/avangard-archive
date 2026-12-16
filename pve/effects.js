@@ -60,6 +60,10 @@ function complication(g){
   ['Долг маршала','Лидируешь в Авангарде — получаешь +4. Миллер лидирует в Дозоре — получает +3.', 'Шарль · '+(score(g).ranks[0][0]>score(g).ranks[1][0]?'+4':'0')],
   ['Осада','Заклинание наносит 2 урона вратам. Заговор даёт Миллеру +2 и до +3 за твои сильные карты.', 'Карт до выбора · '+(6-g.turn%6)]
  ][g.k]
+ if(g.balance===2){
+  if(g.k===3)live[1]='Заклинание наносит 2 урона вратам. Заговор даёт Миллеру +2.'
+  live[1]+=' '+weaknessRules[g.k]
+ }
  const support=g.support?' · Поддержка +'+g.support+(n<3?' с 3 карт':' активна'):''
  return '<button class="condition" data-a="during" aria-label="Осложнение. '+live.join(' ')+support+'. Открыть журнал"><strong>'+live[0]+'</strong><span>'+live[1]+'</span><b>'+live[2]+support+' ›</b></button>'
 }

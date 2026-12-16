@@ -57,8 +57,7 @@ function intro(i){
  if(i===4){render('black','<h2>Охотник и добыча</h2>');setTimeout(()=>{if(view==='black')map()},1900);return}
  scene('intro','walk.webp',`<div class="over">Пролог · ${i+1} / 4</div><h2>Последняя прогулка</h2><blockquote>${['Хольтер Хэйди поглубже вдыхает свежий морозный воздух. Лучи солнца ложатся на сугробы искрами золота.','— Девочка, доктор. Девочка.','Хэйди падает в снег. На ветке раскидистой ели белая сова по имени Жемчужина растворяется туманом.','— Следующая прогулка у неё будет занимательной.'][i]}</blockquote><button class="gold" onclick="intro(${i+1})">Далее　→</button> <button onclick="map()">Пропустить</button>`)
 }
-function supportText(i,deck){
- const n=supportFor(i,deck)
+function supportText(i,deck,n=supportFor(i,deck)){
  return n?' <br><strong>Поддержка Авангарда</strong> · +'+n+' к счёту, пока на твоём поле минимум три карты.':''
 }
 function actNav(active){
@@ -68,7 +67,7 @@ function story(i){
  if(!Number.isInteger(i)||!missions[i])return
  if(view==='story')window.scrollTo(0,0)
  stage=i;const m=missions[i]
- scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${m[7]}${supportText(stage,data.deck)}</p><p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
+ scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${supportText(stage,data.deck)}</p>${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
 }
 function rules(){popup(`<h2>Дуэль Гримуара</h2><p>При первом входе выбрана активная колода Гримуара. Для боя нужны 20 разных карт. Если сумма их базовой силы ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери карту в руке и нажми «Разыграть». Она займёт свой ряд. Связки меняют силу прямо на поле. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
 function art(i){
@@ -106,7 +105,7 @@ async function sendTurn(act,x){
 function begin(){if(valid(data.deck))sendTurn('start',data.deck);else editor(true)}
 function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
 
-function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missions[g.k][7]+supportText(g.k,data.deck)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
+function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missionRule(g.k,g.balance===2)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
 function action(i){
  if(g.side||g.pause||g.choice||g.done)return
  sendTurn('play',i)

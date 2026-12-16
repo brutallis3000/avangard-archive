@@ -375,9 +375,10 @@ function combatInfo(i){
  strength(i,a,g.boards[1-side],losses)
  const value=score(g).values[side][a.indexOf(i)]
  const burn=rowProtected(a,row(i))?0:g.burn[i]||0
+ const hit=side===0&&penaltyTargets(g).includes(i)
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+
   losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+
-  (burn?'<br>Пожар −'+burn:'')+'</p>'
+  (hit?'<br>'+weaknessNames[g.k]+(rowProtected(a,row(i))?' · ряд защищён':' −'+penalty(g.k,i)):'')+(burn?'<br>Пожар −'+burn:'')+'</p>'
 }
 function showCard(i,path=[]){
  trail=[...path.slice(-20),i]
@@ -391,7 +392,7 @@ function showCard(i,path=[]){
   '<div class="detail">'+tile(i,'close',false,foe,sample)+'<div><small>'+
   (gold?'★ Золотая версия · ':'')+rarity(i)+' · '+marks[row(i)]+'</small><h2>'+esc(h[0])+
   '</h2><p>'+linked(h[3],i)+'</p><b>'+esc(talents[i])+'</b><p>'+linked(desc[i],i)+'</p>'+
-  (path.length?'':combatInfo(i))+'<p>'+stock+'</p></div></div>'
+  (!foe&&(mode==='Колода'||mode==='Дуэль'&&g.balance===2)&&penalty(mode==='Колода'?stage:g.k,i)?'<p class="notice">'+weaknessRules[mode==='Колода'?stage:g.k]+' Защита ряда отменяет штраф.</p>':'')+(path.length?'':combatInfo(i))+'<p>'+stock+'</p></div></div>'
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
@@ -424,12 +425,13 @@ function drawBook(){
  const cap=capError(draft)
  let head=edit?'<h2>'+esc(collection.hero)+' · Моя коллекция</h2><p>'+s.bag.length+' экземпляра · '+ids.length+' разных карт · '+s.gilt.length+' золотая. Выбор для PvE сохраняется на этом устройстве.</p>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
  head+='<div class="line reserveBar">'+btn('return','← Назад')+(edit?'<b>Колода · '+draft.length+'/20</b>'+btn('restore','Вернуть «'+esc(collection.title)+'»')+btn('save','Сохранить для PvE','',!valid(draft),'gold'):'')+'</div>'
+ if(edit)head+=riskPanel(stage,draft)
  if(cap)head+='<p class="notice">'+esc(cap)+'</p>'
  ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
  const pool=edit?lane(ids,r):doctor.filter(i=>suit(i)===r)
  return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
  const chosen=draft.includes(i)
- return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?btn('change',chosen?'✓ Убрать':'+ В колоду',i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
+ return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?btn('change',(chosen?'✓ Убрать':'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
  }).join('')+'</div>'
  }).join('')
 }

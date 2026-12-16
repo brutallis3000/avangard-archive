@@ -17,3 +17,40 @@ for(let k=0;k<4;k++){
  console.log(k,g.done,n)
  assert.throws(()=>step(s,{act:'play',x:null}))
 }
+
+// Miller exchanges cards without creating duplicates or losing his boss.
+for(let k=0;k<4;k++){
+ const state=step({bag:deck},{act:'start',x:deck,stage:k})
+ const enemy=[...state.hands[1],...state.stocks[1]]
+ assert.equal(new Set(enemy).size,20)
+ assert.equal(state.hands[1].length,10)
+ if(k>=2)assert(state.hands[1].includes(192+k-2))
+}
+// After taking round one, avoid spending the last cards on a losing second round.
+const battle=step({bag:deck},{act:'start',x:deck,stage:3})
+Object.assign(battle,{side:1,wins:[0,1],hands:[[12,14,21],[182,183]],boards:[[0],[]]})
+assert.equal(step({state:battle},{act:'bot'}).pass[1],true)
+// A lethal spell takes precedence over banking cards or accepting a pass.
+Object.assign(battle,{side:1,pass:[true,false],gate:2})
+assert.equal(step({state:battle},{act:'bot'}).done,'loss')
+assert.equal(battle.gate,0)
+
+// Compare scores against the legacy campaign for identical boards.
+function totals(k,left,right,balance=2){
+ const state=step({bag:deck},{act:'start',x:deck,stage:k})
+ Object.assign(state,{balance,boards:[left,right],pass:[false,true],support:0})
+ return step({state},{act:'play',x:null}).rounds[0]
+}
+function change(k,a,b=[]){
+ return totals(k,a,b)[0]-totals(k,a,b,1)[0]
+}
+assert.equal(change(0,[28]),-3)
+assert.equal(change(0,[28,29]),0)
+assert.equal(change(1,[21,39],[177]),0)
+assert.equal(change(1,[21,39],[177,178]),-3)
+assert.equal(change(2,[125,143]),-6)
+assert.equal(change(3,[0,15,39],[182]),0)
+assert.equal(change(3,[0,15,39],[193]),-8)
+assert.equal(change(3,[0,15,39,85],[193]),0)
+assert.equal(change(3,[28,29],[193]),3)
+assert.equal(totals(3,[0,15,39],[193])[1],totals(3,[0,15,39],[193],1)[1]-3)

@@ -58,15 +58,35 @@ function shuffle(a){
  for(let n=a.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}
  return a
 }
+// Only newly started campaign games use these rules. Row protection blocks the penalty.
+const weaknessNames=['Огненная ловушка','Мёртвая ткань','Блокада Цитадели','Подавление силы']
+const weaknessRules=['Каждая твоя постройка теряет 3 силы.','Пока у доктора два или больше Предметов, первая твоя карта из группы «Павшие» теряет 3 силы.','Каждая твоя локация теряет 3 силы.','Пока у Миллера есть Заговор, первые две твои карты с базовой силой от 6 в раунде теряют по 4 силы. Две твои карты с базовой силой до 4 включительно дают +3 против Заговора один раз за раунд.']
+function penalty(k,i){
+ if(i>=first)return 0
+ if(k===3)return basePower[i]>=6?4:0
+ return cards[i][1]===['Постройки','Павшие','Локации'][k]?3:0
+}
+function penaltyTargets(g,[a,b]=g.boards){
+ if(g.balance!==2)return []
+ if(g.k===1&&b.filter(i=>suit(i)===1).length<2)return []
+ if(g.k===3&&!b.some(i=>suit(i)===3))return []
+ const vulnerable=a.filter(i=>penalty(g.k,i))
+ return g.k===1?vulnerable.slice(0,1):g.k===3?vulnerable.slice(0,2):vulnerable
+}
 function score(g,boards=g.boards){
  const [a,b]=boards
- const values=boards.map((side,j)=>side.map(i=>Math.max(0,power(i,side,boards[1-j],g)-(rowProtected(side,row(i))?0:g.burn[i]||0))))
+ const conspiracy=b.some(i=>suit(i)===3)
+ const targets=penaltyTargets(g,boards)
+ const values=boards.map((side,j)=>side.map(i=>{
+  const loss=(g.burn[i]||0)+(j===0&&targets.includes(i)?penalty(g.k,i):0)
+  return Math.max(0,power(i,side,boards[1-j],g)-(rowProtected(side,row(i))?0:loss))
+ }))
  const ranks=boards.map((side,j)=>marks.map((_,r)=>side.reduce((s,i,k)=>s+(row(i)===r?values[j][k]:0),0)))
  let bonus=[0,0]
  if(!g.k)bonus=[new Set(a.map(row)).size,0]
  if(g.k===1)bonus=[5*(lane(a,2).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
  if(g.k===2)bonus=[4*(ranks[0][0]>ranks[1][0]),3*(ranks[1][1]>ranks[0][1])]
- if(g.k===3)bonus=[g.chase,Number(b.some(i=>suit(i)===3))*(2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
+ if(g.k===3)bonus=[g.chase+(g.balance===2&&conspiracy&&a.filter(i=>i<first&&basePower[i]<=4).length>=2?3:0),Number(conspiracy)*(g.balance===2?2:2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
  const support=a.length>=3?g.support:0
  bonus[0]+=support
  const totals=ranks.map((rs,j)=>rs.reduce((x,y)=>x+y,bonus[j]))
@@ -75,15 +95,29 @@ function score(g,boards=g.boards){
 let g
 function supportFor(k,deck){
  const base=deck.reduce((sum,i)=>sum+basePower[i],0)
- return Number(k>=2&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
+ return Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
 }
 function start(k,deck){
  if(!valid(deck))throw Error('Нужны 20 разных карт')
  const stocks=[shuffle(deck),enemyDeck(k)]
  const support=supportFor(k,deck)
- g={k,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,balance:2,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
+ redraw(g,2)
+}
+function redraw(g,count){
+ // Judge combinations within Miller’s hand only, without looking at the next draw.
+ const h=g.hands[1],stock=g.stocks[1]
+ for(let n=0;n<count&&stock.length;n++){
+  const value=side=>score(g,[[],side]).totals[1]
+  const full=value(h)
+  const options=h.filter(i=>!isBoss(i)).map(i=>[i,full-value(h.filter(x=>x!==i))])
+  const worst=options.sort((a,b)=>a[1]-b[1])[0]
+  if(!worst||worst[1]>5)break
+  h[h.indexOf(worst[0])]=stock.pop()
+  stock.unshift(worst[0])
+ }
 }
 function clearRound(g){
  Object.assign(g,{boards:[[],[]],pass:[false,false],side:g.starter,swaps:g.rounds.length===0?2:g.rounds.length===1?1:0,fire:null,played:null,burn:{},chase:0,selected:null,choice:false,last:null})
@@ -109,6 +143,7 @@ function advance(g){
  const drawn=g.stocks[j].splice(0,Math.min(3,10-h.length));if(!j)g.drawn=drawn;h.push(...drawn)
  })
  clearRound(g)
+ if(g.rounds.length===1)redraw(g,1)
  g.pause=true
 }
 function move(g,i){
@@ -158,23 +193,50 @@ function decide(g){
  const [a,b]=g.boards,h=g.hands[1],passed=g.pass[0],critical=g.wins[0]>0
  const margin=miller=>{let [x,y]=score(g,[a,miller]).totals;return y-x}
  const lead=margin(b)
- if(!h.length||passed&&lead>0)return null
- const target=7+g.risk*5
+ if(!h.length)return null
+ if(g.k===3&&g.gate<=2){
+  const spell=h.find(i=>suit(i)===2)
+  if(spell!=null)return spell
+ }
+ if(passed&&lead>0)return null
+ // Bank cards for the decider instead of exhausting the hand while ahead 1–0.
+ const gap=h.length-g.hands[0].length
+ if(!critical&&g.wins[1]&&!passed&&(
+    gap<0||gap===0&&lead< -4||gap===0&&lead>0&&h.length<7))return null
+ const target=10+g.risk*5
  if(!passed&&!critical&&b.length&&(
  lead>=target&&h.length<=g.hands[0].length||
- lead< -13&&b.length>=2&&h.length<g.hands[0].length&&Math.random()>.25))return null
+ lead< -11&&b.length>=2&&gap<=0))return null
  const options=h.map(i=>{
  const after=[...b,i],next=margin(after)
  const combo=Math.max(0,...h.filter(x=>x!==i).map(x=>margin([...after,x])-next-basePower[x]))
- const synergy=combo*[.12,.32,.5,.65][g.k]
- const bias=(suit(i)===g.focus?1.45:0)+(suit(i)===g.k?1:0)
- const utility=next+synergy+bias+(g.k===3&&suit(i)===2?(g.gate<=2?100:1.6):0)
+ const synergy=combo*[.5,.65,.8,.85][g.k]
+ const bias=(suit(i)===g.focus?0.7:0)+(suit(i)===g.k ? .55 : 0)
+ const utility=next+synergy+bias+(g.k===3&&suit(i)===2?1.6:0)
  return {i,next,utility}
  })
  const winners=options.filter(x=>x.next>0)
- if(passed&&winners.length)return pick(winners.sort((x,y)=>x.next-y.next).slice(0,2)).i
- if(passed&&!critical&&lead< -15&&h.length<5&&g.hands[0].length>=h.length)return null
+ if(passed&&winners.length){
+  winners.sort((x,y)=>x.next-y.next)
+  return g.k===0?pick(winners.slice(0,2)).i:winners[0].i
+ }
+ if(passed&&!critical&&lead<=0){
+  const budget=Math.max(1,gap+(g.wins[1]?0:1))
+  if(lead+budget*8<0||margin([...b,...h])<0)return null
+ }
  // Gumbel sampling gives every legal play a chance, favouring stronger combinations.
- const temp=[3.6,2.4,1.55,1.1][g.k]
+ const temp=[1.6,1.05,.72,.56][g.k]
  return options.map(x=>[x.i,x.utility-temp*Math.log(-Math.log(Math.random()))]).sort((a,b)=>b[1]-a[1])[0][0]
+}
+
+function missionRule(k,modern=true){
+ const rule=missions[k][7]
+ if(!modern)return rule
+ return (k===3?'Заговор даёт Миллеру +2. '+rule.slice(rule.indexOf('Каждые шесть')):rule)
+}
+function riskPanel(k,deck){
+ const affected=deck.filter(i=>penalty(k,i))
+ const list=affected.map(i=>i===0?'Знамя героя':cards[i][0]).join(', ')
+ return '<div style="border-left:2px solid #d5ab68;padding:8px 14px;margin:12px 0;background:#131d29;line-height:1.45"><strong style="color:#f5cf90">Акт '+roman[k]+' · '+weaknessNames[k]+'</strong><br>'+weaknessRules[k]+' Защита ряда отменяет штраф.'+
+  (affected.length?'<details><summary style="cursor:pointer;color:#f5cf90">Под угрозой · '+affected.length+' из '+deck.length+'</summary>'+list+'</details>':'<br>В колоде нет уязвимых карт.')+'</div>'
 }
