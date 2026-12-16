@@ -36,9 +36,8 @@ for(let n=0;n<12;n++){
  while(w.games.length){
   const who=w.games[0].turn, b=call(who).battle
   assert(!b.hands&&!b.stocks&&!b.legacy)
-  if(!b.boards.flat().length&&b.rounds.length)assert(b.hand.length>=3&&b.hand.length<=10)
-  const x=b.hand.find(i=>playable(i,b.boards[who===b.a?0:1]))
-  call(who,b.swaps?'swap':x==null?'pass':'play',{step:b.step,x:b.swaps?b.hand[0]:x,y:b.id})
+  if(!b.boards.flat().length&&b.rounds.length)assert.equal(b.hand.length,3)
+  call(who,b.swaps?'swap':'play',{step:b.step,x:b.hand[0],y:b.id})
   assert(++steps<44)
  }
  assert(call(85).recent[0].credited)
@@ -46,7 +45,7 @@ for(let n=0;n<12;n++){
 assert.equal(call(611).tasks[1].n,12)
 for(const x of ['easy','raven','veteran']){
  let b=call(939,'train',{x}).battle
- while(!b.done){const x=b.hand.find(i=>playable(i,b.boards[0]));b=call(939,x==null?'pass':'play',{x,step:b.step,y:b.id}).battle}
+ while(!b.done)b=call(939,'play',{x:b.hand[0],step:b.step,y:b.id}).battle
  assert.equal(call(939).battle,null)
 }
 const js=readFileSync(new URL('../grimoire.js',import.meta.url),'utf8')
@@ -58,7 +57,7 @@ assert.equal(profile.coins,0);assert.equal(profile.packs,1)
 assert.equal(guest(world,1,'train',{x:'raven',rev:profile.rev}).battle.hand.length,10)
 console.log('Guest, migrated accounts, slots, auction, repeated PvP, rewards and bots OK')
 
-import {strength,sum,deploy,profiles,playable,storyLinks,storyPreview,isStory,rareIds,divine,row} from './rules.mjs'
+import {strength,sum,deploy,profiles} from './rules.mjs'
 assert.equal(strength(110,[110],[]),11)
 assert.equal(strength(110,[110,7],[]),8)
 assert.equal(sum([110,109],[]),22)
@@ -91,9 +90,9 @@ console.log('Balance 4.4, row protection, stacked effects, guest parity and bot 
 
 import {allIds,ordinaryIds,cards,spec} from './rules.mjs'
 import {pack} from './game.mjs'
-assert.equal(allIds.length,200)
-assert.equal(spec.length,201)
-assert.equal(profiles.length,201)
+assert.equal(allIds.length,172)
+assert.equal(spec.length,173)
+assert.equal(profiles.length,173)
 assert(js.includes(JSON.stringify(cards)))
 assert.deepEqual(cards.slice(158,161).map(c=>c[0]),['Эрик Грейсвинд','Ривер Рейнфолл','Люцериэль «Пламя Небес»'])
 assert.equal(cards[5][0],'Ривер Марксон')
@@ -113,7 +112,7 @@ const expanded=[158,159,160,...deck.slice(3)]
 call(85,'deck',{slot:0,deck:expanded,name:'Три героя'})
 assert.deepEqual(call(85).deck,expanded)
 for(let i=0;i<30;i++)assert(pack({bag:[],foils:[]},'lands').prize.some(x=>x>=141&&x<=157))
-console.log('200 cards, crafting, deck, groups and original location guarantee OK')
+console.log('172 cards, crafting, deck, groups and original location guarantee OK')
 
 // Album filtering uses independent dimensions. The personal standard is always gilded.
 const albumTest=Function(
@@ -123,7 +122,7 @@ const albumTest=Function(
  extract('const normalizeCard=','function refreshCards()')+extract('const albumState=','function deckAction(')+
  ';return {albumState,albumResults,albumControls,resetAlbum,queries,finder,tile}')()
 const {albumState:f,albumResults:results,resetAlbum:clear}=albumTest
-assert.equal(results().length,201)
+assert.equal(results().length,173)
 for(const group of new Set(cards.map(c=>c[1])))assert(albumTest.albumControls().includes('data-x="'+group+'"'))
 f.gold=true
 assert.deepEqual(results(),[0,5,110])
@@ -139,18 +138,18 @@ clear();f.rarities.add('Легендарная');assert(!results().includes(105)
 clear();f.rarities.add('Легендарный бог');assert(results().includes(105))
 clear();f.owned='Не собраны';f.lane='➶ Дозор';albumTest.queries['Альбом']='Рейнфолл'
 assert.deepEqual(results(),[159])
-const sourceIds=[42,87,95,110,119,121,123,129,131,143,149,151,...Array.from({length:28},(_,i)=>173+i)]
+const sourceIds=[42,87,95,110,119,121,123,129,131,143,149,151]
 const missionIds=sourceIds.map((_,i)=>161+i)
-for(const i of sourceIds.slice(0,12))assert(albumTest.tile(i).includes(i<100?cards[i][2]:'./cards/paintings/v1/'+i+'.webp'))
+for(const i of sourceIds)assert(albumTest.tile(i).includes(i<100?cards[i][2]:'./cards/paintings/v1/'+i+'.webp'))
 assert.equal(cards[42][1],'Павшие')
 assert.equal(cards[161][1],'Боссы')
 clear();albumTest.queries['Альбом']='';f.group='Хроника'
 assert.deepEqual(results().sort((a,b)=>a-b),[34,35,...missionIds.slice(1)])
 assert.equal(strength(161,[161],[]),6)
 assert.equal(strength(161,[161],[42,110,109,112]),9)
-assert.equal(strength(165,[165,42],[119]),0)
+assert.equal(strength(165,[165,42],[119]),7)
 assert.equal(new Set(cards.map(c=>c[0])).size,cards.length)
-w.players[0].dust=2380
+w.players[0].dust=780
 for(const x of missionIds)assert(call(85,'create',{x}).bag.includes(x))
 assert.equal(call(85).dust,0)
 assert.deepEqual(allIds.filter(i=>albumTest.tile(i).includes('/paintings/missions/')),missionIds)
@@ -161,67 +160,3 @@ assert(albumTest.tile(110).includes(' foil '))
 assert(albumTest.tile(5).includes(' foil '))
 assert(!albumTest.tile(159).includes(' foil '))
 console.log('Collection filters, foil edition, personal banner and rarity separation OK')
-
-const stories=allIds.filter(isStory)
-assert.equal(stories.length,41)
-const eligible=[0,...allIds].filter(i=>!isStory(i)&&!divine(i))
-const partners=JSON.parse(extract('const storyPartners=','const isStory=').slice('const storyPartners='.length))
-let tested=0
-for(const i of stories){
- assert.equal(cards[i][1],'Хроника')
- assert.equal(profiles[i][1],0)
- assert.equal(playable(i,[]),false)
- assert.equal(playable(i,[105]),false)
- assert.equal(storyLinks([i,2]).length,0)
- assert.equal(albumTest.tile(i).includes('+'+(5+Number(rareIds.includes(i)))),true)
- assert(eligible.includes(partners[i]))
- for(const u of eligible){
-  const pair=[u,i],expected=5+Number(rareIds.includes(i))+(u===partners[i]?3:row(i)===row(u)?2:0)
-  assert.deepEqual(storyPreview(i,[u]),{event:i,target:u,bonus:expected})
-  assert.equal(strength(i,pair,[]),0)
-  assert.equal(sum(pair,[])-sum([u],[]),expected+(i===34&&u===20?2:0))
-  assert.equal(sum(pair,[]),[0,1,2].reduce((tot,r)=>tot+sum(pair,[],r),0))
-  assert(!playable(i===34?35:34,pair))
-  tested++
- }
- for(const other of stories)if(other!==i){
-  const board=[partners[i],105,i,other]
-  assert.equal(storyLinks(board).length,1)
-  assert.equal(storyLinks(board)[0].target,partners[i])
-  assert.equal(strength(105,board,[]),profiles[105][1])
-  assert.equal(storyLinks([1,2,i,other]).length,2)
-  assert.equal(new Set(storyLinks([1,2,i,other]).map(l=>l.target)).size,2)
-  tested++
- }
-}
-assert.deepEqual(deploy(59,[],[1,173],[],'right')[1],[173])
-assert.equal(storyLinks([173,1]).length,0)
-assert.equal(storyLinks([1,2,173])[0].target===1||storyLinks([1,2,173])[0].target===2,true)
-assert.equal(storyLinks([1,173])[0].target,1)
-assert.deepEqual(deploy(24,[],[],[{left:[173]}],'left')[0],[24])
-assert.deepEqual(deploy(61,[],[173],[],'left'),[[61],[173]])
-clear();albumTest.queries['Альбом']='Погребённые заживо';assert.equal(results().length,5)
-for(let n=0;n<200;n++)for(const type of ['login','lands',1,2,3,4]){
- const {prize}=pack({bag:[],foils:[]},type)
- assert.equal(new Set(prize).size,5)
- assert(prize.every(x=>allIds.includes(x)))
- if(type==='lands')assert(prize.some(x=>x>=141&&x<=157))
-}
-console.log(tested,'story matchups, removal, resurrection, search and 1200 packs OK')
-
-const duel=call(85,'host').battle
-call(611,'join',{x:duel.id})
-const playing=w.games.find(g=>g.id===duel.id)
-playing.turn=85;playing.hands=[[173,122,174,3],[2,4,5]]
-const playStep=(id,act,x)=>call(id,act,{x,step:w.games.find(g=>g.id===duel.id).step,y:duel.id})
-assert.throws(()=>playStep(85,'play',173),/Сначала сыграй/)
-playStep(85,'play',122)
-playStep(611,'pass')
-let active=playStep(85,'play',173).battle
-assert.equal(storyLinks(active.boards[0])[0].bonus,8)
-assert.throws(()=>playStep(85,'play',174),/Сначала сыграй/)
-active=playStep(85,'pass').battle
-assert.equal(active.rounds.length,1)
-assert.deepEqual(active.boards,[[],[]])
-assert(!playable(174,active.boards[0]))
-console.log('Server-side play, target validation, pass and round reset OK')
