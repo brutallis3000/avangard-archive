@@ -1,4 +1,5 @@
 import {run} from './game.mjs'
+import {run as legacyRun} from './game-legacy.mjs'
 const url=Deno.env.get('SUPABASE_URL')
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'private, no-store'}
@@ -16,7 +17,7 @@ Deno.serve(async req=>{
  if(body.length>4096)return reply({error:'Запрос слишком большой'})
  const {act,payload:b}=JSON.parse(body)
  if(typeof act!=='string'||!b||typeof b!=='object'||Array.isArray(b))return reply({error:'Проверь действие'})
- if(b.catalogVersion!==157)return reply({error:'Гримуар обновился. Перезагрузи страницу для продолжения.'})
+ const modern=b.catalogVersion===157
  async function sync(cmd,args){
   const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
   const data=await res.json()
@@ -33,13 +34,16 @@ Deno.serve(async req=>{
   if(snap.error)return reply({error:snap.error})
   cmd='read'
   const {world:w,version,meta,now}=snap
+  if(!modern&&w.landsReleaseActive)return reply({error:'Гримуар обновился. Перезагрузи страницу для продолжения.'})
+  const activate=modern&&!w.landsReleaseActive
+  if(activate)w.landsReleaseActive=true
   const before=w.players.map((p)=>JSON.stringify(p))
   let out
-  try{out=run(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
+  try{out=(modern?run:legacyRun)(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
   catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
   const {players,...arena}=w
   const changed=players.filter((p,i)=>JSON.stringify(p)!==before[i])
-  if(changed.length||!['read','reward','award','face'].includes(act)){
+  if(activate||changed.length||!['read','reward','award','face'].includes(act)){
    const saved=await sync('commit',{version,changed,arena})
    if(saved.retry)continue
    if(!saved.ok)throw Error('save')
