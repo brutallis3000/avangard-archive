@@ -370,12 +370,12 @@ dialog:has(.confirm){width:min(95vw,580px)}.forge .deckItem>button:not(.tile){wi
   transform-origin:0 0;transform:rotate(90deg);
   padding:max(3px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left)) max(8px,env(safe-area-inset-top));
  }
- .fit.phone+dialog[open]{
+ .fit.phone~dialog[open]{
   position:fixed;inset:50% auto auto 50%;margin:0;width:94vh;width:94dvh;max-width:min(94dvh,735px);max-height:92vw;max-height:92dvw;
   transform:translate(-50%,-50%) rotate(90deg);overflow:auto;
  }
- .fit.phone+dialog .detail{display:grid;grid-template-columns: min(28%,145px) 1fr;gap:14px}
- .fit.phone+dialog .detail .tile{margin:0 auto}
+ .fit.phone~dialog .detail{display:grid;grid-template-columns: min(28%,145px) 1fr;gap:14px}
+ .fit.phone~dialog .detail .tile{margin:0 auto}
  .fit.phone~.enlarge{display:none}
 }
 .fit.phone .hand{flex-wrap:nowrap;gap:4px}
@@ -639,3 +639,4 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 .spellCast .tile{box-shadow:0 0 24px #84dbed88}
 @media(orientation:portrait){.fit.phone~.spellCast{transform:translate(-50%,-50%) rotate(90deg)}}
 @media(prefers-reduced-motion:no-preference){.spellCast{animation:castReveal 1s both}@keyframes castReveal{0%{opacity:0;scale:.94}12%,87%{opacity:1;scale:1}100%{opacity:0}}}
+.turns button.cardLink{padding:3px 0;line-height:1.45;overflow-wrap:anywhere;touch-action:manipulation}
