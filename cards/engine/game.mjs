@@ -419,5 +419,5 @@ if(act!=='read'&&act!=='pulse'){
  return {...data,landsGiftAvailable:!p.landsGiftOpened,search:ticket?{...ticket,waiting:queue.filter(t=>!t.peer).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
- stock:allIds.map(i=>({i,cost:cost(i),value:value(i),normal:free(i),gold:extra(p,i),income:value(i)*(free(i)+3*extra(p,i))}))}
+ stock:cards.map((_,i)=>i).slice(1).map(i=>({i,cost:allIds.includes(i)?cost(i):0,value:value(i),normal:free(i),gold:extra(p,i),income:value(i)*(free(i)+3*extra(p,i))}))}
 }

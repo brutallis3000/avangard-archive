@@ -90,7 +90,7 @@ console.log('Balance 4.4, row protection, stacked effects, guest parity and bot 
 
 import {allIds,ordinaryIds,cards,spec} from './rules.mjs'
 import {pack} from './game.mjs'
-assert.equal(allIds.length,172)
+assert.equal(allIds.length,159)
 assert.equal(spec.length,173)
 assert.equal(profiles.length,173)
 assert(js.includes(JSON.stringify(cards)))
@@ -112,7 +112,7 @@ const expanded=[158,159,160,...deck.slice(3)]
 call(85,'deck',{slot:0,deck:expanded,name:'Три героя'})
 assert.deepEqual(call(85).deck,expanded)
 for(let i=0;i<30;i++)assert(pack({bag:[],foils:[]},'lands').prize.some(x=>x>=141&&x<=157))
-console.log('172 cards, crafting, deck, groups and original location guarantee OK')
+console.log('159 cards, crafting, deck, groups and original location guarantee OK')
 
 // Album filtering uses independent dimensions. The personal standard is always gilded.
 const albumTest=Function(
@@ -122,8 +122,8 @@ const albumTest=Function(
  extract('const normalizeCard=','function refreshCards()')+extract('const albumState=','function deckAction(')+
  ';return {albumState,albumResults,albumControls,resetAlbum,queries,finder,tile}')()
 const {albumState:f,albumResults:results,resetAlbum:clear}=albumTest
-assert.equal(results().length,173)
-for(const group of new Set(cards.map(c=>c[1])))assert(albumTest.albumControls().includes('data-x="'+group+'"'))
+assert.equal(results().length,160)
+for(const group of new Set(cards.map(c=>c[1]).filter(x=>x!=="Хроника")))assert(albumTest.albumControls().includes('data-x="'+group+'"'))
 f.gold=true
 assert.deepEqual(results(),[0,5,110])
 f.rarities.add('Обычная');assert.deepEqual(results(),[5])
@@ -144,15 +144,15 @@ for(const i of sourceIds)assert(albumTest.tile(i).includes(i<100?cards[i][2]:'./
 assert.equal(cards[42][1],'Павшие')
 assert.equal(cards[161][1],'Боссы')
 clear();albumTest.queries['Альбом']='';f.group='Хроника'
-assert.deepEqual(results().sort((a,b)=>a-b),[34,35,...missionIds.slice(1)])
+assert.deepEqual(results().sort((a,b)=>a-b),[])
 assert.equal(strength(161,[161],[]),6)
 assert.equal(strength(161,[161],[42,110,109,112]),9)
 assert.equal(strength(165,[165,42],[119]),7)
 assert.equal(new Set(cards.map(c=>c[0])).size,cards.length)
-w.players[0].dust=780
-for(const x of missionIds)assert(call(85,'create',{x}).bag.includes(x))
+w.players[0].dust=100
+for(const x of missionIds.slice(1))assert.throws(()=>call(85,"create",{x}));for(const x of [161])assert(call(85,'create',{x}).bag.includes(x))
 assert.equal(call(85).dust,0)
-assert.deepEqual(allIds.filter(i=>albumTest.tile(i).includes('/paintings/missions/')),missionIds)
+assert.deepEqual(allIds.filter(i=>albumTest.tile(i).includes('/paintings/missions/')),[161])
 for(const i of missionIds){
  for(const action of ['zoom','close','play'])assert(albumTest.tile(i,action).includes('./cards/paintings/missions/'+sourceIds[i-161]+'.webp'))
 }
