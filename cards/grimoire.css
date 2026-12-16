@@ -408,14 +408,14 @@ dialog:has(.confirm){width:min(95vw,580px)}.forge .deckItem>button:not(.tile){wi
 }
 
 .vault{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;max-width:780px;font-variant-numeric:tabular-nums}
-.vault>div,.vault button{border:1px solid #966b37;border-radius:15px;background:linear-gradient(115deg,#382613ed,#121419f7);color:#ffd27b;padding:10px 14px}
-.vault>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px}
+.vault>.currency,.vault button:not(.currency){border:1px solid #966b37;border-radius:15px;background:linear-gradient(115deg,#382613ed,#121419f7);color:#ffd27b;padding:10px 14px}
+.vault>.currency{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px}
 .vault i{grid-row:span 2;font:24px/34px Georgia;text-align:center;width:34px;border-radius:50%;background:linear-gradient(135deg,#fff1ad,#e69931 70%,#ffe8a5);color:#844410;box-shadow:inset 0 0 0 3px #8e5519,0 0 15px #f4ae4040}
-.vault>div+div{background:linear-gradient(115deg,#302546ed,#121419fa);border-color:#70589a;color:#d9baff}
-.vault>div+div i{background:linear-gradient(140deg,#fbdfff,#a06cf6);clip-path:polygon(50% 0,91% 40%,50% 100%,9% 40%);box-shadow:none;color:#543282}
+.vault>.currency+.currency{background:linear-gradient(115deg,#302546ed,#121419fa);border-color:#70589a;color:#d9baff}
+.vault>.currency+.currency i{background:linear-gradient(140deg,#fbdfff,#a06cf6);clip-path:polygon(50% 0,91% 40%,50% 100%,9% 40%);box-shadow:none;color:#543282}
 .banner .vault small{font:12px system-ui;letter-spacing:0;color:#ede4db}
 .vault b{font:bold 26px/1.1 system-ui;overflow-wrap:anywhere}
-.vault button{display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;background:#101b2aea;border-color:#51637a;font-weight:700}
+.vault button:not(.currency){display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;background:#101b2aea;border-color:#51637a;font-weight:700}
 .vault button:hover{border-color:#fed598;background:#24344a}
 .vault strong{font:13px system-ui;color:#eee}
 dialog:has(.honor){width:min(560px,95vw)}
@@ -433,11 +433,11 @@ dialog:has(.honor){width:min(560px,95vw)}
 .honor [data-place="3"]{background:#d49568;color:#411e10}
 @media(max-width:680px){
  .vault{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
- .vault>div{padding:9px;column-gap:6px}
+ .vault>.currency{padding:9px;column-gap:6px}
  .vault i{width:24px;font:18px/24px Georgia}
  .vault b{font-size:21px}
  .banner .vault small{font-size:11px}
- .vault button{grid-column:span 2;flex-direction:row;justify-content:space-between;padding:10px;font-size:13px;min-height:44px}
+ .vault button:not(.currency){grid-column:span 2;flex-direction:row;justify-content:space-between;padding:10px;font-size:13px;min-height:44px}
  dialog:has(.honor){padding:14px}
 }
 
@@ -567,3 +567,16 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
  :host :is(.hand,.units) button.tile[data-rarity].foil:before{animation:none;mix-blend-mode:normal}
  .arena .units .marshal .commandSeal{animation:none}
 }
+
+.vault>.currency{text-align:left;justify-content:start;grid-template-columns:auto minmax(0,1fr)}
+.vault>.currency:is(:hover,:focus-visible){border-color:#ffe0ac;filter:brightness(1.15)}
+.banner .releaseButton{display:block;color:#ffdd9e;border-color:#967346;background:#201b17;margin:10px 0 15px;min-height:44px}
+.releases,.funds{max-width:760px;margin:auto;line-height:1.55;overflow-wrap:anywhere}
+.releases details{border-top:1px solid #84725266;padding:6px 0}
+.releases summary{cursor:pointer;color:#f5ce8b;font-weight:650;padding:12px 0}
+.releases article{padding:10px 0;border-top:1px solid #ffffff20}
+.releases article p{margin:5px 0}
+.releases h3,.funds h3{font-size:1rem;margin:14px 0 5px}
+.releaseLinks{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 12px}
+.releaseLinks button.cardLink{padding:9px 12px;min-height:44px;border:1px solid #89724f88;border-radius:12px;background:#171e29;white-space:normal;text-align:left}
+.releases article .cardLink{min-height:40px;white-space:normal;text-align:left}
