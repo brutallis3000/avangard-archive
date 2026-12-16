@@ -128,7 +128,11 @@ f.gold=true
 assert.deepEqual(results(),[0,5,110])
 f.rarities.add('Обычная');assert.deepEqual(results(),[5])
 f.rarities.add('Эпическая');assert.deepEqual(results(),[5,110])
-f.group='Орден';assert.deepEqual(results(),[110])
+f.group='Рыцари Ясного Взора';assert.deepEqual(results(),[110])
+clear();f.group='Рыцари Ясного Взора'
+assert.deepEqual(results().sort((a,b)=>a-b),[109,110,111,112,133,134,135,136,137,138,139,140])
+for(const i of results())assert(albumTest.tile(i).includes('Рыцари Ясного Взора'))
+assert(!albumTest.albumControls().includes('data-x="Орден"'))
 clear();f.owned='Повторы';assert.deepEqual(results(),[5])
 clear();f.rarities.add('Легендарная');assert(!results().includes(105))
 clear();f.rarities.add('Легендарный бог');assert(results().includes(105))

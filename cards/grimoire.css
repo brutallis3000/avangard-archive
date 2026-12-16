@@ -544,3 +544,5 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host button.tile[data-rarity] .art.painting{height:100%;width:100%;inset:0}
 :host button.tile[data-rarity].foil:nth-child(3n):before{animation-delay:-.85s}
 :host button.tile[data-rarity].foil:nth-child(3n+1):before{animation-delay:-1.7s}
+
+:host button.tile .label small.clearSight{font-size:min(5.1cqw,17px);letter-spacing:.18cqw;white-space:nowrap}
