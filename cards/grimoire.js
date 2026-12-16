@@ -870,7 +870,7 @@ dialog:has(.huntLaunch){width:min(650px,95vw);padding:clamp(10px,2vw,18px)}
 .huntLaunch .gold{background:linear-gradient(120deg,#f8dfa3,#d19f53);color:#25190f;font-weight:700}
 `;
 function announceChronicles(){
- if(!s.me||!gameKey||dialog.open||s.battle||s.search||bot)return;
+ if(invitation||!s.me||!gameKey||dialog.open||s.battle||s.search||bot)return;
  const key='av_grimoire_hunt_launch_v1_'+gameKey;
  if(patchSeen.has(key))return;
  try{if(localStorage.getItem(key))return}catch{}
@@ -1102,7 +1102,7 @@ function duel(){
  const g=bot||s.battle;
  if(g){
  if(!g.b)return title('Стол №'+g.id,btn('leave','Закрыть стол'))+'<p>Отправь приглашение сопернику. Игра начнётся, когда он присоединится к столу.</p>'+btn('copy','Скопировать ссылку');
- return battlefield(g)
+ return (invitation&&invitation!==g.id&&!g.done?'<p class="notice">У тебя уже идёт партия за столом №'+g.id+'. Чтобы принять приглашение за стол №'+invitation+', сначала заверши текущую партию.</p>':'')+battlefield(g)
  }
  if(capError(s.deck))return title('Проверь колоду')+'<p>'+esc(capError(s.deck))+'. Замени лишнюю карту и сохрани колоду.</p>'+btn('page','Изменить колоду','Колода')
  return title('Дуэль',btn('read','Обновить'))+deckSlots(false)+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')+
@@ -1730,9 +1730,29 @@ function askAction(title,body,act,payload){
  confirmAction={act,payload,rev:s.rev}
  show('<div class="confirm"><small>ГРИМУАР · МАРДИТА</small><h2>'+title+'</h2><p>'+body+'</p><div class="line">'+btn('close','Отмена')+btn('approve','Подтвердить','',false,'gold')+'</div></div>')
 }
+let readingLobby=false,waitingJoin=null
+function joinTable(id,button){
+ if(s.guest)return window.openCabinetModal()
+ if(waitingJoin)return
+ if(busy&&!readingLobby){button.textContent='Дождись ответа и нажми ещё раз';return}
+ button.disabled=true
+ button.textContent='Подключаемся к столу №'+id+'…'
+ if(readingLobby){waitingJoin={id,key:gameKey};return}
+ return rpc('join',{x:id})
+}
+function finishLobbyRead(){
+ readingLobby=false
+ const pending=waitingJoin
+ waitingJoin=null
+ if(!pending||pending.key!==gameKey||s.guest||s.battle||s.search)return
+ if(err){err+=' Нажми «Присоединиться» ещё раз.';return}
+ if(!s.lobby?.some(row=>row.id===pending.id)){err='Стол №'+pending.id+' уже занят или закрыт.';return}
+ return pending.id
+}
 async function rpc(act='read',payload={},silent=false){
  if(busy)return
  busy=true
+ readingLobby=act==='read'
  if(!silent)err=''
  const last=s,prior=s.battle
  try{
@@ -1793,7 +1813,7 @@ async function rpc(act='read',payload={},silent=false){
  if(last.me&&last.guest===s.guest&&s.receipts[0]&&JSON.stringify(last.receipts[0])!==JSON.stringify(s.receipts[0]))err='Награды начислены · '+s.receipts.filter(r=>!last.receipts.some(t=>t.label===r.label&&t.day===r.day)).map(r=>'+'+r.n+' '+money[r.unit]).join(' · ')
  if(last.me&&s.lastSealGift&&s.lastSealGift.day!==last.lastSealGift?.day)err='Семь печатей! В альбом добавлен новый бог · '+cards[s.lastSealGift.god][0]
  }catch(e){err=e.message||'Нет связи с сервером'}
- finally{busy=false;loading=false;if(!silent||last!==s||err)paint();if(!silent&&!err&&act==='read'&&!s.search){announceChronicles();announceLands()}}
+ finally{busy=false;loading=false;const joinId=finishLobbyRead();if(joinId)return rpc("join",{x:joinId});if(!silent||last!==s||err)paint();if(!silent&&!err&&act==='read'&&!s.search){announceChronicles();announceLands()}}
 }
 
 ui.addEventListener('input',e=>{if(e.target.id==='honQuery')HonorUI.query(e.target.value)});
@@ -1849,6 +1869,7 @@ root.addEventListener('click',async e=>{
  if(a==='backCard'&&trail.length>1){zoom(...trail.at(-2),trail.slice(0,-2));return}
  if(a==='study'){dismiss();zoom(i,false,false,true);return}
  if(a==='zoom'||a==='unseal'){zoom(i);return}
+ if(a==='join')return joinTable(i,b);
  if(busy)return;
  err='';
  if((a==='add'||a==='remove')&&dialog.open)dialog.close();
@@ -1937,7 +1958,7 @@ root.addEventListener('click',async e=>{
  if(s.battle)return rpc(a,{x:i,y:s.battle.id,step:s.battle.step});
  }
  else if(a==='stop'){if(s.battle)return askAction('Завершить тренировку?','Сдача не приносит наград.','leave',{y:s.battle.id});bot=null;choice=null}
- else if(a==='copy'){const link=location.origin+location.pathname+'?table='+s.battle.id+'#cards';try{await navigator.clipboard.writeText('Гримуар Мардиты · Дуэль · стол №'+s.battle.id+' '+link);err='Ссылка и номер стола скопированы.'}catch{err=link}}
+ else if(a==='copy'){const link=location.origin+'/grimoire/?table='+s.battle.id;try{await navigator.clipboard.writeText(link);err='Ссылка и номер стола скопированы.'}catch{err=link}}
  else if(a==='quit'){show('<h2>Сдаться?</h2><p>Результат останется в истории без наград и прогресса.</p>'+btn('leave','Да, сдаться'));return}
  else if(a==='lotCard')return zoom(i,true)
  else if(a==='usePrice'){$('#lotPrice').value=i;return}
