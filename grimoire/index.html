@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/"><meta name="theme-color" content="#0b1019">
+<title>Гримуар Мардиты · Вторая экспедиция</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e1e7f3;background:radial-gradient(ellipse at top,#232539 0,transparent 600px),#090e16;font:15px/1.45 system-ui,sans-serif;color-scheme:dark;padding:env(safe-area-inset-top) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
+main,footer{max-width:1390px;margin:auto}footer{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0 36px;border-top:1px solid #293445}a{color:#eed09e;text-underline-offset:4px}button,input{font:inherit;border:1px solid #49536a;background:#192434;padding:11px 15px;border-radius:12px;color:inherit}button{cursor:pointer}dialog{background:#101a28;border:1px solid #766449;padding:22px;border-radius:18px;width:min(380px,94vw)}dialog::backdrop{background:#04070bcc}form{display:grid;gap:14px}input{width:100%;margin-top:5px;font-size:16px}h2{font:24px Georgia,serif;color:#efcf97;margin:0}form button[type=submit]{background:#eed09e;color:#171421;font-weight:650}#notice{color:#ffbdad}#notice:empty{display:none}
+</style></head>
+<body><main><section class="active" id="tab-cards">Открываем Гримуар…</section></main>
+<footer><a href="/">← Архив Авангарда</a><button type="button" id="account">Войти</button></footer>
+<dialog id="cabinetModal"><form id="login" method="dialog">
+<h2>Вход в Гримуар</h2><span>Используй аккаунт Авангарда.</span>
+<label>Электронная почта<input type="email" name="email" autocomplete="username" required></label>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+<div role="alert" id="notice"></div><button type="submit">Войти</button><button type="button" id="cancel">Отмена</button>
+<a href="/?cabinet=1">Регистрация и восстановление доступа</a>
+</form></dialog>
+<script>
+const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
+const AVANGARD_SB_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
+const modal=document.querySelector('#cabinetModal'),form=document.querySelector('#login'),notice=document.querySelector('#notice'),account=document.querySelector('#account')
+let client,loading
+function waitForRootSupabase(){
+ if(client)return Promise.resolve(client)
+ if(loading)return loading
+ loading=new Promise((resolve,reject)=>{
+ const sources=['https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js']
+ function load(){
+ if(!sources.length){loading=null;reject(Error('Кабинет временно недоступен. Повтори вход.'));return}
+ const js=document.createElement('script');js.src=sources.shift()
+ js.onerror=load;js.onload=()=>{
+ if(!window.supabase?.createClient){load();return}
+ client=window.supabase.createClient(AVANGARD_SB_URL,AVANGARD_SB_KEY)
+ client.auth.onAuthStateChange((event,session)=>{account.textContent=session?'Выйти':'Войти'})
+ resolve(client)
+ };document.head.append(js)
+ }
+ load()
+ });return loading
+}
+window.openCabinetModal=()=>{notice.textContent='';modal.classList.add('open');modal.showModal()}
+modal.onclose=()=>{modal.classList.remove('open');form.reset()}
+document.querySelector('#cancel').onclick=()=>modal.close()
+account.onclick=async()=>{
+ if(!client)return window.openCabinetModal()
+ const {data}=await client.auth.getSession()
+ if(!data.session)return window.openCabinetModal()
+ if(confirm('Выйти из аккаунта на этом устройстве?'))await client.auth.signOut({scope:'local'})
+}
+form.onsubmit=async e=>{
+ e.preventDefault();const submit=form.querySelector('[type=submit]');submit.disabled=true;notice.textContent=''
+ try{
+ const sb=await waitForRootSupabase()
+ const {error}=await sb.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value})
+ if(error){notice.textContent='Войти не удалось. Проверь почту и пароль.';return}
+ modal.close();location.reload()
+ }catch{notice.textContent='Не удалось связаться с кабинетом. Попробуй ещё раз.'}
+ finally{submit.disabled=false}
+}
+</script>
+<script src="/cards/grimoire.js?v=1d4f2b8" onerror="document.querySelector('#tab-cards').textContent='Не удалось загрузить Гримуар. Обнови страницу.'"></script>
+</body></html>
