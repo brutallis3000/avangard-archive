@@ -440,3 +440,15 @@ dialog:has(.honor){width:min(560px,95vw)}
  .vault button{grid-column:span 2;flex-direction:row;justify-content:space-between;padding:10px;font-size:13px;min-height:44px}
  dialog:has(.honor){padding:14px}
 }
+
+/* Keep the full illustration above the caption. The map uses intentional local crops. */
+.tile .art{height:60%;overflow:hidden}
+.tile .art:has(>img){isolation:isolate;background:radial-gradient(ellipse,#344153,#0b111c)}
+.tile .art:has(>img)::before{content:"";position:absolute;inset:-10%;background:var(--art-fill,none) center/cover no-repeat;opacity:.46;filter:blur(8px);pointer-events:none}
+.tile .art>img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.tile .label{top:59%;padding-top:4%}
+.detail .tile .art:has(>img){box-sizing:border-box;padding-top:14%}
+.arena .units .tile .art{height:67%}
+.arena .units .tile .label{top:auto}
+.units:not(.arena .units) .tile .art,.backs .tile .art,.fit.phone :is(.hand,.units) .tile .art{height:100%}
+@media(max-height:520px){.fit :is(.hand,.units) .tile .art{height:100%}}
