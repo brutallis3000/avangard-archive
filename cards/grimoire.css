@@ -9,7 +9,7 @@ h1,h2,p{margin:0}h1,h2{font:normal clamp(28px,4vw,55px)/1.13 Georgia,serif;color
 .tile{--tone:#ebbc75;position:relative;padding:0;display:block;width:100%;aspect-ratio:.688;border-radius:14px;background:#0d141e;isolation:isolate;border:1px solid var(--tone);overflow:hidden;box-shadow:0 5px 15px #0006;text-align:center;align-self:start}
 .tile:after{content:'';position:absolute;inset:5px;border:1px solid color-mix(in srgb,var(--tone) 55%,transparent);border-radius:10px;pointer-events:none}
 .suit1{--tone:#c3a4f5}.suit2{--tone:#80d5d9}.rare{box-shadow:0 0 0 2px #8f6937,0 0 19px #edba582d}.rare .label{background:linear-gradient(transparent,#231c18 32%,#0f1218)}
-.art,.art img{width:100%;height:100%;object-fit:cover;display:block}.art{height:74%;position:absolute;top:0;left:0;z-index:-1;background-image:url(atlas.webp);background-size:400% 300%}.art:has(img){background:none}.tile:hover{transform:translateY(-4px);box-shadow:0 6px 24px #000b}.power,.mark,.tag{position:absolute;background:#0d121be8;color:var(--tone);padding:4px 9px;border:1px solid var(--tone);border-radius:10px;z-index:2;top:9px;left:9px;font:700 21px/1.2 Georgia}.mark{left:auto;right:9px;font-size:19px}.tag{top:46%;left:auto;right:9px;font:600 11px system-ui}
+.art,.art img{width:100%;height:100%;object-fit:cover;display:block}.art{height:74%;position:absolute;top:0;left:0;z-index:-1;background:#101622}.art:has(img){background:none}.tile:hover{transform:translateY(-4px);box-shadow:0 6px 24px #000b}.power,.mark,.tag{position:absolute;background:#0d121be8;color:var(--tone);padding:4px 9px;border:1px solid var(--tone);border-radius:10px;z-index:2;top:9px;left:9px;font:700 21px/1.2 Georgia}.mark{left:auto;right:9px;font-size:19px}.tag{top:46%;left:auto;right:9px;font:600 11px system-ui}
 .label{position:absolute;inset:52% 0 0;padding:14% 7% 7%;display:flex;flex-direction:column;justify-content:space-between;align-items:center;background:linear-gradient(transparent,#101925 30%,#0c111b)}.label strong{font:normal clamp(14px,1.3vw,19px)/1.12 Georgia,serif;color:#fff4dd;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}.label small{color:var(--tone);font-size:9px;letter-spacing:1.2px}.label em{font:12px system-ui;color:#b9c9d9}.locked .art,.locked .label{filter:grayscale(1);opacity:.66}.locked:hover .art{opacity:1}
 .record{display:grid;grid-template-columns:18px 1fr 54px 1fr;gap:8px;padding:11px 5px;border-bottom:1px solid var(--rim)}.record b{text-align:center}.record span:last-child{text-align:right}
 dialog{background:radial-gradient(ellipse at top,#2a3042,#101721 70%);border:1px solid #89724f;border-radius:18px;color:inherit;padding:22px;width:min(1100px,95vw);max-height:92dvh}dialog::backdrop{background:#010610d9;backdrop-filter:blur(4px)}.close{justify-content:flex-end;margin-bottom:8px}.detail{display:grid;align-items:center;grid-template-columns:min(35%,250px) 1fr;gap:26px}.detail h2{margin-top:12px}dialog:has(.detail),dialog:not(:has(.grid)){max-width:735px}dialog .grid{grid-template-columns:repeat(5,1fr)}dialog .grid .tile{animation:deal .45s backwards}dialog .grid .tile:nth-child(2){animation-delay:.11s}dialog .grid .tile:nth-child(3){animation-delay:.22s}dialog .grid .tile:nth-child(4){animation-delay:.33s}dialog .grid .tile:nth-child(5){animation-delay:.44s}
@@ -52,7 +52,7 @@ div:has(>.match)>.banner{display:none}
 }
 .distribution{display:flex;flex-wrap:wrap;gap:14px;color:#c1cfe0;font-size:13px;margin:10px 0 16px}.distribution span{padding:5px 8px;background:#17202e;border-radius:6px}.score small{font:13px system-ui}.units .tile:hover{transform:none}.units .tile{cursor:zoom-in}.units .art img{object-position:center 25%}@media(max-width:500px){.distribution{gap:4px;font-size:11px}.score small{font-size:11px}}
 
-.art.celestial{background-image:url(divine.webp);background-size:400% 200%}
+
 .tile.divine{--tone:#ffce73;border:2px solid #f3c679;background:#271c14;box-shadow:0 0 0 2px #6d481d,0 6px 21px #d077212b}
 .divine .label{background:linear-gradient(transparent,#351d12 35%,#150e19)}
 .divine .label small,.divine .label em{color:#ffdc91}
@@ -305,7 +305,7 @@ dialog:has(.detail){width:min(96vw,1140px);max-width:1140px;max-height:96dvh;pad
  .logCredit{grid-row:3;grid-column:1/4;text-align:left}.logCredit:empty{display:none}
 }
 
-.art.landArt{background-image:url(lands.webp);background-size:400% 300%;background-repeat:no-repeat}
+
 
 .finder{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0;align-items:stretch}
 .finder input{min-width:0;flex:1 1 235px;background:#0a121e;color:inherit;font:inherit;border:1px solid var(--rim);border-radius:9px;padding:10px 13px}
@@ -441,7 +441,7 @@ dialog:has(.honor){width:min(560px,95vw)}
  dialog:has(.honor){padding:14px}
 }
 
-/* Anchor portraits at the top edge. The map uses intentional local crops. */
+/* Anchor portraits at the top edge.  */
 .tile .art{height:60%;overflow:hidden}
 .tile .art>img,.tile.bannerHero .art>img,.units .tile .art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
 .tile .label{top:59%;padding-top:4%}
@@ -495,14 +495,14 @@ dialog:has(.honor){width:min(560px,95vw)}
  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
 }
 :host button.tile[data-rarity].foil:before{
- content:"";inset:0 0 40%;pointer-events:none;z-index:1;border-radius:0;
+ content:"";inset:0;pointer-events:none;z-index:1;border-radius:0;
  background:linear-gradient(114deg,transparent 36%,#ffc43218 43%,#ffface85 48%,#ffdd6040 50%,transparent 53%,#ffd0482b 56%,transparent 60%) 120% 0 / 310% 100% no-repeat;
- box-shadow:inset 0 0 9cqw #ffa91288;mix-blend-mode:screen;animation:goldSweep 5.2s ease-in-out infinite;
+ box-shadow:inset 0 0 9cqw #ffa91288;mix-blend-mode:screen;animation:goldSweep 2.6s ease-in-out infinite;
 }
-@keyframes goldSweep{0%,14%{background-position:110% 0}61%,100%{background-position:-15% 0}}
+@keyframes goldSweep{0%,6%{background-position:110% 0}73%,100%{background-position:-15% 0}}
 :host button.tile[data-rarity].foil .label{
- background:radial-gradient(ellipse at 50% 0,#78420780,transparent 74%),linear-gradient(#432207,#1b0e05 72%,#402009);
- border-top:1px solid #f0be54;
+ background:linear-gradient(#2c140652,#291405ad 30%,#1b0d04d9 82%,#301706ee);text-shadow:0 2px 3px #000;
+ border-top:0;
 }
 :host button.tile[data-rarity].foil .label strong{color:#fff1b1;text-shadow:0 1px 2px #000,0 0 10px #ffad4070}
 :host button.tile[data-rarity].foil .label :is(small,em){color:#ffd27c}
@@ -518,7 +518,7 @@ dialog:has(.honor){width:min(560px,95vw)}
 .foil .label small{margin-top:2cqw}
 :is(.units,.backs,.hand) .giltWork,.fit.phone .giltWork{display:none}
 :host :is(.units,.backs,.hand) button.tile[data-rarity].foil{box-shadow:0 0 0 1px #ffe69d,0 0 7px #ffb11599}
-:host :is(.units,.backs,.hand) button.tile[data-rarity].foil:before{animation:none;background-position:65% 0}
+:host :is(.units,.backs,.hand) button.tile[data-rarity].foil:before{opacity:.48;animation-duration:2.6s}
 @media(prefers-reduced-motion:reduce){:host button.tile[data-rarity].foil:before{animation:none;background-position:62% 0}}
 
 :host button.tile[data-rarity].foil :is(.power,.mark,.tag){z-index:6}
@@ -526,7 +526,7 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host .detail button.tile[data-rarity].foil .power{left:4.7cqw}
 :host .detail button.tile[data-rarity].foil .mark{right:4.7cqw}
 
-/* Full-bleed portraits. Keep sprite sheets and map coordinates untouched. */
+/* Full-bleed portraits. Use matching geometry for both editions. */
 :host button.tile[data-rarity] .art:has(>img){height:100%;padding:0;background:none}
 :host button.tile[data-rarity]:has(.art>img):not(.foil) .label{
  background:linear-gradient(#080e1866,#080e18c9 24%,#080e18ed 78%,#080e18fa);
@@ -537,3 +537,10 @@ dialog:has(.honor){width:min(560px,95vw)}
 }
 
 .detail .tile:has(.art>img) .rarity{top:auto;bottom:44%;left:5%;transform:none}
+
+.rarity.epic{--ink:#efcaff;--bg:#55168a}
+:host button.tile[data-rarity].foil .label:before{content:"";position:absolute;inset:-32% 0 100%;background:linear-gradient(transparent,#2c140652);pointer-events:none}
+:host button.tile[data-rarity] .art.painting img{object-fit:fill}
+:host button.tile[data-rarity] .art.painting{height:100%;width:100%;inset:0}
+:host button.tile[data-rarity].foil:nth-child(3n):before{animation-delay:-.85s}
+:host button.tile[data-rarity].foil:nth-child(3n+1):before{animation-delay:-1.7s}
