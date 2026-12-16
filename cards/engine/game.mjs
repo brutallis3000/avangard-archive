@@ -226,6 +226,8 @@ function finish(w,g,now,conceded=0){
  const side=p.me===a?0:1,v=g.stats[side],won=result===p.me
  const valid=!conceded&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===p.day
  const packs=p.packs
+ const victoryCoins=valid&&won?(!level?10:level==="raven"?5:0):0
+ if(victoryCoins)p.coins+=victoryCoins
  if(valid){
  if(!level)pay(p,'pvp',1)
  for(const k of ['heroes','links','lands','margin','fallen','support','combo'])pay(p,k,v[k])
@@ -236,7 +238,7 @@ function finish(w,g,now,conceded=0){
  if(!level){p.wins++;p.weekly++;pay(p,'wins',1);if(p.weekly===3)p.packs++}
  }
  }
- const entry={id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
+ const entry={victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}
  }

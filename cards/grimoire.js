@@ -305,7 +305,8 @@ function battlefield(g){
  const m=g.bot||s.me===g.a?0:1,foe=1-m,mine=g.boards[m],enemy=g.boards[foe],myTurn=!g.done&&g.turn===(m?g.b:g.a);
  const scores=[g.wa,g.wb],sizes=g.bot?[g.hand.length,g.foeSize??g.foe.length]:g.sizes,chosen=g.hand.includes(choice)?choice:null;
  const delta=sizes[m]-sizes[foe]
- const advantage='<span class="edge '+(delta>0?'plus':delta<0?'minus':'')+'" title="Разница между твоей рукой и рукой соперника">'+(delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta))+'</span>'
+ const roundsLabel=g.rounds.map(({a,b,shared},i)=>'Р'+(i+1)+' '+(a===b?(shared?'оба':'ничья'):((a>b)!==!!m?'ты':'соперник'))).join(' · ')
+ const advantage='<span style="text-align:center;line-height:1.12;min-width:0" role="status"><strong style="color:#ffdc91">'+(g.done?'Итог':g.pass[foe]?'Противник спасовал':g.pass[m]?'Ты спасовал':'Раунд '+(g.rounds.length+1))+'</strong> · Ты '+scores[m]+' — '+scores[foe]+' Соперник'+(roundsLabel?' · '+roundsLabel:'')+'</span>'
  const peek=mine.includes(60)?(g.peek||g.foe?.slice(0,2)||[]):[];
  const header=i=>{
   const player=i===m?s.hall?.self:g.opponent;
@@ -318,12 +319,12 @@ function battlefield(g){
  return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
  };
  const controls=forecastHtml(g,chosen);
- return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions">${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
+ return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions">${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
  <div class="arena">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
- ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${g.tactical?'Резерв · '+g.reserve:'Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${btn('pass','Пас','',!myTurn)}</div>
+ ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)} · ${g.tactical?'Резерв · '+g.reserve:'Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${btn('pass','Пас','',!myTurn)}</div>
  <div class="hand">${g.hand.map(v=>`<div class="${v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div>
  ${controls}`}
- <div class="results">${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
+ <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 const count=i=>s.bag.filter(v=>v===i).length;
 function heroArt(h){
@@ -850,7 +851,7 @@ function currencyInfo(unit){
  const coins=unit==='coins';
  const jump=page=>btn('walletPage',page,page);
  show('<section class="funds"><h2>'+(coins?'Монеты Ворона':'Пыль Мардиты')+' · '+Number(s[unit]||0).toLocaleString('ru-RU')+'</h2>'+
- (coins?'<h3>Как получить</h3><p>Выполняй поручения с наградой в монетах и продавай повторы на аукционе. Комиссия с продажи — 10%. За первые три места в недельном рейтинге PvP дают 200, 100 и 50 монет.</p><h3>На что потратить</h3><p>В магазине можно купить набор из пяти карт, на аукционе — конкретную карту.</p>':
+ (coins?'<h3>Как получить</h3><p>Победа в дуэли даёт 10 монет, над Вороном — 5. Для зачёта нужны минимум два раунда, по три сыгранные карты с каждой стороны и завершение без сдачи в тот же день по Москве. Выполняй поручения с наградой в монетах и продавай повторы на аукционе. Комиссия с продажи — 10%. За первые три места в недельном рейтинге PvP дают 200, 100 и 50 монет.</p><h3>На что потратить</h3><p>В магазине можно купить набор из пяти карт, на аукционе — конкретную карту.</p>':
  '<h3>Как получить</h3><p>Распылить повторы можно в Кузнице. Последняя копия защищена. Золотой повтор даёт втрое больше пыли. Пыль также встречается в наградах за поручения.</p><h3>На что потратить</h3><p>Открой «Создание» в Кузнице и выбери недостающую карту. Богов и личные карты создать нельзя.</p>')+
  '<div class="line">'+jump('Поручения')+(coins?jump('Магазин')+jump('Аукцион'):jump('Кузница'))+'</div></section>')
 }
