@@ -625,3 +625,17 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 @container (height < 102px){.pileStack{display:none}.pileDock b{font-size:10px}.pileDock strong{font-size:16px}}
 .fit .forecast>div:has(.guardHint)>b:first-child,.fit .forecast>div:has(.guardHint)>br{display:none}
 .fit .guardHint{margin-inline:5px}
+.savedTurns{margin:10px 0;text-align:left}
+.savedTurns summary{color:var(--gold);cursor:pointer;padding:8px}
+.turns{max-height:60dvh;overflow:auto;overscroll-behavior:contain;line-height:1.45;text-align:left;margin-top:12px}
+.turns h3{position:sticky;top:0;background:#111b29;color:#f5d399;margin:0;padding:7px 10px;font:18px Georgia;z-index:1}
+.turns article{padding:9px 12px;border-left:3px solid #89c4de;background:#182434;margin:4px 0;color:#bdccdc;font-size:13px}
+.turns article.foeTurn{border-color:#d69589;background:#291f2b}
+.turns article b{color:#fff1d2;font-size:14px}
+.turns article strong{float:right;margin-left:10px;color:#ffdc91}
+.spellCast{position:fixed;top:50%;left:50%;transform:translate(-50%,-50%);z-index:2147483647;width:clamp(124px,31vmin,206px);pointer-events:none;filter:drop-shadow(0 6px 16px #000b)}
+.spellCast>*{pointer-events:none}
+.spellCast>b{display:block;color:#ffebbe;background:#0e1524f2;text-align:center;border-radius:8px;padding:4px;font-size:clamp(10px,2.4vmin,14px);margin-bottom:5px}
+.spellCast .tile{box-shadow:0 0 24px #84dbed88}
+@media(orientation:portrait){.fit.phone~.spellCast{transform:translate(-50%,-50%) rotate(90deg)}}
+@media(prefers-reduced-motion:no-preference){.spellCast{animation:castReveal 1s both}@keyframes castReveal{0%{opacity:0;scale:.94}12%,87%{opacity:1;scale:1}100%{opacity:0}}}
