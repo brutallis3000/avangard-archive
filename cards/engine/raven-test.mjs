@@ -33,3 +33,20 @@ for(let level of ['easy','veteran','raven']){
  }
 }
 console.log('OK',patterns.size)
+// Both targets have five power. Prefer denying a future link over a spent trigger.
+for(const left of [[27,38],[38,27]]){
+ const duel=position([175],left,[])
+ magicBot(duel)
+ assert.deepEqual(duel.magic.fx.deaths,[[0,38]])
+}
+// Kill the damaged partner and remove the other card's bonus.
+const broken=position([175],[27,8,38],[])
+broken.magic.states[0][38]={d:3,plus:0}
+const score=arc(broken).score(0)
+magicBot(broken)
+assert.equal(score-arc(broken).score(0),8)
+// An efficient win after a pass should keep the pair for next round.
+const save=position([8,38,27],[4],[],[2,3,4],0,0)
+save.opener=-1;save.pass[0]=true
+magicBot(save)
+assert.deepEqual(save.hands[1],[8,38])
