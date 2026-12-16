@@ -9,6 +9,21 @@ rarityFrameStyle.textContent+="\n.tile.bannerHero .heroCrest,.ravenCover .avSun{
 root.append(rarityFrameStyle);
 const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+
+const DECK_SIZE=20
+function expandDeck(cards,bag){
+ if(cards?.length!==16)return
+ while(cards.length<DECK_SIZE){
+  const pool=ordinaryIds.filter(i=>!cards.includes(i))
+  const owned=pool.filter(i=>bag.includes(i))
+  const options=owned.length?owned:pool
+  const n=[0,1,2].map(r=>cards.filter(i=>row(i)===r).length)
+  const min=Math.min(...options.map(i=>n[row(i)]))
+  const id=pick(options.filter(i=>n[row(i)]===min))
+  if(!bag.includes(id))bag.push(id)
+  cards.push(id)
+ }
+}
 const base={bag:[],deck:[],packs:1,wins:0};
 let s=base,faces=[],face=0,mode='Поручения',draft=null,bot=null,err='',busy=false,client,gameKey='',loading=true;
 const divines=[24,104,105,106,107,108,113,114,115,116,117,118,119,120],divine=i=>divines.includes(i),isGold=i=>s.gilt?.includes(i),allIds=cards.map((_,i)=>i).slice(1).filter(i=>cards[i][1]!=='Хроника');
@@ -380,7 +395,7 @@ function previewAction(i){
  if(!count(i))return '';
  draft??=s.deck.slice();
  if(draft.includes(i))return '<p>Уже в колоде</p>'+deckAction(i,true);
- if(draft.length<16&&!capError([...draft,i]))return btn('take','Добавить в колоду',i,false,'gold');
+ if(draft.length<DECK_SIZE&&!capError([...draft,i]))return btn('take','Добавить в колоду',i,false,'gold');
  const choices=draft.filter(j=>canSwap(i,j));
  return '<p>'+(capError([...draft,i])||'Колода заполнена')+'</p>'+(choices.length?'<select id="swapOut" aria-label="Кого заменить"><option value="">Кого заменить?</option>'+opts(choices)+'</select> '+btn('replaceCard','Заменить',i,true,'gold'):'')
 }
@@ -481,7 +496,7 @@ function albumGrid(){
 }
 function deckAction(i,explain=false){
  const inDeck=draft.includes(i);
- const reason=inDeck?'':capError([...draft,i])||(draft.length>=16?'Колода заполнена. Сначала убери одну карту в запас.':'');
+ const reason=inDeck?'':capError([...draft,i])||(draft.length>=DECK_SIZE?'Колода заполнена. Сначала убери одну карту в запас.':'');
  return (explain&&reason?'<p>'+reason+'</p>':'')+btn(inDeck?'remove':'add',inDeck?'В запас':'В колоду',i,!!reason,explain?'gold':'transfer')
 }
 function deckGrid(ids){
@@ -490,7 +505,7 @@ function deckGrid(ids){
  return '<div class="grid">'+ids.map(i=>'<div class="deckItem">'+tile(i,'study')+deckAction(i)+'</div>').join('')+'</div>'
 }
 function deckSlots(edit){
- const canSave=edit&&draft.length===16&&!capError(draft)
+ const canSave=edit&&draft.length===DECK_SIZE&&!capError(draft)
  return '<div class="deckSlots">'+s.slots.map((v,i)=>{
  const active=s.activeSlot===i
  return '<div class="'+(active?'equipped':'')+'"><small>0'+(i+1)+(active?' · В игре':'')+'</small><strong>'+esc(v?.name||'Свободно')+'</strong>'+
@@ -500,7 +515,7 @@ function deckSlots(edit){
 }
 function editor(){
  draft??=s.deck.slice();
- return '<h2>Мои колоды</h2>'+deckSlots(true)+'<p>Выбери готовую колоду для следующей дуэли или сохрани текущие 16 карт в любой слот. Одну карту можно использовать в нескольких колодах.</p><div class="distribution">'+marks.map((m,r)=>'<span>'+m+' · <b>'+lane(draft,r).length+'</b></span>').join('')+'</div>'+title('Колода · '+draft.length+'/16',btn('writeSlot','Сохранить в №'+(s.activeSlot+1),s.activeSlot,draft.length!==16||!!capError(draft),'gold'))+'<div class="limits">'+caps.map(([ids,max,label])=>{const n=draft.filter(v=>ids.includes(v)).length;return '<span class="'+(n>max?'excess':n===max?'full':'')+'">'+label+' <b>'+n+'/'+max+'</b></span>'}).join('')+'</div><p>Выбери 16 разных карт. Бог занимает одно из двух легендарных мест. На старте придут 10 карт. Остальные 6 идут в резерв для замен и добора. Нажми на карту, чтобы изучить её эффект. Перемещай карты кнопками «В запас» и «В колоду». Текущая дуэль сохранит прежний состав.</p>'+finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Сбросить колоду'))+'<div id="reserveCards">'+deckGrid(unique().filter(i=>!draft.includes(i)))+'</div>'
+ return '<h2>Мои колоды</h2>'+deckSlots(true)+'<p>Выбери готовую колоду для следующей дуэли или сохрани текущие 20 карт в любой слот. Одну карту можно использовать в нескольких колодах.</p><div class="distribution">'+marks.map((m,r)=>'<span>'+m+' · <b>'+lane(draft,r).length+'</b></span>').join('')+'</div>'+title('Колода · '+draft.length+'/20',btn('writeSlot','Сохранить в №'+(s.activeSlot+1),s.activeSlot,draft.length!==DECK_SIZE||!!capError(draft),'gold'))+'<div class="limits">'+caps.map(([ids,max,label])=>{const n=draft.filter(v=>ids.includes(v)).length;return '<span class="'+(n>max?'excess':n===max?'full':'')+'">'+label+' <b>'+n+'/'+max+'</b></span>'}).join('')+'</div><p>Выбери 20 разных карт. Бог занимает одно из двух легендарных мест. На старте придут 10 карт. Остальные 10 идут в резерв для замен и добора. Нажми на карту, чтобы изучить её эффект. Перемещай карты кнопками «В запас» и «В колоду». Текущая дуэль сохранит прежний состав.</p>'+finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Сбросить колоду'))+'<div id="reserveCards">'+deckGrid(unique().filter(i=>!draft.includes(i)))+'</div>'
 }
 const opts=ids=>ids.map(i=>`<option value="${i}">${name(i)}</option>`).join('');
 const amount=n=>Number(n||0).toLocaleString('ru-RU')
@@ -711,8 +726,8 @@ function paint(){
  const rewardOpen=$('#packGM')?.open, rewardName=$('#rewardName')?.value, rewardKind=$('#rewardKind')?.value;
  const open=$('details.rules')?.open,awardsOpen=$('#recipient')?.closest('details')?.open;const scroll=$('.hand')?.scrollLeft||0;
  if(!s.me){ui.innerHTML='<section class="banner"><h1>Гримуар Мардиты</h1><p>'+esc(err||'Открываем коллекцию…')+'</p>'+(err?btn('read','Повторить'):'')+'</section>';return}
- ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.6.1</h1>
- <details style="margin:8px 0;font-size:14px;line-height:1.55"><summary style="cursor:pointer;color:#eac48b">Пауза «Хроники» · Что изменилось</summary><p>До обновления события убраны из наборов и Кузницы. Каждую копию заменили картой той же редкости, которой ещё не было в коллекции. Замены действуют и в колодах.</p><strong>4.5 · Три новые карты</strong><p>В «Героях» появились Эрик Грейсвинд и Ривер Рейнфолл, в «Павших» — Люцериэль «Пламя Небес». Все трое доступны в наборах и в Кузнице по 40 пыли.</p><strong>4.4 · Суд Ясного Взора</strong>
+ ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.6.2</h1>
+ <details style="margin:8px 0;font-size:14px;line-height:1.55"><summary style="cursor:pointer;color:#eac48b">Колода из 20 карт · Что изменилось</summary><p>К каждой прежней колоде добавлены четыре обычные карты. Их можно заменить в разделе «Колода». Лимиты редкости прежние. В начале дуэли 10 карт на руке и 10 в резерве.</p><p>До обновления события убраны из наборов и Кузницы. Каждую копию заменили картой той же редкости, которой ещё не было в коллекции. Замены действуют и в колодах.</p><strong>4.5 · Три новые карты</strong><p>В «Героях» появились Эрик Грейсвинд и Ривер Рейнфолл, в «Павших» — Люцериэль «Пламя Небес». Все трое доступны в наборах и в Кузнице по 40 пыли.</p><strong>4.4 · Суд Ясного Взора</strong>
  <p>Альдор — 8 силы и +3, пока он один в своём ряду или рядом с ним Мэритан.</p>
  <p>Дорбан — 7 силы. По-прежнему ослабляет вражеский Дозор на 1 за карту. Получает +1, если этот ряд занят и защищён от снижения силы.</p>
  <p>Гродель — 7 силы и +3 против карты с базой от 7 напротив или бога в любом ряду врага. Бонус однократный.</p>
@@ -725,7 +740,7 @@ function paint(){
  <details class="rules" ${open?'open':''}><summary>Правила · дуэли, наборы и золотые карты</summary>
  <p>Земли Мардиты · 12 редких локаций выпадают в наборах. Каждая занимает место в одном из трёх рядов и входит в общий лимит пяти редких карт. Нажми «Локации» в альбоме, чтобы увидеть всю серию.</p>
  <p>Перевес считают в одном ряду после розыгрыша. Без другого павшего на своей стороне, если Розан один против двух, он получает +1, против трёх — +2, против четырёх и более — +3. При равенстве бонус исчезает.</p>
- <p>В колоде 16 карт. На старте получаешь 10, в начале второго и третьего раундов — ещё по 3. В руке максимум 10, остальные остаются в резерве. До первого хода в раунде можно заменить карты из руки на случайные из резерва. В первом раунде доступны две замены, во втором одна, в третьем замен нет. Заменённые карты возвращаются в резерв. Первый игрок определяется жребием в PvP. В тренировке начинаешь ты.</p>
+ <p>В колоде 20 карт. На старте получаешь 10, в начале второго и третьего раундов — ещё по 3. В руке максимум 10, остальные остаются в резерве. До первого хода в раунде можно заменить карты из руки на случайные из резерва. В первом раунде доступны две замены, во втором одна, в третьем замен нет. Заменённые карты возвращаются в резерв. Первый игрок определяется жребием в PvP. В тренировке начинаешь ты.</p>
  <p>За ход сыграй одну карту или спасуй. Ряд карты указан на ней. Сила всех трёх рядов суммируется. Эффекты действуют, пока карта на поле. Эффекты «при выходе» срабатывают один раз. Снижение силы не опускает её ниже нуля. Стрелка ↓ отмечает ряд с ослабленными картами.</p>
  <p>Все герои и павшие в наборах — обычные карты. Обычные карты имеют 3–6 базовой силы, редкие 5–8, легендарные 7–12. В колоде до 5 редких, 3 эпических, 2 легендарных и 1 личной карты. Один из двух легендарных слотов можно отдать богу. Личная карта даёт 8 силы и усиливается за другие занятые ряды.</p>
  <p>За зачётный выигранный матч начисляется +1 победа PvP. Победы в отдельных раундах учитываются только внутри матча. После паса соперник может продолжать. Когда оба спасовали, очко за раунд получает игрок с большей силой. При равенстве оба получают по очку. Стол очищается, сыгранные карты уходят до конца матча. Победитель начинает следующий раунд. После ничьей первым ходит тот, кто начинал прошлый раунд вторым. При пустой руке пас автоматический.</p>
@@ -878,7 +893,7 @@ async function rpc(act='read',payload={},silent=false){
   dialog.close();draft=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={catalogVersion:159,balanceVersion:"4.6.1",rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
+ const body={catalogVersion:159,balanceVersion:"4.6.2",rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
  if(!registeredSession){
   if(['pack','loginPack','buy','landsPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
@@ -1013,11 +1028,11 @@ root.addEventListener('click',async e=>{
   if(a==='replaceCard'){
    if(!value||!canSwap(i,+value))return;
    draft=draft.map(v=>v===+value?i:v)
-  }else if(draft.length<16&&!capError([...draft,i]))draft.push(i);else return;
+  }else if(draft.length<DECK_SIZE&&!capError([...draft,i]))draft.push(i);else return;
   dialog.close();mode='Колода';queries[mode]='';tier='';
   err=card(i)[0]+' в колоде. Нажми «Сохранить», чтобы применить изменения.';
  }
- else if(a==='add'){if(capError([...draft,i]))err=capError([...draft,i]);else if(draft.length===16)err='Сначала убери карту из колоды.';else draft.push(i)}
+ else if(a==='add'){if(capError([...draft,i]))err=capError([...draft,i]);else if(draft.length===DECK_SIZE)err='Сначала убери карту из колоды.';else draft.push(i)}
  else if(a==='remove'){if(mode!=='Колода')mode='Колода';draft=draft.filter(x=>x!==i)}
  else if(a==='reset')draft=null;
  else if(a==='useSlot'){
@@ -1090,6 +1105,7 @@ let guestWorld
 function makeGuest(){
  const rows=[0,1,2],skip=[pick(rows)*6+2,pick(rows)*6+5],deck=[]
  for(let k=0;k<18;k++)if(!skip.includes(k))deck.push(pick(ordinaryIds.filter(i=>spec[i]===k)))
+ expandDeck(deck,deck.slice())
  return {players:[{me:1,deck,bag:deck.slice(),foils:[],packs:0,coins:0,dust:0,wins:0,rev:0,receipts:[],log:[]}],games:[],offers:[],seq:0}
 }
 const guestRun=(()=>{
@@ -1157,7 +1173,7 @@ const possible=p=>{
  const ids=[...new Set(p.bag)]
  return Object.keys(jobs).slice(0,9).filter(k=>({
  heroes:ids.some(i=>group(i,'Герои')),fallen:ids.filter(i=>group(i,'Павшие')).length>=4,
- lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:ids.filter(i=>kind(i)===0).length>=16,
+ lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:ids.filter(i=>kind(i)===0).length>=DECK_SIZE,
  links:ids.some(i=>links[i]?.some(j=>ids.includes(j)))
  }[k]??true))
 }
@@ -1219,7 +1235,7 @@ function table(w,p,level){
  if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(choices.length)hand.push(draw(choices))}
  while(hand.length<10)hand.push(draw(pool.filter(fits)))
  const deck=hand.slice()
- while(deck.length<16)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
+ while(deck.length<DECK_SIZE)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
  g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
  w.games.push(g);return g
@@ -1400,7 +1416,7 @@ function run(w,id,act,b={},now=Date.now()){
  check(Number.isInteger(slot)&&slot>=0&&slot<5,'Нет такого слота')
  const old=p.slots[slot]
  const d=act==='selectDeck'?old?.cards:b.deck;
- check(Array.isArray(d)&&d.length===16&&new Set(d).size===16&&d.every(i=>count(p,i))&&!capError(d),'Проверь состав колоды')
+ check(Array.isArray(d)&&d.length===DECK_SIZE&&new Set(d).size===DECK_SIZE&&d.every(i=>count(p,i))&&!capError(d),'Проверь состав колоды')
  if(act==='deck'){
  const name=b.name===undefined?old?.name:b.name
  check(typeof name==='string'&&name.trim().length>0&&name.length<=32&&!/[\x00-\x1f]/.test(name),'Введи название до 32 символов')
