@@ -848,6 +848,30 @@ function currencyInfo(unit){
 }
 
 const patchSeen=new Set();
+patchNoticeStyle.textContent+=`
+dialog:has(.huntLaunch){width:min(650px,95vw);padding:clamp(10px,2vw,18px)}
+.landsNotice.huntLaunch{background:linear-gradient(180deg,#07101c12,#08101add 39%,#0b1420 66%),url('/pve/ben.webp') center 22%/cover}
+.huntLaunch h2{margin:8px 0 14px;line-height:1.04;text-wrap:balance}
+.huntLaunch small{display:block;margin-top:clamp(74px,17vh,164px);text-shadow:0 2px 6px black;line-height:1.6;color:#ffdc95}
+.huntLaunch p{line-height:1.5;text-wrap:pretty}
+.huntLaunch .prizes{color:#f2d39b;border-top:1px solid #d5ab6740;padding-top:14px;margin-bottom:20px}
+.huntLaunch .gold{background:linear-gradient(120deg,#f8dfa3,#d19f53);color:#25190f;font-weight:700}
+`;
+function announceChronicles(){
+ if(!s.me||!gameKey||dialog.open||s.battle||s.search||bot)return;
+ const key='av_grimoire_hunt_launch_v1_'+gameKey;
+ if(patchSeen.has(key))return;
+ try{if(localStorage.getItem(key))return}catch{}
+ show(`<article class="landsNotice huntLaunch">
+ <small>Открылось первое PvE-приключение</small>
+ <h2>Охотник и добыча</h2>
+ <p>Архив Цитадели в огне. Собери колоду и останови Фулько Миллера, пока он не добрался до беженцев.</p>
+ <p class="prizes">За четыре акта — 300 монет Ворона и 150 пыли Мардиты.<br>За II акт — золотая Октавия Мендар.<br>За всю главу — золотой Фулько Миллер.</p>
+ <div class="line">${btn('chronicles',s.guest?'Войти в Гримуар':'Начать приключение','',false,'gold')}${btn('close','Позже')}</div>
+ </article>`);
+ patchSeen.add(key);
+ try{localStorage.setItem(key,'1')}catch{}
+}
 function announceLands(){
  if(!s.me||!gameKey||dialog.open||s.battle||bot||(!s.guest&&!s.landsGiftAvailable))return;
  const key='av_grimoire_patch_43_seen_'+(s.guest?'guest':gameKey);
@@ -1501,7 +1525,7 @@ async function rpc(act='read',payload={},silent=false){
  if(last.me&&last.guest===s.guest&&s.receipts[0]&&JSON.stringify(last.receipts[0])!==JSON.stringify(s.receipts[0]))err='Награды начислены · '+s.receipts.filter(r=>!last.receipts.some(t=>t.label===r.label&&t.day===r.day)).map(r=>'+'+r.n+' '+money[r.unit]).join(' · ')
  if(last.me&&s.lastSealGift&&s.lastSealGift.day!==last.lastSealGift?.day)err='Семь печатей! В альбом добавлен новый бог · '+cards[s.lastSealGift.god][0]
  }catch(e){err=e.message||'Нет связи с сервером'}
- finally{busy=false;loading=false;if(!silent||last!==s||err)paint();if(!silent&&!err&&act==='read')announceLands()}
+ finally{busy=false;loading=false;if(!silent||last!==s||err)paint();if(!silent&&!err&&act==='read'&&!s.search){announceChronicles();announceLands()}}
 }
 
 ui.onchange=e=>{
@@ -1546,7 +1570,7 @@ root.addEventListener('click',async e=>{
   return
  }
  if(a==='clearQuery'){queries[mode]='';if(mode==='Колода')tier='';else resetAlbum();paint();return}
- if(a==='chronicles'){if(s.guest)return window.openCabinetModal();location.assign('/pve/');return}
+ if(a==='chronicles'){dialog.close();if(s.guest)return window.openCabinetModal();location.assign('/pve/');return}
  if(a==='related'){
   const path=dialog.open?trail:[];
   zoom(i,mode==='Дуэль'||!!path.at(-1)?.[1],false,mode==='Колода',path);return

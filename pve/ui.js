@@ -43,7 +43,7 @@ function map(){
  render('map',`<section class="cover"><div class="over">Глава I <i></i> Предательство в Цитадели</div>
  <h1>Охотник<br><em>и добыча</em></h1>
  <p>Фулько Миллер предал Авангард.<br>Останови его, пока не пали врата катакомб.</p>
- <div class="actions">${snapshot.state&&!snapshot.state.done?'<button onclick="resumeRun()">Вернуться в бой · '+roman[snapshot.state.k]+'</button>':''}<button class="gold" onclick="${data.won===4?'ending()':data.won?'story(stage)':'intro(0)'}">${data.won===4?'Эпилог':data.won?'Продолжить':'Начать приключение'}　→</button>
+ <div class="actions">${snapshot.state&&!snapshot.state.done?'<button onclick="resumeRun()">Вернуться в бой · '+roman[snapshot.state.k]+'</button>':''}<button class="gold" onclick="${data.won===4?'ending()':'story(stage)'}">${data.won===4?'Эпилог':data.won?'Продолжить':'Начать приключение'}　→</button>
  <button onclick="editor()">${JSON.stringify(data.deck)===JSON.stringify(collection.deck)?'Гримуар':'Моя колода'} · ${data.deck.length}/20</button><button onclick="catalog()">Карты Миллера</button><button onclick="native.rewards()">Награды</button></div>${trophy()}</section>
  <section class="route"><div class="line"><span class="over">Выбери акт</span><i></i><span>Пройдено ${data.won} из 4</span></div>
  <div class="path">${missions.map((m,i)=>`<button class="point ${data.cleared[i]?'won':i===stage?'now':''}" onclick="story(${i})">
@@ -54,8 +54,8 @@ function scene(v,img,html){render(v,`<article class="scene"><img src="/pve/${img
 function back(){return '<button class="back" onclick="map()">← К карте</button>'}
 function intro(i){
  step=i
- if(i===4){render('black','<h2>Охотник и добыча</h2>');setTimeout(()=>{if(view==='black')story(0)},1900);return}
- scene('intro','walk.webp',back()+`<div class="over">Пролог · ${i+1} / 4</div><h2>Последняя прогулка</h2><blockquote>${['Хольтер Хэйди поглубже вдыхает свежий морозный воздух. Лучи солнца ложатся на сугробы искрами золота.','— Девочка, доктор. Девочка.','Хэйди падает в снег. На ветке раскидистой ели белая сова по имени Жемчужина растворяется туманом.','— Следующая прогулка у неё будет занимательной.'][i]}</blockquote><button class="gold" onclick="intro(${i+1})">Далее　→</button> <button onclick="story(0)">Пропустить</button>`)
+ if(i===4){render('black','<h2>Охотник и добыча</h2>');setTimeout(()=>{if(view==='black')map()},1900);return}
+ scene('intro','walk.webp',`<div class="over">Пролог · ${i+1} / 4</div><h2>Последняя прогулка</h2><blockquote>${['Хольтер Хэйди поглубже вдыхает свежий морозный воздух. Лучи солнца ложатся на сугробы искрами золота.','— Девочка, доктор. Девочка.','Хэйди падает в снег. На ветке раскидистой ели белая сова по имени Жемчужина растворяется туманом.','— Следующая прогулка у неё будет занимательной.'][i]}</blockquote><button class="gold" onclick="intro(${i+1})">Далее　→</button> <button onclick="map()">Пропустить</button>`)
 }
 function supportText(i,deck){
  const n=supportFor(i,deck)
@@ -138,4 +138,4 @@ function result(){
 function ending(){
  scene('result','art/142.webp',back()+`<div class="over">Эпилог · Итоги оригинальной миссии</div><h2>Из осколков собираем целое</h2><p>Доктор исчезает в холодном небе над Цитаделью. За воротами катакомб слышен детский плач. Кто-то из беженцев начинает тихо произносить молитву.</p><p>Октавия Мендар и 1 500 беженцев спасены. Наступление остановлено. Местонахождение Фулько Миллера неизвестно.</p><p>Хольтер Хэйди и Шарль де Моррис-Тал погибли. Архивы уничтожены. Святыня Кегадора утрачена.</p><div class="over">Участники миссии</div><p>Эленвар, Пустельга, Эйден Рекс, Келгар Бранд, Люциус Люминель и Бэн.</p><em>Да сохранит нас Кегадор.</em>${trophy()}<button class="gold" onclick="native.rewards()">Открыть награды</button>`)
 }
-map()
+intro(0)
