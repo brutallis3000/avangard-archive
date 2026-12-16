@@ -15,14 +15,16 @@ const images=[],loaded=new Map();
 const section={style:{setProperty:(name,value)=>loaded.set(name,value)}};
 class Image{set src(path){this.path=path;images.push(this)}}
 const cards=Array.from({length:173},(_,i)=>['Карта '+i]);
-const s={me:1,hall:{progress:Array(100).fill(0),allowed:[Array(15).fill(false),Array(10).fill(false),Array(20).fill(false)],self:{name:'Герой',skin:[-1,-1,-1,false],n:0},leaders:[],invites:[],crown:false}};
+const s={me:1,hall:{progress:Array(150).fill(0),allowed:[Array(15).fill(false),Array(10).fill(false),Array(20).fill(false)],self:{name:'Герой',skin:[-1,-1,-1,false],n:0},leaders:[],invites:[],crown:false}};
 const faces=[{portrait:'./static/av/self.webp'}],face=0,heroArt=h=>h?.portrait?[h.portrait]:[],esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;'),btn=(a,t,x='',off=false)=>'<button data-a="'+a+'" data-x="'+x+'" '+(off?'disabled':'')+'>'+t+'</button>';
 let mode='Достижения',busy=false,request=null,zoom='',paint=()=>{},rpc=(act,payload)=>{request={act,payload}},show=x=>{zoom=x};
 const $=()=>({innerHTML:'',focus(){},scrollIntoView(){}});
 ${source}
-assert.equal((HonorUI.render().match(/<article /g)||[]).length,100)
+assert.equal((HonorUI.render().match(/<article /g)||[]).length,150)
 const guideHtml=HonorUI.render()
-assert.equal(guideHtml.split('class="honGuide"').length-1,100)
+assert.equal(guideHtml.split('class="honCoins"').length-1,150)
+assert(guideHtml.includes('2350 монет'))
+assert.equal(guideHtml.split('class="honGuide"').length-1,150)
 assert.doesNotMatch(guideHtml,/<br>(undefined|null|)<[/]div>/)
 for(const hint of ['минимум на 5 карт','Удерживать · +2','Преследовать','первые 99 достижений','24 часа'])assert(guideHtml.includes(hint),hint)
 mode='Персонализация';assert.equal((HonorUI.render().match(/data-a="honTry"/g)||[]).length,16)
@@ -117,4 +119,4 @@ return true
   return fs.statSync(new URL('../..'+path,import.meta.url)).size
 },unlocks)
 assert(html)
-console.log('Honor UI: 100 achievements, 45 unlock links, 3 animated backs, PvP hands, portrait visibility, fitting, zoom, bounty and guest isolation OK')
+console.log('Honor UI: 150 achievements, 45 unlock links, 3 animated backs, PvP hands, portrait visibility, fitting, zoom, bounty and guest isolation OK')

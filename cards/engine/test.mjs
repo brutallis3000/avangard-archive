@@ -23,7 +23,8 @@ w.players[2].coins=10
 call(85,'listLot',{x:6,y:10})
 call(939,'purchaseLot',{x:39,y:10})
 assert.equal(call(939).bag.at(-1),6)
-assert.equal(call(85).coins,9)
+assert.equal(call(85).hall.paid[61],5)
+assert.equal(call(85).coins,9+5) // sale after commission plus first PvP achievement
 for(const slot of [0,1,2,3,4])call(611,'deck',{slot,deck,name:'Состав '+slot})
 assert.equal(call(611,'selectDeck',{slot:2}).activeSlot,2)
 assert.throws(()=>call(611,'selectDeck',{slot:5}))
@@ -165,7 +166,7 @@ w.games=[];w.queue=[]
 const leader=w.players[1]
 leader.honors={current:10,victims:[85,939],series:10}
 leader.completedActs=[0,1,2,3]
-assert.equal(call(611).hall.progress.length,100)
+assert.equal(call(611).hall.progress.length,150)
 assert.throws(()=>call(611,'dress',{x:[2,1,1,true]}))
 assert.equal(call(611,'dress',{x:[3,-1,-1,false]}).regalia[0],3)
 let token=call(85,'challenge',{x:611}).hall.invites[0].token
@@ -193,3 +194,33 @@ w.players[1].honors={current:10,victims:[85,939]}
 call(611,'join',{x:call(939,'host').battle.id})
 assert.deepEqual(checkBounty(),[0,0])
 console.log('Honors, access, challenges, hidden hands and bounty cooldown OK')
+
+// One receipt per achievement, including restored profiles and concurrent snapshots.
+{
+ const old={me:17,rev:0,coins:20,wins:1,bag:deck,deck,foils:[],log:[],receipts:[],packs:0,dust:0}
+ const world={players:[old],games:[],offers:[],seq:0}
+ const other=structuredClone(world)
+ assert.equal(run(world,17,'read',{},now).coins,25)
+ assert.equal(run(other,17,'read',{},now).coins,25)
+ assert.equal(run(world,17,'read',{},now).coins,25)
+ assert.equal(run(JSON.parse(JSON.stringify(world)),17,'read',{},now).coins,25)
+ old.chronicle={perfectGate:1}
+ assert.equal(run(world,17,'read',{},now).coins,45)
+ assert.equal(run(world,17,'read',{},now).hall.paid[124],20)
+ assert.equal(run(world,17,'read',{},now).hall.progress[99],1)
+ assert.equal(strength(129,[129],[]),6)
+ assert.equal(strength(129,[129,122,50],[]),9)
+ assert.equal(strength(129,[129,122,31],[]),10)
+ assert.equal(strength(144,[144,83],[]),profiles[144][1]+2)
+ const link=Function('cards','allIds','esc','btn',extract('const refs=new Map','let trail=[]')+';return linked')(cards,allIds,x=>x,(a,t,i)=>'['+i+']')
+ for(const name of ['Маргретта Марино','Маргретте Марино','Маргретту Марино','Леди Маргретта Марино'])assert.equal(link(name,144),'[83]')
+ assert(link(cards[144][3],144).includes('[83]'))
+ assert(link(profiles[144][4],144).includes('[83]'))
+}
+console.log('Retroactive rewards, idempotency, campaign sync, Catacombs and Marino OK')
+
+const priceList=JSON.parse('['+readFileSync(new URL('./game.mjs',import.meta.url),'utf8').match(/const honorPrices=\[([\d,]+),\.\.\./)[1]+']')
+assert.equal(priceList.length,100)
+assert.equal(priceList.reduce((a,b)=>a+b),1270)
+const listText=src=>src.slice(src.indexOf(' const more=['),src.indexOf(' const levels=[[3,'))
+assert.equal(listText(js),listText(readFileSync(new URL('./game.mjs',import.meta.url),'utf8')))

@@ -92,3 +92,16 @@ for(const k of [0,1,2,3]){
  recordPaths(book,original)
  assert.deepEqual(book,earned)
 }
+
+import {readFileSync} from 'node:fs'
+const adventureSource=readFileSync(new URL('./engine.mjs',import.meta.url),'utf8')
+const record=Function('recordPaths','row','legendary','divine',adventureSource.slice(adventureSource.indexOf('function recordAdventure('))+';return recordAdventure')(recordPaths,i=>i%3,[],()=>false)
+const honors={}
+for(const k of [0,0,1,2,3]){
+ const fight={honors,k,done:'win',changes:0,wins:[2,0],rounds:[[12,10],[15,11]],archive:[{left:[0]},{left:[1]}],gate:20,hands:[[1,2,3]]}
+ record(fight,deck)
+}
+for(const key of ['ashNoSwap','doctorHuman','marshalSpare','perfectGate'])assert.equal(honors[key],1)
+assert.equal(honors.plainActs,4);assert.equal(honors.pureActs,4)
+assert.equal(adventureSource.includes('case 129:total+=3*(lanes===3)'),true)
+console.log('Campaign challenges and Catacombs OK')

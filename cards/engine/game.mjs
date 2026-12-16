@@ -131,7 +131,7 @@ function table(w,p,level){
  }
  w.games.push(g);return g
 }
-const stats=d=>({cards:0,heroes:0,lands:0,fallen:0,support:0,combo:0,links:0,used:[],margin:0,plain:d.every(i=>kind(i)<2)})
+const stats=d=>({initial:d.slice(),cards:0,heroes:0,lands:0,fallen:0,support:0,combo:0,links:0,used:[],margin:0,plain:d.every(i=>kind(i)<2)})
 function seat(g,p){
  upgradePlayer(p)
  check(p.deck.length===DECK_SIZE&&new Set(p.deck).size===DECK_SIZE,'Проверь состав колоды')
@@ -147,7 +147,7 @@ function move(g,k,i){
  if(k==='swap'){
  const stock=g.stocks[side]
  check(g.swaps[side]>0&&stock.length)
- g.swaps[side]--;h[h.indexOf(i)]=stock.pop()
+ v.changed=true;g.swaps[side]--;h[h.indexOf(i)]=stock.pop()
  if(g.tactical)stock.unshift(i)
  g.step++;return
  }
@@ -229,6 +229,7 @@ function finish(w,g,now,conceded=0){
  const victoryCoins=valid&&won?(!level?10:level==="raven"?5:0):0
  if(victoryCoins)p.coins+=victoryCoins
  if(valid){
+ tacticRounds(p,g,side);challenges(p,g,side,won)
  if(!level)pay(p,'pvp',1)
  for(const k of ['heroes','links','lands','margin','fallen','support','combo'])pay(p,k,v[k])
  pay(p,'games',1)
@@ -240,6 +241,7 @@ function finish(w,g,now,conceded=0){
  }
  const entry={victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
+ payHonors(p)
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}
  }
  w.games=w.games.filter(x=>x!==g)
@@ -472,7 +474,8 @@ if(act!=='read'&&act!=='pulse'){
  w.offers=w.offers.filter(o=>{const a=player(o.owner);return a&&dup(a,o.give)>0&&count(a,o.give)>gold(a,o.give)})
  for(const t of [...queue])if(t.direct&&(queue.some(u=>u.id===t.direct)||w.games.some(g=>[g.a,g.b].includes(t.direct))))dropTicket(t)
  for(const q of w.players)if(q.honors)publishRank(w,q)
- const {log,publicFace,legacy,chronicle,completedActs,honors,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
+ payHonors(p)
+ const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
  return {...data,hall:dossier(w,p,now),landsGiftAvailable:!p.landsGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
@@ -546,6 +549,60 @@ const missions=['Горящий архив','Последний эксперим
  tiers('jobs','Завершить ежедневные поручения',[1,5,15,30],['Первая весточка','Курьер','Доверенное лицо','Правая рука'])
  tiers('total','Открыть достижения из первых девяти разделов',[10,25,50,75,90],['Первые строки','Свиток','Фолиант','Большая хроника','Архивариус'])
  add('all','Мардита помнит','Открыть остальные достижения',99)
+ const more=[
+  ["lastPoint","Последний аргумент",20,"Выиграй матч с пустой рукой и перевесом ровно в 1 очко в последнем раунде."],
+  ["tripleWin","По всему фронту",10,"Выиграй раунд, в котором у тебя в каждом ряду больше карт, чем у врага."],
+  ["twiceOne","На тонкой грани",30,"Выиграй два раунда одного матча с перевесом от 1 до 3 очков в каждом."],
+  ["cleanLead","Разгром",10,"Выиграй раунд с преимуществом минимум в 20 очков."],
+  ["sixty","Полная мощь",20,"Набери минимум 60 силы в одном выигранном раунде."],
+  ["tiny","Засада",10,"Выиграй раунд с одной или двумя картами против трёх или более."],
+  ["empty","До последней карты",10,"Выиграй матч, не оставив карт в руке. Резерв не учитывается."],
+  ["six","Запасной план",20,"Выиграй матч с четырьмя или более картами в руке."],
+  ["twiceThree","Три знамени",20,"Выиграй два раунда одного матча, занимая все три ряда в каждом."],
+  ["noChange","Верная рука",10,"Победи в матче 2–0 без замен. Автоматический добор разрешён."],
+  ["pvp","Страж арены",20,"Доведи общее число зачётных побед над игроками до 25.",25],
+  ["pvp","Сотник",50,"Доведи общее число зачётных побед над игроками до 100.",100],
+  ["rematch10","Заклятый враг",20,"Победи одного и того же игрока 10 раз. Учитывается лучший результат против одного соперника.",10],
+  ["weekRivals","Новые лица",20,"Победи трёх разных игроков за одну неделю. Неделя начинается в понедельник в 00:00 МСК.",3],
+  ["daysPv","Завсегдатай",30,"Выиграй хотя бы одну PvP-дуэль в каждый из 7 разных дней по Москве. Дни могут идти с перерывами.",7],
+  ["pSweep","Чистая работа",20,"Выиграй 5 дуэлей у игроков со счётом 2–0.",5],
+  ["pRally","Несгибаемый",20,"Трижды победи игрока после проигранного первого раунда. Ничья в первом не подходит.",3],
+  ["mortal","Смертный против богов",20,"Победи игрока с богом в колоде без бога в своей. Важен состав на старте."],
+  ["pNoGod","Стальная воля",20,"Выиграй у игроков 10 матчей без богов в стартовом составе.",10],
+  ["duelDays","Ветеран походов",50,"Победи игроков в 30 разных дней по Москве. Перерывы разрешены.",30],
+  ["ashNoSwap","Неизменный план",10,"Победи в акте I без замен за весь бой."],
+  ["doctorHuman","Своими силами",10,"Победи в акте II без богов в составе из 20 карт."],
+  ["marshalSpare","Последний резерв",10,"Выиграй акт III с минимум тремя картами в руке на финише."],
+  ["perfectGate","Непоколебимый",20,"Победи в акте IV с 20 очками прочности ворот на финише. Можно чинить ворота."],
+  ["marshalTurn","Обратный приказ",20,"В акте III проиграй первый раунд и выиграй матч без единой замены."],
+  ["plainActs","Без помощи свыше",30,"Выиграй каждый из четырёх актов без богов и легендарных карт. Порядок любой.",4],
+  ["pureActs","Безупречный поход",30,"Выиграй каждый акт 2–0 без замен. Повторять акты можно.",4],
+  ["wins","Закалённый огнём",20,"Набери 50 побед в кампании. Повторные прохождения учитываются.",50],
+  ["wins","Летописец походов",30,"Набери 100 побед в кампании. Можно повторять один акт.",100],
+  ["run","Долгий марш",30,"Победи в 8 боях кампании подряд. Ничья и поражение сбрасывают серию.",8],
+  ["albumN","Собрание",10,"Собери 50 разных карт альбома.",50],
+  ["albumN","Картотека",20,"Собери 80 разных карт альбома.",80],
+  ["albumN","Большой архив",30,"Собери 120 разных карт альбома.",120],
+  ["rareN","Редкий улов",10,"Собери 12 разных карт редкой категории.",12],
+  ["epicN","Эпическая полка",20,"Собери 5 разных эпических карт.",5],
+  ["legN","Совет легенд",20,"Собери 5 разных легендарных карт.",5],
+  ["godN","Малый пантеон",20,"Собери 3 разных богов.",3],
+  ["godN","Великий пантеон",50,"Собери 8 разных богов.",8],
+  ["foilN","Золотой переплёт",10,"Собери золотые версии 5 разных карт.",5],
+  ["foilN","Сокровищница",30,"Собери золотые версии 15 разных карт.",15],
+  ["rBanner","Без герба",10,"Победи Ворона без личной карты в стартовой колоде."],
+  ["rDays","Десять рассветов",30,"Победи Ворона в 10 разных дней по Москве. Дни могут идти с перерывами.",10],
+  ["rPlain","Простая сталь",20,"Победи Ворона без богов и легендарных карт в колоде."],
+  ["rDry","Без единой уступки",20,"Пять раз победи Ворона 2–0 без замен.",5],
+  ["rPaths","Три школы",20,"Победи Ворона тремя составами. В любой паре максимум 15 общих карт из 20.",3],
+  ["rTurn","Холодный расчёт",20,"Проиграй Ворону первый раунд и выиграй матч без замен."],
+  ["rClose","Одним очком",20,"Выиграй у Ворона матч и его последний раунд ровно с перевесом в 1 очко."],
+  ["rivalsMark","Разные знамена",30,"Победи 5 разных игроков без бога в своём стартовом составе.",5],
+  ["jobs","Снабженец",20,"Заверши 60 ежедневных поручений. Недельные и бонус за три задания не считаются.",60],
+  ["jobs","Интендант",30,"Заверши 100 ежедневных поручений. Недельные и бонус за три задания не считаются.",100]
+ ]
+ more.forEach(([id,name,price,task,goal])=>add(id,name,task,goal))
+ const honorPrices=[5,5,5,10,10,5,10,20,5,10,5,5,10,10,5,5,10,10,20,20,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,20,10,5,5,10,5,10,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,5,5,10,5,10,30,5,10,20,10,20,30,50,5,20,50,10,20,30,50,10,100,20,5,5,10,20,10,20,5,10,10,10,5,5,10,20,5,5,10,20,50,100,...more.map(a=>a[2])]
  const levels=[[3,'Опасный противник',30,0,0],[5,'Гроза Цитадели',50,15,0],[7,'Непобеждённый',100,30,0],[10,'Бич Авангарда',0,50,1],[15,'Живая легенда',0,100,1]]
  const reward=n=>levels.filter(a=>n>=a[0]).at(-1)
  const backs=['Печать Цитадели','Пламя Мардиты','Око Мардиты','Доктор Фулько','Чёрные перья','Кровавый след','Зимняя стража','Клятва маршала','Горящий архив','Печать Октавии','Полярная звезда','Багровая луна','Память павших','Роза ветров','Терновый венец']
@@ -614,7 +671,11 @@ function awards(p){
  const a=p.completedActs||[],y=p.chronicle||{},v={...book(p),...y,chapter:a.length,wins:Math.max(a.length,y.battles||0)}
  for(const k of a)v['act'+k]=1
  v.legend=Math.max(v.legend||0,v.series||0)
- const progress=list.map(l=>Math.min(l.goal,Number(v[l.id])||0))
+ const owned=allIds.filter(i=>p.bag.includes(i))
+ Object.assign(v,{albumN:owned.length,rareN:owned.filter(i=>rareIds.includes(i)).length,
+  epicN:owned.filter(i=>epics.includes(i)).length,legN:owned.filter(i=>legendary.includes(i)).length,
+  godN:owned.filter(divine).length,foilN:owned.filter(i=>p.foils.includes(i)).length})
+ const progress=list.map((l,i)=>p.awardCoins?.[i+1]?l.goal:Math.min(l.goal,Number(v[l.id])||0))
  const total=n=>progress.slice(0,n).filter((t,i)=>t>=list[i].goal).length
  const initial=total(90)
  for(let i=94;i<99;i++)progress[i]=Math.min(list[i].goal,initial)
@@ -631,6 +692,112 @@ const leaders=w=>Object.values(w.rankings).sort((a,b)=>b.n-a.n||a.id-b.id)
 const display=p=>({id:p.me,name:p.publicFace?.name&&!p.publicFace.name.includes('@')?p.publicFace.name:'Игрок №'+p.me,skin:p.regalia||[-1,-1,-1,false],n:p.honors?.current||0})
 function dossier(w,p,now){
  const x=book(p)
- return {...awards(p),self:display(p),trophy:x.trophy,leaders:leaders(w).map(q=>({...q,wait:Math.max(0,(x.paid?.[q.id]||0)+86400000-now)})),
+ return {...awards(p),paid:p.awardCoins,self:display(p),trophy:x.trophy,leaders:leaders(w).map(q=>({...q,wait:Math.max(0,(x.paid?.[q.id]||0)+86400000-now)})),
  invites:w.queue.filter(t=>t.direct&&(t.id===p.me||t.direct===p.me)).map(t=>({from:t.id,to:t.direct,token:t.token,expires:t.expires}))}
+}
+
+// Keep a permanent receipt for each stable achievement number. The same
+// versioned realm commit stores both the receipts and the updated wallet.
+function payHonors(p){
+ const paid=p.awardCoins??={}
+ const {progress}=awards(p)
+ let amount=0
+ for(const [i,a] of list.entries()){
+  if(progress[i]<a.goal||Object.hasOwn(paid,i+1))continue
+  paid[i+1]=honorPrices[i]
+  amount+=honorPrices[i]
+ }
+ if(amount){
+  check(Number.isSafeInteger(p.coins+amount))
+  p.coins+=amount
+ }
+ return amount
+}
+function ravenPaths(book, deck) {
+ if (book.variety >= 3 || (!deck && book.pathsVersion===2)) return
+ const keys = new Set(book.decks || [])
+ const fresh=deck && [...deck].sort((a,b)=>a-b).join(',')
+ if (fresh && book.pathsVersion===2 && keys.has(fresh)) return
+ if (fresh) keys.add(fresh)
+ if (!keys.size) return
+ const decks = [...keys].map(key=>key.split(',').map(Number))
+ const compatible = decks.map((cards,i)=>{
+  const ids = new Set(cards)
+  const earlier = new Set()
+  for (let j=0;j<i;j++) {
+   let shared=0
+   for (const id of decks[j]) if (ids.has(id) && ++shared>15) break
+   if (shared<=15) earlier.add(j)
+  }
+  return earlier
+ })
+ let best=[]
+ function search(candidates, chosen) {
+  if (chosen.length>best.length) best=chosen
+  while (best.length<3 && chosen.length+candidates.length>best.length) {
+   const i=candidates.pop()
+   search(candidates.filter(j=>compatible[i].has(j)), [...chosen,i])
+  }
+ }
+ search(decks.map((_,i)=>i),[])
+ book.pathsVersion=2
+ book.variety=best.length
+ book.decks=best.length===3?best.map(i=>decks[i].join(',')):[...keys]
+}
+function challenges(p,g,side,won){
+ if(!won||g.level&&g.level!=='raven')return
+ const x=book(p),deck=g.stats[side].initial,foe=g.stats[1-side].initial
+ const addOne=k=>x[k]=(x[k]||0)+1
+ const unique=(k,v,cap)=>{
+  const a=x[k+'Set']??=[]
+  if(a.length<cap&&!a.includes(v))a.push(v)
+  x[k]=Math.max(x[k]||0,a.length)
+ }
+ const rounds=g.rounds.map(r=>side?[r.b-r.a,r.right,r.left]:[r.a-r.b,r.left,r.right])
+ const dry=(side?g.wa:g.wb)===0,noSwap=!!deck&&!g.stats[side].changed
+ const close=rounds.at(-1)[0]===1,turn=rounds[0][0]<0
+ if(!g.hands[side].length){x.empty=1;if(close)x.lastPoint=1}
+ if(g.hands[side].length>=4)x.six=1
+ if(rounds.filter(([diff])=>diff>0&&diff<=3).length>=2)x.twiceOne=1
+ if(rounds.filter(([diff,a])=>diff>0&&a&&new Set(a.map(row)).size===3).length>=2)x.twiceThree=1
+ if(dry&&noSwap)x.noChange=1
+ if(g.level){
+  unique('rDays',p.day,10)
+  if(dry&&noSwap)addOne('rDry')
+  if(turn&&noSwap)x.rTurn=1
+  if(close)x.rClose=1
+  if(deck?.length===20){
+   if(!deck.includes(0))x.rBanner=1
+   if(!deck.some(i=>kind(i)>=2))x.rPlain=1
+   ravenPaths(x.rBook??={},deck);x.rPaths=x.rBook.variety
+  }
+  return
+ }
+ const opponent=side?g.a:g.b
+ if((x.rematch10||0)<10){
+  const vs=x.vs??={}
+  vs[opponent]=(vs[opponent]||0)+1
+  x.rematch10=Math.max(x.rematch10||0,vs[opponent])
+ }
+ if(x.rivalWeek!==p.week){x.rivalWeek=p.week;x.weekRivalsSet=[]}
+ unique('weekRivals',opponent,3)
+ unique('duelDays',p.day,30);x.daysPv=x.duelDays
+ if(dry)addOne('pSweep')
+ if(turn)addOne('pRally')
+ if(deck&&!deck.some(divine)){
+  addOne('pNoGod');unique('rivalsMark',opponent,5)
+  if(foe?.some(divine))x.mortal=1
+ }
+}
+function tacticRounds(p,g,side){
+ if(g.level&&g.level!=='raven')return
+ const x=book(p)
+ for(const r of g.rounds){
+  const [ours,theirs,a,b]=side?[r.b,r.a,r.right,r.left]:[r.a,r.b,r.left,r.right]
+  if(ours<=theirs||!a||!b)continue
+  if([0,1,2].every(k=>lane(a,k).length>lane(b,k).length))x.tripleWin=1
+  if(ours-theirs>=20)x.cleanLead=1
+  if(ours>=60)x.sixty=1
+  if(a.length>=1&&a.length<=2&&b.length>=3)x.tiny=1
+ }
 }
