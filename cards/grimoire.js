@@ -5,6 +5,7 @@ root.innerHTML='<link rel="stylesheet" href="./cards/grimoire.css?v=18"><link re
 const rarityFrameStyle=document.createElement('style');
 rarityFrameStyle.textContent="\n/* Card frames communicate rarity; row insignia alone communicates the combat line. */\nbutton.tile[data-rarity]{\n --tone:#a6adb7;--edge-dark:#4e5660;--halo:transparent;--row-tone:#ebbc75;\n border:2px solid var(--tone);box-shadow:0 5px 15px #0009,0 0 0 1px var(--edge-dark),0 0 12px var(--halo);\n}\nbutton.tile[data-rarity=\"blue\"]{--tone:#64b2ee;--edge-dark:#244d76;--halo:#368fdb35}\nbutton.tile[data-rarity=\"epic\"]{--tone:#bd83ed;--edge-dark:#593576;--halo:#995de54d}\nbutton.tile[data-rarity=\"legend\"]{--tone:#e9c16e;--edge-dark:#89632e;--halo:#e6ac454a}\nbutton.tile[data-rarity=\"god\"]{--tone:#ffb94e;--edge-dark:#92531c;--halo:#ff9a4f77}\nbutton.tile[data-rarity=\"personalCard\"]{--tone:#8dd3c2;--edge-dark:#356d65;--halo:#5ac8b13d}\nbutton.tile[data-rarity].suit1{--row-tone:#c3a4f5}\nbutton.tile[data-rarity].suit2{--row-tone:#80d5d9}\nbutton.tile[data-rarity] .mark{color:var(--row-tone);border-color:var(--row-tone)}\nbutton.tile[data-rarity] .power{color:#f3e5cd;border-color:#93816b}\nbutton.tile[data-rarity] .tag{color:#dce1ea;border-color:#737d8b}\nbutton.tile[data-rarity]:after{border-color:color-mix(in srgb,var(--tone) 60%,transparent)}\nbutton.tile[data-rarity=\"god\"]:after{border:3px double #ffd68e;border-radius:35% 35% 8px 8px}\nbutton.tile[data-rarity=\"god\"] .label{background:linear-gradient(transparent,#422617 32%,#170e16)}\nbutton.tile[data-rarity=\"blue\"] .label{background:linear-gradient(transparent,#101925 30%,#0c111b)}\nbutton.tile[data-rarity=\"epic\"] .label{background:linear-gradient(transparent,#21182e 30%,#101019)}\nbutton.tile[data-rarity] .label small{color:var(--tone)}\nbutton.tile[data-rarity]:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 6px 24px #000b,0 0 0 2px var(--edge-dark),0 0 18px var(--halo)}\nbutton.tile[data-rarity]:focus-visible{outline:2px solid #fff4dc;outline-offset:3px}\n.picked button.tile[data-rarity]{outline:2px solid #fff4dc;outline-offset:2px}\n.rarity.god{--ink:#ffd18b;--bg:#713d14}\n.rarity.common{--ink:#cbd0d7;--bg:#30343b}\n/* Foil is an edition, not a rarity: sheen stays on the painting, not the frame. */\nbutton.tile[data-rarity].foil:before{inset:2px 2px 29%;z-index:1;box-shadow:none;border-radius:inherit;background:linear-gradient(112deg,transparent 36%,#ffe47a12 43%,#fff5b860 48%,#ffdb7426 51%,transparent 63%);background-size:360% 100%}\nbutton.tile[data-rarity].foil .label strong{color:#fff4dd}\nbutton.tile[data-rarity].foil .label em{color:#b9c9d9}\nbutton.tile[data-rarity].foil:not([data-rarity=\"god\"]):not([data-rarity=\"epic\"]) .label{background:linear-gradient(transparent,#171c25 32%,#0c111b)}\nbutton.tile[data-rarity].locked{--halo:transparent}\nbutton.tile[data-rarity].locked .art{opacity:.55}\n@media(max-width:680px){.arena button.tile[data-rarity],.backs button.tile[data-rarity]{border-width:1px}}\n@media(prefers-reduced-motion:reduce){button.tile[data-rarity].foil:before{animation:none;background-position:46% 0}}\n";
 root.append(rarityFrameStyle);
+const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
 const base={bag:[],deck:[],packs:1,wins:0};
 let s=base,faces=[],face=0,mode='Поручения',filter='Все',draft=null,bot=null,err='',busy=false,client,gameKey='',loading=true;
@@ -318,6 +319,17 @@ const grid=(ids,a='zoom')=>`<div class="grid">${ids.map(i=>tile(i,a,a==='zoom'&&
 const title=(t,r='')=>`<div class="line"><h2>${t}</h2>${r}</div>`;
 const unique=()=>[...new Set(s.bag)].sort((a,b)=>a-b);
 function show(html){dialog.innerHTML='<div class="close">'+btn('close','Закрыть ×')+'</div>'+html;if(!dialog.open)dialog.showModal();dialog.scrollTop=0}
+const patchSeen=new Set();
+function announceLands(){
+ if(!s.me||!gameKey||dialog.open||s.battle||bot||(!s.guest&&!s.landsGiftAvailable))return;
+ const key='av_grimoire_patch_43_seen_'+(s.guest?'guest':gameKey);
+ if(patchSeen.has(key))return;
+ try{if(localStorage.getItem(key))return}catch{}
+ const action=s.guest?btn('patchLogin','Войти или зарегистрироваться','',false,'gold'):btn('landsPack','Получить подарок · 5 карт','',false,'gold');
+ show('<article class="landsNotice"><small>Новый патч · 4.3</small><h2>Земли Мардиты уже в игре</h2><p>17 новых локаций — от Краггарда до Рубежа Первопроходцев. В Гримуаре теперь 157 карт.</p><p class="giftSummary">Твой подарок: 5 карт, одна из них — гарантированно новая локация.</p><div class="line">'+action+btn('close','Позже','',false,'later')+'</div><p class="fine">'+(s.guest?'Набор ждёт тебя после регистрации и входа.':'Один подарок на аккаунт. Если закроешь окно, набор можно открыть из шапки Гримуара.')+'</p></article>');
+ patchSeen.add(key);
+ try{localStorage.setItem(key,'1')}catch{}
+}
 const refs=new Map(allIds.map(i=>[cards[i][0],i]));
 for(const [label,id] of Object.entries({
  'Жан-Пьер':16,Келгар:2,Келгару:2,Келгара:2,Ропперт:66,Эйден:4,Финн:36,Эллара:80,
@@ -852,7 +864,7 @@ async function rpc(act='read',payload={},silent=false){
  if(last.me&&last.guest===s.guest&&s.receipts[0]&&JSON.stringify(last.receipts[0])!==JSON.stringify(s.receipts[0]))err='Награды начислены · '+s.receipts.filter(r=>!last.receipts.some(t=>t.label===r.label&&t.day===r.day)).map(r=>'+'+r.n+' '+money[r.unit]).join(' · ')
  if(last.me&&s.lastSealGift&&s.lastSealGift.day!==last.lastSealGift?.day)err='Семь печатей! В альбом добавлен новый бог · '+cards[s.lastSealGift.god][0]
  }catch(e){err=e.message||'Нет связи с сервером'}
- finally{busy=false;loading=false;if(!silent||last!==s||err)paint()}
+ finally{busy=false;loading=false;if(!silent||last!==s||err)paint();if(!silent&&!err&&act==='read')announceLands()}
 }
 
 ui.onchange=e=>{
@@ -916,6 +928,7 @@ root.addEventListener('click',async e=>{
  if(a==='logPage')return goLog(logMode,i);
  if(a==='page'&&b.dataset.x==='История'){dialog.close();return goLog('pvp')}
  if(a==='page'){mode=b.dataset.x;if(s.me&&['Альбом','Дуэль','Аукцион','Поручения','Кузница','Магазин'].includes(mode)){paint();return rpc()}}
+ else if(a==='patchLogin'){dialog.close();window.openCabinetModal();return}
  else if(a==='login'){window.openCabinetModal();return}
  else if(a==='take'||a==='replaceCard'){
   const value=$('#swapOut')?.value;
@@ -944,7 +957,7 @@ root.addEventListener('click',async e=>{
  if(!name){$('#deckName').value='';$('#deckName').required=true;$('#deckName').reportValidity();return}
  dialog.close();return rpc('deck',{slot:i,name,deck:draft})
  }
- else if(['pack','loginPack','landsPack'].includes(a))return rpc(a)
+ else if(['pack','loginPack','landsPack'].includes(a)){if(a==='landsPack'&&dialog.open)dialog.close();return rpc(a)}
  else if(a==='train'){bot=null;choice=null;return rpc('train',{x:b.dataset.x})}
 
  else if(a==='choose'){choice=choice===i?null:i}
