@@ -224,3 +224,15 @@ assert.equal(priceList.length,100)
 assert.equal(priceList.reduce((a,b)=>a+b),1270)
 const listText=src=>src.slice(src.indexOf(' const more=['),src.indexOf(' const levels=[[3,'))
 assert.equal(listText(js),listText(readFileSync(new URL('./game.mjs',import.meta.url),'utf8')))
+
+import {settleBoard} from './rules.mjs'
+assert(js.includes(settleBoard.toString()))
+const foes=[27,80,70], allies=[19,18]
+assert.equal(strength(19,allies,foes),0)
+assert(strength(18,allies,foes)>0)
+assert.deepEqual(deploy(70,[27,80],allies,[],'left'),[foes,[]])
+assert.deepEqual(deploy(70,[27,80],allies,[],'left',true),[foes,[]])
+assert.deepEqual(settleBoard(allies,foes),[[],foes])
+assert.deepEqual(allies,[19,18])
+assert.deepEqual(settleBoard([6,85],foes),[[6,85],foes])
+assert.deepEqual(settleBoard(foes,foes),[[80,70],[80,70]])
