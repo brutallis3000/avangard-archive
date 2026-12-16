@@ -1,6 +1,6 @@
 function fieldState(game){
  const {values,bonus}=score(game)
- return {pass:game.pass.slice(),boards:game.boards.map(a=>a.slice()),values,bonus,support:game.boards[0].length>=3?game.support:0,turn:game.turn,round:game.rounds.length,gate:game.gate,chase:game.chase}
+ return {pressure:pressureBonus(game),pass:game.pass.slice(),boards:game.boards.map(a=>a.slice()),values,bonus,support:game.boards[0].length>=3?game.support:0,turn:game.turn,round:game.rounds.length,gate:game.gate,chase:game.chase}
 }
 function markField(ui,game,before,after){
  const rows=ui.querySelectorAll('.rank'), scores=ui.querySelectorAll('.score')
@@ -30,7 +30,7 @@ function markField(ui,game,before,after){
     }
    }
    if(game.k===1&&!side&&r===2&&after.bonus[0]>after.support)line.classList.add('sanctuary')
-   if(game.k===2&&r===side&&after.bonus[side]>(side?0:after.support))line.classList.add(side?'arcane':'marshalLead')
+   if(game.k===2&&r===side&&after.bonus[side]>(side?after.pressure:after.support))line.classList.add(side?'arcane':'marshalLead')
    if(game.k===3&&changed&&side&&game.gate<before.gate&&r===row(game.played))flash(line,'arcane')
    const units=line.querySelectorAll('.units>div')
    lane(a,r).forEach((id,index)=>{
@@ -64,6 +64,7 @@ function complication(g){
   if(g.k===3)live[1]='Заклинание наносит 2 урона вратам. Заговор даёт Миллеру +2.'
   live[1]+=' '+weaknessRules[g.k]
  }
+ if(g.pressure)live[2]+=' · Натиск +'+pressureBonus(g)
  const support=g.support?' · Поддержка +'+g.support+(n<3?' с 3 карт':' активна'):''
  return '<button class="condition" data-a="during" aria-label="Осложнение. '+live.join(' ')+support+'. Открыть журнал"><strong>'+live[0]+'</strong><span>'+live[1]+'</span><b>'+live[2]+support+' ›</b></button>'
 }

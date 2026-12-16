@@ -36,9 +36,9 @@ assert.equal(step({state:battle},{act:'bot'}).done,'loss')
 assert.equal(battle.gate,0)
 
 // Compare scores against the legacy campaign for identical boards.
-function totals(k,left,right,balance=2){
+function totals(k,left,right,balance=2,pressure=false){
  const state=step({bag:deck},{act:'start',x:deck,stage:k})
- Object.assign(state,{balance,boards:[left,right],pass:[false,true],support:0})
+ Object.assign(state,{balance,pressure,boards:[left,right],pass:[false,true],support:0})
  return step({state},{act:'play',x:null}).rounds[0]
 }
 function change(k,a,b=[]){
@@ -54,3 +54,20 @@ assert.equal(change(3,[0,15,39],[193]),-8)
 assert.equal(change(3,[0,15,39,85],[193]),0)
 assert.equal(change(3,[28,29],[193]),3)
 assert.equal(totals(3,[0,15,39],[193])[1],totals(3,[0,15,39],[193],1)[1]-3)
+
+// Compare new and previously saved encounters on the same board.
+function pressure(k,left,n){
+ const right=[173,174,175,176,177,178].slice(0,n)
+ const old=totals(k,left,right)
+ const current=totals(k,left,right,2,true)
+ assert.equal(current[0],old[0])
+ return current[1]-old[1]
+}
+for(const k of [0,1,2,3]){
+ const n=[2,3,6,5][k]
+ assert.equal(pressure(k,[0,15,39],1),0)
+ assert.equal(pressure(k,[28],n-1),0)
+ assert.equal(pressure(k,[28],n),k===0?2:1)
+ assert.equal(pressure(k,[0,15,39,85],n),4)
+ assert.equal(pressure(k,[15],2),k===0?3:1)
+}

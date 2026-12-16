@@ -105,7 +105,7 @@ async function sendTurn(act,x){
 function begin(){if(valid(data.deck))sendTurn('start',data.deck);else editor(true)}
 function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
 
-function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missionRule(g.k,g.balance===2)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
+function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missionRule(g.k,g.balance===2)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
 function action(i){
  if(g.side||g.pause||g.choice||g.done)return
  sendTurn('play',i)

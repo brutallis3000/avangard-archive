@@ -269,6 +269,14 @@ function penaltyTargets(g,[a,b]=g.boards){
  const vulnerable=a.filter(i=>penalty(g.k,i))
  return g.k===1?vulnerable.slice(0,1):g.k===3?vulnerable.slice(0,2):vulnerable
 }
+// Only public cards on the board count. Saved games keep their original scoring.
+const pressureAt=[2,3,6,5]
+function pressureBonus(g,[a,b]=g.boards){
+ if(!g.pressure||b.length<2)return 0
+ const heavy=a.filter(i=>basePower[i]>=6).length
+ const formation=b.length>=pressureAt[g.k]?(g.k===0?2:1):0
+ return formation+Math.min(g.k===0?2:3,heavy)
+}
 function score(g,boards=g.boards){
  const [a,b]=boards
  const conspiracy=b.some(i=>suit(i)===3)
@@ -283,6 +291,7 @@ function score(g,boards=g.boards){
  if(g.k===1)bonus=[5*(lane(a,2).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
  if(g.k===2)bonus=[4*(ranks[0][0]>ranks[1][0]),3*(ranks[1][1]>ranks[0][1])]
  if(g.k===3)bonus=[g.chase+(g.balance===2&&conspiracy&&a.filter(i=>i<first&&basePower[i]<=4).length>=2?3:0),Number(conspiracy)*(g.balance===2?2:2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
+ bonus[1]+=pressureBonus(g,boards)
  const support=a.length>=3?g.support:0
  bonus[0]+=support
  const totals=ranks.map((rs,j)=>rs.reduce((x,y)=>x+y,bonus[j]))
@@ -297,7 +306,7 @@ function start(k,deck){
  if(!valid(deck))throw Error('Нужны 20 разных карт')
  const stocks=[shuffle(deck),enemyDeck(k)]
  const support=supportFor(k,deck)
- g={k,balance:2,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
  redraw(g,2)
