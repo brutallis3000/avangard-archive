@@ -1,4 +1,4 @@
-import {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
+import {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,settleBoard,capError,pick,lane} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -189,7 +189,7 @@ function botMargin(i,b,a,rounds){
  if(i===61){
   const targets=them.filter(v=>ordinaryIds.includes(v)&&profiles[v][1]<=4&&!us.includes(v))
   if(targets.length)return targets.reduce((acc,v)=>{
-   const own=[...us,v],other=them.filter(z=>z!==v)
+   const [own,other]=settleBoard([...us,v],them.filter(z=>z!==v))
    return acc+sum(own,other)-sum(other,own)
   },0)/targets.length
  }
