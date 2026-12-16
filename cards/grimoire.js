@@ -634,9 +634,9 @@ function paint(){
  const open=$('details.rules')?.open,awardsOpen=$('#recipient')?.closest('details')?.open;const scroll=$('.hand')?.scrollLeft||0;
  if(!s.me){ui.innerHTML='<section class="banner"><h1>Гримуар Мардиты</h1><p>'+esc(err||'Открываем коллекцию…')+'</p>'+(err?btn('read','Повторить'):'')+'</section>';return}
  ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.2</h1>${wallet()}
- <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')}${s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):''}</div></div></section>
+ <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${s.guest?btn('login','Войти / зарегистрироваться для наборов','',false,'gold'):btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')+(s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):'')}</div></div></section>
  ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Аукцион','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
- <div class="line status">${s.guest?'<small>Гостевой режим · Прогресс исчезнет после перезагрузки. Войди для PvP и сохранения коллекции.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
+ <div class="line status">${s.guest?'<small>Гостевой режим · Пробная колода и боты. Наборы доступны после регистрации и входа; пробный прогресс не переносится.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
  ${err?`<p class="notice" role="status">${esc(err)}</p>`:''}
 
  <details class="rules" ${open?'open':''}><summary>Правила · дуэли, наборы и золотые карты</summary>
@@ -745,8 +745,8 @@ function quests(){
  '<details class="rules"><summary>Последние награды</summary>'+(s.receipts.map(e=>'<p>'+e.day+' · '+esc(e.label)+' · <b>+'+e.n+' '+money[e.unit]+'</b></p>').join('')||'<p>Выполни первое задание.</p>')+'</details>'
 }
 function shop(){
- return title('Лавка Ворона','<small>◉ '+s.coins+' монет</small>')+'<p>В каждом наборе 5 разных карт. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p><div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color,mark])=>
- '<article style="--metal:'+color+'"><div class="packet"><i>'+mark+'</i><small>МАРДИТА</small></div><h3>'+title+'</h3><p>'+desc+'</p>'+btn('buyAsk','Купить · ◉ '+price,i,price>s.coins,'purchase')+'</article>')(catalog[i])).join('')+'</div><p>В «Знаке Ясного Взора» всегда одна эпическая карта. В остальных наборах шанс получить эпическую карту — 5% за набор. Бог выпадает в 3% наборов. Каждая карта с вероятностью 1% становится золотой. Набор «Золотая печать» гарантирует хотя бы одну такую карту. Все наборы в лавке содержат минимум одну редкую карту или выше. У бесплатного набора за вход такой гарантии нет.</p>'
+ return title('Лавка Ворона','<small>◉ '+s.coins+' монет</small>')+'<p>В каждом наборе 5 разных карт. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color,mark])=>
+ '<article style="--metal:'+color+'"><div class="packet"><i>'+mark+'</i><small>МАРДИТА</small></div><h3>'+title+'</h3><p>'+desc+'</p>'+btn('buyAsk','Купить · ◉ '+price,i,s.guest||price>s.coins,'purchase')+'</article>')(catalog[i])).join('')+'</div><p>В «Знаке Ясного Взора» всегда одна эпическая карта. В остальных наборах шанс получить эпическую карту — 5% за набор. Бог выпадает в 3% наборов. Каждая карта с вероятностью 1% становится золотой. Набор «Золотая печать» гарантирует хотя бы одну такую карту. Все наборы в лавке содержат минимум одну редкую карту или выше. У бесплатного набора за вход такой гарантии нет.</p>'
 }
 function forgeList(){
  const recycle=smith==='Повторы'
@@ -784,14 +784,16 @@ async function rpc(act='read',payload={},silent=false){
  client=window.getNightClient?.()||await waitForRootSupabase()
  if(!client)throw Error('Кабинет временно недоступен. Нажми «Повторить».')
  const {data:{session}}=await client.auth.getSession()
- const key=session?.user.id||'guest'
+ const registeredSession=session?.user?.id&&!session.user.is_anonymous?session:null
+ const key=registeredSession?.user.id||'guest'
  if(gameKey!==key){
   dialog.close();draft=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);gameKey=key;act='read';payload={};guestWorld=null
  }
  const body={rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
- if(!session){
+ if(!registeredSession){
+  if(['pack','loginPack','buy','landsPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
   if(['host','join','listLot','removeLot','purchaseLot','award','reward','face'].includes(act))throw Error('Войди в кабинет')
   guestWorld??=makeGuest()
   data=structuredClone(guestRun(guestWorld,1,act,body))
@@ -1218,6 +1220,7 @@ function project(g,p,w){
  sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 function run(w,id,act,b={},now=Date.now()){
+ check(!['pack','loginPack','buy','landsPack'].includes(act),'Наборы доступны только после регистрации и входа в аккаунт.')
  check(Number.isSafeInteger(id)&&id>0)
  const player=n=>w.players.find(v=>v.me===n)
  const p=player(id)
