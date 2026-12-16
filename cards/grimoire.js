@@ -240,7 +240,18 @@ function deploy(i,own,other,past,side,preview=false){
   const recruit=pick(b.filter(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!a.includes(v)));
   if(recruit!=null){b.splice(b.indexOf(recruit),1);a.push(recruit)}
  }
- return [a,b]
+ // Resolve each wave from the same snapshot on both sides.
+ if(i===61&&preview&&b.some(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!a.includes(v)))return [a,b]
+ return settleBoard(a,b)
+}
+function settleBoard(a,b){
+ for(;;){
+  const left=a.filter(v=>strength(v,a,b)>0)
+  const right=b.filter(v=>strength(v,b,a)>0)
+  if(left.length===a.length&&right.length===b.length)return [a,b]
+  a=left
+  b=right
+ }
 }
 const sum=(a,b,r)=>a.reduce((n,i)=>n+(r==null||r===row(i)?strength(i,a,b):0),0);
 let choice=null;
@@ -317,7 +328,7 @@ function forecastHtml(g,chosen){
  ${myTurn?`<div class="line"><strong>${chosen===61&&enemy.some(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!mine.includes(v))?'Случайный переход':'<span>Счёт после хода　</span>'+sum(t,future)+' : '+sum(future,t)}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
  }
 
- return controls||'<p>Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+ return controls||'<p>Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. При 0 силы карта уничтожается и теряет все эффекты. Пас действует до конца раунда.</p>';
 }
 function battlefield(g){
  const m=g.bot||s.me===g.a?0:1,foe=1-m,mine=g.boards[m],enemy=g.boards[foe],myTurn=!g.done&&g.turn===(m?g.b:g.a);
@@ -2349,7 +2360,7 @@ function botMargin(i,b,a,rounds){
  if(i===61){
   const targets=them.filter(v=>ordinaryIds.includes(v)&&profiles[v][1]<=4&&!us.includes(v))
   if(targets.length)return targets.reduce((acc,v)=>{
-   const own=[...us,v],other=them.filter(z=>z!==v)
+   const [own,other]=settleBoard([...us,v],them.filter(z=>z!==v))
    return acc+sum(own,other)-sum(other,own)
   },0)/targets.length
  }
