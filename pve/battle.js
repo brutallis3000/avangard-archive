@@ -1,0 +1,180 @@
+const missions=[
+ ['Горящий архив','Пламя уничтожения',25,30,15,'Лёгкая','Над Цитаделью поднимается чёрный дым. Среди обугленных тел стражников Эленвар узнаёт знакомый запах.','За каждый занятый тобой ряд +1 к счёту. После каждой пары сыгранных карт вспыхивает случайный занятый ряд. Все карты этого ряда с обеих сторон теряют 1 силу до конца раунда.'],
+ ['Последний эксперимент','Ожившие предметы',30,50,25,'Средняя','В разгромленной лаборатории доктор заносит металлическую руку над Октавией Мендар. Со стола срывается в воздух пара ножниц.','Защити Октавию. Две карты в твоём Оплоте дают +5 к счёту. Каждая пара оживших предметов даёт доктору +2.'],
+ ['Последний долг маршала','Фулько Миллер',40,80,40,'Высокая','За считаные секунды Миллер преодолел шесть сотен футов. Когда вы ворвались в кабинет, Шарль де Моррис-Тал уже сражался за свою жизнь.','Шарль даёт +4, если ты ведёшь в Авангарде. Миллер получает +3 за перевес в Дозоре.'],
+ ['Врата катакомб','Фулько Миллер',60,140,70,'Босс','За этими воротами укрылись полторы тысячи человек. Отступать больше некуда. Трое солдат просят впустить их. Один из них не оставляет следов на снегу.','Если у Миллера есть Заговор, он получает +2 и ещё +1 за каждую твою карту на поле с базовой силой от 6 (до +3 дополнительно). Каждые шесть выложенных карт выбирай между погоней и обороной. Погоня даёт +2 в раунде, но стоит 6 прочности. Оборона чинит 2. За каждое заклинание Миллера врата теряют 2. При разрушении ворот ты проигрываешь.'],
+]
+const suits=['Архив','Предмет','Заклинание','Заговор']
+const miller=[
+ ['Ожившая рукопись',4,1,0,'+3 с Пылающим фолиантом.',has=>3*has(1)],
+ ['Пылающий фолиант',5,2,0,'+1 за другую карту Архива, до +3.',(h,n)=>Math.min(n(0)-1,3)],
+ ['Хранитель пепла',4,0,0,'+2 за каждую занятую линию Архива кроме своей.',(h,n,a)=>2*(new Set(a.filter(i=>suit(i)===0).map(row)).size-1)],
+ ['Обвал стеллажей',4,2,0,'+3, если в Оплоте игрока две карты или больше.',(h,n,a,b)=>3*(lane(b,2).length>=2)],
+ ['Хирургические ножницы',4,0,1,'+3 с Операционным столом.',h=>3*h(6)],
+ ['Колба с эфиром',4,1,1,'+2 с Ножницами или Облаком смерти.',h=>2*(h(4)||h(15))],
+ ['Операционный стол',5,2,1,'+1 за другой предмет, до +3.',(h,n)=>Math.min(3,n(1)-1)],
+ ['Железный шкаф',6,0,1,'+1, если в Авангарде игрока больше карт.',(h,n,a,b)=>Number(lane(b,0).length>lane(a,0).length)],
+ ['Набор инструментов',3,1,1,'Даёт +1 первым трём другим предметам.'],
+ ['Длань Бигби',5,0,2,'+2, если у игрока есть карта базовой силы 6 или выше.',(h,n,a,b)=>2*b.some(i=>basePower[i]>=6)],
+ ['Силовая стена',5,2,2,'+2 с Отилюковым шаром или Вратами.',h=>2*(h(14)||h(16))],
+ ['Электрический разряд',4,1,2,'+3, если Дозор игрока занят.',(h,n,a,b)=>3*!!lane(b,1).length],
+ ['Магический полёт',4,1,2,'+1 за каждый занятый ряд доктора.',(h,n,a)=>new Set(a.map(row)).size],
+ ['Лжестраж',5,0,3,'+2 с Вороном или Фулько.',h=>2*(h(18)||(h(19)||h(20)))],
+ ['Отилюков шар',4,2,2,'+3 с Дланью Бигби.',h=>3*h(9)],
+ ['Облако смерти',4,1,2,'+1 за каждую карту Авангарда игрока, до +3.',(h,n,a,b)=>Math.min(3,lane(b,0).length)],
+ ['Трещина во вратах',5,2,3,'+2 с Лжестражем.',h=>2*h(13)],
+ ['Сердце некроматона',4,0,3,'+2 с любым предметом и ещё +2 с Фулько.',(h,n)=>2*!!n(1)+2*(h(19)||h(20))],
+ ['Перехваченный ворон',4,1,3,'+3 с Хранителем пепла или Лжестражем.',h=>3*(h(2)||h(13))],
+ ['Фулько Миллер — Доктор',6,0,3,'Акт III · +1 за Предмет и +1 за Заклинание на своей стороне.',(h,n)=>Number(n(1)>0)+Number(n(2)>0)],
+ ['Фулько Миллер — Некроматон',6,0,3,'Акт IV · +1 за каждое своё Заклинание, до +2. Ещё +1, пока у врат 10 прочности или меньше.',(h,n,a,b,game)=>Math.min(2,n(2))+Number(game.gate<=10)],
+ ['Подложный приказ',6,0,3,'Акты I и II · +1 за карту Архива и +1 за Предмет (по одному разу).',(h,n)=>Number(n(0)>0)+Number(n(1)>0)]
+]
+const first=profiles.length,doctor=miller.map((c,j)=>first+j),suit=i=>i<first?-1:miller[i-first][3]
+const bossForms=[first+19,first+20]
+const isBoss=id=>bossForms.includes(id)
+function enemyDeck(k){
+ const pile=shuffle([...doctor.slice(0,19),k<2?first+21:bossForms[k-2]])
+ // Same shuffled slots as a regular deck. Keep the one boss in the opening ten.
+ const pos=pile.findIndex(isBoss)
+ if(pos>=10)[pile[pos],pile[pos-10]]=[pile[pos-10],pile[pos]]
+ return pile
+}
+for(const [name,value,r,s,detail] of miller){
+ names[profiles.length]=name
+ cards.push([name,suits[s],null,'Из колоды Фулько Миллера.'])
+ talents.push(suits[s]);desc.push(detail)
+ profiles.push([suits[s],value,'',r,detail]);basePower.push(value)
+}
+// Doctor cards follow the same rank-based modifiers as ordinary units.
+function power(i,a,b,game=g){
+ if(i<first)return strength(i,a,b)
+ const has=j=>a.includes(first+j),count=s=>a.filter(x=>suit(x)===s).length
+ const tools=has(8)&&a.filter(x=>suit(x)===1&&x!==first+8).slice(0,3).includes(i)
+ return strength(i,a,b)+Number(tools)+(miller[i-first][5]?.(has,count,a,b,game)||0)
+}
+const pick=a=>a[Math.floor(Math.random()*a.length)]
+function shuffle(a){
+ a=a.slice()
+ for(let n=a.length-1;n>0;n--){let j=Math.floor(Math.random()*(n+1));[a[n],a[j]]=[a[j],a[n]]}
+ return a
+}
+function score(g,boards=g.boards){
+ const [a,b]=boards
+ const values=boards.map((side,j)=>side.map(i=>Math.max(0,power(i,side,boards[1-j],g)-(rowProtected(side,row(i))?0:g.burn[i]||0))))
+ const ranks=boards.map((side,j)=>marks.map((_,r)=>side.reduce((s,i,k)=>s+(row(i)===r?values[j][k]:0),0)))
+ let bonus=[0,0]
+ if(!g.k)bonus=[new Set(a.map(row)).size,0]
+ if(g.k===1)bonus=[5*(lane(a,2).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
+ if(g.k===2)bonus=[4*(ranks[0][0]>ranks[1][0]),3*(ranks[1][1]>ranks[0][1])]
+ if(g.k===3)bonus=[g.chase,Number(b.some(i=>suit(i)===3))*(2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
+ const support=a.length>=3?g.support:0
+ bonus[0]+=support
+ const totals=ranks.map((rs,j)=>rs.reduce((x,y)=>x+y,bonus[j]))
+ return {values,ranks,bonus,totals,support}
+}
+let g
+function supportFor(k,deck){
+ const base=deck.reduce((sum,i)=>sum+basePower[i],0)
+ return Number(k>=2&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
+}
+function start(k,deck){
+ if(!valid(deck))throw Error('Нужны 20 разных карт')
+ const stocks=[shuffle(deck),enemyDeck(k)]
+ const support=supportFor(k,deck)
+ g={k,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
+ clearRound(g)
+}
+function clearRound(g){
+ Object.assign(g,{boards:[[],[]],pass:[false,false],side:g.starter,swaps:g.rounds.length===0?2:g.rounds.length===1?1:0,fire:null,played:null,burn:{},chase:0,selected:null,choice:false,last:null})
+}
+function advance(g){
+ if(g.done||g.choice)return
+ if(!g.pass.every(Boolean)){
+ if(!g.pass[1-g.side])g.side=1-g.side
+ return
+ }
+ const [a,b]=score(g).totals
+ g.archive.push({left:g.boards[0].slice(),right:g.boards[1].slice()});g.rounds.push([a,b])
+ if(a>=b)g.wins[0]++
+ if(b>=a)g.wins[1]++
+ g.log.unshift('Раунд '+g.rounds.length+' · '+a+' — '+b)
+ if(Math.max(...g.wins)>=2||g.rounds.length===3){
+ g.done=g.wins[0]===g.wins[1]?'draw':g.wins[0]>g.wins[1]?'win':'loss'
+ return
+ }
+ g.starter=a===b?1-g.starter:Number(b>a)
+ g.hands.forEach((h,j)=>{
+ g.stocks[j]=shuffle(g.stocks[j])
+ const drawn=g.stocks[j].splice(0,Math.min(3,10-h.length));if(!j)g.drawn=drawn;h.push(...drawn)
+ })
+ clearRound(g)
+ g.pause=true
+}
+function move(g,i){
+ if(g.done||g.choice||g.pause)return
+ const j=g.side,h=g.hands[j],who=j?missions[g.k][1]:'Ты'
+ if(g.pass[j]||(i!==null&&!h.includes(i)))throw Error('Недоступный ход')
+ if(!j){g.swaps=0;g.selected=null}
+ if(i===null){g.pass[j]=true;g.log.unshift(who+' · пас')}
+ else{
+ g.turn++;g.fire=null;g.played=i
+ if(j)g.boards[j].push(i)
+ else g.boards=deploy(i,...g.boards,g.archive,'left')
+ h.splice(h.indexOf(i),1)
+ if(!h.length)g.pass[j]=true
+ if(j)g.last=i
+ g.log.unshift(who+' · '+names[i]+' · '+marks[row(i)])
+ const n=g.boards[0].length+g.boards[1].length
+ if(!g.k&&g.turn%2===0){
+ const all=g.boards.flat(),r=pick([...new Set(all.map(row))])
+ g.fire=r
+ for(const id of lane(all,r))g.burn[id]=(g.burn[id]||0)+1
+ g.log.unshift('Пожар · '+marks[r]+' · −1')
+ }
+ if(g.k===3){
+ if(j&&suit(i)===2){g.gate-=2;g.log.unshift('Заклинание · −2 воротам')}
+ if(g.gate<=0){g.done='loss';g.reason='Врата разрушены.';return}
+ if(g.turn%6===0)g.choice=true
+ }
+ }
+ advance(g)
+}
+function retreat(chase){
+ if(!g.choice)return
+ g.choice=false
+ if(chase){g.chase+=2;g.gate-=6;g.log.unshift('Погоня · +2 к силе, −6 воротам')}
+ else {g.gate=Math.min(20,g.gate+2);g.log.unshift('Оборона · +2 воротам')}
+ if(g.gate<=0){g.done='loss';g.reason='Врата разрушены.';return}
+ advance(g)
+}
+function exchange(i){
+ if(!g.swaps||g.side||g.pause||g.choice||!g.hands[0].includes(i)||!g.stocks[0].length)return
+ g.swaps--;g.hands[0][g.hands[0].indexOf(i)]=g.stocks[0].pop()
+ g.stocks[0].unshift(i);g.selected=null
+}
+// Decisions use only public board state and Miller's current hand.
+function decide(g){
+ const [a,b]=g.boards,h=g.hands[1],passed=g.pass[0],critical=g.wins[0]>0
+ const margin=miller=>{let [x,y]=score(g,[a,miller]).totals;return y-x}
+ const lead=margin(b)
+ if(!h.length||passed&&lead>0)return null
+ const target=7+g.risk*5
+ if(!passed&&!critical&&b.length&&(
+ lead>=target&&h.length<=g.hands[0].length||
+ lead< -13&&b.length>=2&&h.length<g.hands[0].length&&Math.random()>.25))return null
+ const options=h.map(i=>{
+ const after=[...b,i],next=margin(after)
+ const combo=Math.max(0,...h.filter(x=>x!==i).map(x=>margin([...after,x])-next-basePower[x]))
+ const synergy=combo*[.12,.32,.5,.65][g.k]
+ const bias=(suit(i)===g.focus?1.45:0)+(suit(i)===g.k?1:0)
+ const utility=next+synergy+bias+(g.k===3&&suit(i)===2?(g.gate<=2?100:1.6):0)
+ return {i,next,utility}
+ })
+ const winners=options.filter(x=>x.next>0)
+ if(passed&&winners.length)return pick(winners.sort((x,y)=>x.next-y.next).slice(0,2)).i
+ if(passed&&!critical&&lead< -15&&h.length<5&&g.hands[0].length>=h.length)return null
+ // Gumbel sampling gives every legal play a chance, favouring stronger combinations.
+ const temp=[3.6,2.4,1.55,1.1][g.k]
+ return options.map(x=>[x.i,x.utility-temp*Math.log(-Math.log(Math.random()))]).sort((a,b)=>b[1]-a[1])[0][0]
+}

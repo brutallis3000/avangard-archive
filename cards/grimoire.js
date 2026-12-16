@@ -1297,7 +1297,7 @@ function paint(){
  ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты ${releases[0][0]}</h1>
  ${releaseButton()}${wallet()}
  <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${s.guest?btn('login','Войти / зарегистрироваться для наборов','',false,'gold'):btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')+(s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):'')+(s.landsGiftAvailable?btn('landsPack','🎁 Земли Мардиты · 5 карт','',loading,'gold'):'')}</div></div></section>
- ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Аукцион','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
+ ${searchBanner()}<button style="display:flex;justify-content:space-between;align-items:center;width:100%;margin-top:14px;padding:14px 20px;gap:12px;flex-wrap:wrap;text-align:left;background:linear-gradient(90deg,#0d1826 10%,#102136cc 70%,#07111d88),url('/pve/ben.webp') center 26% / cover;border:1px solid #977546;color:#f6d69d" data-a="chronicles"><strong style="font:600 19px Georgia">Хроники Авангарда</strong><span>PvE · Охотник и добыча　→</span></button><div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Аукцион','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
  <div class="line status">${s.guest?'<small>Гостевой режим · Пробная колода и боты. Наборы доступны после регистрации и входа; пробный прогресс не переносится.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
  ${err?`<p class="notice" role="status">${esc(err)}</p>`:''}
 
@@ -1546,6 +1546,7 @@ root.addEventListener('click',async e=>{
   return
  }
  if(a==='clearQuery'){queries[mode]='';if(mode==='Колода')tier='';else resetAlbum();paint();return}
+ if(a==='chronicles'){if(s.guest)return window.openCabinetModal();location.assign('/pve/');return}
  if(a==='related'){
   const path=dialog.open?trail:[];
   zoom(i,mode==='Дуэль'||!!path.at(-1)?.[1],false,mode==='Колода',path);return

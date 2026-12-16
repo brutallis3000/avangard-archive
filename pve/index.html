@@ -1,0 +1,25 @@
+<!doctype html><html lang="ru"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Охотник и добыча · Гримуар Мардиты</title><link rel="stylesheet" href="/pve/style.css"></head>
+<body><header><button class="brand" onclick="location.href='/grimoire/'"><svg viewBox="0 0 48 48" width="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 13Q13 5 3 8v29q12-2 21 5 9-7 21-5V8q-10-3-21 5v29M8 4q10 0 16 6 6-6 16-6M9 15l9 3m-9 4 9 3m-9 4 9 3m12-10 5-6 5 6-5 7z"/></svg>Гримуар Мардиты</button><button onclick="home()" class="nav">Хроники Авангарда</button><span class="test">PvE</span><aside id="wallet"></aside><button id="sound" onclick="audioToggle()" aria-label="Музыка"></button></header>
+<main id="app"><section class="cover">Открываем Хроники Авангарда…</section></main><section hidden id="tab-cards" class="active"></section><dialog id="modal"></dialog>
+<script>const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
+const AVANGARD_SB_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
+let client,loading
+function waitForRootSupabase(){
+ if(client)return Promise.resolve(client)
+ if(loading)return loading
+ loading=new Promise((resolve,reject)=>{
+ const sources=['https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js']
+ function load(){
+ if(!sources.length){loading=null;reject(Error('Кабинет временно недоступен. Повтори вход.'));return}
+ const js=document.createElement('script');js.src=sources.shift()
+ js.onerror=load;js.onload=()=>{
+ if(!window.supabase?.createClient){load();return}
+ client=window.supabase.createClient(AVANGARD_SB_URL,AVANGARD_SB_KEY)
+ 
+ resolve(client)
+ };document.head.append(js)
+ }
+ load()
+ });return loading
+}
+</script><script src="/pve/connect.js"></script></body></html>

@@ -1,0 +1,502 @@
+// Shared visual components from Grimoire 4.6.3, isolated from account actions.
+const native=(()=>{
+const section=document.querySelector('#tab-cards'),root=section.attachShadow({mode:'open'})
+let choice,bot=null,busy=false,mode='Дуэль',serial=0,previous
+const s=collection,faces=[collection.face],face=0,levels={doctor:'Фулько Миллер'}
+
+const rpc=(a,b)=>{if(a==='play')action(b.x)}
+root.innerHTML='<link rel="stylesheet" href="/pve/cards/grimoire.css?v=1"><div></div><dialog></dialog>';
+const rarityFrameStyle=document.createElement('style');
+rarityFrameStyle.textContent="\n/* Card frames communicate rarity; row insignia alone communicates the combat line. */\nbutton.tile[data-rarity]{\n --tone:#a6adb7;--edge-dark:#4e5660;--halo:transparent;--row-tone:#ebbc75;\n border:2px solid var(--tone);box-shadow:0 5px 15px #0009,0 0 0 1px var(--edge-dark),0 0 12px var(--halo);\n}\nbutton.tile[data-rarity=\"blue\"]{--tone:#64b2ee;--edge-dark:#244d76;--halo:#368fdb35}\nbutton.tile[data-rarity=\"epic\"]{--tone:#bd83ed;--edge-dark:#593576;--halo:#995de54d}\nbutton.tile[data-rarity=\"legend\"]{--tone:#e9c16e;--edge-dark:#89632e;--halo:#e6ac454a}\nbutton.tile[data-rarity=\"god\"]{--tone:#ffb94e;--edge-dark:#92531c;--halo:#ff9a4f77}\nbutton.tile[data-rarity=\"personalCard\"]{--tone:#8dd3c2;--edge-dark:#356d65;--halo:#5ac8b13d}\nbutton.tile[data-rarity].suit1{--row-tone:#c3a4f5}\nbutton.tile[data-rarity].suit2{--row-tone:#80d5d9}\nbutton.tile[data-rarity] .mark{color:var(--row-tone);border-color:var(--row-tone)}\nbutton.tile[data-rarity] .power{color:#f3e5cd;border-color:#93816b}\nbutton.tile[data-rarity] .tag{color:#dce1ea;border-color:#737d8b}\nbutton.tile[data-rarity]:after{border-color:color-mix(in srgb,var(--tone) 60%,transparent)}\nbutton.tile[data-rarity=\"god\"]:after{border:3px double #ffd68e;border-radius:35% 35% 8px 8px}\nbutton.tile[data-rarity=\"god\"] .label{background:linear-gradient(transparent,#422617 32%,#170e16)}\nbutton.tile[data-rarity=\"blue\"] .label{background:linear-gradient(transparent,#101925 30%,#0c111b)}\nbutton.tile[data-rarity=\"epic\"] .label{background:linear-gradient(transparent,#21182e 30%,#101019)}\nbutton.tile[data-rarity] .label small{color:var(--tone)}\nbutton.tile[data-rarity]:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 6px 24px #000b,0 0 0 2px var(--edge-dark),0 0 18px var(--halo)}\nbutton.tile[data-rarity]:focus-visible{outline:2px solid #fff4dc;outline-offset:3px}\n.picked button.tile[data-rarity]{outline:2px solid #fff4dc;outline-offset:2px}\n.rarity.god{--ink:#ffd18b;--bg:#713d14}\n.rarity.common{--ink:#cbd0d7;--bg:#30343b}\nbutton.tile[data-rarity].locked{--halo:transparent}\nbutton.tile[data-rarity].locked .art{opacity:.55}\n@media(max-width:680px){.arena button.tile[data-rarity],.backs button.tile[data-rarity]{border-width:1px}}\n@media(prefers-reduced-motion:reduce){button.tile[data-rarity].foil:before{animation:none;background-position:46% 0}}\n";
+rarityFrameStyle.textContent+="\n@media(min-width:1120px){.shop{grid-template-columns:repeat(5,minmax(0,1fr))}}\n@media(min-width:761px) and (max-width:1119px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.shop article{padding:clamp(10px,1.15vw,18px);background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 22%,#09111f),#0b111c 75%);box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0004}\n.shop h3{font-size:clamp(18px,1.5vw,23px);line-height:1.16;text-wrap:balance;margin:13px 0 0}\n.shop p{margin:10px 0 18px;text-wrap:balance}\n.shop .purchase{margin-top:auto}\n.shop .purchase:disabled{opacity:.76}\n.shop .ravenCover,.sealpack .ravenCover{position:relative;display:block;isolation:isolate;width:min(85%,190px);aspect-ratio:.63;margin:10px auto 12px;border:2px solid var(--metal);border-radius:11px;outline:none;overflow:hidden;background:#0b0c13;box-shadow:0 12px 19px #000a,0 0 16px color-mix(in srgb,var(--metal) 28%,transparent),0 0 0 2px #070914}\n.sealpack .ravenCover{width:100%;margin:0}\n.ravenCover:before{content:\"\";position:absolute;inset:0;background:linear-gradient(transparent 66%,#02061244 79%,#05070eee 99%),url(\"./cards/raven-packs.webp\") var(--panel) center/510% 100% no-repeat;box-shadow:inset 0 0 15px #000b}\n.ravenCover svg{position:absolute;inset:0;width:100%;height:100%;color:var(--metal);filter:drop-shadow(0 1px 2px #000)}\n.ravenCover small{position:absolute;bottom:7.6%;left:0;width:100%;color:#fff2d6;font:600 clamp(9px,.8vw,12px) Georgia;letter-spacing:.18em;text-shadow:0 1px 4px #000}\n.ravenCover.gilt:after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffd55025 44%,#fffbd97a 50%,#bceaff40 53%,transparent 62%) 100% 0/320% 100%;animation:ravenGlint 6s ease infinite;mix-blend-mode:screen}\n@keyframes ravenGlint{0%,55%{background-position:100% 0}90%,100%{background-position:0 0}}\n@media(max-width:560px){.shop .ravenCover{width:92%}.shop h3{min-height:2.32em;display:grid;align-items:center}.shop p{font-size:13px}}\n@media(prefers-reduced-motion:reduce){.ravenCover.gilt:after{animation:none;background-position:55% 0}.shop article:hover .packet{transform:none}}\n";
+rarityFrameStyle.textContent+="\n.tile.bannerHero .heroCrest,.ravenCover .avSun{background:#050403 url(\"./cards/avangard-sun.svg\") center/contain no-repeat;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px #b79558,0 2px 6px #000b}\n.ravenCover .avSun{display:block;position:absolute;z-index:3;aspect-ratio:1;width:19%;top:36%;left:5%}\n:host button.tile[data-x=\"142\"][data-rarity] .art.painting img{object-fit:cover;object-position:68% 0}\n.ravenCover.field:before{background:linear-gradient(transparent 46%,#07152355 65%,#030714f5 100%),url(\"./cards/citadel-snow.webp\") 68% top/cover no-repeat}\n.ravenCover.field .avSun{width:33%;top:auto;bottom:15%;left:33.5%}\n\n.tile.bannerHero:has(.art img) .heroCrest{display:none}\n";
+root.append(rarityFrameStyle);
+const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
+const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+const count=i=>s.bag.filter(v=>v===i).length;
+function heroArt(h){
+ if(!h)return [];
+ if([25,59,60,61].includes(h.marshal))return [cards[h.marshal][2]];
+ const archive=typeof db!=='undefined'&&Array.isArray(db?.heroes)?db.heroes:[];
+ const norm=v=>String(v||'').trim().toLowerCase().replaceAll('ё','е');
+ const entry=archive.find(v=>v.cabinetCharId===h.id)||archive.find(v=>norm(v.name)===norm(h.name));
+ const art=cards.find(([n,t])=>['Герои','Павшие'].includes(t)&&[norm(h.name),norm(entry?.name)].includes(norm(n)))?.[2];
+ return [...new Set([h.portrait,entry?.img,art].filter(v=>typeof v==='string'&&v!==cards[0][2]&&/^(https:\/\/|data:image\/(?:jpe?g|png|webp);base64,|\.\/static\/av\/)/i.test(v)))];
+}
+function card(i,foreign=false){
+ if(i!==0)return cards[i];
+ const h=foreign?s.battle?.rivalFace:faces[face];
+ return [h?.name||cards[0][0],'Личная',heroArt(h)[0]||'',cards[0][3]];
+}
+const name=i=>esc(card(i)[0]),rarity=i=>isBoss(i)?'Босс':divine(i)?'Легендарный бог':!i?'Личная':legendary.includes(i)?'Легендарная':epics.includes(i)?'Эпическая':rareIds.includes(i)?'Редкая':'Обычная';
+const btn=(a,t,x='',off=false,cls='')=>`<button class="${cls}" data-a="${a}" data-x="${x}" ${off?'disabled':''}>${t}</button>`;
+const tiers={
+ 'Босс':['boss','✦'],
+ 'Обычная':['common','●'],'Редкая':['blue','◆'],'Эпическая':['epic','◈'],'Легендарная':['legend','♛'],
+ 'Легендарный бог':['god','✦'],'Личная':['personalCard','✧']
+};
+function badge(label){
+ const [style,icon]=tiers[label];
+ return `<span class="rarity ${style}" title="${label}"><i aria-hidden="true">${icon}</i><span>${label}</span></span>`
+}
+// The archive keeps its original portraits. Only illustrated Grimoire cards use this set.
+const missionArt=i=>cards[i]?.[2]?.startsWith?.('./cards/paintings/missions/')
+const fullArt=i=>missionArt(i)||order.includes(i)||typeof cards[i]?.[2]==='number'||cards[i]?.[1]==='Локации'
+function tile(i,act='zoom',locked=false,foreign=false,previewGold=false){
+ const [title,type,img]=card(i,foreign);
+ const gilded=previewGold||act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
+ const illustrated=fullArt(i),src=i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
+ return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}">
+ <span class="art${illustrated?' painting':''}">${i>=first?'<span class="doctorPic" style="'+art(i)+'"></span>':typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
+ ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
+ ${type==="Маршалы"&&['info','rival'].includes(act)?'<span class="commandSeal" aria-hidden="true"></span>':''}
+ <b class="power">${basePower[kind(i)]}</b><span class="mark" title="${marks[row(i)]}" aria-label="${marks[row(i)]}">${marks[row(i)].split(' ')[0]}</span>
+ ${act==='close'?badge(rarity(i)):''}
+ <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
+ <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${gilded?'★ ':''}${isBoss(i)?'Фулько Миллер':divine(i)?'Пантеон':type}</small><strong>${isBoss(i)?title.split(' — ')[1]:esc(title)}</strong><em>${isBoss(i)?'Босс':talents[kind(i)]}</em></span>
+ ${act==='zoom'?(locked?'<span class="tag">Не собрано</span>':count(i)>1?`<span class="tag">×${count(i)}</span>`:''):''}</button>`;
+}
+function history(g){
+ const mine=g.bot||s.me===g.a;
+ return g.rounds.map((v,i)=>{
+ const [x,y]=Array.isArray(v)?v.slice(2):[v.a,v.b],a=mine?x:y,b=mine?y:x;
+ return `<div class="result">Раунд ${i+1}　<b>${a} : ${b}</b>　${a===b?(v.shared?'Ничья · +1 обоим':'Ничья'):a>b?'Победа':'Поражение'}</div>`
+ }).join('')
+} 
+function forecastHtml(g,chosen){
+ const m=g.bot||s.me===g.a?0:1,mine=g.boards[m],enemy=g.boards[1-m],myTurn=!g.done&&g.turn===(m?g.b:g.a);
+ let controls='';
+ if(chosen!=null){
+ const [t,future]=deploy(chosen,mine,enemy,g.archive,'left',true);
+ const projected=score(g,[t,future]).totals
+ controls=`<div class="forecast"><div><b>${name(chosen)} · ${marks[row(chosen)]}</b> ${btn('info','Рассмотреть',chosen)}<br>${linked(desc[chosen],chosen)}</div>
+ ${myTurn?`<div class="line"><strong>${chosen===61&&enemy.some(v=>(ordinaryIds.includes(v)||doctor.includes(v))&&(classic||basePower[v]<=4)&&!mine.includes(v))?'Случайный переход':'<span>Счёт после хода　</span>'+projected[0]+' : '+projected[1]}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
+ }
+
+ return controls||'<p>Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+}
+function battlefield(g){
+ const {values,totals,ranks,bonus}=score(g)
+ const strength=(v,a)=>values[g.boards.indexOf(a)][a.indexOf(v)]
+ const sum=(a,b,r)=>r==null?totals[g.boards.indexOf(a)]:ranks[g.boards.indexOf(a)][r]
+
+ const m=g.bot||s.me===g.a?0:1,foe=1-m,mine=g.boards[m],enemy=g.boards[foe],myTurn=!g.done&&g.turn===(m?g.b:g.a);
+ const scores=[g.wa,g.wb],sizes=g.bot?[g.hand.length,g.foeSize??g.foe.length]:g.sizes,chosen=g.hand.includes(choice)?choice:null;
+ const delta=sizes[m]-sizes[foe]
+ const advantage='<span class="edge '+(delta>0?'plus':delta<0?'minus':'')+'" title="Разница между твоей рукой и рукой соперника">'+(delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta))+'</span>'
+ const peek=mine.includes(60)?(g.peek||g.foe?.slice(0,2)||[]):[];
+ const header=i=>`<div class="score"><strong>${i===m?'Ты':g.bot?missions[g.k][1]:'Игрок №'+(i?g.b:g.a)}</strong><small>${bonus[i]?'+'+bonus[i]+' бонус　':''}${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${sum(g.boards[i],g.boards[1-i])}</b></div>`;
+ const line=(i,r)=>{
+ const a=g.boards[i],b=g.boards[1-i],units=lane(a,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
+ return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
+ };
+ const controls=forecastHtml(g,chosen);
+ return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" class="during" aria-label="Журнал боя" title="Журнал боя">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
+ ${complication({...g,turn:g.step})}<div class="arena">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
+ ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${g.tactical?'Резерв · '+g.reserve:'Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${btn('pass','Пас','',!myTurn)}</div>
+ <div class="hand">${g.hand.map(v=>`<div class="${v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div>
+ ${controls}`}
+ <div class="results">${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
+}
+let previousField=new Set(),previousHand='';
+function entrances(){
+ const g=bot||s.battle;
+ const active=mode==='Дуэль'&&g?.b;
+ section.classList.toggle('playing',!!active);
+ if(!active){previousField.clear();previousHand='';return}
+ const match=(g.bot?'practice':g.id)+'-'+g.rounds.length,visible=new Set();
+ let delay=0;
+ ui.querySelectorAll('.rank').forEach((line,j)=>line.querySelectorAll('.units>div').forEach(slot=>{
+ const key=match+'-'+j+'-'+slot.querySelector('button').dataset.x;
+ visible.add(key);
+ if(!previousField.has(key)){
+ slot.style.setProperty('--wait',delay+'ms');slot.style.setProperty('--from',j<3?'-':'');
+ if(slot.querySelector('[data-rarity=boss]'))slot.classList.add('bossArrival');
+ slot.classList.add('landing');delay+=420;
+ if(slot.parentElement.scrollWidth>slot.parentElement.clientWidth)slot.parentElement.scrollLeft=slot.parentElement.scrollWidth;
+ }
+ }));
+ previousField=visible;
+ const tag=g.id+'-'+g.rounds.length
+ if(!g.done&&tag!==previousHand){
+ let n=0
+ ui.querySelectorAll('.hand>div').forEach((t,index)=>{
+ if(g.rounds.length&&!g.drawn?.includes(g.hand[index]))return
+ t.classList.add('draw');t.style.setProperty('--wait',n++*(g.rounds.length?175:75)+'ms')
+ })
+ if(n&&g.rounds.length){
+ const hand=$('.hand');hand.scrollLeft=hand.scrollWidth
+ const flash=document.createElement('span')
+ flash.className='drawFlash';flash.setAttribute('role','status')
+ flash.textContent='Раунд '+(g.rounds.length+1)+' · Добор +'+n
+ $('.palm').append(flash)
+ flash.onanimationend=()=>flash.remove()
+ setTimeout(()=>flash.remove(),2300)
+ }
+ }
+ previousHand=tag;
+}
+const preview=document.createElement('aside');
+preview.className='enlarge';
+preview.setAttribute('aria-hidden','true');
+preview.inert=true;
+root.append(preview);
+let source;
+function dismiss(){source=null;preview.replaceChildren()}
+let handDrag=null, suppressHandClick=false;
+function canDragCard(g,i){
+ return g&&!busy&&!dialog.open&&!g.done&&g.turn===(g.bot||s.me===g.a?g.a:g.b)&&g.hand.includes(i);
+}
+function cancelHandDrag(){
+ const d=handDrag;
+ if(!d)return;
+ handDrag=null;
+ d.ghost?.remove();
+ d.card.classList.remove('lifted');
+ d.rank.classList.remove('dropLane','dropReady');
+ if(d.card.hasPointerCapture(d.id))d.card.releasePointerCapture(d.id);
+}
+function inLane(d,e){
+ const r=d.rank.getBoundingClientRect();
+ return e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom;
+}
+ui.addEventListener('dragstart',e=>{if(e.target.closest('.hand'))e.preventDefault()});
+ui.addEventListener('pointerdown',e=>{
+ if(!e.isPrimary||e.button!==0)return;
+ suppressHandClick=false;
+ cancelHandDrag();
+ const card=e.target.closest('.hand [data-a="choose"]');
+ if(!card)return;
+ const i=Number(card.dataset.x),g=s.battle;
+ if(!canDragCard(g,i))return;
+ const rank=ui.querySelector('[data-drop-row="'+row(i)+'"]');
+ if(!rank)return;
+ handDrag={id:e.pointerId,x:e.clientX,y:e.clientY,card,i,rank,game:g.id,step:g.step};
+ card.setPointerCapture(e.pointerId);
+});
+ui.addEventListener('pointermove',e=>{
+ const d=handDrag;
+ if(!d||e.pointerId!==d.id)return;
+ if(!d.ghost){
+  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)<8)return;
+  dismiss();
+  suppressHandClick=true;
+  const ghost=d.ghost=d.card.cloneNode(true);
+  ghost.removeAttribute('data-a');
+  ghost.setAttribute('aria-hidden','true');
+  ghost.tabIndex=-1;
+  ghost.classList.add('floatingCard');
+  ghost.style.left=-d.card.offsetWidth/2+'px';
+  ghost.style.top=-d.card.offsetHeight/2+'px';
+  ghost.style.width=d.card.offsetWidth+'px';
+  ghost.style.height=d.card.offsetHeight+'px';
+  if(ui.matches('.fit.phone')&&matchMedia('(orientation:portrait)').matches)ghost.style.rotate='90deg';
+  ghost.querySelector('img')?.setAttribute('loading','eager');
+  root.append(ghost);
+  d.card.classList.add('lifted');
+  d.rank.classList.add('dropLane');
+ }
+ const ready=inLane(d,e);
+ d.ghost.style.translate=e.clientX+'px '+e.clientY+'px';
+ d.rank.classList.toggle('dropReady',ready);
+});
+ui.addEventListener('pointerup',e=>{
+ const d=handDrag;
+ if(!d||e.pointerId!==d.id)return;
+ const g=s.battle,ok=d.ghost&&inLane(d,e)&&canDragCard(g,d.i)&&d.game===g.id&&d.step===g.step;
+ cancelHandDrag();
+ if(ok){choice=null;rpc('play',{x:d.i,y:g.id,step:g.step})}
+});
+for(const event of ['pointercancel','lostpointercapture'])ui.addEventListener(event,e=>{
+ if(e.pointerId===handDrag?.id)cancelHandDrag();
+});
+root.addEventListener('click',e=>{
+ if(suppressHandClick&&e.detail){e.preventDefault();e.stopImmediatePropagation();suppressHandClick=false}
+},true);
+window.addEventListener('blur',cancelHandDrag);
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&handDrag){cancelHandDrag();e.stopImmediatePropagation()}
+},true);
+
+function magnify(e){
+ if(handDrag)return;
+ const el=e.target.closest('.tile');
+ if(!el||el===source||e.pointerType==='touch'||dialog.open)return;
+ dismiss();
+ source=el;
+ const copy=el.cloneNode(true);
+ copy.removeAttribute('data-a');
+ copy.querySelector('img')?.setAttribute('loading','eager');
+ const power=el.closest('.units')&&el.nextElementSibling;
+ if(power&&copy.querySelector('.power'))copy.querySelector('.power').textContent=power.textContent;
+ preview.append(copy);
+ const r=el.getBoundingClientRect(),w=preview.offsetWidth,h=preview.offsetHeight;
+ preview.anchor=r;
+ if(ui.classList.contains('fit')&&el.closest('.hand')&&r.top>h+18){
+  preview.style.left=Math.max(8,Math.min(innerWidth-w-12,r.left+(r.width-w)/2))+'px';
+  preview.style.top=(r.top-h-10)+'px';
+  return;
+ }
+ preview.style.left=Math.max(8,Math.min(innerWidth-w-12,r.right+w+20<=innerWidth?r.right+12:r.left-w-12))+'px';
+ preview.style.top=Math.max(8,Math.min(innerHeight-h-8,r.top+(r.height-h)/2))+'px';
+}
+ui.addEventListener('pointerover',magnify);
+ui.addEventListener('pointermove',magnify);
+ui.addEventListener('pointerout',e=>{if(source&&!source.contains(e.relatedTarget))dismiss()});
+ui.addEventListener('focusin',e=>{if(e.target.matches(':focus-visible'))magnify(e)});
+ui.addEventListener('focusout',dismiss);
+ui.addEventListener('pointerdown',dismiss);
+function onScroll(){
+ if(!source)return;
+ const r=source.getBoundingClientRect();
+ if(r.x!==preview.anchor.x||r.y!==preview.anchor.y)dismiss();
+}
+window.addEventListener('scroll',onScroll,true);
+root.addEventListener('scroll',onScroll,true);
+window.addEventListener('resize',dismiss);
+window.addEventListener('blur',dismiss);
+window.addEventListener('keydown',e=>{if(e.key==='Escape')dismiss()});
+const screenStyle=document.createElement('style');
+screenStyle.textContent=`
+html:has(#tab-cards.duelScreen),body:has(#tab-cards.duelScreen){overflow:hidden!important}
+#tab-cards.duelScreen{position:fixed!important;inset:0!important;z-index:2147483640!important;width:100%!important;height:100vh!important;height:100dvh!important;max-width:none!important;margin:0!important;padding:0!important;background:#090e16;animation:none!important;transform:none!important;overflow:hidden!important}
+`;
+document.head.append(screenStyle);
+let nativeScreen=false,screenSession=0,orientationRequested=false
+const phone=()=> (navigator.maxTouchPoints>0||matchMedia('(pointer:coarse)').matches)&&Math.min(innerWidth,innerHeight)<=600
+function releaseLandscape(){
+ if(!orientationRequested)return
+ orientationRequested=false
+ try{window.screen.orientation.unlock()}catch{}
+}
+async function landscape(session){
+ const orientation=window.screen?.orientation
+ if(session!==screenSession||!ui.classList.contains('phone')||!orientation?.lock)return
+ orientationRequested=true
+ try{
+  await orientation.lock('landscape')
+  if(!ui.classList.contains('fit')){try{orientation.unlock()}catch{}}
+ }catch{
+  if(session===screenSession)orientationRequested=false
+ }
+}
+function setScreen(on){
+ dismiss();
+ section.classList.toggle('duelScreen',on);
+ if(!on){screenSession++;releaseLandscape();ui.classList.remove('phone')}
+ ui.classList.toggle('fit',on);
+ const toggle=$('[data-a=expand]');
+ if(toggle){
+  toggle.textContent=on?'⛶ Свернуть':'⛶ На весь экран';
+  toggle.setAttribute('aria-pressed',String(on));
+ }
+ if(!on&&document.fullscreenElement===section)document.exitFullscreen().catch(()=>{});
+}
+async function toggleScreen(){
+ if(ui.classList.contains('fit'))return setScreen(false)
+ const session=++screenSession
+ ui.classList.toggle('phone',phone())
+ setScreen(true)
+ 
+ await landscape(session)
+}
+window.addEventListener('pagehide',()=>{if(ui.classList.contains('fit'))setScreen(false)})
+document.addEventListener('fullscreenchange',()=>{
+ if(document.fullscreenElement===section){
+  nativeScreen=true;
+  if(!ui.classList.contains('fit'))setScreen(false);
+ }else if(nativeScreen){nativeScreen=false;setScreen(false)}
+});
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!dialog.open&&ui.classList.contains('fit'))setScreen(false);
+});
+new MutationObserver(()=>{
+ if(ui.classList.contains('fit')&&!section.classList.contains('active'))setScreen(false)
+}).observe(section,{attributes:true,attributeFilter:['class']});
+const extra=document.createElement('style')
+extra.textContent=`
+:host([hidden]){display:none!important}
+.awardPair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(445px,100%),1fr));gap:16px;margin:20px 0 30px}
+.awardPreview{background:radial-gradient(ellipse at 15% 50%,#61452666,transparent 58%),#101822;display:grid;grid-template-columns:38% 1fr;align-items:center;gap:6%;padding:clamp(12px,2vw,26px);border:1px solid #836238;border-radius:16px}
+.awardPreview .tile{width:100%;margin:auto;max-width:210px}
+.awardPreview h3{margin:8px 0;font:600 clamp(20px,2vw,30px) Georgia}
+.awardPreview small,.awardPreview strong{color:#ffda8b}
+.awardPreview strong{display:block;margin:12px 0}
+.awardPreview p{color:#c6ced8;margin:6px 0}
+@media(max-width:440px){.awardPreview{grid-template-columns:44% 1fr;gap:4%}.awardPreview p{font-size:13px}.awardPreview .tile .label strong{font-size:12px}}
+section.vault{display:block;width:100%;max-width:none;border-radius:16px;padding:clamp(16px,4vw,48px);background:linear-gradient(90deg,#080d16fa,#080d16a6),url(/pve/ben.webp) center 30%/cover;border:1px solid #735935}
+.vault strong,.lootList small{color:#f3ce88}
+.vault p{max-width:560px}
+.lootList{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:12px;margin:16px 0 24px}
+.lootList>div{border:1px solid #384353;background:#111b27;border-radius:12px;padding:16px}
+.lootList h3{margin:8px 0}
+.lootList p{color:#bdcada}
+.doctorPic{position:absolute;inset:0;display:block}
+.reserveBar{position:sticky;top:0;background:#0b111c;z-index:8;padding:10px 0}
+.grid article{display:flex;flex-direction:column;gap:6px;min-width:0}
+.grid article>button:last-child:not(.tile){width:100%;margin-top:auto}
+.grid article.chosen .tile{outline:2px solid #deb576}
+.grid article p{margin:0 0 16px}
+.grid article .tile{width:100%}
+.match>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
+:host(.playing) .notice{margin:6px 0}
+.fit>.notice{display:none!important}
+@media(max-width:600px){.match>b{font-size:11px}.reserveBar button{padding:7px}.reserveBar{gap:4px}}
+`
+root.append(extra)
+const effectsSheet=document.createElement('link')
+effectsSheet.rel='stylesheet';effectsSheet.href='/pve/cards/effects.css'
+root.append(effectsSheet)
+let priorFrame=null
+document.addEventListener('musicchange',e=>{
+ const button=$('[data-a=music]')
+ if(!button)return
+ button.innerHTML=e.detail.icon;button.title=e.detail.hint
+ button.setAttribute('aria-label',e.detail.hint)
+ button.setAttribute('aria-pressed',String(e.detail.enabled))
+})
+const refs=new Map(allIds.map(i=>[cards[i][0],i]));
+for(const [label,id] of Object.entries({
+ 'Жан-Пьер':16,Келгар:2,Келгару:2,Келгара:2,Ропперт:66,Эйден:4,Финн:36,Эллара:80,
+ 'Рагнара Каменного Следа':41,Бринну:56,Альдором:110,Дорбаном:111,Гроделем:112,Мэританом:109,
+ Лиссиль:44,'Леди Джейру':24,'Ингвара Улгорда':43,Элвара:19,'капитана Северина Крейна':79,
+ Торна:14,'Аду Фейбл':12,Библиотеку:31,Рагнара:41,Каскара:40,Феодорикса:85
+}))refs.set(label,id);
+const refPattern=new RegExp('(?<![\\p{L}\\d])('+[...refs.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','gu');
+function linked(text,i){
+ return text.split(refPattern).map((part,k)=>k%2&&refs.get(part)!==i?btn('related',esc(part),refs.get(part),false,'cardLink'):esc(part)).join('')
+}
+let trail=[];
+function combatInfo(i){
+ if(mode!=='Дуэль'||!g?.boards)return ''
+ const side=g.boards.findIndex(a=>a.includes(i))
+ if(side<0)return ''
+ const a=g.boards[side],losses=[]
+ strength(i,a,g.boards[1-side],losses)
+ const value=score(g).values[side][a.indexOf(i)]
+ const burn=rowProtected(a,row(i))?0:g.burn[i]||0
+ return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+
+  losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+
+  (burn?'<br>Пожар −'+burn:'')+'</p>'
+}
+function showCard(i,path=[]){
+ trail=[...path.slice(-20),i]
+ dismiss()
+ const foe=i>=first, h=card(i,foe)
+ const back=path.length?btn('backCard','← '+name(path.at(-1))):''
+ const sample=mode==='Награды'&&!path.length&&[63,67].includes(i)
+ const gold=sample||i===0||(!foe&&isGold(i))
+ const stock=sample?(earnedCards().includes(i)?'★ Золотая награда получена':'Предпросмотр золотой награды'):foe?'Колода Миллера':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'
+ dialog.innerHTML='<div class="close">'+btn('close','Закрыть ×')+'</div>'+back+
+  '<div class="detail">'+tile(i,'close',false,foe,sample)+'<div><small>'+
+  (gold?'★ Золотая версия · ':'')+rarity(i)+' · '+marks[row(i)]+'</small><h2>'+esc(h[0])+
+  '</h2><p>'+linked(h[3],i)+'</p><b>'+esc(talents[i])+'</b><p>'+linked(desc[i],i)+'</p>'+
+  (path.length?'':combatInfo(i))+'<p>'+stock+'</p></div></div>'
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
+let fromStory=false
+function book(edit,from=false){
+ render('edit','')
+ section.hidden=false
+ mode=edit?'Колода':'Альбом';fromStory=from
+ draft=data.deck.slice();drawBook()
+}
+function rewards(){
+ render('edit','')
+ section.hidden=false;mode='Награды';fromStory=false
+ const {coins,dust}=funds()
+ const preview=(i,title,condition,won)=>`<article class="awardPreview">
+  ${tile(i,'goldPreview',false,false,true)}
+  <div><small>★ Золотая карта</small><h3>${title}</h3>
+  <p>${condition}</p><strong>${won?'✓ Получено':i===63?'Акт II':data.won+' из 4 актов'}</strong>
+  ${btn('goldPreview','Рассмотреть',i)}</div></article>`
+ ui.innerHTML='<div class="line reserveBar">'+btn('return','← К карте')+'<b>Заработано　◉ '+coins+'　✧ '+dust+'</b>'+btn('deck','Моя колода')+'</div>'+
+  '<section class="vault"><small>Хроники Авангарда · '+data.won+' / 4</small><h2>Награды Цитадели</h2><p>За всю главу — 300 монет Ворона, 150 пыли Мардиты и две золотые карты. Награды за первую победу начисляются автоматически.</p></section>'+
+  '<div class="awardPair">'+preview(63,'Октавия Мендар','Впервые победи во II акте «Последний эксперимент».',data.cleared[1])+
+  preview(67,'Фулько Миллер','Пройди все четыре акта «Охотника и добычи» в любом порядке.',data.won===4)+'</div>'+
+  '<h3>За первую победу</h3><div class="lootList">'+missions.map((m,i)=>'<div><small>'+['I','II','III','IV'][i]+' · '+(data.cleared[i]?'Получено':'Не пройдено')+'</small><h3>'+m[0]+'</h3>◉ '+m[3]+'　✧ '+m[4]+'</div>').join('')+'</div>'
+ window.scrollTo(0,0)
+}
+function drawBook(){
+ dismiss()
+ const edit=mode==='Колода'
+ const cap=capError(draft)
+ let head=edit?'<h2>'+esc(collection.hero)+' · Моя коллекция</h2><p>'+s.bag.length+' экземпляра · '+ids.length+' разных карт · '+s.gilt.length+' золотая. Выбор для PvE сохраняется на этом устройстве.</p>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
+ head+='<div class="line reserveBar">'+btn('return','← Назад')+(edit?'<b>Колода · '+draft.length+'/20</b>'+btn('restore','Вернуть «'+esc(collection.title)+'»')+btn('save','Сохранить для PvE','',!valid(draft),'gold'):'')+'</div>'
+ if(cap)head+='<p class="notice">'+esc(cap)+'</p>'
+ ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
+ const pool=edit?lane(ids,r):doctor.filter(i=>suit(i)===r)
+ return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
+ const chosen=draft.includes(i)
+ return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?btn('change',chosen?'✓ Убрать':'+ В колоду',i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
+ }).join('')+'</div>'
+ }).join('')
+}
+function draw(){
+ cancelHandDrag();dismiss()
+ const offset=$('.hand')?.scrollLeft||0
+ if(previous!==g){priorFrame=null;previous=g;serial++;previousField.clear();previousHand=''}
+ mode='Дуэль';section.hidden=false
+ choice=g.selected
+ busy=!!(g.side||g.pause||g.choice)
+ const state=s.battle=bot={...g,bot:true,id:serial,step:g.turn,a:1,b:-1,level:'doctor',turn:busy?-1:1,hand:g.hands[0],foe:g.hands[1],wa:g.wins[0],wb:g.wins[1],reserve:g.stocks[0].length,tactical:true,rounds:g.rounds.map(([a,b])=>({a,b,shared:a===b}))}
+ ui.innerHTML=battlefield(state)
+ const frame=fieldState(g)
+ music.refresh()
+ markField(ui,g,priorFrame,frame)
+ priorFrame=frame
+ if(ui.classList.contains('fit'))setScreen(true)
+ $('.hand').scrollLeft=offset
+ entrances()
+}
+function hide(){
+ cancelHandDrag();dismiss()
+ if(ui.classList.contains('fit'))setScreen(false)
+ section.hidden=true;section.classList.remove('playing');ui.replaceChildren()
+}
+root.addEventListener('click',e=>{
+ const el=e.target.closest('[data-a]')
+ if(!el||el.disabled)return
+ if(sending)return
+ const i=Number(el.dataset.x)
+ switch(el.dataset.a){
+ case 'close':dialog.close();break
+ case 'related':showCard(i,dialog.open?trail:[]);break
+ case 'backCard':if(trail.length>1)showCard(trail.at(-2),trail.slice(0,-2));break
+ case 'expand':toggleScreen();break
+ case 'stop':home();break
+ case 'music':audioToggle();break
+ case 'during':journal();break
+ case 'pass':confirmPass();break
+ case 'choose':select(i);break
+ case 'swap':sendTurn('swap',i);break
+ case 'play':action(i);break
+ case 'deck':book(true);break
+ case 'goldPreview':showCard(i);break
+ case 'return':fromStory?story(stage):map();break
+ case 'restore':draft=collection.deck.slice();drawBook();break
+ case 'change':draft=draft.includes(i)?draft.filter(v=>i!==v):[...draft,i];drawBook();break
+ case 'save':if(valid(draft)){data.deck=draft.slice();save();fromStory?story(stage):map()}break
+ default:showCard(i)
+ }
+})
+root.addEventListener('error',e=>{
+ const el=e.target;if(el.tagName!=='IMG')return;
+ const hero=el.closest('.bannerHero');
+ if(hero){
+  const next=Number(el.dataset.attempt||0)+1;
+  const url=heroArt(hero.dataset.side==='foe'?s.battle?.rivalFace:faces[face])[next];
+  if(!url){el.remove();return}
+  el.dataset.attempt=String(next);el.src=url;
+ }else if(!el.dataset.fallback){
+  const id=Number(el.closest('.tile')?.dataset.x)
+  if(el.src.startsWith('https://static.tildacdn.com/')&&allIds.includes(id)){
+   el.dataset.fallback='local';el.src='/pve/cards/backup/'+id+'.jpg'
+  }else{el.dataset.fallback='crest';el.src=cards[0][2]}
+ }else if(el.dataset.fallback==='local'){
+  el.dataset.fallback='crest';el.src=cards[0][2]
+ }
+},true);
+return {draw,hide,book,rewards,inspecting:()=>dialog.open}
+})()

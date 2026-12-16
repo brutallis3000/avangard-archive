@@ -1,0 +1,30 @@
+const collection={bag:[],gilt:[],deck:[],title:'Активная колода',hero:'Знамя героя',face:{}}
+let sb,viewer,snapshot
+const loadingRoot=document.getElementById('app')
+async function invoke(fn,body){
+ const {data:{session}}=await sb.auth.getSession()
+ if(!session||session.user.is_anonymous||session.user.id!==viewer)throw Error('session')
+ const {data,error}=await sb.functions.invoke(fn,{body,headers:{Authorization:'Bearer '+session.access_token}})
+ if(error||!data||data.error)throw Error('network')
+ return data
+}
+async function loadGame(){
+ try{
+  sb=await waitForRootSupabase()
+  const {data:{session}}=await sb.auth.getSession()
+  if(!session||session.user.is_anonymous)throw Error('session')
+  viewer=session.user.id
+  sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==viewer)location.replace('/grimoire/')})
+  const profile=await invoke('grimoire-41',{act:'read',payload:{catalogVersion:159,balanceVersion:'4.6.2',faces:'yes',log:'pvp',page:0}})
+  snapshot=await invoke('grimoire-pve',{act:'read'})
+  if(profile.me!==snapshot.me)throw Error('session')
+  const face=profile.heroes?.find(h=>h.id===profile.faceId)||profile.heroes?.[0]
+  Object.assign(collection,{bag:snapshot.bag,gilt:snapshot.gilt,deck:snapshot.deck,face:face||{},hero:face?.name||'Знамя героя'})
+  for(const name of ['rules','battle','music','effects','native','rewards','ui']){
+   await new Promise((ok,no)=>{const script=document.createElement('script');script.onload=ok;script.onerror=no;script.src='/pve/'+name+'.js?v=1';document.body.append(script)})
+  }
+ }catch(e){
+  loadingRoot.innerHTML='<section class="cover"><h2>'+(e.message==='session'?'Войди в Гримуар, чтобы начать приключение':'Не удалось открыть Хроники')+'</h2><a href="/grimoire/">К Гримуару</a>　<button onclick="location.reload()">Повторить</button></section>'
+ }
+}
+loadGame()

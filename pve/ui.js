@@ -1,0 +1,141 @@
+const key='hunter.deck.'+viewer
+let timer
+let data={deck:JSON.parse(localStorage.getItem(key)||'null')}
+syncRewards()
+if(!valid(data.deck))data.deck=collection.deck.slice()
+function nextAct(){const i=data.cleared.indexOf(false);return i<0?3:i}
+let stage=nextAct(),view='',draft,step=0
+const roman=['I','II','III','IV'],arts=['archive.webp','experiment.webp','duel.webp','ben.webp']
+const icons=[
+'M20 3C22 14 8 15 13 25L7 20C2 39 35 44 34 21L29 25Q32 17 20 3ZM20 36Q12 32 21 23Q29 33 20 36Z',
+'M14 4H26M16 4V15L5 32Q4 36 9 36H31Q36 36 35 32L24 15V4M11 23Q16 20 20 23T29 23M15 29H17M23 31H24',
+'M5 4L12 6L32 27L27 32L6 11ZM24 35L35 24M30 30L36 36M17 25L10 32L6 28L13 21M23 13L30 6L36 4L34 11L27 17M5 24L16 35M10 30L4 36',
+'M4 36V4H10V9H16V4H24V9H30V4H36V36H4ZM12 36V23A8 8 0 0 1 28 23V36M17 36V17M23 36V17M12 25H28',
+'M6 19H34V36H6ZM12 19V12A8 8 0 0 1 28 12V19M20 26V30',
+'M5 21L15 31L35 9',
+'M6 16H13L23 7V33L13 24H6ZM28 14Q34 20 28 26M32 9Q42 20 32 31',
+'M5 16H12L22 7V33L12 24H5ZM27 15L37 25M27 25L37 15']
+const icon=i=>'<svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'
+function audioToggle(){music.toggle()}
+music.refresh()
+function save(){localStorage.setItem(key,JSON.stringify(data.deck))}
+function prize(a){return '<span class="coin">◉ '+a[3]+'</span> <span class="dust">✧ '+a[4]+'</span>'}
+function render(v,html){
+ if(v!=='battle')native.hide()
+ if(view!==v)window.scrollTo(0,0)
+ view=v;document.body.className=v;music.scene(v)
+ const {coins,dust}=funds()
+ wallet.innerHTML=prize([0,0,0,coins,dust])
+ wallet.title='Монеты Ворона и пыль Мардиты · заработано за главу'
+ app.innerHTML=html
+}
+function popup(html){
+ modal.innerHTML=html;modal.showModal()
+}
+function home(){
+ if(sending)return
+ if(view==='battle'&&!g.done)return popup('<h2>Покинуть бой?</h2><p>Бой можно продолжить с карты. Новый бой заменит текущий.</p><button onclick="modal.close()">Остаться</button> <button onclick="modal.close();map()">К карте</button>')
+ map()
+}
+function map(){
+ clearTimeout(timer)
+ stage=nextAct()
+ render('map',`<section class="cover"><div class="over">Глава I <i></i> Предательство в Цитадели</div>
+ <h1>Охотник<br><em>и добыча</em></h1>
+ <p>Фулько Миллер предал Авангард.<br>Останови его, пока не пали врата катакомб.</p>
+ <div class="actions">${snapshot.state&&!snapshot.state.done?'<button onclick="resumeRun()">Вернуться в бой · '+roman[snapshot.state.k]+'</button>':''}<button class="gold" onclick="${data.won===4?'ending()':data.won?'story(stage)':'intro(0)'}">${data.won===4?'Эпилог':data.won?'Продолжить':'Начать приключение'}　→</button>
+ <button onclick="editor()">${JSON.stringify(data.deck)===JSON.stringify(collection.deck)?'Гримуар':'Моя колода'} · ${data.deck.length}/20</button><button onclick="catalog()">Карты Миллера</button><button onclick="native.rewards()">Награды</button></div>${trophy()}</section>
+ <section class="route"><div class="line"><span class="over">Выбери акт</span><i></i><span>Пройдено ${data.won} из 4</span></div>
+ <div class="path">${missions.map((m,i)=>`<button class="point ${data.cleared[i]?'won':i===stage?'now':''}" onclick="story(${i})">
+ <b>${icon(data.cleared[i]?5:i)}</b><div><small class="level l${i}">${roman[i]} · ${m[5]}</small><h3>${m[0]}</h3><span>${m[1]}</span><div class="reward">${data.cleared[i]?'Получено · ':''}${rewardLine(i)}</div></div></button>`).join('')}</div>
+ <div class="line end"><button onclick="intro(0)">↺　Пролог</button><span>Повторные бои без наград</span><button onclick="rules()">Правила боя　?</button></div></section>`)
+}
+function scene(v,img,html){render(v,`<article class="scene"><img src="/pve/${img}" alt=""><section>${html}</section></article>`)}
+function back(){return '<button class="back" onclick="map()">← К карте</button>'}
+function intro(i){
+ step=i
+ if(i===4){render('black','<h2>Охотник и добыча</h2>');setTimeout(()=>{if(view==='black')story(0)},1900);return}
+ scene('intro','walk.webp',back()+`<div class="over">Пролог · ${i+1} / 4</div><h2>Последняя прогулка</h2><blockquote>${['Хольтер Хэйди поглубже вдыхает свежий морозный воздух. Лучи солнца ложатся на сугробы искрами золота.','— Девочка, доктор. Девочка.','Хэйди падает в снег. На ветке раскидистой ели белая сова по имени Жемчужина растворяется туманом.','— Следующая прогулка у неё будет занимательной.'][i]}</blockquote><button class="gold" onclick="intro(${i+1})">Далее　→</button> <button onclick="story(0)">Пропустить</button>`)
+}
+function supportText(i,deck){
+ const n=supportFor(i,deck)
+ return n?' <br><strong>Поддержка Авангарда</strong> · +'+n+' к счёту, пока на твоём поле минимум три карты.':''
+}
+function actNav(active){
+ return `<nav class="actNav" aria-label="Выбор акта">${back()}${roman.map((n,i)=>`<button aria-label="Акт ${n}. ${missions[i][0]}" title="${missions[i][0]}" aria-current="${i===active?'step':'false'}" onclick="story(${i})">${n}</button>`).join('')}</nav>`
+}
+function story(i){
+ if(!Number.isInteger(i)||!missions[i])return
+ if(view==='story')window.scrollTo(0,0)
+ stage=i;const m=missions[i]
+ scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${m[7]}${supportText(stage,data.deck)}</p><p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
+}
+function rules(){popup(`<h2>Дуэль Гримуара</h2><p>При первом входе выбрана активная колода Гримуара. Для боя нужны 20 разных карт. Если сумма их базовой силы ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери карту в руке и нажми «Разыграть». Она займёт свой ряд. Связки меняют силу прямо на поле. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
+function art(i){
+ if(isBoss(i))return 'background:url(/pve/fulko-'+bossForms.indexOf(i)+'.webp) 50% 25% /cover no-repeat'
+ if(i===first+21)return 'background:url(/pve/archive.webp) 40% 100% /230% auto no-repeat'
+ if(i<first)return 'background-image:url(/pve/art/'+i+'.webp)'
+ const n=i-first
+ return 'background-image:url(/pve/miller.webp);background-size:400% 500%;background-position:'+(n%4)*100/3+'% '+Math.floor(n/4)*25+'%'
+}
+function catalog(){native.book(false)}
+function editor(from=false){native.book(true,from)}
+let sending=false
+async function sendTurn(act,x){
+ if(sending)return
+ clearTimeout(timer)
+ sending=true
+ document.body.classList.add('sending')
+ try{
+  const out=await invoke('grimoire-pve',{act,x,stage,step:snapshot.step})
+  if(out.me!==snapshot.me)throw Error('session')
+  snapshot=out
+  syncRewards()
+  if(!out.state){map();return}
+  stage=out.state.k
+  if(g&&act!=='start'&&!out.stale)Object.assign(g,out.state)
+  else g=out.state
+  fight()
+ }catch{
+  popup('<h3>Бой сохранён на сервере</h3><p>Обнови страницу, чтобы сверить последний ход и награды.</p><button onclick="location.reload()">Обновить</button>')
+ }finally{
+  sending=false
+  document.body.classList.remove('sending')
+ }
+}
+function begin(){if(valid(data.deck))sendTurn('start',data.deck);else editor(true)}
+function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
+
+function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missions[g.k][7]+supportText(g.k,data.deck)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
+function action(i){
+ if(g.side||g.pause||g.choice||g.done)return
+ sendTurn('play',i)
+}
+function confirmPass(){
+ popup('<h3>Спасовать до конца раунда?</h3><p>Миллер сможет продолжать выкладывать карты.</p><button onclick="modal.close()">Отмена</button> <button class="gold" onclick="modal.close();action(null)">Пас</button>')
+}
+function select(i){if(g.side||g.pause||g.choice)return
+ g.selected=g.selected===i?null:i;fight()
+}
+function waitForModal(){if(view!=='battle')return;if(modal.open||native.inspecting())timer=setTimeout(waitForModal,300);else fight()}
+function fight(){
+ clearTimeout(timer)
+ if(g.done)return result()
+ if(view!=='battle')render('battle','')
+ native.draw()
+ if(g.choice)return popup('<div class="over">Ложное отступление</div><h2>Врата · '+g.gate+'/20</h2><p>Преследование даёт +2 силы до конца раунда и отнимает 6 прочности. При нуле врата падут.</p><button onclick="modal.close();sendTurn(&quot;retreat&quot;,true)">Преследовать</button> <button onclick="modal.close();sendTurn(&quot;retreat&quot;,false)">Удерживать · +2</button>')
+ if(g.pause){
+ const [x,y]=g.rounds.at(-1)
+ return popup('<div class="over">Раунд '+g.rounds.length+' · '+x+' — '+y+'</div><h2>'+(x===y?'Общее очко':x>y?'Раунд за тобой':'Раунд за Миллером')+'</h2><p>Счёт дуэли · '+g.wins.join(' — ')+'</p><button class="gold" onclick="modal.close();sendTurn(&quot;next&quot;)">Следующий раунд →</button>')
+ }
+ if(g.side)timer=setTimeout(()=>{if(view==='battle'){if(modal.open||native.inspecting()){timer=setTimeout(waitForModal,300);return}sendTurn('bot')}},700)
+}
+modal.oncancel=e=>{if(view==='battle'&&(g.choice||g.pause))e.preventDefault()}
+function result(){
+ const win=g.done==='win',first=win&&snapshot.fresh
+ scene('result',arts[stage],back()+`<div class="over">${missions[stage][0]} · ${g.rounds.map(r=>r.join(' : ')).join(' / ')}</div><h2>${win?'Победа':g.done==='draw'?'Ничья':'Поражение'}</h2><p>${win?['Огонь стихает. Среди пепла осталась одна зацепка. След ведёт в лабораторию.','Октавия спасена. Из кабинета маршала доносится звон разбитого стекла.','Огромная призрачная длань смыкается вокруг маршала. Разбитые витражи осыпаются на каменный пол. Мгновение спустя Шарль исчезает за оконным проёмом. Миллер скрывается.','Миллер обращается в бегство. Врата выстояли.'][stage]:g.reason||'Счёт дуэли · '+g.wins.join(' — ')}</p><p>${first?'Начислено в Гримуар　'+rewardLine(stage)+(data.won===4?trophy():''):win?'Награда уже получена. Повторный бой без начислений.':'Попробуй другую расстановку.'}</p><button class="gold" onclick="${win?data.won===4?'ending()':stage===3?'story(nextAct())':'story(stage+1)':'story(stage)'}">${win?'Далее':'Повторить'}　→</button> <button onclick="native.rewards()">Награды</button> <button onclick="journal()">Журнал</button>`)
+}
+function ending(){
+ scene('result','art/142.webp',back()+`<div class="over">Эпилог · Итоги оригинальной миссии</div><h2>Из осколков собираем целое</h2><p>Доктор исчезает в холодном небе над Цитаделью. За воротами катакомб слышен детский плач. Кто-то из беженцев начинает тихо произносить молитву.</p><p>Октавия Мендар и 1 500 беженцев спасены. Наступление остановлено. Местонахождение Фулько Миллера неизвестно.</p><p>Хольтер Хэйди и Шарль де Моррис-Тал погибли. Архивы уничтожены. Святыня Кегадора утрачена.</p><div class="over">Участники миссии</div><p>Эленвар, Пустельга, Эйден Рекс, Келгар Бранд, Люциус Люминель и Бэн.</p><em>Да сохранит нас Кегадор.</em>${trophy()}<button class="gold" onclick="native.rewards()">Открыть награды</button>`)
+}
+map()
