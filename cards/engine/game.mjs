@@ -186,7 +186,7 @@ function ravenTurn(g){
     if(guard&&!defense)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -253,7 +253,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
