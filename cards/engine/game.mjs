@@ -178,6 +178,7 @@ function ravenTurn(g){
   for(const i of ids){
    const targets=i===173?z.volleys(side):z.options(side,i),rows=new Set()
    if(!targets.length&&!isSpell(i))targets.push(null)
+   if(i===134&&z.duelTarget(side)!=null)targets.push('skipDamage')
    for(const v of targets){
     if(i===174){const r=z.pos(1-side,v);if(rows.has(r))continue;rows.add(r)}
     const guard=i===180||i===182
@@ -185,7 +186,7 @@ function ravenTurn(g){
     if(guard&&!defense)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -252,7 +253,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -306,7 +307,7 @@ function recordMove(g,side,k,i,target,before){
  const hits=fx?.hits||[]
  const notes=[]
  if(target==='skipDamage'&&fx)notes.push('skip')
- if(fx&&[4,6,22,27,47,74].includes(i)&&!hits.length&&!notes.length)notes.push('quiet')
+ if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52)&&!hits.length&&!notes.length)notes.push('quiet')
  if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')
  const effect={targets,hits,notes,saves:fx?.saves||[],deaths:fx?.deaths||[]}
  ;(g.moves??=[]).push([g.step+1,g.rounds.length+1,side,k==='pass'?null:i,points,changes,effect])
@@ -350,6 +351,7 @@ function move(g,k,i,target){
  return cards
  })
  if(g.magic)for(let s of [0,1])g.magic.discard[s].push(...g.boards[s])
+ if(g.magic?.casts52)g.magic.casts52=[0,0]
  g.pass=[false,false];g.boards=[[],[]]
  g.swaps=g.stocks.map(stock=>Number(g.rounds.length===1&&stock.length>0))
  g.starter=g.turn=g.magic?(g.rounds.length===1?(g.opener===g.a?g.b:g.a):g.opener):a===b?(g.starter===g.a?g.b:g.a):a>b?g.a:g.b
@@ -386,6 +388,7 @@ function magicBot(g){
   for(const i of ids){
    const targets=i===173?z.volleys(1):z.options(1,i),rows=new Set()
    if(!targets.length&&!isSpell(i))targets.push(null)
+   if(i===134&&z.duelTarget(1)!=null)targets.push('skipDamage')
    for(const v of targets){
     if(i===174){const r=z.pos(0,v);if(rows.has(r))continue;rows.add(r)}
     const guard=i===180||i===182
