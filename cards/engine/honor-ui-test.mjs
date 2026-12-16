@@ -21,6 +21,10 @@ let mode='Достижения',busy=false,request=null,zoom='',paint=()=>{},rpc
 const $=()=>({innerHTML:'',focus(){},scrollIntoView(){}});
 ${source}
 assert.equal((HonorUI.render().match(/<article /g)||[]).length,100)
+const guideHtml=HonorUI.render()
+assert.equal(guideHtml.split('class="honGuide"').length-1,100)
+assert.doesNotMatch(guideHtml,/<br>(undefined|null|)<[/]div>/)
+for(const hint of ['минимум на 5 карт','Удерживать · +2','Преследовать','первые 99 достижений','24 часа'])assert(guideHtml.includes(hint),hint)
 mode='Персонализация';assert.equal((HonorUI.render().match(/data-a="honTry"/g)||[]).length,16)
 assert.equal(images.length,5)
 assert.equal(new Set(images.map(img=>img.path)).size,5)
