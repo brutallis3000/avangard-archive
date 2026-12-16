@@ -7,14 +7,14 @@ const reply=(data,status=200)=>Response.json(data,{headers,status})
 
 // Private analytics: one record per committed PvP action, never exposed in a response.
 function duelEvent(w,me,act,b,before,modern){
- if(act==='ready')act='join'
+ if(act==='ready'||act==='accept')act='join'
  if(!['join','play','pass','swap','leave'].includes(act))return null
  const after=w.games.find(g=>[g.a,g.b].includes(me))
  const g=after||before
  if(!g||g.level||!(g.b>0))return null
  const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
- return {gameId:g.id,balanceVersion:modern?'4.6.1':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+ return {gameId:g.id,balanceVersion:modern?'4.6.2':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
   decks:act==='join'?g.hands.map((h,i)=>[...h,...g.stocks[i]].sort((a,b)=>a-b)):null,
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
@@ -34,7 +34,7 @@ Deno.serve(async req=>{
  const {act,payload:b}=JSON.parse(body)
  if(typeof act!=='string'||!b||typeof b!=='object'||Array.isArray(b))return reply({error:'Проверь действие'})
  const modern=b.catalogVersion===159
- if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&b.balanceVersion!=='4.6.1'))return reply({error:'Вышел Гримуар 4.6.1. Перезагрузи страницу для продолжения.'})
+ if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&b.balanceVersion!=='4.6.2'))return reply({error:'Вышел Гримуар 4.6.2. Перезагрузи страницу для продолжения.'})
  async function sync(cmd,args){
   const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
   const data=await res.json()
@@ -44,6 +44,12 @@ Deno.serve(async req=>{
    throw Error('sync')
   }
   return data
+ }
+ // Refresh only the authenticated player's own campaign record.
+ let campaign=null
+ if(act==='dress'||act==='read'&&b.faces==='yes'){
+  const resp=await fetch(url+'/rest/v1/rpc/hunter_step',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor})})
+  if(resp.ok){const own=await resp.json();campaign={chronicle:own.state?.honors||{},completedActs:own.wins||[],campaignStep:own.step}}
  }
  let cmd=['reward','award','face'].includes(act)?act:'read'
  for(let attempt=0;attempt<5;attempt++){
@@ -55,6 +61,8 @@ Deno.serve(async req=>{
   const activate=modern&&!w.landsReleaseActive
   if(activate)w.landsReleaseActive=true
   const before=w.players.map((p)=>JSON.stringify(p))
+  const current=w.players.find(p=>p.me===meta.me)
+  if(campaign&&current&&(current.campaignStep??-1)<=campaign.campaignStep)Object.assign(current,campaign)
   const priorGame=w.games.find(g=>[g.a,g.b].includes(meta.me))
   const prior=priorGame?JSON.parse(JSON.stringify(priorGame)):null
   let out

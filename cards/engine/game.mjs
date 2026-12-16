@@ -64,7 +64,7 @@ const possible=p=>{
  const ids=[...new Set(p.bag)]
  return Object.keys(jobs).slice(0,9).filter(k=>({
  heroes:ids.some(i=>group(i,'Герои')),fallen:ids.filter(i=>group(i,'Павшие')).length>=4,
- lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:ids.filter(i=>kind(i)===0).length>=16,
+ lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:ids.filter(i=>kind(i)===0).length>=DECK_SIZE,
  links:ids.some(i=>links[i]?.some(j=>ids.includes(j)))
  }[k]??true))
 }
@@ -100,7 +100,7 @@ function pay(p,k,n){
  p[j.unit]+=j.reward
  p.receipts.unshift({day:p.day,label:j.label,n:j.reward,unit:j.unit})
  p.receipts.length=Math.min(16,p.receipts.length)
- if(p.dailies.includes(j)&&k!=='streak'){seal(p);pay(p,'streak',1);pay(p,'daily',1)}
+ if(p.dailies.includes(j)&&k!=='streak'){const x=book(p);x.jobs=(x.jobs||0)+1;seal(p);pay(p,'streak',1);pay(p,'daily',1)}
  }
 }
 const links={1:[9],2:[100],3:[44],4:[13],6:[7],7:[6],8:[38],9:[2],14:[94],15:[97],16:[30,4,36,80],17:[97],18:[12],20:[34,125],22:[14],23:[86],30:[2,16,66],31:[4,16,36,80],36:[32],37:[11,46],38:[8],40:[41],41:[40],44:[3],45:[3,4,7,9,13],47:[92],48:[97],49:[93],50:[56,2],52:[51],54:[79],65:[103],73:[70],76:[3],77:[75],83:[84],84:[83],88:[86],91:[24],92:[94],94:[92],100:[2],109:epics,135:[134],139:order.filter(v=>v!==139),110:[109],121:[24,44],122:[43],123:[19],125:[79],126:[68],128:[12,14],129:[31],130:[40,41],131:[85],141:[55,56],142:[25],143:[86,88,2],144:[83,84,85],145:[76],146:[79],147:[],148:[92,5],149:[4,5],150:[2,41],151:[81],152:[93],153:[90,53,91],154:[103],155:[85],156:[78],157:[77],158:[142],159:[5],160:[6,4]}
@@ -126,13 +126,15 @@ function table(w,p,level){
  if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(choices.length)hand.push(draw(choices))}
  while(hand.length<10)hand.push(draw(pool.filter(fits)))
  const deck=hand.slice()
- while(deck.length<16)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
+ while(deck.length<DECK_SIZE)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
  g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
  w.games.push(g);return g
 }
 const stats=d=>({cards:0,heroes:0,lands:0,fallen:0,support:0,combo:0,links:0,used:[],margin:0,plain:d.every(i=>kind(i)<2)})
 function seat(g,p){
+ upgradePlayer(p)
+ check(p.deck.length===DECK_SIZE&&new Set(p.deck).size===DECK_SIZE,'Проверь состав колоды')
  check(!capError(p.deck),capError(p.deck))
  const pool=p.deck.slice();const hand=sample(pool,10);g.hands.push(hand);g.stocks.push(sample(pool,pool.length));if(g.tactical)g.drawn[g.hands.length-1]=hand.slice();g.stats.push(stats(p.deck))
 }
@@ -218,6 +220,7 @@ function robot(g){
 function finish(w,g,now,conceded=0){
  const {id,a,b,level,wa,wb,rounds}=g
  const result=conceded?(conceded===a?b:a):wa===wb?0:wa>wb?a:b
+ if(!level&&!conceded&&result&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===new Date(now+10800000).toISOString().slice(0,10))settle(w,g,result,now)
  for(const p of w.players.filter(p=>[a,b].includes(p.me))){
  refresh(p,now)
  const side=p.me===a?0:1,v=g.stats[side],won=result===p.me
@@ -234,7 +237,7 @@ function finish(w,g,now,conceded=0){
  }
  }
  const entry={id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
- p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
+ duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}
  }
  w.games=w.games.filter(x=>x!==g)
@@ -244,15 +247,43 @@ function project(g,p,w){
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
  return {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,hand:g.hands[i],swaps:g.swaps[i],
- sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
+ opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
+}
+
+const DECK_SIZE=20
+function expandDeck(cards,bag){
+ if(cards?.length!==16)return
+ while(cards.length<DECK_SIZE){
+  const pool=ordinaryIds.filter(i=>!cards.includes(i))
+  const owned=pool.filter(i=>bag.includes(i))
+  const options=owned.length?owned:pool
+  const n=[0,1,2].map(r=>cards.filter(i=>row(i)===r).length)
+  const min=Math.min(...options.map(i=>n[row(i)]))
+  const id=pick(options.filter(i=>n[row(i)]===min))
+  if(!bag.includes(id))bag.push(id)
+  cards.push(id)
+ }
+}
+
+function upgradePlayer(p){
+ expandDeck(p.deck,p.bag)
+ for(const [i,slot] of (p.slots||[]).entries()){
+  if(slot?.cards?.length!==16)continue
+  if(i===p.activeSlot&&slot.cards.every((v,k)=>p.deck[k]===v))slot.cards=p.deck.slice()
+  else expandDeck(slot.cards,p.bag)
+ }
 }
 export function run(w,id,act,b={},now=Date.now()){
  check(Number.isSafeInteger(id)&&id>0)
  const player=n=>w.players.find(v=>v.me===n)
  const p=player(id)
  check(p)
+ book(p)
+ w.rankings??={}
+ publishRank(w,p)
  p.activeSlot??=0
  p.slots??=[{name:'Первая колода',cards:p.deck.slice()},null,null,null,null]
+ upgradePlayer(p)
  delete p.pairs
  const legacyOffers=w.offers.filter(o=>o.want)
  if(legacyOffers.length)w.oldOffers=[...(w.oldOffers||[]),...legacyOffers]
@@ -283,12 +314,34 @@ for(const q of [...queue]){
 }
 }
 let ticket=queue.find(t=>t.id===id)
+if(ticket?.direct&&['ready','pulse','queue'].includes(act))check(false,'Дождись ответа или отмени вызов.')
 if(ticket&&['train','join','host','resume','selectDeck','deck'].includes(act))check(false,'Сначала отмени поиск в разделе «Дуэль».')
 if(act!=='read'&&act!=='pulse'){
  check(b.rev===p.rev&&last===p.day,'Состояние изменилось. Нажми «Обновить».')
  p.rev++
  }
  switch(act){
+ case 'dress':{
+  const v=awards(p)
+  check(Array.isArray(x)&&x.length===4&&x.slice(0,3).every((n,j)=>Number.isInteger(n)&&(n===-1||v.allowed[j][n]===true))&&typeof x[3]==='boolean'&&(!x[3]||v.crown),'Сначала открой соответствующие достижения.')
+  p.regalia=x.slice();break}
+ case 'challenge':{
+  check(id!==x&&leaders(w).slice(0,3).some(t=>t.id===x),'Этот игрок уже вне тройки лидеров.')
+  check(!g&&!ticket&&!w.games.some(t=>[t.a,t.b].includes(x))&&!queue.some(t=>t.id===x),'Один из игроков уже занят.')
+  check(!queue.some(t=>t.direct===id||t.direct===x),'Уже есть активный вызов.')
+  check(!p.nextInvite||now>=p.nextInvite,'Между вызовами должна пройти минута.')
+  p.nextInvite=now+60000;queue.push({id,direct:x,token:++w.seq,expires:now+120000});break}
+ case 'refuse':case 'accept':{
+  const t=queue.find(t=>t.direct&&t.token===x&&[t.id,t.direct].includes(id))
+  check(t,'Срок вызова истёк.')
+  dropTicket(t)
+  if(ticket===t)ticket=null
+  if(act==='refuse')break
+  const q=player(t.id)
+  check(id===t.direct&&q&&!g&&!ticket&&!w.games.some(u=>[u.a,u.b].includes(q.me)),'Игрок занят или вызов устарел.')
+  check(leaders(w).slice(0,3).some(t=>t.id===id),'Состав лидеров изменился.')
+  refresh(q,now);g=table(w,q,null);g.b=id;seat(g,p);g.starter=g.turn=rand(2)?g.a:g.b;q.rev++;break}
+
  case 'read':break
  case 'queue': case 'pulse': case 'ready': case 'cancelQueue':{
  if(act==='queue'){
@@ -311,7 +364,7 @@ if(act!=='read'&&act!=='pulse'){
  dropTicket(other);dropTicket(ticket);ticket=null
  }
  }else if(!ticket.peer){
- const next=queue.find(t=>!t.peer&&t!==ticket)
+ const next=queue.find(t=>!t.direct&&!t.peer&&t!==ticket)
  if(next){
  const pair=++w.seq
  for(const item of [ticket,next])Object.assign(item,{pair,peer:item===ticket?next.id:id,until:now+30000,expires:now+32000,ready:false})
@@ -364,13 +417,13 @@ if(act!=='read'&&act!=='pulse'){
  check(Number.isInteger(slot)&&slot>=0&&slot<5,'Нет такого слота')
  const old=p.slots[slot]
  const d=act==='selectDeck'?old?.cards:b.deck;
- check(Array.isArray(d)&&d.length===16&&new Set(d).size===16&&d.every(i=>count(p,i))&&!capError(d),'Проверь состав колоды')
+ check(Array.isArray(d)&&d.length===DECK_SIZE&&new Set(d).size===DECK_SIZE&&d.every(i=>count(p,i))&&!capError(d),'Проверь состав колоды')
  if(act==='deck'){
  const name=b.name===undefined?old?.name:b.name
  check(typeof name==='string'&&name.trim().length>0&&name.length<=32&&!/[\x00-\x1f]/.test(name),'Введи название до 32 символов')
  p.slots[slot]={name:name.trim(),cards:d.slice()}
  }
- p.activeSlot=slot;p.deck=d.slice();break}
+ if(act==='deck')deckMarks(p,d);p.activeSlot=slot;p.deck=d.slice();break}
  case 'listLot':{
  check(allIds.includes(x)&&free(x)>0,'Для продажи нужен свободный обычный повтор.')
  check(mine().length<5,'Можно выставить до пяти карт.')
@@ -402,6 +455,7 @@ if(act!=='read'&&act!=='pulse'){
  g=table(w,p,act==='host'?null:x);break}
  case 'join':{
  check(!g);g=w.games.find(g=>g.id===x&&!g.b&&g.a!==id);check(g)
+ if(g.hands[0].length+g.stocks[0].length===16){const owner=player(g.a),cards=[...g.hands[0],...g.stocks[0]];upgradePlayer(owner);expandDeck(cards,owner.bag);g.stocks[0].unshift(...cards.slice(16))}
  g.b=id;seat(g,p);g.starter=g.turn=rand(2)?g.a:g.b;player(g.a).rev++;break}
  case 'leave':check(g&&g.id===y)
  if(g.b)finish(w,g,now,id);else w.games=w.games.filter(t=>t!==g)
@@ -414,10 +468,167 @@ if(act!=='read'&&act!=='pulse'){
  default:check(false)
  }
  w.offers=w.offers.filter(o=>{const a=player(o.owner);return a&&dup(a,o.give)>0&&count(a,o.give)>gold(a,o.give)})
- const {log,publicFace,legacy,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
+ for(const t of [...queue])if(t.direct&&(queue.some(u=>u.id===t.direct)||w.games.some(g=>[g.a,g.b].includes(t.direct))))dropTicket(t)
+ for(const q of w.players)if(q.honors)publishRank(w,q)
+ const {log,publicFace,legacy,chronicle,completedActs,honors,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
- return {...data,landsGiftAvailable:!p.landsGiftOpened,search:ticket?{...ticket,waiting:queue.filter(t=>!t.peer).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
+ return {...data,hall:dossier(w,p,now),landsGiftAvailable:!p.landsGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
  stock:cards.map((_,i)=>i).slice(1).map(i=>({i,cost:allIds.includes(i)?cost(i):0,value:value(i),normal:free(i),gold:extra(p,i),income:value(i)*(free(i)+3*extra(p,i))}))}
+}
+
+const missions=['Горящий архив','Последний эксперимент','Последний долг маршала','Врата катакомб'].map(t=>[t])
+ const list=[],add=(id,name,task,goal=1)=>list.push({id,name,task,goal,cat:Math.floor(list.length/10)})
+ const tiers=(id,task,goals,names)=>goals.forEach((v,i)=>add(id,names[i],task,v))
+ const acts=['Пепел помнит','Октавия жива','Долг уплачен','Полторы тысячи душ']
+ acts.forEach((name,i)=>add('act'+i,name,'Победить в акте «'+missions[i][0]+'»'))
+ add('chapter','Да сохранит нас Кегадор','Пройти все четыре акта',4)
+ tiers('wins','Выиграть дуэли в приключении',[5,15,30],['Вторая экспедиция','Ветеран Цитадели','Хранитель летописи'])
+ add('return','Заноза','После поражения победить в том же акте следующим боем')
+ add('run','Без привала','Выиграть четыре боя PvE подряд',4)
+ missions.forEach((m,i)=>add('clean'+i,['Сухой пергамент','Стерильно','Без права на ответ','Неприступная твердыня'][i],'Выиграть «'+m[0]+'» со счётом 2–0'))
+ missions.forEach((m,i)=>add('turn'+i,['Из искры','Побочный эффект','Последний приказ','Второе дыхание'][i],'Уступить первый раунд и выиграть «'+m[0]+'»'))
+ add('variety','Четыре пути','Победить четырьмя разными составами колоды в PvE',4)
+ add('tour','Сквозь огонь','Победить в актах I–IV по порядку без поражений',4)
+ ;[
+ ['edge','На волоске','Выиграть раунд с перевесом в одно очко'],
+ ['ten','Веский довод','Выиграть раунд с перевесом от 10 очков'],
+ ['tie','Равновесие','Закончить раунд вничью'],
+ ['three','Сомкнуть строй','Выиграть раунд, заняв все три ряда'],
+ ['single','Узкий проход','Выиграть раунд с картами только в одном ряду'],
+ ['few','Малая дружина','Выиграть раунд тремя картами или меньше'],
+ ['heavy','Тяжёлая поступь','Набрать за раунд 50 очков'],
+ ['spare','Козырь в рукаве','Выиграть бой, сохранив хотя бы две карты в руке'],
+ ['steady','Сдано верно','Выиграть бой без замен'],
+ ['switch','Перетасовка','Использовать три замены в одном бою'],
+ ['def','Щиты вверх','Выбрать оборону во Вратах'],
+ ['chase','По пятам','Выбрать погоню во Вратах'],
+ ['both','Смена караула','Выбрать и оборону, и погоню в одном бою'],
+ ['wall','Каменная воля','Выбрать оборону трижды за бой'],
+ ['hold','Бастион','Выиграть с прочностью ворот от 14'],
+ ['risk','На честном слове','Победить с прочностью ворот от 1 до 4'],
+ ['nohunt','Дальше ни шагу','Победить во Вратах без погони'],
+ ['hunt','За маршалом','Победить во Вратах с погоней'],
+ ['collapse','Грохот камня','Увидеть разрушение ворот'],
+ ['repair','Каменщик','После разрушения ворот выиграть следующий бой во Вратах']
+ ].forEach(a=>add(...a))
+ const pairs=[[0],[60,61],[31,103],[63],[67],[12,14],[36,74],[50,80],[21,39],[77,144]]
+ pairs.forEach((a,i)=>add('ally'+i,['Под знаменем','Памяти героев','Тыл Цитадели','После спасения','Чужая форма','Среди павших','Два клинка','Звёздная пара','Договор','Старые знакомые'][i],'Выиграть раунд с картами на столе · '+a.map(j=>cards[j][0]).join(' и ')))
+ ;[
+ ['save','Переписчик','Сохранить изменённый состав колоды'],
+ ['plain','Земные дела','Сохранить колоду без богов и легендарных карт'],
+ ['double','Две легенды','Сохранить колоду с двумя легендарными картами'],
+ ['balance','Военный совет','Сохранить колоду с шестью или более картами каждого ряда'],
+ ['vanguard','Передовой отряд','Сохранить колоду с восемью картами Авангарда или больше'],
+ ['banner','Без знамени','Победить в PvE без личной карты в колоде'],
+ ['low','Народное ополчение','Выиграть в PvE без легендарных карт и богов'],
+ ['oct','Врач в строю','Сохранить колоду с Октавией'],
+ ['ful','Смена стороны','Сохранить колоду с Фулько'],
+ ['gold','Золотой союз','Выиграть в PvE с Октавией и Фулько в колоде']
+ ].forEach(a=>add(...a))
+ tiers('pvp','Победить в зачётных PvP-дуэлях',[1,10,50],['Первая кровь','Десять зарубок','Клинок арены'])
+ tiers('rivals','Победить разных соперников в PvP',[2,4,6],['Новая встреча','На все стороны','Знакомые лица'])
+ tiers('series','Победить подряд в PvP',[3,5,7,10],['Опасный противник','Гроза Цитадели','Непобеждённый','Бич Авангарда'])
+ tiers('kills','Получить награду за прерванные серии',[1,10,30],['Охотник за головами','Палач Цитадели','Чёрная печать'])
+ tiers('big','Прервать серию не короче указанной',[5,7,10,15],['Падение грозы','Все смертны','Убийца легенд','Конец эпохи'])
+ add('targets','Книга имён','Получить награды за разных чемпионов',3)
+ add('legend','Живая легенда','Выиграть подряд в PvP',15)
+ add('duel','Схватка титанов','Сбить серию, самому находясь в розыске')
+ tiers('birds','Победить Ворона',[1,5,20,50],['Чёрное перо','Гнездо','Стая','Хозяин башни'])
+ tiers('flock','Победить Ворона подряд',[3,7],['Три пера','Семь печатей'])
+ add('revenge','Карканье стихло','Взять реванш у Ворона сразу после поражения')
+ add('sweep','Крылья сложены','Победить Ворона 2–0')
+ add('rally','Перехватить инициативу','Победить Ворона после проигранного первого раунда')
+ add('equal','Птичья ничья','Сыграть с Вороном вничью')
+ tiers('jobs','Завершить ежедневные поручения',[1,5,15,30],['Первая весточка','Курьер','Доверенное лицо','Правая рука'])
+ tiers('total','Открыть достижения из первых девяти разделов',[10,25,50,75,90],['Первые строки','Свиток','Фолиант','Большая хроника','Архивариус'])
+ add('all','Мардита помнит','Открыть остальные достижения',99)
+ const levels=[[3,'Опасный противник',30,0,0],[5,'Гроза Цитадели',50,15,0],[7,'Непобеждённый',100,30,0],[10,'Бич Авангарда',0,50,1],[15,'Живая легенда',0,100,1]]
+ const reward=n=>levels.filter(a=>n>=a[0]).at(-1)
+ const backs=['Печать Цитадели','Пламя Мардиты','Око Мардиты','Доктор Фулько','Чёрные перья','Кровавый след','Зимняя стража','Клятва маршала','Горящий архив','Печать Октавии','Полярная звезда','Багровая луна','Память павших','Роза ветров','Терновый венец']
+ const frames=['Лунное серебро','Золото Цитадели','Воронёная сталь','Янтарь','Кровавый опал','Малахит','Северный лёд','Аметист','Розовое золото','Белое пламя']
+ const titles=['Хранитель Гримуара','Бессмертный','Охотник за головами','Палач Цитадели','Убийца легенд','Живая легенда','Ветеран Цитадели','Архивариус','Непобеждённый','Бич Авангарда','Гроза Цитадели','Хозяин башни','Правая рука','Каменщик','Переписчик','Курьер','Опасный противник','Заноза','Хранитель летописи','Голос Мардиты']
+ const groups=[backs,frames,titles],labels=['Рубашки','Рамки','Титулы']
+ const clues=[['10 достижений','50 достижений','100 достижений','Пройти главу','50 побед над Вороном','30 наград за серии',35,3,1,2,20,76,42,19,79],['25 достижений','75 достижений',10,25,70,43,14,86,60,80],['75 достижений','100 достижений',71,72,76,79,7,99,69,70,68,84,94,40,51,92,67,9,8,90]]
+function duelRecord(x,e,id){
+ if(!e.credited)return
+ const win=e.result===id,opp=e.a===id?e.b:e.a
+ if(e.level==='raven'){
+  const first=e.rounds?.[0]
+  if(win){
+   x.birds=(x.birds||0)+1
+   if((e.a===id?e.wb:e.wa)===0)x.sweep=1
+   if(first&&(e.a===id?first.a<first.b:first.b<first.a))x.rally=1
+   if(x.lastLost)x.revenge=1
+  }
+  if(!e.result)x.equal=1
+  x.lastLost=!!e.result&&!win
+  x.flight=win?(x.flight||0)+1:0;x.flock=Math.max(x.flight,x.flock||0)
+ }else if(!e.bot&&!e.level){
+  if(win){
+   x.pvp=(x.pvp||0)+1
+   x.people=[...new Set([...(x.people||[]),opp])].slice(0,6);x.rivals=x.people.length
+   x.current=(x.current||0)+1;x.series=Math.max(x.current,x.series||0)
+   x.victims=[...new Set([...(x.victims||[]),opp])].slice(0,2)
+  }else if(e.result){x.current=0;x.victims=[]}
+ }
+}
+function book(p){
+ if(!p.honors){
+  p.honors={}
+  for(const e of [...(p.log||[])].reverse())duelRecord(p.honors,e,p.me)
+  p.honors.pvp=Math.max(p.wins||0,p.honors.pvp||0)
+ }
+ return p.honors
+}
+const wanted=x=>x?.current>=3&&x.victims?.length>=2
+function settle(w,g,result,now){
+ const p=w.players.find(t=>t.me===result),q=w.players.find(t=>t.me===(g.a===result?g.b:g.a))
+ if(!p||!q)return
+ const x=book(p),y=book(q)
+ if(!wanted(y))return
+ const n=y.current
+ x.big=Math.max(n,x.big||0)
+ if(wanted(x))x.duel=1
+ x.paid??={}
+ if(now-(x.paid[q.me]??-Infinity)<86400000)return
+ x.paid[q.me]=now;x.kills=(x.kills||0)+1;x.targets=Object.keys(x.paid).length
+ const [,,coins,dust,packs]=reward(n)
+ p.coins+=coins;p.dust+=dust;p.packs+=packs
+ x.trophy={id:g.id,n,coins,dust,packs}
+}
+function deckMarks(p,d){
+ const x=book(p)
+ if([...d].sort().join()!==[...p.deck].sort().join())x.save=1
+ if(!d.some(i=>legendary.includes(i)||divine(i)))x.plain=1
+ if(d.filter(i=>legendary.includes(i)).length===2)x.double=1
+ if([0,1,2].every(r=>lane(d,r).length>=6))x.balance=1
+ if(lane(d,0).length>=8)x.vanguard=1
+ if(d.includes(63))x.oct=1
+ if(d.includes(67))x.ful=1
+}
+function awards(p){
+ const a=p.completedActs||[],y=p.chronicle||{},v={...book(p),...y,chapter:a.length,wins:Math.max(a.length,y.battles||0)}
+ for(const k of a)v['act'+k]=1
+ v.legend=Math.max(v.legend||0,v.series||0)
+ const progress=list.map(l=>Math.min(l.goal,Number(v[l.id])||0))
+ const total=n=>progress.slice(0,n).filter((t,i)=>t>=list[i].goal).length
+ const initial=total(90)
+ for(let i=94;i<99;i++)progress[i]=Math.min(list[i].goal,initial)
+ progress[99]=total(99)
+ const earned=n=>progress[n-1]>=list[n-1].goal
+ const allowed=clues.map(row=>row.map(c=>typeof c==='number'?earned(c):c==='Пройти главу'?earned(5):c.includes('Вороном')?earned(84):c.includes('серии')?earned(73):total(100)>=parseInt(c)))
+ return {progress,allowed,crown:earned(79)}
+}
+function publishRank(w,p){
+ if(wanted(p.honors))w.rankings[p.me]=display(p)
+ else delete w.rankings[p.me]
+}
+const leaders=w=>Object.values(w.rankings).sort((a,b)=>b.n-a.n||a.id-b.id)
+const display=p=>({id:p.me,name:p.publicFace?.name&&!p.publicFace.name.includes('@')?p.publicFace.name:'Игрок №'+p.me,skin:p.regalia||[-1,-1,-1,false],n:p.honors?.current||0})
+function dossier(w,p,now){
+ const x=book(p)
+ return {...awards(p),self:display(p),trophy:x.trophy,leaders:leaders(w).map(q=>({...q,wait:Math.max(0,(x.paid?.[q.id]||0)+86400000-now)})),
+ invites:w.queue.filter(t=>t.direct&&(t.id===p.me||t.direct===p.me)).map(t=>({from:t.id,to:t.direct,token:t.token,expires:t.expires}))}
 }

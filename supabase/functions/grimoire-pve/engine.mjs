@@ -383,6 +383,7 @@ function move(g,i){
 function retreat(chase){
  if(!g.choice)return
  g.choice=false
+ if(chase)g.pursuits=(g.pursuits||0)+1;else g.defenses=(g.defenses||0)+1
  if(chase){g.chase+=2;g.gate-=6;g.log.unshift('Погоня · +2 к силе, −6 воротам')}
  else {g.gate=Math.min(20,g.gate+2);g.log.unshift('Оборона · +2 воротам')}
  if(g.gate<=0){g.done='loss';g.reason='Врата разрушены.';return}
@@ -390,7 +391,7 @@ function retreat(chase){
 }
 function exchange(i){
  if(!g.swaps||g.side||g.pause||g.choice||!g.hands[0].includes(i)||!g.stocks[0].length)return
- g.swaps--;g.hands[0][g.hands[0].indexOf(i)]=g.stocks[0].pop()
+ g.changes=(g.changes||0)+1;g.swaps--;g.hands[0][g.hands[0].indexOf(i)]=g.stocks[0].pop()
  g.stocks[0].unshift(i);g.selected=null
 }
 // Decisions use only public board state and Miller's current hand.
@@ -440,7 +441,9 @@ export function step(snapshot,b){
  if(act==='start'){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
+  const book=g?.honors||{}
   start(b.stage,x)
+  Object.assign(g,{honors:book,usedDeck:x.slice(),changes:0,pursuits:0,defenses:0})
  }else{
   if(!g||g.done)throw Error('Бой завершён.')
   if(g.choice){
@@ -456,12 +459,46 @@ export function step(snapshot,b){
   else if(act==='play'&&(x===null||Number.isInteger(x)))move(g,x)
   else throw Error('Ход недоступен.')
  }
+ if(g.done)recordAdventure(g,g.usedDeck)
  return g
 }
 export function visible(snapshot){
  const {state,...account}=snapshot
  if(!state)return {...account,state:null}
- const {stocks,hands,focus,risk,...board}=state
+ const {stocks,hands,focus,risk,honors,usedDeck,...board}=state
  const peek=board.boards[0].includes(60)?hands[1].slice(0,2):[]
  return {...account,state:{...board,peek,stocks:stocks.map(s=>Array(s.length).fill(null)),hands:[hands[0],Array(hands[1].length).fill(null)]}}
+}
+
+function recordAdventure(b,d){
+ const x=b.honors??={},k=b.k,w=b.done==="win"
+ const pairs=[[0],[60,61],[31,103],[63],[67],[12,14],[36,74],[50,80],[21,39],[77,144]]
+ const mark=(id,ok)=>{if(ok)x[id]=1}
+ const plain=d=>!d.some(i=>legendary.includes(i)||divine(i))
+ const signature=d=>d.slice().sort((a,b)=>a-b).join(',')
+  x.battles=(x.battles||0)+Number(w)
+  x.chain=w?(x.chain||0)+1:0;x.run=Math.max(x.run||0,x.chain)
+  x.path=w?k===x.path?k+1:k===0?1:0:0;x.tour=Math.max(x.tour||0,x.path)
+  mark('return',w&&x.lost===k);x.lost=b.done==='loss'?k:-1
+  if(w){
+   if(d){x.decks=[...new Set([...(x.decks||[]),signature(d)])].slice(0,4);x.variety=x.decks.length}
+   mark('clean'+k,b.wins[1]===0&&b.wins[0]===2)
+   mark('turn'+k,b.rounds[0]?.[0]<b.rounds[0]?.[1])
+   mark('spare',b.hands[0].length>=2);mark('steady',b.changes===0)
+   if(d){mark('banner',!d.includes(0));mark('low',plain(d));mark('gold',d.includes(63)&&d.includes(67))}
+  }
+  mark('switch',b.changes>=3)
+  b.rounds.forEach(([a,z],i)=>{
+   const l=b.archive[i].left,n=new Set(l.map(row)).size
+   mark('edge',a-z===1);mark('ten',a-z>=10);mark('tie',a===z);mark('heavy',a>=50)
+   if(a<=z)return
+   mark('three',n===3);mark('single',n===1);mark('few',l.length<=3)
+   pairs.forEach((p,j)=>mark('ally'+j,p.every(c=>l.includes(c))))
+  })
+  if(k===3){
+   mark('def',b.defenses);mark('chase',b.pursuits);mark('both',b.defenses&&b.pursuits)
+   mark('wall',b.defenses>=3);mark('hold',w&&b.gate>=14);mark('risk',w&&b.gate<=4)
+   mark('nohunt',w&&!b.pursuits);mark('hunt',w&&b.pursuits);mark('collapse',b.gate<=0)
+   mark('repair',w&&x.broken);x.broken=b.gate<=0
+  }
 }

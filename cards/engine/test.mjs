@@ -2,7 +2,7 @@ import {run} from './game.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const ids=[85,611,939]
-const deck=[6,7,3,44,20,34,8,38,12,11,121,125,130,79,4,13]
+const deck=[6,7,3,44,20,34,8,38,12,11,121,125,130,79,4,13,92,97,45,96]
 const today='2026-12-16',now=Date.parse(today+'T12:00Z')
 let w={players:ids.map(me=>({me,rev:0,coins:0,dust:0,day:today,week:'2026-12-14',log:[],receipts:[],weekly:2,ravenPaid:true,deck,bag:[...deck,me===85?6:7],foils:[6],packs:1,loginPacks:0,wins:4})),seq:38,offers:[],games:[]}
 function call(id,op='read',args={}){
@@ -50,7 +50,7 @@ for(const x of ['easy','raven','veteran']){
 }
 const js=readFileSync(new URL('../grimoire.js',import.meta.url),'utf8')
 const extract=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)))
-const simulate=Function(extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
+const simulate=Function(extract('const DECK_SIZE=','const base=')+extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
 const [guest,world]=simulate
 const profile=guest(world,1,'read')
 assert.equal(profile.coins,0);assert.equal(profile.packs,1)
@@ -160,3 +160,36 @@ assert(albumTest.tile(110).includes(' foil '))
 assert(albumTest.tile(5).includes(' foil '))
 assert(!albumTest.tile(159).includes(' foil '))
 console.log('Collection filters, foil edition, personal banner and rarity separation OK')
+
+w.games=[];w.queue=[]
+const leader=w.players[1]
+leader.honors={current:10,victims:[85,939],series:10}
+leader.completedActs=[0,1,2,3]
+assert.equal(call(611).hall.progress.length,100)
+assert.throws(()=>call(611,'dress',{x:[2,1,1,true]}))
+assert.equal(call(611,'dress',{x:[3,-1,-1,false]}).regalia[0],3)
+let token=call(85,'challenge',{x:611}).hall.invites[0].token
+assert.throws(()=>call(85,'accept',{x:token}))
+assert.throws(()=>call(939,'accept',{x:token}))
+assert.equal(call(611,'refuse',{x:token}).hall.self.n,10)
+token=call(939,'challenge',{x:611}).hall.invites[0].token
+call(611,'accept',{x:token})
+const rival=call(939).battle.opponent
+assert.equal(rival.skin[0],3)
+assert(!rival.deck&&!rival.hand&&!rival.honors)
+assert.throws(()=>call(611,'accept',{x:token}))
+function checkBounty(){
+ const g=w.games[0]
+ g.wa=1;g.wb=0;g.turn=939;g.pass=[false,true];g.boards=[[0,1,2],[]];g.stats.forEach(t=>t.cards=4);g.rounds=[{a:20,b:5}]
+ const p=w.players[2]
+ p.tasks=[];p.dailies=[];p.weekly=5
+ const old=[p.packs,p.dust]
+ const out=call(939,'pass',{y:g.id,step:g.step})
+ return [out.packs-old[0],out.dust-old[1]]
+}
+assert.deepEqual(checkBounty(),[1,50])
+assert.equal(call(611).hall.self.n,0)
+w.players[1].honors={current:10,victims:[85,939]}
+call(611,'join',{x:call(939,'host').battle.id})
+assert.deepEqual(checkBounty(),[0,0])
+console.log('Honors, access, challenges, hidden hands and bounty cooldown OK')
