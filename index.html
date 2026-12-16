@@ -572,7 +572,7 @@ window.esc = esc;
     position: fixed;
     inset: 0;
     z-index: 999999;
-    background: #05070a url('./static/av/1707f5bb53824666c035.webp') center center / cover no-repeat;
+    background: #05070a url('./cards/citadel-snow.webp') center center / cover no-repeat;
     display: flex;
     flex-direction: column;
     justify-content: flex-end;
@@ -2060,7 +2060,7 @@ body.map-tab-wide #tab-map .map-layout{grid-template-columns:minmax(0,1fr)!impor
 #pcRoot :is(input,textarea,select){max-width:100%;min-width:0!important;font:450 14px/1.45 var(--av-font)!important;background:#0a1019;color:var(--pc-ink);border:1px solid #324054;border-radius:9px!important;accent-color:#e8bc83}
 #pcRoot :is(.gm-input,textarea){padding:10px 12px!important;width:100%}
 #pcRoot :is(input,textarea)::placeholder{color:#8494a9}
-#pcRoot .pc-hero-bar,#pcRoot>.lore-hero{position:relative;background:linear-gradient(90deg,#101721 0%,#111824ce 29%,#121b252b 60%,#0b111ad1 100%),url(./static/av/1707f5bb53824666c035.webp) center 44%/cover!important;padding:21px 26px;margin:0;border:none;border-bottom:1px solid #38404c;border-radius:0!important;box-shadow:none;min-height:116px}
+#pcRoot .pc-hero-bar,#pcRoot>.lore-hero{position:relative;background:linear-gradient(90deg,#101721 0%,#111824ce 29%,#121b252b 60%,#0b111ad1 100%),url(./cards/citadel-snow.webp) center 44%/cover!important;padding:21px 26px;margin:0;border:none;border-bottom:1px solid #38404c;border-radius:0!important;box-shadow:none;min-height:116px}
 #pcRoot .caCrest{height:66px;width:66px;mix-blend-mode:screen;object-fit:contain}
 #pcRoot .caUser{gap:16px;min-width:0;overflow-wrap:anywhere}
 #pcRoot .dossier-title{font:700 26px/1.18 var(--av-font)!important;gap:12px;margin:6px 0 0;color:#f2f5fc;text-shadow:none}
@@ -2189,7 +2189,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
 
 <div class="mobile-top-bar">
   <button class="btn" id="openMobileDrawer" style="padding:7px 11px;"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16" />   <path d="M4 12h16" />   <path d="M4 19h16" /> </svg>Меню</button>
-  <div class="mobile-bar-title" style="display:flex; align-items:center; gap:7px;"><img src="./static/av/00d64188a7ac40c111d5.webp" alt="" style="width:24px; height:24px; border-radius:4px; object-fit:contain; background:#000;"><span>Архив Авангарда</span></div>
+  <div class="mobile-bar-title" style="display:flex; align-items:center; gap:7px;"><img src="./cards/avangard-sun.svg" alt="" style="width:24px; height:24px; border-radius:4px; object-fit:contain; background:#000;"><span>Архив Авангарда</span></div>
   <button class="btn btn-blood" id="mobileApocBtn" onclick="openApocalypseModal()" style="padding:6px 9px; font-size:0.72rem;">☄️ 405</button>
 </div>
 <div class="drawer-backdrop" id="drawerBackdrop"></div>
@@ -2202,7 +2202,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     </div>
     <div class="header-top">
       <div class="brand">
-        <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./static/av/00d64188a7ac40c111d5.webp" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
+        <div class="brand-crest" style="transform:none; border-radius:8px; overflow:hidden; width:48px; height:48px; border-color:var(--lantern-amber); background:#000;"><img src="./cards/avangard-sun.svg" alt="Авангард" style="width:100%; height:100%; object-fit:contain; display:block;"></div>
         <div class="brand-title"><h1>Архив Авангарда <span style="font-family:'Inter',sans-serif; font-size:0.66rem; font-weight:600; color:var(--lantern-amber); background:rgba(226,164,90,0.14); border:1px solid rgba(226,164,90,0.45); padding:2px 7px; border-radius:999px; vertical-align:middle; letter-spacing:0.06em;">v26.37 • 14.12.2026</span></h1><p>Финал I акта • Из осколков обретаем целое</p></div>
       </div>
       <div class="search-box" id="searchContainer">
@@ -2272,7 +2272,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
             <button class="btn" onclick="document.getElementById('dossierPanel').scrollIntoView({behavior:'smooth', block:'start'})">Досье ↓</button>
           </div>
         </div>
-        <script type="text/plain" id="avCitadelArt">./static/av/1707f5bb53824666c035.webp</script><script type="text/plain" id="avMapBackup">./static/av/112e2828f9c7b4070dde.jpg</script><div class="map-viewport" id="mapViewport">
+        <script type="text/plain" id="avCitadelArt">./cards/citadel-snow.webp</script><script type="text/plain" id="avMapBackup">./static/av/112e2828f9c7b4070dde.jpg</script><div class="map-viewport" id="mapViewport">
           <div class="map-canvas" id="mapCanvas">
             <img fetchpriority="high" id="marditaImg" src="https://static.tildacdn.com/tila3965-3638-4031-b031-653333623262/photo_2026-11-27_18-.jpg" alt="Карта Мардиты" onerror="if(!this.dataset.backup){this.dataset.backup='1';this.src=document.getElementById('avMapBackup').textContent}else{document.getElementById('mapFallback').style.display='flex';this.style.display='none'}">
             <div id="mapFallback" class="map-fallback" style="display:none;">
@@ -6294,7 +6294,7 @@ function avShowEntry(kind,id) {
   panel.scrollTop=0;
   avLabels();
   panel.innerHTML = `
-    ${id==='loc_citadel'?'<img class="av-scene" alt="Цитадель у Багрового озера" src="'+avCitadelImage+'">':''}
+    ${id==='loc_citadel'?'<div class="av-scene" style="position:relative;max-height:none"><img style="display:block;width:100%;height:auto" alt="Цитадель у Багрового озера" src="'+avCitadelImage+'"><img style="position:absolute;top:6%;left:5%;width:13%;max-width:86px" src="./cards/avangard-sun.svg" alt="Авангард"></div>':''}
     <div class="dossier-header">
       <div class="dossier-type">${item.type || item.statusTag || item.role || 'Секретный архив'}</div>
       <h2 class="dossier-title" style="display:flex; align-items:center; flex-wrap:wrap; gap:4px;">${id==='loc_citadel'?'':getDossierIconHtml(item)}<span>${item.name || item.title}</span></h2>
@@ -15089,7 +15089,7 @@ function getXpProgressInfo(d) {
 
     root.innerHTML = `
       <div class="pc-hero-bar">
-<div class="caUser"><img class="caCrest" alt="" src="./static/av/00d64188a7ac40c111d5.webp"><div>
+<div class="caUser"><img class="caCrest" alt="" src="./cards/avangard-sun.svg"><div>
 <div class="dossier-type">${isGmMode?"Мастер":"Игрок"} · Облачный профиль</div>
           <h2 class="dossier-title" style="font-size:1.25rem; display:flex; align-items:center; flex-wrap:wrap;">
             <span>${esc(currentProfileName || pcUser.email)}</span>
@@ -21095,7 +21095,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   const box=document.getElementById('tab-cards');
   if(started){box.dispatchEvent(new Event('reopen'));return}
   started=true;box.textContent='Открываем Гримуар…';
-  const js=document.createElement('script');js.src='./cards/grimoire.js?v=raven461';
+  const js=document.createElement('script');js.src='./cards/grimoire.js?v=sun461';
   js.onerror=()=>{started=false;box.textContent='Не удалось открыть Гримуар. Нажми на вкладку ещё раз.'};
   document.head.appendChild(js);
  });
