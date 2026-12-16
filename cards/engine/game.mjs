@@ -22,6 +22,7 @@ const gift=(p,i,g=false)=>{p.bag.push(i);if(g)p.foils.push(i)}
 export function pack(p,t){
  const ids=[],take=pool=>ids.push(draw(pool.filter(i=>!ids.includes(i))))
 
+ if(t==='chronicle')take(allIds.filter(i=>cards[i][1]==='Хроника'))
  if(t==='lands')take(allIds.filter(i=>i>=141&&i<=157))
  if(rand(100)<3)take(divines)
  if(t===2)take(legendary)
@@ -31,9 +32,9 @@ export function pack(p,t){
  if(v)ids.push(v);else take(ordinaryIds)
  }
  const floor=t==='login'?0:t===1?2:1
- while(ids.filter(i=>kind(i)>0).length<floor){ids.splice(ids.findLastIndex(i=>kind(i)===0),1);take([...rareIds,...legendary])}
+ while(ids.filter(i=>kind(i)>0).length<floor){ids.splice(ids.findLastIndex((i,k)=>kind(i)===0&&(t!=='chronicle'||k!==0)),1);take([...rareIds,...legendary])}
  if(t===4||rand(100)<5){
- const slot=ids.findLastIndex((i,k)=>kind(i)<2&&(t!=='lands'||k!==0))
+ const slot=ids.findLastIndex((i,k)=>kind(i)<2&&(!['lands','chronicle'].includes(t)||k!==0))
  ids[slot<0?4:slot]=draw([...epics])
  }
  const shine=ids.filter(()=>rand(100)===0)
@@ -337,6 +338,9 @@ if(act!=='read'&&act!=='pulse'){
  case 'loginPack':
  check(p.loginPacks>0&&p.packs>0,'Сегодняшний набор уже открыт')
  p.loginPacks--;p.packs--;extraData=pack(p,'login');break
+ case 'chroniclePack':
+ check(!p.chronicleGiftOpened,'Подарочный набор уже получен')
+ p.chronicleGiftOpened=true;extraData=pack(p,'chronicle');break
  case 'landsPack':
  check(!p.landsGiftOpened,'Подарочный набор уже получен')
  p.landsGiftOpened=true;extraData=pack(p,'lands');break
@@ -418,7 +422,7 @@ if(act!=='read'&&act!=='pulse'){
  w.offers=w.offers.filter(o=>{const a=player(o.owner);return a&&dup(a,o.give)>0&&count(a,o.give)>gold(a,o.give)})
  const {log,publicFace,legacy,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
- return {...data,landsGiftAvailable:!p.landsGiftOpened,search:ticket?{...ticket,waiting:queue.filter(t=>!t.peer).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
+ return {...data,chronicleGiftAvailable:!p.chronicleGiftOpened,landsGiftAvailable:!p.landsGiftOpened,search:ticket?{...ticket,waiting:queue.filter(t=>!t.peer).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
  stock:allIds.map(i=>({i,cost:cost(i),value:value(i),normal:free(i),gold:extra(p,i),income:value(i)*(free(i)+3*extra(p,i))}))}

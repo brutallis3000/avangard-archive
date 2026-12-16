@@ -225,3 +225,5 @@ assert.equal(active.rounds.length,1)
 assert.deepEqual(active.boards,[[],[]])
 assert(!playable(174,active.boards[0]))
 console.log('Server-side play, target validation, pass and round reset OK')
+
+{const prev=call(85);const opened=call(85,'chroniclePack');assert.equal(opened.bag.length,prev.bag.length+5);assert.equal(opened.packs,prev.packs);assert.equal(opened.coins,prev.coins);assert.equal(opened.chronicleGiftAvailable,false);assert.throws(()=>call(85,'chroniclePack'));for(let i=0;i<10000;i++){let {prize}=pack({bag:[],foils:[]},'chronicle');assert.equal(new Set(prize).size,5);assert(prize.some(x=>cards[x][1]==='Хроника'))}console.log('10000 gift packs OK')}

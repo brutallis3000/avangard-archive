@@ -726,12 +726,12 @@ function paint(){
  const open=$('details.rules')?.open,awardsOpen=$('#recipient')?.closest('details')?.open;const scroll=$('.hand')?.scrollLeft||0;
  if(!s.me){ui.innerHTML='<section class="banner"><h1>Гримуар Мардиты</h1><p>'+esc(err||'Открываем коллекцию…')+'</p>'+(err?btn('read','Повторить'):'')+'</section>';return}
  ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.7</h1>
- <details style="margin:8px 0;font-size:14px;line-height:1.55"><summary style="cursor:pointer;color:#eac48b">Хроника · 28 новых карт и правила усиления</summary><p>Все 41 событие усиливают уже сыгранных союзников до конца раунда. Перед ходом ты увидишь цель и точный бонус. Для начала возьми в колоду 1–2 события.</p><strong>4.6 · Хроника миссий и новый босс</strong><p>В «Хронике» появилось 11 событий из отчётов мастеров. В «Боссах» теперь есть «Розан Железный Клык — Искажённый». Прежний Розан остаётся в «Павших». Все новые карты можно получить в наборах и создать в Кузнице.</p><strong>4.5 · Три новые карты</strong><p>В «Героях» появились Эрик Грейсвинд и Ривер Рейнфолл, в «Павших» — Люцериэль «Пламя Небес». Все трое доступны в наборах и в Кузнице по 40 пыли.</p><strong>4.4 · Суд Ясного Взора</strong>
+ <details style="margin:8px 0;font-size:14px;line-height:1.55"><summary style="cursor:pointer;color:#eac48b">Хроника · 28 новых карт и правила усиления</summary><p>Забери бесплатный набор из пяти карт с гарантированным событием один раз на аккаунт. Все 41 событие усиливают уже сыгранных союзников до конца раунда. Перед ходом ты увидишь цель и точный бонус. Для начала возьми в колоду 1–2 события.</p><strong>4.6 · Хроника миссий и новый босс</strong><p>В «Хронике» появилось 11 событий из отчётов мастеров. В «Боссах» теперь есть «Розан Железный Клык — Искажённый». Прежний Розан остаётся в «Павших». Все новые карты можно получить в наборах и создать в Кузнице.</p><strong>4.5 · Три новые карты</strong><p>В «Героях» появились Эрик Грейсвинд и Ривер Рейнфолл, в «Павших» — Люцериэль «Пламя Небес». Все трое доступны в наборах и в Кузнице по 40 пыли.</p><strong>4.4 · Суд Ясного Взора</strong>
  <p>Альдор — 8 силы и +3, пока он один в своём ряду или рядом с ним Мэритан.</p>
  <p>Дорбан — 7 силы. По-прежнему ослабляет вражеский Дозор на 1 за карту. Получает +1, если этот ряд занят и защищён от снижения силы.</p>
  <p>Гродель — 7 силы и +3 против карты с базой от 7 напротив или бога в любом ряду врага. Бонус однократный.</p>
  <p>Боты не пасуют из-за большого отставания на первом ходу и учитывают переманивание Шарля при оценке хода.</p></details>${wallet()}
- <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${s.guest?btn('login','Войти / зарегистрироваться для наборов','',false,'gold'):btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')+(s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):'')+(s.landsGiftAvailable?btn('landsPack','🎁 Земли Мардиты · 5 карт','',loading,'gold'):'')}</div></div></section>
+ <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${s.guest?btn('login','Войти / зарегистрироваться для наборов','',false,'gold'):btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')+(s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):'')+(s.chronicleGiftAvailable?btn('chroniclePack','🎁 Хроника · 5 карт','',loading,'gold'):'')+(s.landsGiftAvailable?btn('landsPack','🎁 Земли Мардиты · 5 карт','',loading,'gold'):'')}</div></div></section>
  ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Аукцион','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
  <div class="line status">${s.guest?'<small>Гостевой режим · Пробная колода и боты. Наборы доступны после регистрации и входа; пробный прогресс не переносится.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
  ${err?`<p class="notice" role="status">${esc(err)}</p>`:''}
@@ -759,7 +759,7 @@ function paint(){
 }
 function reveal(ids,act){
  const gold=s.shine?.length||0,legend=ids.some(divine);
- show('<div class="opening"><div class="sealpack" aria-hidden="true"><div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span></div><small>'+(act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт</small><h2>Новый набор</h2>'+grid(ids,'unseal')+
+ show('<div class="opening"><div class="sealpack" aria-hidden="true"><div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span></div><small>'+(act==='chroniclePack'?'Хроника':act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт</small><h2>Новый набор</h2>'+grid(ids,'unseal')+
  '<div class="line haul"><b>'+(legend?'Бог Пантеона　':'')+(gold?'★ Золотых карт · '+gold:'Карты добавлены в альбом')+'</b>'+btn('close','Готово','','','gold')+'</div>'+btn('skip','Пропустить','','','skip')+'</div>');
  dialog.querySelectorAll('.tile').forEach((el,i)=>{el.style.setProperty('--delay',1.2+i*.42+'s');el.style.setProperty('--angle',(i-2)*7+'deg')});
 }
@@ -891,7 +891,7 @@ async function rpc(act='read',payload={},silent=false){
  const body={catalogVersion:200,balanceVersion:"4.7",rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
  if(!registeredSession){
-  if(['pack','loginPack','buy','landsPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
+  if(['pack','loginPack','buy','landsPack','chroniclePack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
   if(['host','join','listLot','removeLot','purchaseLot','award','reward','face'].includes(act))throw Error('Войди в кабинет')
   guestWorld??=makeGuest()
   data=structuredClone(guestRun(guestWorld,1,act,body))
@@ -922,7 +922,7 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='listLot')err='Лот выставлен на 72 часа.'
  if(act==='removeLot')err='Лот снят. Повтор снова доступен.'
  if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
- if(data.prize){if(['pack','loginPack','landsPack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act)}
+ if(data.prize){if(['pack','loginPack','landsPack','chroniclePack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
  else if(s.battle)bot=null;
  if(prior&&!s.battle&&!prior.bot&&prior.b&&s.recent?.[0]?.id===prior.id&&mode==='Дуэль'){
@@ -1044,7 +1044,7 @@ root.addEventListener('click',async e=>{
  if(!name){$('#deckName').value='';$('#deckName').required=true;$('#deckName').reportValidity();return}
  dialog.close();return rpc('deck',{slot:i,name,deck:draft})
  }
- else if(['pack','loginPack','landsPack'].includes(a)){if(a==='landsPack'&&dialog.open)dialog.close();return rpc(a)}
+ else if(['pack','loginPack','landsPack','chroniclePack'].includes(a)){if(a==='landsPack'&&dialog.open)dialog.close();return rpc(a)}
  else if(a==='train'){bot=null;choice=null;return rpc('train',{x:b.dataset.x})}
 
  else if(a==='choose'){choice=choice===i?null:i}
@@ -1352,7 +1352,7 @@ function project(g,p,w){
  sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 function run(w,id,act,b={},now=Date.now()){
- check(!['pack','loginPack','buy','landsPack'].includes(act),'Наборы доступны только после регистрации и входа в аккаунт.')
+ check(!['pack','loginPack','buy','landsPack','chroniclePack'].includes(act),'Наборы доступны только после регистрации и входа в аккаунт.')
  check(Number.isSafeInteger(id)&&id>0)
  const player=n=>w.players.find(v=>v.me===n)
  const p=player(id)
