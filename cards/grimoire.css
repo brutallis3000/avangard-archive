@@ -558,3 +558,12 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 .commandSeal:before{content:"";position:absolute;left:5%;top:38%;width:24%;aspect-ratio:1;border:1px solid #ffdf97;border-radius:50%;background:#090704 url('../static/av/00d64188a7ac40c111d5.webp') center 15%/151% auto no-repeat;box-shadow:0 0 6px #ffc55c}
 @keyframes commandLight{0%,30%{background-position:110% 0}80%,100%{background-position:-10% 0}}
 @media(prefers-reduced-motion:reduce){.arena .units .marshal .commandSeal{animation:none}}
+
+@media (pointer:coarse),(max-width:760px){
+ .banner{background:radial-gradient(ellipse at 86% 0%,#574536 0%,transparent 55%),linear-gradient(120deg,#0c131d,#16283b)}
+ .arena{background:linear-gradient(#2c101d,#0b1420 48%,#102939)}
+ .sealpack div{background:linear-gradient(#310d1a,#290f1b)}
+ .floatingCard{will-change:translate}
+ :host :is(.hand,.units) button.tile[data-rarity].foil:before{animation:none;mix-blend-mode:normal}
+ .arena .units .marshal .commandSeal{animation:none}
+}
