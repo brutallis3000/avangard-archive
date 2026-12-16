@@ -29,6 +29,30 @@ rarityFrameStyle.textContent+=`
 .magicPick{display:grid;gap:8px;max-height:62vh;overflow:auto}.magicPick button{text-align:left;padding:12px}
 .units>div{position:relative}.units .magicStatus{position:absolute;top:1px;left:1px;z-index:5;font-size:10px;pointer-events:none}
 `;
+rarityFrameStyle.textContent+=`
+:host .arena{--card:clamp(94px,8vw,118px)}
+@media(max-width:680px){:host .arena{--card:74px}}
+:host .fit .arena .units>div{width:69cqh}
+:host .fit .arena .units .tile{aspect-ratio:1/1.39}
+:host .arena .units .magicStatus{left:auto;top:auto;bottom:2px;right:2px}
+:host .arena.targetMode .units .tile{cursor:not-allowed;opacity:.63}
+:host .arena.targetMode .units button.tile.readyTarget{cursor:crosshair;outline:2px solid #ffdc8a;outline-offset:-2px;box-shadow:0 0 11px #ffb53bca;opacity:1}
+:host .arena.targetMode .units button.tile.readyTarget:hover{outline:3px solid #fff4d7;filter:brightness(1.25)}
+:host .arena .stagedUnit button.tile{cursor:grab;outline:2px dashed #88efea;outline-offset:-3px;touch-action:none;opacity:1}
+.stagedUnit{touch-action:none;user-select:none}
+.hand .inTransit{display:none}
+.arena [data-drop-row].aim{cursor:pointer;box-shadow:inset 0 0 0 2px #dbbd78}
+.pileGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.line.palm .pileBar{display:flex;gap:4px;flex-shrink:0}
+:host .palm .pileBar button{white-space:nowrap;padding:5px 8px;border-color:#96774c;color:#ffe1a4;font-size:12px}
+@media(max-width:720px){
+ .palm{flex-wrap:wrap}
+ .palm .pileBar{order:4}
+ .fit .palm .pileBar{order:0}
+ .fit .palm>small,.fit .palm>b{display:none}
+ :host .fit .palm .pileBar button{padding:3px 4px;font-size:10px}
+}
+`;
 root.append(rarityFrameStyle);
 const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -531,7 +555,7 @@ function pvpLabel(action){
 function trainingMenu(){
  const status=s.ravenPaid?'Набор за эту неделю получен':'Первая победа за неделю даёт ещё 1 набор';
  return '<div class="training">'+Object.entries(levels).map(([key,label],i)=>btn('train','<b>'+label+'</b><span>'+[
- 'Играет обычными картами. Здесь удобно освоить правила.',
+ 'Играет обычными картами и ударом молнии.',
  'Распределяет силы по трём рядам и бережёт сильные карты.',
  'Начинает с богом на руке и просчитывает комбинации.'
  ][i]+'</span><small>'+(s.guest?'Гостевой бой без наград':key==='raven'?'+5 монет за победу<br>'+status:'0 монет за победу')+'</small>',key,loading)).join('')+'</div>';
@@ -593,12 +617,13 @@ function forecastHtml(g,chosen){
  let controls='';
  if(chosen!=null&&g.magic){
  const z=arc(g),options=z.options(m,chosen),must=isSpell(chosen),has=options.length>0
- let caption=has?'Выбери цель':must?'Нет цели':'Разыграть'
+ let caption=has?'На поле':must?'Нет цели':'Разыграть'
+ if(aiming?.i===chosen)return '<div class="forecast"><div role="status"><b>'+name(chosen)+'</b> · '+(isSpell(chosen)?'Коснись подсвеченной цели':'Выбери цель или протяни к ней линию')+'</div><div class="line">'+(g.swaps&&isSpell(chosen)?btn('swap','Заменить',chosen):'')+btn('cancelAim','Отмена')+'</div></div>'
  if(!has&&!must&&chosen!==61){
   const sim=arc(structuredClone(g));sim.apply(m,chosen,null,true)
   caption+=' · '+sim.score(m)+' : '+sim.score(1-m)
  }
- return '<div class="forecast"><div><b>'+name(chosen)+'</b> '+btn('info','Рассмотреть',chosen)+'<br>'+linked(desc[chosen],chosen)+'</div><div class="line">'+(myTurn?((g.swaps?btn('swap','Заменить · '+g.swaps,chosen):'')+btn(has?'aimCard':'play',caption,chosen,must&&!has,'gold')):'')+'</div></div>'
+ return '<div class="forecast"><div><b>'+name(chosen)+'</b> '+btn('info','Рассмотреть',chosen)+'<br>'+linked(desc[chosen],chosen)+'</div><div class="line">'+(myTurn?((g.swaps?btn('swap','Заменить · '+g.swaps,chosen):'')+btn(has?'placeUnit':'play',caption,chosen,must&&!has,'gold')):'')+'</div></div>'
  }
  if(chosen!=null){
  const [t,future]=deploy(chosen,mine,enemy,g.rounds,m?'right':'left',true);
@@ -606,7 +631,7 @@ function forecastHtml(g,chosen){
  ${myTurn?`<div class="line"><strong>${chosen===61&&enemy.some(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!mine.includes(v))?'Случайный переход':'<span>Счёт после хода　</span>'+sum(t,future)+' : '+sum(future,t)}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
  }
 
- return controls||'<p>Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+ return controls||'<p>Перетащи карту в свой ряд или выбери её и коснись ряда. Для заклинания сразу укажи подсвеченную цель.</p>';
 }
 function battleEffects(prior,g){
  if(!g?.magic||mode!=='Дуэль'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
@@ -823,7 +848,7 @@ function battlefield(g){
  const controls=forecastHtml(g,chosen);
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions">${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
  <div class="arena">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
- ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)} · ${g.tactical?'Резерв · '+g.reserve:'Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${btn('pass','Пас','',!myTurn)}</div>
+ ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.tactical?'<span class="pileBar">'+btn('stock','Добор '+g.reserve)+btn('discard','Сброс '+piles(g).flat().length)+'</span>':''}${btn('pass','Пас','',!myTurn)}</div>
  <div class="hand">${g.hand.map(v=>`<div class="${v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div>
  ${controls}`}
  <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
@@ -1662,6 +1687,110 @@ preview.inert=true;
 root.append(preview);
 let source;
 function dismiss(){source=null;preview.replaceChildren()}
+let aiming=null,beam=null
+const mineSide=g=>g.bot||g.a===s.me?0:1
+function piles(g){
+ const m=mineSide(g),magic=g.magic
+ return [magic?.dead[m]||[],magic?.discard[m]||[],g.spent||[]]
+}
+function viewPile(g,draw,revive=false){
+ const groups=draw?[g.stock||[]]:piles(g)
+ const valid=revive?arc(g).options(mineSide(g),183):[]
+ const html=groups.map((ids,j)=>{
+  const list=revive?ids.filter(x=>valid.includes(x)):[...ids]
+  if(!list.length)return ''
+  list.sort((a,b)=>name(a).localeCompare(name(b),'ru'))
+  return '<h3>'+(draw?'В резерве':['Погибли','Прошлые раунды','Разыграны'][j])+' · '+list.length+'</h3><div class="pileGrid">'+list.map(x=>tile(x,revive?'returnUnit':'info')).join('')+'</div>'
+ }).join('')
+ show('<h2>'+(revive?'Кого вернуть?':draw?'Добор':'Сброс')+'</h2>'+(revive&&g.swaps?btn('swap','Заменить заклинание · '+g.swaps,183):'')+(draw?'<p>По алфавиту. Порядок добора скрыт.</p>':'')+(html||'<p>'+(draw&&g.reserve?'Обнови партию для просмотра состава.':'Пока пусто')+'</p>'))
+}
+function stopBeam(){
+ if(!beam)return
+ beam.svg.remove()
+ beam=null
+}
+function clearAim(){
+ stopBeam()
+ aiming=null
+ ui.querySelectorAll('.readyTarget').forEach(el=>el.classList.remove('readyTarget'))
+ ui.querySelector('.stagedUnit')?.remove()
+ ui.querySelector('.inTransit')?.classList.remove('inTransit')
+ ui.querySelector('.arena')?.classList.remove('targetMode')
+}
+function resetChoice(){
+ clearAim();choice=null;paint()
+}
+function placeCard(i){
+ const g=s.battle
+ if(!canDragCard(g,i))return
+ clearAim();dismiss()
+ const side=mineSide(g),z=g.magic&&arc(g),targets=z?z.options(side,i):[]
+ if(!targets.length){
+  if(isSpell(i))return
+  choice=null;return rpc('play',{x:i,y:g.id,step:g.step})
+ }
+ choice=i
+ aiming={game:g.id,step:g.step,i,targets,side:z.friend(i)?side:1-side}
+ if(i===183)return viewPile(g,false,true)
+ const arena=ui.querySelector('.arena')
+ arena.classList.add('targetMode')
+ const own=aiming.side===side
+ for(const el of arena.querySelectorAll('.units .tile[data-side="'+(own?'own':'foe')+'"]')){
+  if(targets.includes(+el.dataset.x))el.classList.add('readyTarget')
+ }
+ const hand=ui.querySelector('.hand')
+ for(const el of hand.querySelectorAll('.tile'))el.parentElement.classList.toggle('picked',+el.dataset.x===i)
+ for(const lane of arena.querySelectorAll('.aim'))lane.classList.remove('aim')
+ if(!isSpell(i)){
+  const units=arena.querySelector('[data-drop-row="'+row(i)+'"] .units')
+  units.insertAdjacentHTML('beforeend','<div class="stagedUnit">'+tile(i,'sourceUnit')+'</div>')
+  units.scrollLeft=units.scrollWidth
+  hand.querySelector('[data-x="'+i+'"]').parentElement.classList.add('inTransit')
+ }
+ hand.nextElementSibling.outerHTML=forecastHtml(g,i)
+ const target=arena.querySelector('.readyTarget')
+ if(target&&!ui.classList.contains('fit')){
+  const r=target.getBoundingClientRect()
+  if(r.top<0||r.bottom>innerHeight)target.scrollIntoView({block:'center',inline:'nearest'})
+ }
+}
+function resolveAim(v){
+ const a=aiming,g=s.battle
+ if(!a||!g||busy||a.game!==g.id||a.step!==g.step||!a.targets.includes(v)||!g.hand.includes(a.i))return
+ if(dialog.open)dialog.close()
+ clearAim();choice=null
+ return rpc('play',{x:a.i,y:g.id,step:g.step,target:v})
+}
+ui.addEventListener('pointerdown',e=>{
+ const source=e.target.closest('.stagedUnit')
+ if(!source||!aiming||!e.isPrimary||e.button!==0)return
+ const r=source.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646'
+ svg.innerHTML='<line stroke="#ffdf94" stroke-width="3" stroke-dasharray="7 4"/><circle r="12" stroke="#fff1ba" fill="#d4443544" stroke-width="2"/>'
+ root.append(svg);source.setPointerCapture(e.pointerId)
+ beam={svg,x,y,id:e.pointerId}
+})
+ui.addEventListener('pointermove',e=>{
+ if(!beam||beam.id!==e.pointerId)return
+ const {x,y,svg}=beam
+ for(const [k,v] of Object.entries({x1:x,y1:y,x2:e.clientX,y2:e.clientY}))svg.firstChild.setAttribute(k,v)
+ svg.lastChild.setAttribute('cx',e.clientX);svg.lastChild.setAttribute('cy',e.clientY)
+})
+ui.addEventListener('pointerup',e=>{
+ if(!beam||beam.id!==e.pointerId)return
+ const target=root.elementFromPoint(e.clientX,e.clientY)?.closest('.readyTarget')
+ stopBeam()
+ if(target){suppressHandClick=true;resolveAim(+target.dataset.x)}
+})
+for(const event of ['pointercancel','lostpointercapture'])ui.addEventListener(event,e=>{if(beam?.id===e.pointerId)stopBeam()})
+window.addEventListener('blur',stopBeam)
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&choice!=null&&!dialog.open&&mode==='Дуэль'){
+  e.stopImmediatePropagation();resetChoice()
+ }
+},true)
+dialog.addEventListener('close',()=>{if(aiming?.i===183&&!dialog.open)resetChoice()})
 let handDrag=null, suppressHandClick=false;
 function canDragCard(g,i){
  return g&&!busy&&!dialog.open&&!g.done&&g.turn===(g.bot||s.me===g.a?g.a:g.b)&&g.hand.includes(i);
@@ -1687,7 +1816,7 @@ ui.addEventListener('pointerdown',e=>{
  const card=e.target.closest('.hand [data-a="choose"]');
  if(!card)return;
  const i=Number(card.dataset.x),g=s.battle;
- if(!canDragCard(g,i)||isSpell(i)||(g.magic&&triggers.includes(i)))return;
+ if(!canDragCard(g,i)||isSpell(i))return;
  const rank=ui.querySelector('[data-drop-row="'+row(i)+'"]');
  if(!rank)return;
  handDrag={id:e.pointerId,x:e.clientX,y:e.clientY,card,i,rank,game:g.id,step:g.step};
@@ -1724,7 +1853,7 @@ ui.addEventListener('pointerup',e=>{
  if(!d||e.pointerId!==d.id)return;
  const g=s.battle,ok=d.ghost&&inLane(d,e)&&canDragCard(g,d.i)&&d.game===g.id&&d.step===g.step;
  cancelHandDrag();
- if(ok){choice=null;rpc('play',{x:d.i,y:g.id,step:g.step})}
+ if(ok)placeCard(d.i)
 });
 for(const event of ['pointercancel','lostpointercapture'])ui.addEventListener(event,e=>{
  if(e.pointerId===handDrag?.id)cancelHandDrag();
@@ -1738,7 +1867,7 @@ window.addEventListener('keydown',e=>{
 },true);
 
 function magnify(e){
- if(handDrag)return;
+ if(handDrag||aiming)return;
  const el=e.target.closest('.tile');
  if(!el||el===source||e.pointerType==='touch'||dialog.open)return;
  dismiss();
@@ -2214,6 +2343,12 @@ const missions=['Горящий архив','Последний эксперим
 })();
 
 function paint(){
+ const restore=aiming
+ clearAim()
+ if(restore&&(restore.game!==s.battle?.id||restore.step!==s.battle?.step||mode!=='Дуэль')){
+  choice=null
+  if(restore.i===183&&dialog.open)dialog.close()
+ }
  cancelHandDrag();
  useClassic(mode==='Дуэль'&&(bot||s.battle)?.classic===true);
  dismiss();
@@ -2247,6 +2382,10 @@ function paint(){
  if($('.hand'))$('.hand').scrollLeft=scroll;
  if(ui.classList.contains('fit'))setScreen(!!$('[data-a=expand]'));
  entrances();
+ if(restore&&choice===restore.i&&mode==='Дуэль'&&s.battle&&$('.hand')){
+  if(restore.i===183&&dialog.open)aiming=restore
+  else placeCard(choice)
+ }
 }
 function reveal(ids,act,packId){
  const gold=s.shine?.length||0,legend=ids.some(divine);
@@ -2469,26 +2608,27 @@ ui.onchange=e=>{
  return
  }
  if(e.target.id==='tier'){tier=e.target.value;refreshCards();return}if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.dataset.facet){albumState[e.target.dataset.facet]=e.target.value;refreshCards();return}if(e.target.id==='face'){const hero=faces[+e.target.value];if(!hero||busy){e.target.value=face;return}e.target.disabled=true;rpc('face',{hero:hero.id})}};
+ui.addEventListener('click',e=>{
+ const rank=e.target.closest('.rank')
+ if(!rank)return
+ const target=e.target.closest('.readyTarget')
+ if(aiming){
+  e.stopPropagation()
+  if(target)resolveAim(+target.dataset.x)
+ }else if(choice!=null&&!isSpell(choice)&&rank.dataset.dropRow===String(row(choice))&&canDragCard(s.battle,choice)){
+  e.stopPropagation();placeCard(choice)
+ }
+})
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
  if(a.startsWith('hon'))return HonorUI.action(a,i,b.dataset.origin);
- if(a==='aimCard'){
- const g=s.battle
- if(!g?.magic||!g.hand.includes(i)||busy)return
- const side=g.a===s.me||g.bot?0:1,z=arc(g),t=z.friend(i)?side:1-side
- const rows=z.options(side,i).map(v=>{
-  const sim=arc(structuredClone(g));sim.apply(side,i,v,true)
-  return '<button data-a="castNow" data-x="'+i+'" data-game="'+g.id+'" data-step="'+g.step+'" data-target="'+v+'">'+name(v)+' · '+(i===183?(g.magic.dead[t].includes(v)?'погиб':'из прошлого раунда')+' · сила '+sim.power(t,v):marks[z.pos(t,v)]+' · сила '+z.power(t,v))+'<br><small>После хода · '+sim.score(side)+' : '+sim.score(1-side)+'</small></button>'
- })
- return show('<h2>'+name(i)+'</h2><p>'+desc[i]+'</p><h3>Выбери цель</h3><div class="magicPick">'+rows.join('')+'</div>')
-}
-if(a==='castNow'){
- const g=s.battle
- dialog.close()
- if(!g||g.id!==Number(b.dataset.game)||g.step!==Number(b.dataset.step)||busy)return
- choice=null;return rpc('play',{x:i,y:g.id,step:g.step,target:Number(b.dataset.target)})
-}
+ if(a==='stock'||a==='discard')return viewPile(s.battle,a==='stock')
+ if(a==='returnUnit')return resolveAim(i)
+ if(a==='cancelAim')return resetChoice()
+ if(a==='placeUnit')return placeCard(i)
+ if(a==='sourceUnit')return
+ if(a==='swap'||a==='pass'||a==='play'){clearAim();if(dialog.open)dialog.close()}
 if(a==='updates')return openReleases();
  if(a==='releaseCard')return releaseCard(i,b);
  if(a==='currency')return currencyInfo(b.dataset.x);
@@ -2599,12 +2739,15 @@ if(a==='updates')return openReleases();
  else if(a==='train'){bot=null;choice=null;return rpc('train',{x:b.dataset.x})}
 
  else if(a==='choose'){
+ if(busy)return
+ clearAim()
  choice=choice===i?null:i;
+ if(choice!=null&&isSpell(i)&&s.battle?.magic&&canDragCard(s.battle,i)&&arc(s.battle).options(mineSide(s.battle),i).length)return placeCard(i)
  const hand=ui.querySelector('.hand'),panel=hand?.nextElementSibling;
  if(s.battle&&panel?.matches('p,.forecast')){
   dismiss();
   for(const card of hand.querySelectorAll('[data-a="choose"]'))card.parentElement.classList.toggle('picked',choice===Number(card.dataset.x));
-  for(const lane of ui.querySelectorAll('[data-drop-row]'))lane.classList.toggle('aim',choice!==null&&row(choice)===Number(lane.dataset.dropRow));
+  for(const lane of ui.querySelectorAll('[data-drop-row]'))lane.classList.toggle('aim',choice!==null&&!isSpell(choice)&&row(choice)===Number(lane.dataset.dropRow));
   panel.outerHTML=forecastHtml(s.battle,choice);
   return;
  }
@@ -2787,13 +2930,20 @@ function table(w,p,level){
  seat(g,p)
  if(level){
  const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!isSpell(i)&&!divine(i))
- const hand=level==='raven'?[divines[rand(divines.length)],180,182]:level==='veteran'?[draw(spellIds.slice())]:[]
- const fits=i=>!hand.includes(i)&&!capError([...hand,i])
- if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(hand.length<10&&choices.length)hand.push(draw(choices))}
- while(hand.length<10)hand.push(draw(pool.filter(fits)))
+ const hard=level==='raven',easy=level==='easy'
+ const hand=hard?[draw(divines.slice()),175,draw([174,184])]:easy?[175]:[draw([175,184]),174]
+ // Compare legal draws by strength and row coverage. Keep the reserve unseen.
+ function recruit(deck){
+  const legal=pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))
+  const options=sample(legal,Math.min(legal.length,easy?3:hard&&rand(5)<2?2:1))
+  const value=i=>profiles[i][1]+(!deck.some(j=>row(j)===row(i))?1:0)+([4,6,22,47,74].includes(i)?1.8:0)
+  return options.sort((a,b)=>value(b)-value(a))[0]
+ }
+ while(hand.length<10)hand.push(recruit(hand))
  const deck=hand.slice()
- if(level==='raven')deck.push(173,175)
- while(deck.length<DECK_SIZE)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
+ if(hard)deck.push(183,hand.includes(174)?184:174)
+ else if(!easy)deck.push(180)
+ while(deck.length<DECK_SIZE)deck.push(recruit(deck))
  g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
  w.games.push(g)
@@ -2822,7 +2972,7 @@ function move(g,k,i,target){
  g.step++;return
  }
  check(k==='play')
- if(g.magic)arc(g).apply(side,i,target)
+ if(g.magic){arc(g).apply(side,i,target);if(isSpell(i))(g.spent??=[[],[]])[side].push(i)}
  else [g.boards[side],g.boards[opp]]=deploy(i,g.boards[side],g.boards[opp],g.rounds,side?'right':'left')
  h.splice(h.indexOf(i),1);v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
  track(g);if(!h.length)g.pass[side]=true
@@ -2868,24 +3018,58 @@ function botMargin(i,b,a,rounds){
  return sum(us,them)-sum(them,us)
 }
 function magicBot(g){
- const board=arc(g),lead=board.score(1)-board.score(0)
- if((g.pass[0]&&lead>0)||(!g.pass[0]&&lead>(g.level==='easy'?5:9)&&g.rounds.length<2))return move(g,'pass')
- let pickMove,best=-Infinity
- for(const i of g.hands[1]){
-  const opts=board.options(1,i)
-  if(!opts.length&&!isSpell(i))opts.push(null)
-  for(const v of opts){
-   const defend=i===180||i===182
-   const value=defend?board.protectionValue(i,v,lead):0
-   if(defend&&!value)continue
-   const sim=arc(structuredClone(g))
-   sim.apply(1,i,v,true)
-   const n=g.level==='easy'?Math.random():sim.score(1)-sim.score(0)+value
-   if(n>best){best=n;pickMove=[i,v]}
+ const board=arc(g),lead=board.score(1)-board.score(0),hand=g.hands[1]
+ const passed=g.pass[0],hard=g.level==='raven',easy=g.level==='easy'
+ const mustWin=g.wa>0,spare=hand.length-g.hands[0].length
+ const pass=()=>move(g,'pass')
+ if(passed&&(lead>0||lead===0&&g.wb>g.wa))return pass()
+ function choices(state,ids,first){
+  const z=arc(state),before=z.score(1)-z.score(0),out=[]
+  for(const i of ids){
+   const targets=z.options(1,i),rows=new Set()
+   if(!targets.length&&!isSpell(i))targets.push(null)
+   for(const v of targets){
+    if(i===174){const r=z.pos(0,v);if(rows.has(r))continue;rows.add(r)}
+    const guard=i===180||i===182
+    const defense=guard&&first&&!passed?z.protectionValue(i,v,before):0
+    if(guard&&!defense)continue
+    const next={...state,boards:state.boards.map(b=>b.slice()),magic:structuredClone(state.magic)}
+    const sim=arc(next)
+    sim.apply(1,i,v,true)
+    const margin=sim.score(1)-sim.score(0),gain=margin-before
+    const steal=i===61&&state.boards[0].some(x=>ordinaryIds.includes(x)&&profiles[x][1]<=4&&!state.boards[1].includes(x))
+    const cost=divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1]
+    const score=gain+defense*.65+(steal?6:0)-(i===174&&gain<4?2:0)
+    out.push({i,v,next,margin,cost,score})
+   }
   }
+  return out.sort((a,b)=>b.score-a.score||a.cost-b.cost)
  }
- if(!pickMove)return move(g,'pass')
- move(g,'play',...pickMove)
+ const moves=choices(g,hand,true)
+ const play=m=>move(g,'play',m.i,m.v)
+ if(!moves.length)return pass()
+ if(passed){
+  const wins=moves.filter(m=>m.margin>0).sort((a,b)=>a.cost-b.cost||a.margin-b.margin)
+  if(wins.length)return play(wins[0])
+  if(!mustWin&&lead< -15&&spare<=0)return pass()
+ }else if(!mustWin&&g.rounds.length<2){
+  if(lead>=(easy?7:hard?14:11)&&spare<=0)return pass()
+  if(!easy&&lead< -14&&spare<0&&moves[0].margin<=0)return pass()
+ }
+ // Forecast a second play from our own hand only, with bounded search.
+ if(hard&&hand.length>1){
+  const shortlist=moves.slice(0,4)
+  for(const m of shortlist){
+   const follow=choices(m.next,hand.filter(i=>i!==m.i),false)
+   const finish=passed&&follow.filter(f=>f.margin>0).sort((a,b)=>a.cost-b.cost)[0]
+   m.plan=finish?100-m.cost-finish.cost:m.score+.72*Math.max(0,follow[0]?.score||0)
+  }
+  shortlist.sort((a,b)=>b.plan-a.plan)
+  if(shortlist[0].plan>0)return play(shortlist[0])
+ }
+ if(moves[0].score<=0)return pass()
+ if(easy&&!passed)return play(draw(moves.filter(m=>m.score>=moves[0].score-2)))
+ return play(moves[0])
 }
 function robot(g){
  for(let k=0;!g.done&&g.turn===-1;k++){
@@ -2938,7 +3122,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,hand:g.hands[i],swaps:g.swaps[i],
+ return {magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:g.swaps[i],
  sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 function run(w,id,act,b={},now=Date.now()){
