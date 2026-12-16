@@ -232,7 +232,7 @@ let choice=null;
 const levels={easy:'Новичок',veteran:'Ветеран',raven:'Ворон'};
 function trainingMenu(){
  const status=s.guest?'Войди до начала матча, чтобы получить награду.':s.ravenPaid?'Набор этой недели уже получен.':'Первая победа за неделю · +1 набор';
- return '<div class="training">'+Object.entries(levels).map(([key,label],i)=>btn('train','<b>'+label+'</b><span>'+[
+ return '<div class="training">'+Object.entries(levels).map(([key,label],i)=>btn('train','<b>'+label+(key==='raven'?' · +5 монет':'')+'</b><span>'+[
  'Только обычные карты. Играет простыми ходами.',
  'Три ряда, сбалансированная рука. Бережёт сильные карты.',
  'Один бог в руке. Просчитывает комбинации.' 
@@ -1041,6 +1041,11 @@ function editor(){
  draft??=s.deck.slice();
  return '<h2>Мои колоды</h2>'+deckSlots(true)+'<p>Выбери готовую колоду для следующей дуэли или сохрани текущие 20 карт в любой слот. Одну карту можно использовать в нескольких колодах.</p><div class="distribution">'+marks.map((m,r)=>'<span>'+m+' · <b>'+lane(draft,r).length+'</b></span>').join('')+'</div>'+title('Колода · '+draft.length+'/20',btn('writeSlot','Сохранить в №'+(s.activeSlot+1),s.activeSlot,draft.length!==DECK_SIZE||!!capError(draft),'gold'))+'<div class="limits">'+caps.map(([ids,max,label])=>{const n=draft.filter(v=>ids.includes(v)).length;return '<span class="'+(n>max?'excess':n===max?'full':'')+'">'+label+' <b>'+n+'/'+max+'</b></span>'}).join('')+'</div><p>Выбери 20 разных карт. Бог занимает одно из двух легендарных мест. На старте придут 10 карт. Остальные 10 идут в резерв для замен и добора. Нажми на карту, чтобы изучить её эффект. Перемещай карты кнопками «В запас» и «В колоду». Текущая дуэль сохранит прежний состав.</p>'+finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Сбросить колоду'))+'<div id="reserveCards">'+deckGrid(unique().filter(i=>!draft.includes(i)))+'</div>'
 }
+const lotOptions=ids=>ids.map(i=>{
+ const label=rarity(i)
+ const mark=({'Обычная':'○','Редкая':'◆','Эпическая':'✦','Легендарная':'★','Легендарный бог':'♛'})[label]||'◇'
+ return `<option value="${i}">${mark} ${label} · ${name(i)}</option>`
+}).join('')
 const opts=ids=>ids.map(i=>`<option value="${i}">${name(i)}</option>`).join('');
 const amount=n=>Number(n||0).toLocaleString('ru-RU')
 function guidePrice(i){
@@ -1070,7 +1075,7 @@ function market(){
  '<p>Продажа обычных повторов за монеты Ворона. Цена фиксированная. Лот действует 72 часа. Комиссия при продаже 10% с округлением вверх. Золотое оформление остаётся у тебя.</p>'+
  title('Мои лоты · '+mine.length+' / 5')+
  (mine.length>=5?'<p>Сними один лот, чтобы выставить новый.</p>':ids.length?
- '<div class="line box lotForm"><label>Карта<select id="lotCard">'+opts(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2" value="'+guidePrice(ids[0])[0]+'"></label>'+btn('listAsk','Выставить','','','gold')+'<div id="lotHint" class="line" style="flex:1 0 100%;min-width:0" aria-live="polite">'+lotHint(ids[0])+'</div></div>':'<p>Свободных обычных повторов пока нет.</p>')+
+ '<div class="line box lotForm"><label>Карта<select id="lotCard" style="max-width:100%">'+lotOptions(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2" value="'+guidePrice(ids[0])[0]+'"></label>'+btn('listAsk','Выставить','','','gold')+'<div id="lotHint" class="line" style="flex:1 0 100%;min-width:0" aria-live="polite">'+lotHint(ids[0])+'</div></div>':'<p>Свободных обычных повторов пока нет.</p>')+
  shelf(mine,true)+title('Витрина · '+other.length)+
  (other.length?shelf(other,false):'<p>Сейчас других лотов нет. Загляни позже или выстави свой повтор.</p>')+
  '<details class="rules"><summary>История сделок · последние 20</summary>'+((s.sales||[]).map(t=>'<p>'+new Date(t.date).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · '+(t.bought?'Куплено':'Продано')+' · '+name(t.card)+' · <b>'+(t.bought?'':'+')+amount(t.amount)+' ◉</b></p>').join('')||'<p>Сделок пока нет.</p>')+'</details>'
@@ -1100,6 +1105,7 @@ function duel(){
  return title('Дуэль',btn('read','Обновить'))+deckSlots(false)+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')+
  (invitation?'<p class="notice">Стол №'+invitation+' · '+(s.guest?'Войди, чтобы принять приглашение.':s.lobby?.some(r=>r.id===invitation)?'Приглашение открыто. Нажми «Присоединиться».':'Стол уже занят или закрыт.')+'</p>':'')+
  (!s.guest?'<div class="line">'+btn('queue','Найти соперника','','','gold')+'</div>':'')+
+ '<div class="box"><strong>За каждую победу · PvP +10 монет · Ворон +5 монет</strong><br>Новичок и Ветеран — без монет за победу.<br><small>Войди до начала игры. Для зачёта сыграйте минимум два раунда и по три карты каждый. Завершите матч без сдачи до полуночи по Москве.</small></div>'+
  '<p>Для PvP нажми «Найти соперника», открой стол и отправь другу ссылку или присоединись к открытому столу. Боты доступны сразу. За победу на уровне «Ворон» даётся один набор в неделю, отдельно от PvP. Сброс в понедельник в 00:00 МСК.</p>'+'<p>Выиграй два раунда из трёх. Начни с 10 карт. Во втором и третьем раундах добери до 3 карт из резерва. Пасуй, чтобы сохранить преимущество по картам. При равной силе оба получают очко.</p>'+trainingMenu()+'<div class="line">'+(!s.guest?btn('host','Открыть стол','','','gold'):btn('login','Войти для PvP'))+'</div>'+
  [...(s.lobby||[])].sort((a,b)=>Number(b.id===invitation)-Number(a.id===invitation)).map(r=>`<div class="line box ${r.id===invitation?'invite':''}">Стол №${r.id} · игрок №${r.a}${btn('join','Присоединиться',r.id)}</div>`).join('')+
  (s.me?'<div class="line"><h2>Последние дуэли</h2>'+btn('page','Вся история →','История')+'</div>':'')+ (s.recent||[]).map(r=>`<details><summary>Стол №${r.id} · ${r.result===s.me?'Победа':r.result===0?'Ничья':'Поражение'} ${r.result===s.me&&r.credited?' · +1 победа PvP':''} ${reason(r)} · ${r.a===s.me?r.wa:r.wb} : ${r.a===s.me?r.wb:r.wa}</summary>${history(r)}</details>`).join('')
