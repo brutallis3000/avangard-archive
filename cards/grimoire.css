@@ -406,3 +406,37 @@ dialog:has(.confirm){width:min(95vw,580px)}.forge .deckItem>button:not(.tile){wi
  .fit.phone .backs>span{font-size:9px}
  .fit.phone :is(.match,.palm,.forecast) button{padding:3px 6px}
 }
+
+.vault{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:16px;max-width:780px;font-variant-numeric:tabular-nums}
+.vault>div,.vault button{border:1px solid #966b37;border-radius:15px;background:linear-gradient(115deg,#382613ed,#121419f7);color:#ffd27b;padding:10px 14px}
+.vault>div{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:13px}
+.vault i{grid-row:span 2;font:24px/34px Georgia;text-align:center;width:34px;border-radius:50%;background:linear-gradient(135deg,#fff1ad,#e69931 70%,#ffe8a5);color:#844410;box-shadow:inset 0 0 0 3px #8e5519,0 0 15px #f4ae4040}
+.vault>div+div{background:linear-gradient(115deg,#302546ed,#121419fa);border-color:#70589a;color:#d9baff}
+.vault>div+div i{background:linear-gradient(140deg,#fbdfff,#a06cf6);clip-path:polygon(50% 0,91% 40%,50% 100%,9% 40%);box-shadow:none;color:#543282}
+.banner .vault small{font:12px system-ui;letter-spacing:0;color:#ede4db}
+.vault b{font:bold 26px/1.1 system-ui;overflow-wrap:anywhere}
+.vault button{display:flex;align-items:center;justify-content:space-evenly;flex-direction:column;background:#101b2aea;border-color:#51637a;font-weight:700}
+.vault button:hover{border-color:#fed598;background:#24344a}
+.vault strong{font:13px system-ui;color:#eee}
+dialog:has(.honor){width:min(560px,95vw)}
+.honor table{width:100%;border-spacing:0 6px;font-variant-numeric:tabular-nums}
+.honor th{font:12px system-ui;color:#b9c9de}
+.honor td,.honor th{padding:10px 5px;text-align:center}
+.honor :is(td,th):nth-child(2){text-align:left;overflow-wrap:anywhere}
+.honor td{background:#0d1521}
+.honor td:first-child{border-radius:12px 0 0 12px}
+.honor td:last-child{border-radius:0 12px 12px 0;font:bold 20px Georgia;color:#ffdc95}
+.honor .self td{background:#483621}
+.honor b{display:inline-block;width:29px;line-height:29px;border-radius:50%}
+.honor [data-place="1"]{background:#ffd681;color:#57340a}
+.honor [data-place="2"]{background:#d6e0f0;color:#273852}
+.honor [data-place="3"]{background:#d49568;color:#411e10}
+@media(max-width:680px){
+ .vault{gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .vault>div{padding:9px;column-gap:6px}
+ .vault i{width:24px;font:18px/24px Georgia}
+ .vault b{font-size:21px}
+ .banner .vault small{font-size:11px}
+ .vault button{grid-column:span 2;flex-direction:row;justify-content:space-between;padding:10px;font-size:13px;min-height:44px}
+ dialog:has(.honor){padding:14px}
+}
