@@ -21095,7 +21095,7 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
   const box=document.getElementById('tab-cards');
   if(started){box.dispatchEvent(new Event('reopen'));return}
   started=true;box.textContent='Открываем Гримуар…';
-  const js=document.createElement('script');js.src='./cards/grimoire.js?v=gilt160';
+  const js=document.createElement('script');js.src='./cards/grimoire.js?v=gilt160b';
   js.onerror=()=>{started=false;box.textContent='Не удалось открыть Гримуар. Нажми на вкладку ещё раз.'};
   document.head.appendChild(js);
  });

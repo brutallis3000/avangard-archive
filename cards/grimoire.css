@@ -519,6 +519,6 @@ dialog:has(.honor){width:min(560px,95vw)}
 .giltWork b:after{left:104%;transform:rotate(180deg)}
 .foil .label small{margin-top:2cqw}
 :is(.units,.backs,.hand) .giltWork,.fit.phone .giltWork{display:none}
-:is(.units,.backs,.hand) :host button.tile[data-rarity].foil{box-shadow:0 0 0 1px #ffe69d,0 0 7px #ffb11599}
-:is(.units,.backs,.hand) :host button.tile[data-rarity].foil:before{animation:none;background-position:65% 0}
+:host :is(.units,.backs,.hand) button.tile[data-rarity].foil{box-shadow:0 0 0 1px #ffe69d,0 0 7px #ffb11599}
+:host :is(.units,.backs,.hand) button.tile[data-rarity].foil:before{animation:none;background-position:65% 0}
 @media(prefers-reduced-motion:reduce){:host button.tile[data-rarity].foil:before{animation:none;background-position:62% 0}}
