@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#0b0f17">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png?v=3">
 <link rel="icon" type="image/png" sizes="512x512" href="./icon-512.png?v=3">
 <link rel="apple-touch-icon" href="./icon-192.png?v=3">
@@ -2170,7 +2170,40 @@ body.map-tab-wide #tab-map .map-layout{grid-template-columns:minmax(0,1fr)!impor
  #pcRoot .caActions .btn,#pcRoot .pc-hero-bar .btn{padding:6px!important}
  #pcRoot .cg-card{padding:9px}
 }
-</style></head>
+</style><style id="av-safe-navigation">
+#mainNav a.nav-tab{text-decoration:none}
+@media(max-width:860px){
+  .mobile-top-bar{
+    padding:calc(7px + env(safe-area-inset-top,0px)) calc(9px + env(safe-area-inset-right,0px)) 7px calc(9px + env(safe-area-inset-left,0px));
+  }
+  #appChrome{
+    top:env(safe-area-inset-top,0px);
+    padding-left:env(safe-area-inset-left,0px);
+    max-width:calc(100% - env(safe-area-inset-right,0px));
+  }
+  html{scroll-padding-top:calc(55px + env(safe-area-inset-top,0px))}
+}
+@media(min-width:861px){
+  #appChrome{
+    padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) 0 env(safe-area-inset-left,0px);
+    background-color:#0b1016;
+  }
+}
+</style>
+<script>
+(function routeGrimoire(){
+  function redirectCards(){
+    if(location.hash!=='#cards')return;
+    const page=new URL('/grimoire/',location.origin);
+    const table=new URLSearchParams(location.search).get('table');
+    if(table && /^\d+$/.test(table))page.searchParams.set('table',table);
+    location.replace(page.href);
+  }
+  window.addEventListener('hashchange',redirectCards);
+  redirectCards();
+})();
+</script>
+</head>
 <body>
 <div class="avangard-splash" id="avangardSplash" onclick="hideAvangardSplash()"></div>
 <script>
@@ -2234,7 +2267,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <button class="nav-tab" data-tab="downtime"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 22h14" />   <path d="M5 2h14" />   <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />   <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /> </svg>Межсессионка</button>
     <button class="nav-tab" data-tab="rpchat"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /> </svg>РП-Чат</button>
     <button class="nav-tab" data-tab="warehouse"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />   <path d="M12 22V12" />   <polyline points="3.29 7 12 12 20.71 7" />   <path d="m7.5 4.27 9 5.15" /> </svg>Склад Интенданта</button>
-    <button class="nav-tab" data-tab="cards">♢ Гримуар Мардиты</button><button class="nav-tab" data-tab="night" style="display:none" hidden>Долгая ночь</button>
+    <a class="nav-tab" data-tab="cards" href="/grimoire/">♢ Гримуар Мардиты</a><button class="nav-tab" data-tab="night" style="display:none" hidden>Долгая ночь</button>
     <button class="nav-tab" data-tab="chest"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10V8q0-4 4-4h12q4 0 4 4v12H2ZM2 10h20M6 4v16M18 4v16M11 10v4h2v-4"/></svg>Сундук интенданта</button>
     <button class="nav-tab" data-tab="chargen"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" />   <path d="M16 8 2 22" />   <path d="M17.488 15H9" /> </svg>Создание Персонажа</button>
     <button class="nav-tab" data-tab="rules"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18" />   <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" />   <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" />   <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" />   <path d="M7 21h10" /> </svg>Правила и Механики</button>
@@ -2444,7 +2477,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="cards-grid" id="downtimeGrid"></div>
   </section>
 
-  <section id="tab-cards" class="section"></section>
+
   <section id="tab-night" class="section"></section>
   <section id="tab-chest" class="section">
   <div class="av-loot">
@@ -4096,10 +4129,23 @@ window.isGmMode = isGmMode;
 if (isGmMode) sessionStorage.setItem('avangard_gm_mode', '1');
 else sessionStorage.removeItem('avangard_gm_mode');
 
+// Repair only pre-restoration snapshots, including unsent GM drafts.
+function restoreArchivePortraits(snapshot) {
+  if (!snapshot || Number(snapshot._updatedAt || 0) >= 1797417889145) return;
+  const originals = {"hero_mortimer":"./static/av/f90b061545052e81dbed.jpg","hero_richard":"./static/av/f6180eb5b70daebd2de5.jpg","hero_kselorin":"./static/av/bb8e6d77f9c2a5b373d9.jpg","hero_kaskar":"./static/av/3176ad0aca2b29fd2203.jpg","hero_ragnar":"./static/av/8dc672530649b0cf2d91.jpg","hero_rozan":"./static/av/d7beec6fbd9823f84775.jpg","hero_ingvar":"./static/av/158e58ef710e4377b15e.jpg","hero_efos":"./static/av/e181cac318ae46e9b78b.jpg","hero_rudra":"./static/av/589234cf6056ccc08f7d.jpg","hero_vespa":"./static/av/ac93b8aca08bfdfede80.jpg","hero_azalia":"./static/av/a009abc4887c24908657.jpg","npc_1797362448436":"./static/av/43c149159a4cdb8ed8f5.jpg","npc_1797362235997":"./static/av/20aa21bdbc299f7f7018.jpg","npc_1797362056416":"./static/av/d69cd50a7de895cfafa6.jpg","npc_1797362003684":"./static/av/b809d919b603ffc6b326.jpg","npc_1797361904915":"./static/av/7f2db0804e53c8432934.jpg","npc_1797361676857":"./static/av/72df2f58419ab6398603.jpg","npc_1797361600077":"./static/av/9970a3f2e69201431ff7.jpg","npc_1797361542954":"./static/av/6da12c947cf6345c095c.jpg","npc_1797361430871":"./static/av/d5204885bec378cd457c.jpg","npc_1797361370411":"./static/av/43ebe803b1850b1a2a36.jpg","npc_edel":"./static/av/ff08b9e32f17f0054189.jpg","npc_miran":"./static/av/bb4de859e20411177dae.jpg","npc_meritan":"./static/av/0a51044de03f1f3c59c7.jpg","npc_aldor":"./static/av/55b3fb589dfa76727ecb.jpg","npc_dorban":"./static/av/482c635524efdfaf22c5.jpg","npc_grodel":"./static/av/c168e86feee076ce7e93.jpg","npc_baron":"./static/av/b967bc10921c9e76f7eb.jpg","npc_azalar":"./static/av/b9c21937d5e2dbbaa86e.jpg","npc_verdiktor":"./static/av/1d7f1eced8f92800be68.jpg","npc_ludwig_volkmar":"./static/av/339c91da0b2824561ed7.jpg","npc_hill":"./static/av/2dcef746c0c1e077f815.jpg","npc_hubert":"./static/av/061cb5ec9da6bf1bc3e0.jpg","npc_crane":"./static/av/54b2dc5d1c2c31a0e2ad.jpg","npc_ellara":"./static/av/f01fcbab61c333afc672.jpg","npc_marcus":"./static/av/02d24fa076fd42833289.jpg","npc_margretta":"./static/av/aa1a321c10d7aa7ae2ad.jpg","npc_ksandro":"./static/av/ba56bf3d037b2d484bd7.jpg","npc_feodorix":"./static/av/fa5b5724c55c6c10db67.jpg","npc_torbram":"./static/av/83273eb3ef9bef2f169d.jpg","npc_rungerd":"./static/av/cc70384486ffef8ed1d9.jpg","npc_olaf":"./static/av/1caec09e96e25fac2742.jpg","npc_amidhel":"./static/av/030f939e7b31c21b76f8.jpg","npc_valtres":"./static/av/a93c8295e0165c64abf3.jpg","npc_hanna":"./static/av/cbed6392f863cbbe1d8d.jpg","npc_flytrap":"./static/av/8b01129ce7c1d9763107.jpg","npc_igmung":"./static/av/5f1a00ed9f512896eefc.jpg","npc_forest_sister":"./static/av/9911abb5525767641de6.jpg","npc_gellard":"./static/av/f758cfaad9d0a53d1f9a.jpg","npc_fottel":"./static/av/644483abc39de1e330fe.jpg"};
+  for (const list of [snapshot.heroes,snapshot.npcs]) {
+    if (!Array.isArray(list)) continue;
+    for (const entry of list) {
+      if (entry && !entry.img && Object.hasOwn(originals,entry.id)) entry.img=originals[entry.id];
+    }
+  }
+}
+restoreArchivePortraits(FALLBACK_DB);
 let serverBaseDb = JSON.parse(JSON.stringify(FALLBACK_DB));
 purgeOldDbStorageKeys('avangard_mardita_db_v30');
 
 let db = JSON.parse(localStorage.getItem('avangard_mardita_db_v30') || localStorage.getItem('avangard_mardita_db_v23')) || JSON.parse(JSON.stringify(serverBaseDb));
+restoreArchivePortraits(db);
 
 
 if (Array.isArray(db.heroes)) {
@@ -4947,45 +4993,41 @@ function purgeOldDbStorageKeys(keepKey) {
   } catch (_) {}
 }
 
+var archiveMemoryOnly;
+function guardArchiveDraft(event){
+  event.preventDefault();
+  event.returnValue='';
+}
 function safeWriteDbStorage(key, jsonStr) {
-  purgeOldDbStorageKeys(key);
   try {
-    localStorage.setItem(key, jsonStr);
+    localStorage.setItem(key,jsonStr);
+    purgeOldDbStorageKeys(key);
+    archiveMemoryOnly=false;
+    window.removeEventListener('beforeunload',guardArchiveDraft);
     return true;
   } catch (_) {
-    // If still over quota (e.g. huge base64 images), try storing a lightweight copy without base64 data URLs
-    try {
-      const slim = JSON.parse(jsonStr);
-      const stripDataUrl = (obj) => {
-        if (!obj || typeof obj !== 'object') return;
-        for (const k of Object.keys(obj)) {
-          if (typeof obj[k] === 'string' && obj[k].startsWith('data:image/')) {
-            obj[k] = '';
-          } else if (typeof obj[k] === 'object') {
-            stripDataUrl(obj[k]);
-          }
-        }
-      };
-      stripDataUrl(slim);
-      localStorage.setItem(key, JSON.stringify(slim));
-      return true;
-    } catch (__) {
-      return false;
-    }
+    // Keep the last complete snapshot. Never serialize a stripped draft.
+    return false;
   }
 }
 
 function saveDB() {
   db._updatedAt = Date.now();
-  safeWriteDbStorage('avangard_mardita_db_v30', JSON.stringify(db));
+  const stored=safeWriteDbStorage('avangard_mardita_db_v30',JSON.stringify(db));
+  if(!stored && !archiveMemoryOnly){
+    archiveMemoryOnly=true;
+    window.addEventListener('beforeunload',guardArchiveDraft);
+    alert('Браузер не смог сохранить базу целиком. Последние изменения есть только в этой вкладке. До закрытия вкладки экспортируй JSON или опубликуй изменения.');
+  }
   if (typeof isGmMode !== 'undefined' && isGmMode) {
     hasUnsavedGitHubChanges = true;
-    try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
+    if(stored) try { localStorage.setItem('avangard_gh_dirty', '1'); } catch (_) {}
   }
   updatePublishButtonBadge();
 }
 
 function switchTab(tabId) {
+  if(tabId==='cards'){location.assign('/grimoire/');return;}
   if((tabId!=='night' && location.hash==='#night')||(tabId!=='cards' && location.hash==='#cards'))history.replaceState(history.state,'',location.pathname+location.search);
   if(tabId!=='chest' && location.hash==='#chest')history.replaceState(history.state,'',location.pathname+location.search);
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
@@ -4994,7 +5036,7 @@ function switchTab(tabId) {
   if (tabId === 'rpchat') { syncRpSendersList(); loadRpMessages(true); }
   if (tabId === 'web') { renderGrandWeb(); loadCloudWebThreads(); setTimeout(() => resetGrandWebView(), 30); }
 }
-document.querySelectorAll('.nav-tab').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
+document.querySelectorAll('.nav-tab:not([href])').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
 
 function openClearViewNpcs() {
   closeEntityModal(); closeApocModal(); closeModal(); closeGitHubPublishModal(); switchTab('npcs');
@@ -9027,6 +9069,8 @@ async function publishDbToGitHub() {
     }
 
     serverBaseDb = JSON.parse(prettyJson);
+    archiveMemoryOnly=false;
+    window.removeEventListener('beforeunload',guardArchiveDraft);
     safeWriteDbStorage('avangard_mardita_db_v30', prettyJson);
     hasUnsavedGitHubChanges = false;
     localStorage.removeItem('avangard_gh_dirty');
@@ -9047,6 +9091,7 @@ async function syncServerDbOnBoot() {
     if (!resp.ok) return;
     const remoteData = await resp.json();
     if (!remoteData || typeof remoteData !== 'object') return;
+    restoreArchivePortraits(remoteData);
     serverBaseDb = remoteData;
 
     const isDirty = localStorage.getItem('avangard_gh_dirty') === '1';
@@ -9056,7 +9101,7 @@ async function syncServerDbOnBoot() {
     const recentlyPublished = lastPubTs > 0 && (Date.now() - lastPubTs) < 180000;
     const remoteIsStale = (localTs > 0 && remoteTs < localTs) || (recentlyPublished && remoteTs < lastPubTs);
 
-    if (!isDirty && !remoteIsStale) {
+    if (!archiveMemoryOnly && !isDirty && !remoteIsStale) {
       db = JSON.parse(JSON.stringify(remoteData));
       safeWriteDbStorage('avangard_mardita_db_v30', JSON.stringify(db));
       initAll();
@@ -21086,21 +21131,6 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
 })();
 </script>
 <script src="winter26/night.js?v=3" defer></script>
-<script>
-(()=>{
- const start=()=>{if(location.hash==='#cards')document.querySelector('[data-tab="cards"]').click()};
- let started=false;
- document.querySelector('[data-tab="cards"]').addEventListener('click',()=>{
-  history.replaceState(history.state,'','#cards');
-  const box=document.getElementById('tab-cards');
-  if(started){box.dispatchEvent(new Event('reopen'));return}
-  started=true;box.textContent='Открываем Гримуар…';
-  const js=document.createElement('script');js.src='./cards/grimoire.js?v=deck462';
-  js.onerror=()=>{started=false;box.textContent='Не удалось открыть Гримуар. Нажми на вкладку ещё раз.'};
-  document.head.appendChild(js);
- });
- window.addEventListener('hashchange',start);window.addEventListener('DOMContentLoaded',start,{once:true});
-})();
-</script>
+
 </body>
 </html>
