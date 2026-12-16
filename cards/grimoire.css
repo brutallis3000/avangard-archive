@@ -441,13 +441,11 @@ dialog:has(.honor){width:min(560px,95vw)}
  dialog:has(.honor){padding:14px}
 }
 
-/* Keep the full illustration above the caption. The map uses intentional local crops. */
+/* Anchor portraits at the top edge. The map uses intentional local crops. */
 .tile .art{height:60%;overflow:hidden}
-.tile .art:has(>img){isolation:isolate;background:radial-gradient(ellipse,#344153,#0b111c)}
-.tile .art:has(>img)::before{content:"";position:absolute;inset:-10%;background:var(--art-fill,none) center/cover no-repeat;opacity:.46;filter:blur(8px);pointer-events:none}
-.tile .art>img{position:relative;display:block;width:100%;height:100%;object-fit:contain;object-position:center}
+.tile .art>img,.tile.bannerHero .art>img,.units .tile .art>img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 0%}
 .tile .label{top:59%;padding-top:4%}
-.detail .tile .art:has(>img){box-sizing:border-box;padding-top:14%}
+
 .arena .units .tile .art{height:67%}
 .arena .units .tile .label{top:auto}
 .units:not(.arena .units) .tile .art,.backs .tile .art,.fit.phone :is(.hand,.units) .tile .art{height:100%}
@@ -527,3 +525,15 @@ dialog:has(.honor){width:min(560px,95vw)}
 :host .detail button.tile[data-rarity].foil :is(.power,.mark){top:4.7cqw;background:#221709f5;border:2px solid #ffd675;box-shadow:0 0 0 2px #4c2707,0 2px 6px #000b}
 :host .detail button.tile[data-rarity].foil .power{left:4.7cqw}
 :host .detail button.tile[data-rarity].foil .mark{right:4.7cqw}
+
+/* Full-bleed portraits. Keep sprite sheets and map coordinates untouched. */
+:host button.tile[data-rarity] .art:has(>img){height:100%;padding:0;background:none}
+:host button.tile[data-rarity]:has(.art>img):not(.foil) .label{
+ background:linear-gradient(#080e1866,#080e18c9 24%,#080e18ed 78%,#080e18fa);
+ text-shadow:0 1px 4px #000,0 0 8px #000
+}
+:host button.tile[data-rarity]:has(.art>img):not(.foil) .label:before{
+ content:"";position:absolute;inset:-32% 0 100%;background:linear-gradient(transparent,#080e1866);pointer-events:none
+}
+
+.detail .tile:has(.art>img) .rarity{top:auto;bottom:44%;left:5%;transform:none}
