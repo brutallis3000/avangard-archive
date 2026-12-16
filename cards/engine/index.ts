@@ -4,6 +4,21 @@ const url=Deno.env.get('SUPABASE_URL')
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'private, no-store'}
 const reply=(data,status=200)=>Response.json(data,{headers,status})
+
+// Private analytics: one record per committed PvP action, never exposed in a response.
+function duelEvent(w,me,act,b,before,modern){
+ if(!['join','play','pass','swap','leave'].includes(act))return null
+ const after=w.games.find(g=>[g.a,g.b].includes(me))
+ const g=after||before
+ if(!g||g.level||!(g.b>0))return null
+ const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
+ const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
+ return {gameId:g.id,balanceVersion:modern?'4.3':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+  card:act==='play'?b.x:null,before:state(before),after:state(after),
+  decks:act==='join'?g.hands.map((h,i)=>[...h,...g.stocks[i]].sort((a,b)=>a-b)):null,
+  result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
+}
+
 Deno.serve(async req=>{
  if(req.method==='OPTIONS')return new Response('ok',{headers})
  const auth=req.headers.get('authorization')
@@ -38,10 +53,13 @@ Deno.serve(async req=>{
   const activate=modern&&!w.landsReleaseActive
   if(activate)w.landsReleaseActive=true
   const before=w.players.map((p)=>JSON.stringify(p))
+  const priorGame=w.games.find(g=>[g.a,g.b].includes(meta.me))
+  const prior=priorGame?JSON.parse(JSON.stringify(priorGame)):null
   let out
   try{out=(modern?run:legacyRun)(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
   catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
   const {players,...arena}=w
+  try{const event=duelEvent(w,meta.me,act,b,prior,modern);if(event)arena.duelTelemetry=event}catch(e){console.warn('grimoire analytics failed',String(e))}
   const changed=players.filter((p,i)=>JSON.stringify(p)!==before[i])
   if(activate||changed.length||!['read','reward','award','face'].includes(act)){
    const saved=await sync('commit',{version,changed,arena})
