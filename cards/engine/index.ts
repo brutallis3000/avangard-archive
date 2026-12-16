@@ -14,7 +14,7 @@ function duelEvent(w,me,act,b,before,modern){
  if(!g||g.level||!(g.b>0))return null
  const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
- return {gameId:g.id,balanceVersion:modern?'4.4':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+ return {gameId:g.id,balanceVersion:modern?'4.5':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
   decks:act==='join'?g.hands.map((h,i)=>[...h,...g.stocks[i]].sort((a,b)=>a-b)):null,
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
@@ -33,8 +33,8 @@ Deno.serve(async req=>{
  if(body.length>4096)return reply({error:'Запрос слишком большой'})
  const {act,payload:b}=JSON.parse(body)
  if(typeof act!=='string'||!b||typeof b!=='object'||Array.isArray(b))return reply({error:'Проверь действие'})
- const modern=b.catalogVersion===157
- if(modern&&b.balanceVersion!=='4.4')return reply({error:'Вышел Гримуар 4.4. Перезагрузи страницу для продолжения.'})
+ const modern=b.catalogVersion===160
+ if(b.catalogVersion===157||(modern&&b.balanceVersion!=='4.5'))return reply({error:'Вышел Гримуар 4.5. Перезагрузи страницу для продолжения.'})
  async function sync(cmd,args){
   const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
   const data=await res.json()

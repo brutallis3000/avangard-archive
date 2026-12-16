@@ -87,3 +87,29 @@ for(const level of ['veteran','raven']){
  call(939,'leave',{y:g.id,step:w.games[0].step})
 }
 console.log('Balance 4.4, row protection, stacked effects, guest parity and bot deficit OK')
+
+import {allIds,ordinaryIds,cards,spec} from './rules.mjs'
+import {pack} from './game.mjs'
+assert.equal(allIds.length,160)
+assert.equal(spec.length,161)
+assert.equal(profiles.length,161)
+assert(js.includes(JSON.stringify(cards)))
+assert.deepEqual(cards.slice(158).map(c=>c[0]),['Эрик Грейсвинд','Ривер Рейнфолл','Люцериэль «Пламя Небес»'])
+assert.equal(cards[5][0],'Ривер Марксон')
+assert.equal(strength(158,[158,160,142],[]),8)
+assert.equal(strength(159,[159,5],[]),6)
+assert.equal(strength(16,[16],[159]),5)
+assert.equal(strength(16,[16,58],[159]),6)
+assert.equal(strength(160,[160,6,4],[]),9)
+assert.equal(strength(95,[95,160],[]),9)
+w.players[0].dust=120
+for(const x of [158,159,160]){
+ assert(ordinaryIds.includes(x))
+ assert(call(85,'create',{x}).bag.includes(x))
+}
+assert.equal(call(85).dust,0)
+const expanded=[158,159,160,...deck.slice(3)]
+call(85,'deck',{slot:0,deck:expanded,name:'Три героя'})
+assert.deepEqual(call(85).deck,expanded)
+for(let i=0;i<30;i++)assert(pack({bag:[],foils:[]},'lands').prize.some(x=>x>=141&&x<=157))
+console.log('160 cards, crafting, deck, groups and original location guarantee OK')
