@@ -309,11 +309,12 @@ function badge(label){
  return `<span class="rarity ${style}" title="${label}"><i aria-hidden="true">${icon}</i><span>${label}</span></span>`
 }
 // The archive keeps its original portraits. Only illustrated Grimoire cards use this set.
-const fullArt=i=>order.includes(i)||typeof cards[i]?.[2]==='number'||cards[i]?.[1]==='Локации'
+const missionArt=new Set([42,87,95,110,119,121,123,129,131,143,149,151])
+const fullArt=i=>missionArt.has(i)||order.includes(i)||typeof cards[i]?.[2]==='number'||cards[i]?.[1]==='Локации'
 function tile(i,act='zoom',locked=false,foreign=false){
  const [title,type,img]=card(i,foreign);
  const gilded=act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
- const illustrated=fullArt(i),src=illustrated?'./cards/paintings/v1/'+i+'.webp':img;
+ const illustrated=fullArt(i),src=illustrated?'./cards/paintings/'+(missionArt.has(i)?'missions':'v1')+'/'+i+'.webp':img;
  return `<button class="tile ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}">
  <span class="art${illustrated?' painting':''}">${typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}

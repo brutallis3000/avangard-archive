@@ -138,6 +138,12 @@ clear();f.rarities.add('Легендарная');assert(!results().includes(105)
 clear();f.rarities.add('Легендарный бог');assert(results().includes(105))
 clear();f.owned='Не собраны';f.lane='➶ Дозор';albumTest.queries['Альбом']='Рейнфолл'
 assert.deepEqual(results(),[159])
+const missionIds=[42,87,95,110,119,121,123,129,131,143,149,151]
+assert.deepEqual(allIds.filter(i=>albumTest.tile(i).includes('/paintings/missions/')),missionIds)
+for(const i of missionIds){
+ for(const action of ['zoom','close','play'])assert(albumTest.tile(i,action).includes('./cards/paintings/missions/'+i+'.webp'))
+}
+assert(albumTest.tile(110).includes(' foil '))
 assert(albumTest.tile(5).includes(' foil '))
 assert(!albumTest.tile(159).includes(' foil '))
 console.log('Collection filters, foil edition, personal banner and rarity separation OK')
