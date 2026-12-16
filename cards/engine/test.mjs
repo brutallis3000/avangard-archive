@@ -1,0 +1,56 @@
+import {run} from './game.mjs'
+import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
+const ids=[85,611,939]
+const deck=[6,7,3,44,20,34,8,38,12,11,121,125,130,79,4,13]
+const today='2026-12-16',now=Date.parse(today+'T12:00Z')
+let w={players:ids.map(me=>({me,rev:0,coins:0,dust:0,day:today,week:'2026-12-14',log:[],receipts:[],weekly:2,ravenPaid:true,deck,bag:[...deck,me===85?6:7],foils:[6],packs:1,loginPacks:0,wins:4})),seq:38,offers:[],games:[]}
+function call(id,op='read',args={}){
+ const next=structuredClone(w)
+ const out=run(next,id,op,{rev:next.players.find(p=>p.me===id).rev,...args},now)
+ w=JSON.parse(JSON.stringify(next))
+ return out
+}
+for(const id of ids){
+ const p=call(id)
+ assert.equal(p.packs,1);assert.equal(p.weekly,2);assert(p.ravenPaid)
+ assert.equal(p.dailies.length,4);assert.equal(p.tasks.length,4)
+ assert.deepEqual(p.slots[0].cards,deck)
+ assert.throws(()=>call(id,'loginPack'))
+}
+call(85,'offer',{x:6,y:7})
+call(939,'trade',{x:39})
+assert.equal(call(85).bag.at(-1),7)
+assert.equal(call(939).bag.at(-1),6)
+for(const slot of [0,1,2,3,4])call(611,'deck',{slot,deck,name:'Состав '+slot})
+assert.equal(call(611,'selectDeck',{slot:2}).activeSlot,2)
+assert.throws(()=>call(611,'selectDeck',{slot:5}))
+for(let n=0;n<12;n++){
+ const start=call(85,'host').battle
+ assert.equal(call(939).lobby[0].id,start.id)
+ call(611,'join',{x:start.id})
+ assert.equal(call(939).battle,null)
+ let steps=0
+ while(w.games.length){
+  const who=w.games[0].turn, b=call(who).battle
+  assert(!b.hands&&!b.stocks&&!b.legacy)
+  if(!b.boards.flat().length&&b.rounds.length)assert.equal(b.hand.length,3)
+  call(who,b.swaps?'swap':'play',{step:b.step,x:b.hand[0],y:b.id})
+  assert(++steps<44)
+ }
+ assert(call(85).recent[0].credited)
+}
+assert.equal(call(611).tasks[1].n,12)
+for(const x of ['easy','raven','veteran']){
+ let b=call(939,'train',{x}).battle
+ while(!b.done)b=call(939,'play',{x:b.hand[0],step:b.step,y:b.id}).battle
+ assert.equal(call(939).battle,null)
+}
+const js=readFileSync(new URL('../grimoire.js',import.meta.url),'utf8')
+const extract=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)))
+const simulate=Function(extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
+const [guest,world]=simulate
+const profile=guest(world,1,'read')
+assert.equal(profile.coins,0);assert.equal(profile.packs,1)
+assert.equal(guest(world,1,'train',{x:'raven',rev:profile.rev}).battle.hand.length,10)
+console.log('Guest, migrated accounts, slots, trades, repeated PvP, rewards and bots OK')

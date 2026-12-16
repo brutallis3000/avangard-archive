@@ -1,0 +1,50 @@
+import {run} from './game.mjs'
+const url=Deno.env.get('SUPABASE_URL')
+const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
+const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version','Access-Control-Allow-Methods':'POST, OPTIONS','Cache-Control':'private, no-store'}
+const reply=(data,status=200)=>Response.json(data,{headers,status})
+Deno.serve(async req=>{
+ if(req.method==='OPTIONS')return new Response('ok',{headers})
+ const auth=req.headers.get('authorization')
+ if(req.method!=='POST'||!auth?.startsWith('Bearer '))return reply({error:'Войди в кабинет'},401)
+ try{
+ const identity=await fetch(url+'/auth/v1/user',{headers:{authorization:auth,apikey:key}})
+ if(!identity.ok)return reply({error:'Войди в кабинет заново'},401)
+ const {id:actor,is_anonymous}=await identity.json()
+ if(!actor||is_anonymous)return reply({error:'Войди в кабинет'},401)
+ const body=await req.text()
+ if(body.length>4096)return reply({error:'Запрос слишком большой'})
+ const {act,payload:b}=JSON.parse(body)
+ if(typeof act!=='string'||!b||typeof b!=='object'||Array.isArray(b))return reply({error:'Проверь действие'})
+ async function sync(cmd,args){
+  const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
+  const data=await res.json()
+  if(!res.ok){
+   if(data.code==='P0001')return {error:data.message}
+   console.error('grimoire sync',res.status,data.code)
+   throw Error('sync')
+  }
+  return data
+ }
+ let cmd=['reward','award','face'].includes(act)?act:'read'
+ for(let attempt=0;attempt<5;attempt++){
+  const snap=await sync(cmd,{rev:b.rev,faces:b.faces,hero:b.hero,event:b.event,category:b.category})
+  if(snap.error)return reply({error:snap.error})
+  cmd='read'
+  const {world:w,version,meta,now}=snap
+  const before=w.players.map((p)=>JSON.stringify(p))
+  let out
+  try{out=run(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
+  catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
+  const {players,...arena}=w
+  const changed=players.filter((p,i)=>JSON.stringify(p)!==before[i])
+  if(changed.length||!['read','reward','award','face'].includes(act)){
+   const saved=await sync('commit',{version,changed,arena})
+   if(saved.retry)continue
+   if(!saved.ok)throw Error('save')
+  }
+  return reply({...out,...meta})
+ }
+ return reply({error:'Состояние изменилось. Нажми «Обновить».'})
+ }catch{return reply({error:'Гримуар временно недоступен. Обнови страницу.'})}
+})
