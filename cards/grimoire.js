@@ -422,7 +422,22 @@ function market(){
  (dup.length?`<div class="line box"><label>Отдаю <select id="give">${opts(dup)}</select></label><label>Ищу <select id="want">${opts(cards.map((_,i)=>i).filter(Boolean))}</select></label>${btn('offer','Предложить','','','gold')}</div>`:'<p>Повторов пока нет. Открой набор.</p>')+
  (s.market||[]).map(o=>`<div class="line box"><span>${o.owner===s.me?'Ты':'Игрок №'+o.owner} · отдаёт <b>${name(o.give)}</b> за <b>${name(o.want)}</b></span>${o.owner===s.me?btn('withdraw','Снять'):btn('ask',s.stock[o.want-1].normal>0?'Обменять':'Нет повтора',o.id,!s.stock[o.want-1].normal)}</div>`).join('')+(!s.market?.length?'<p>На рынке пока нет предложений.</p>':'')
 }
+let searchClock=0
+function searchBanner(){
+ const q=s.search
+ if(!q)return ''
+ return '<div class="box" role="status"><h2>'+(q.peer?'Соперник найден':'Ищем соперника')+'</h2><p data-search></p><div class="line">'+
+ (q.peer?(q.ready?'<b>Ждём подтверждения соперника</b>':btn('ready','Я готов',q.pair,false,'gold')):'')+btn('cancelQueue','Отменить поиск')+'</div></div>'
+}
+function tickSearch(){
+ const el=$('[data-search]'),q=s.search
+ if(!el||!q)return
+ const now=q.now+performance.now()-searchClock
+ el.textContent=q.peer?'На подтверждение · '+Math.max(0,Math.ceil((q.until-now)/1000))+' с':'В очереди · '+q.waiting+'　Время поиска · '+Math.floor((now-q.start)/1000)+' с'
+}
+setInterval(tickSearch,500)
 function duel(){
+ if(s.search)return '<p>Оставь вкладку открытой. На подтверждение дуэли будет 30 секунд.</p>'
  const g=bot||s.battle;
  if(g){
  if(!g.b)return title('Стол №'+g.id,btn('leave','Закрыть стол'))+'<p>Отправь приглашение сопернику. Игра начнётся, когда он присоединится к столу.</p>'+btn('copy','Скопировать ссылку');
@@ -431,7 +446,8 @@ function duel(){
  if(capError(s.deck))return title('Проверь колоду')+'<p>Бог теперь занимает одно из двух легендарных мест. Замени лишнюю карту и сохрани колоду.</p>'+btn('page','Изменить колоду','Колода')
  return title('Дуэль',btn('read','Обновить'))+deckSlots(false)+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')+
  (invitation?'<p class="notice">Стол №'+invitation+' · '+(s.guest?'Войди, чтобы принять приглашение.':s.lobby?.some(r=>r.id===invitation)?'Приглашение открыто. Нажми «Присоединиться».':'Стол уже занят или закрыт.')+'</p>':'')+
- '<p>Для PvP открой стол и отправь другу ссылку или присоединись к открытому столу. Боты доступны сразу. За победу на уровне «Ворон» даётся один набор в неделю, отдельно от PvP. Сброс в понедельник в 00:00 МСК.</p>'+'<p>Выиграй два раунда из трёх. Начни с 10 карт. Во втором и третьем раундах добери до 3 карт из резерва. Пасуй, чтобы сохранить преимущество по картам. При равной силе оба получают очко.</p>'+trainingMenu()+'<div class="line">'+(!s.guest?btn('host','Открыть стол','','','gold'):btn('login','Войти для PvP'))+'</div>'+
+ (!s.guest?'<div class="line">'+btn('queue','Найти соперника','','','gold')+'</div>':'')+
+ '<p>Для PvP нажми «Найти соперника», открой стол и отправь другу ссылку или присоединись к открытому столу. Боты доступны сразу. За победу на уровне «Ворон» даётся один набор в неделю, отдельно от PvP. Сброс в понедельник в 00:00 МСК.</p>'+'<p>Выиграй два раунда из трёх. Начни с 10 карт. Во втором и третьем раундах добери до 3 карт из резерва. Пасуй, чтобы сохранить преимущество по картам. При равной силе оба получают очко.</p>'+trainingMenu()+'<div class="line">'+(!s.guest?btn('host','Открыть стол','','','gold'):btn('login','Войти для PvP'))+'</div>'+
  [...(s.lobby||[])].sort((a,b)=>Number(b.id===invitation)-Number(a.id===invitation)).map(r=>`<div class="line box ${r.id===invitation?'invite':''}">Стол №${r.id} · игрок №${r.a}${btn('join','Присоединиться',r.id)}</div>`).join('')+
  (s.me?'<div class="line"><h2>Последние дуэли</h2>'+btn('page','Вся история →','История')+'</div>':'')+ (s.recent||[]).map(r=>`<details><summary>Стол №${r.id} · ${r.result===s.me?'Победа':r.result===0?'Ничья':'Поражение'} ${r.result===s.me&&r.credited?' · +1 победа PvP':''} ${reason(r)} · ${r.a===s.me?r.wa:r.wb} : ${r.a===s.me?r.wb:r.wa}</summary>${history(r)}</details>`).join('')
 }
@@ -583,7 +599,7 @@ function paint(){
  if(!s.me){ui.innerHTML='<section class="banner"><h1>Гримуар Мардиты</h1><p>'+esc(err||'Открываем коллекцию…')+'</p>'+(err?btn('read','Повторить'):'')+'</section>';return}
  ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.1</h1>${wallet()}
  <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')}${s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):''}</div></div></section>
- <div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Обмен','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
+ ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Обмен','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
  <div class="line status">${s.guest?'<small>Гостевой режим · Прогресс исчезнет после перезагрузки. Войди для PvP и сохранения коллекции.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
  ${err?`<p class="notice" role="status">${esc(err)}</p>`:''}
 
@@ -630,21 +646,39 @@ function wallet(){
  '<div><i aria-hidden="true">✧</i><small>Пыль Мардиты</small><b>'+amount(s.dust)+'</b></div>'+
  btn('leaders','<span>♛　Лидеры PvP</span><strong>Твои победы · '+amount(s.wins)+'　›</strong>')+'</div>'
 }
-async function leaders(){
+function champion(w){
+ if(!w?.champion)return ''
+ const art=heroArt({name:w.champion})[0]
+ return '<div class="line box" style="overflow-wrap:anywhere"><span style="display:grid;place-items:center;overflow:hidden;border:2px solid #efc566;border-radius:50%;width:48px;height:48px;color:#efc566;font-size:24px">'+(art?'<img alt="" style="width:100%;height:100%;object-fit:cover" src="'+esc(art)+'">':'♛')+'</span><b>Чемпион недели · '+esc(w.champion)+'</b></div>'
+}
+async function leaders(all=false){
  if(s.guest)return show('<h2>Лидеры PvP</h2><p>Войди в кабинет, чтобы увидеть рейтинг и участвовать в дуэлях.</p>')
  show('<section class="honor"><h2>Лидеры PvP</h2><p>Загружаем результаты…</p></section>')
  const panel=dialog.querySelector('.honor'),key=gameKey
  try{
-  const {data,error}=await client.rpc('av41_leaders')
+  const result=await client.rpc(all?'av41_leaders':'av41_week')
+  const week=all?null:result.data
+  const data=all?result.data:week?.rows,error=result.error
   if(error||!Array.isArray(data))throw Error()
   if(!dialog.open||key!==gameKey||!panel.isConnected)return
   const mine=data.find(r=>r.mine)
-  panel.innerHTML='<small>ГРИМУАР МАРДИТЫ · ЗА ВСЁ ВРЕМЯ</small><h2>Лидеры PvP</h2>'+
+  panel.innerHTML='<div class="line">'+btn('leaders','Неделя','',!all)+btn('allLeaders','За всё время','',all)+'</div><h2>'+(all?'Лидеры PvP':'Недельный зачёт')+'</h2>'+champion(week)+
    '<p>'+(mine?'Твоё место · '+mine.place:'Одержи первую победу над игроком, чтобы попасть в рейтинг.')+'</p>'+
    (data.length?'<table><thead><tr><th>Место</th><th>Персонаж</th><th>Победы</th></tr></thead><tbody>'+
     data.map(r=>'<tr class="'+(r.mine?'self':'')+'"><td><b data-place="'+Number(r.place)+'">'+Number(r.place)+'</b></td><td>'+esc(r.hero)+(r.mine?' <small>· ты</small>':'')+'</td><td>'+Number(r.wins)+'</td></tr>').join('')+
     '</tbody></table>':'<p>Пока никто не выиграл дуэль.</p>')+
-   '<p>При равном числе побед место общее. Тренировки не учитываются.</p>'
+   (all?'<p>При равном числе побед место общее. Тренировки не учитываются.</p>':
+   '<p data-reset></p><div class="box"><b>Монеты Ворона</b><p>Ⅰ · 200　 Ⅱ · 100　 Ⅲ · 50</p>Чемпион недели получает титул и золотую рамку до следующего понедельника.</div><p>Для приза нужны 3 победы над минимум двумя игроками. В зачёт идут первые две победы над каждым за неделю. При равенстве выше тот, кто победил больше разных соперников, затем тот, кто раньше набрал очки.</p><small>Без тренировок и сдач. Нужно сыграть минимум два раунда в один день и выложить по три карты каждому.</small>')
+  if(week){
+   const end=performance.now()+week.seconds*1000
+   function tick(){
+    if(!panel.isConnected||!dialog.open)return
+    const n=Math.max(0,Math.ceil((end-performance.now())/1000))
+    panel.querySelector('[data-reset]').textContent='Обновление через '+Math.floor(n/86400)+' д '+Math.floor(n/3600)%24+' ч '+Math.floor(n/60)%60+' мин '+n%60+' с · пн 00:00 МСК'
+    if(n)setTimeout(tick,1000);else setTimeout(()=>{if(panel.isConnected&&dialog.open)leaders()},1500)
+   }
+   tick()
+  }
  }catch{
   if(panel.isConnected)panel.innerHTML='<p>Не удалось загрузить рейтинг.</p>'+btn('leaders','Повторить')
  }
@@ -671,7 +705,7 @@ function quests(){
  pantheon()+ '<div class="terms"><b>Награды приходят автоматически.</b> Заверши матч без сдачи за один игровой день. Обоим нужно сыграть от 3 карт за матч и закончить хотя бы 2 раунда. Все полноценные дуэли с одним соперником идут в зачёт без лимита. Боты тоже учитываются в заданиях без требования PvP. Связка засчитывается, когда активируется эффект с конкретной картой, один раз за раунд для каждого такого эффекта.</div>'+
  title('Испытания недели','<small>Сброс в понедельник · 00:00 МСК</small>')+
  '<div class="quests weekly">'+weekly+'</div>'+rewardsPanel()+
- '<details class="rules"><summary>Последние награды за поручения</summary>'+(s.receipts.map(e=>'<p>'+e.day+' · '+esc(e.label)+' · <b>+'+e.n+' '+money[e.unit]+'</b></p>').join('')||'<p>Выполни первое задание.</p>')+'</details>'
+ '<details class="rules"><summary>Последние награды</summary>'+(s.receipts.map(e=>'<p>'+e.day+' · '+esc(e.label)+' · <b>+'+e.n+' '+money[e.unit]+'</b></p>').join('')||'<p>Выполни первое задание.</p>')+'</details>'
 }
 function shop(){
  return title('Лавка Ворона','<small>◉ '+s.coins+' монет</small>')+'<p>В каждом наборе 5 разных карт. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p><div class="shop">'+catalog.map(([title,desc,price,color,mark],i)=>
@@ -737,6 +771,10 @@ async function rpc(act='read',payload={},silent=false){
  delete data.heroes
  if(silent&&JSON.stringify(data)===JSON.stringify(last))return
  s=data
+ searchClock=performance.now()
+ if(last.search&&s.battle){mode='Дуэль';choice=null;bot=null;dialog.close()}
+ if(act==='pulse')err=''
+ 
  if(act==='reward')err='Набор выдан. Игрок получит его при обновлении Гримуара.'
  if(act==='award')err='Золотая личная карта выдана.'
  if(['join','host','resume'].includes(act))choice=null
@@ -762,7 +800,7 @@ ui.onchange=e=>{if(e.target.id==='tier'){tier=e.target.value;refreshCards();retu
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
- if(a==='leaders')return leaders()
+ if(a==='leaders'||a==='allLeaders')return leaders(a==='allLeaders')
  if(a==='expand')return toggleScreen();
  if(a==='close'){dialog.close();return}
  if(a==='skip'){dialog.querySelector('.opening')?.classList.add('skipped');return}
@@ -867,6 +905,7 @@ setInterval(()=>{
  const cabinet=document.querySelector('#cabinetModal.open');
  if(cabinet){wasOpen=true;return}
  if(wasOpen){wasOpen=false;rpc();return}
+ if(s.search&&!s.guest){rpc('pulse',{},true);return}
  if(s.me&&!s.guest&&((!bot&&!s.battle?.bot&&mode==='Дуэль'&&!err)||new Date(Date.now()+10800000).toISOString().slice(0,10)!==s.day))rpc('read',{},true)
 },5000);
 root.addEventListener('error',e=>{
