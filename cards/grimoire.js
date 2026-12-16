@@ -325,6 +325,7 @@ function deploy(i,own,other,past,side,preview=false){
  return [a,b]
 }
 const sum=(a,b,r)=>a.reduce((n,i)=>n+(r==null||r===row(i)?strength(i,a,b):0),0);
+const damageOnEntry=i=>[4,6,22,27,47,74].includes(i)
 function arc(duel){
  const changed=triggers
  let g={...duel.magic,b:duel.boards,pass:duel.pass,log:[],round:duel.rounds.length+1}
@@ -517,7 +518,7 @@ function revive(s,v){
  B(s).push(v)
  g.states[s][v]={...st(s,v),d:Math.max(0,Math.floor(basePower[v]/2)-Number(fallen)),plus:0}
 }
-function act(s,i,v,preview=false,volley=[]){
+function act(s,i,v,preview=false,volley=[],skipDamage=false){
 
 g.fx={s,i,v,hits:[],deaths:[],saves:[]}
 let t=friend(i)?s:1-s,a=v==null?null:st(t,v),line=B(t).filter(x=>pos(t,x)===pos(t,v??0)),own=B(s)
@@ -533,7 +534,7 @@ if(i<173){
   g.dead[s]=g.dead[s].filter(x=>!own.includes(x))
  }else own.push(i);if(g.held[s][i]){settle();return}}
 function hit(x,n){if(divine(x))return 0;let o=st(t,x),block=Math.min(o.shield||0,n);o.shield=(o.shield||0)-block;g.fx.hits.push([x,block,!!o.fragile&&n>block]);if(o.fragile&&n>block){o.fragile=false;n+=2;g.log.unshift('Хрупкость · '+title(x)+' · +2 урона')}o.d+=n-block;return n-block}
-if(i===27){let r=B(t).filter(x=>pos(t,x)===0);if(r.length>=2)r.forEach(x=>hit(x,1))}
+if(!skipDamage&&i===27){let r=B(t).filter(x=>pos(t,x)===0);if(r.length>=2)r.forEach(x=>hit(x,1))}
 if(a)switch(i){
 case 74:hit(v,a.d?3:2);break
 case 4:if(line.length>=2)hit(v,2);break
@@ -598,8 +599,12 @@ function protectionValue(spell,v,lead){
       !target.every(x=>valid.includes(x)&&target.filter(y=>y===x).length<=2))throw Error('До двух стрел в одну цель. Выбери доступных врагов.')
    act(side,id,target[0],preview,target)
   }else{
+  if(target==='skipDamage'&&damageOnEntry(id)){
+   act(side,id,null,preview,[],true)
+  }else{
   if(valid.length?!valid.includes(target):isSpell(id)||target!=null)throw Error('Выбери доступную цель')
   act(side,id,target,preview)
+  }
   }
   g.fx.step=duel.step+1
   duel.magic.fx=g.fx
@@ -686,14 +691,17 @@ function forecastHtml(g,chosen){
  let controls='';
  if(chosen!=null&&g.magic){
  const z=arc(g),options=z.options(m,chosen),must=isSpell(chosen),has=options.length>0
- let caption=has?'На поле':must?'Нет цели':'Разыграть'
+ const damage=damageOnEntry(chosen)
+ const auto=chosen===27&&enemy.filter(v=>z.pos(1-m,v)===0).length>=2
+ const skip=myTurn&&damage&&(has||auto)?btn('skipDamage','Без урона',chosen):''
+ let caption=has?(damage?'Цель':'На поле'):must?'Нет цели':auto?'С ударом':damage?'Без урона':'Разыграть'
  if(chosen===173&&aiming?.i===173)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line">'+(g.swaps?btn('swap','Заменить',173):'')+btn('cancelAim','Отмена')+'</div></div>'
- if(aiming?.i===chosen)return '<div class="forecast"><div role="status"><b>'+name(chosen)+'</b> · '+(isSpell(chosen)?'Коснись подсвеченной цели':'Выбери цель или протяни к ней линию')+'</div><div class="line">'+(g.swaps&&isSpell(chosen)?btn('swap','Заменить',chosen):'')+btn('cancelAim','Отмена')+'</div></div>'
- if(!has&&!must&&chosen!==61){
+ if(aiming?.i===chosen)return '<div class="forecast"><div role="status"><b>'+name(chosen)+'</b> · '+(isSpell(chosen)?'Коснись подсвеченной цели':'Выбери цель или протяни к ней линию')+'</div><div class="line">'+(g.swaps&&isSpell(chosen)?btn('swap','Заменить',chosen):'')+skip+btn('cancelAim','Отмена')+'</div></div>'
+ if(!has&&!must&&!damage&&chosen!==61){
   const sim=arc(structuredClone(g));sim.apply(m,chosen,null,true)
   caption+=' · '+sim.score(m)+' : '+sim.score(1-m)
  }
- return '<div class="forecast"><div><b>'+name(chosen)+'</b> '+btn('info','Рассмотреть',chosen)+'<br>'+linked(desc[chosen],chosen)+'</div><div class="line">'+(myTurn?((g.swaps?btn('swap','Заменить · '+g.swaps,chosen):'')+btn(has?'placeUnit':'play',caption,chosen,must&&!has,'gold')):'')+'</div></div>'
+ return '<div class="forecast"><div><b>'+name(chosen)+'</b> '+btn('info','Рассмотреть',chosen)+'<br>'+linked(desc[chosen],chosen)+'</div><div class="line">'+(myTurn?((g.swaps?btn('swap','Заменить · '+g.swaps,chosen):'')+skip+btn(has?'placeUnit':'play',caption,chosen,must&&!has,'gold')):'')+'</div></div>'
  }
  if(chosen!=null){
  const [t,future]=deploy(chosen,mine,enemy,g.rounds,m?'right':'left',true);
@@ -705,7 +713,7 @@ function forecastHtml(g,chosen){
 }
 function battleEffects(prior,g){
  if(!g?.magic||mode!=='Дуэль'||matchMedia('(prefers-reduced-motion: reduce)').matches)return
- const events=(g.magic.recent||[]).filter(f=>f.step>(prior?.id===g.id?prior.step:g.step-1)&&(isSpell(f.i)||triggers.includes(f.i)))
+ const events=(g.magic.recent||[]).filter(f=>f.step>(prior?.id===g.id?prior.step:g.step-1)&&(isSpell(f.i)||(triggers.includes(f.i)&&(f.v!=null||f.hits.length))))
  if(!events.length)return
  const colors=['c492ff','ff782e','74afff','83efff','c8acff','ffd272','cadfff','55afff','63ffc2','ffe188','fff4aa','ff395e','97fa56','ffd88d','c093fc','ff82bc','ad62ff','ff9848','65e4cc','f3a5ff']
  const pool=[...spellIds,...triggers]
@@ -2489,7 +2497,7 @@ function paint(){
  <p>Земли Мардиты · 12 редких локаций выпадают в наборах. Каждая занимает место в одном из трёх рядов и входит в общий лимит пяти редких карт. Нажми «Локации» в альбоме, чтобы увидеть всю серию.</p>
  <p>Перевес считают в одном ряду после розыгрыша. Без другого павшего на своей стороне, если Розан один против двух, он получает +1, против трёх — +2, против четырёх и более — +3. При равенстве бонус исчезает.</p>
  <p>В колоде 20 карт. На старте получаешь 10, в начале второго и третьего раундов — ещё по 3. В руке максимум 10, остальные остаются в резерве. До первого хода в раунде можно заменить карты из руки на случайные из резерва. До двух замен в первом раунде и по одной в следующих. Отметь карты и подтверди руку. Карты возвращаются в резерв после добора. Оба игрока подтверждают руку до первого хода. В начале матча жребий определяет первого игрока.</p>
- <p>В дуэлях можно взять до четырёх разных заклинаний. При нулевой силе карта погибает. Боги имеют фиксированную силу и недоступны для выбора целью. За ход сыграй одну карту или спасуй. Ряд карты указан на ней. Сила всех трёх рядов суммируется. Эффекты действуют, пока карта на поле. Эффекты «при выходе» срабатывают один раз. Снижение силы не опускает её ниже нуля. Стрелка ↓ отмечает ряд с ослабленными картами.</p>
+ <p>В дуэлях можно взять до четырёх разных заклинаний. При нулевой силе карта погибает. Боги имеют фиксированную силу и недоступны для выбора целью. За ход сыграй одну карту или спасуй. Ряд карты указан на ней. Сила всех трёх рядов суммируется. Эффекты действуют, пока карта на поле. Чтобы выставить персонажа без удара при выходе, выбери его в руке и нажми «Без урона». Пропущенный удар не сохраняется. Эффекты «при выходе» срабатывают один раз. Снижение силы не опускает её ниже нуля. Стрелка ↓ отмечает ряд с ослабленными картами.</p>
  <p>Все герои и павшие в наборах — обычные карты. Обычные карты имеют 3–6 базовой силы, редкие 5–8, легендарные 7–12. В колоде до 5 редких, 3 эпических, 2 легендарных и 1 личной карты. Один из двух легендарных слотов можно отдать богу. Личная карта даёт 8 силы и усиливается за другие занятые ряды.</p>
  <p>За зачётную победу над игроком ты получаешь 10 монет и +1 победу PvP, над Вороном — 5 монет. Новичок и Ветеран монет не дают. Победы в отдельных раундах учитываются только внутри матча. После паса соперник может продолжать. Когда оба спасовали, очко за раунд получает игрок с большей силой. При равенстве оба получают по очку. Первый ход определяет жребий. Начинающий получает +1 к счёту только первого раунда. Затем игроки начинают раунды по очереди. При пустой руке пас автоматический.</p>
  <p>До двух побед или трёх раундов. В конце сравниваются победы, возможна ничья. Карты из коллекции не расходуются.</p>
@@ -2759,6 +2767,12 @@ root.addEventListener('click',async e=>{
  if(a==='stock'||a==='discard')return viewPile(s.battle,a==='stock')
  if(a==='returnUnit')return resolveAim(i)
  if(a==='cancelAim')return resetChoice()
+ if(a==='skipDamage'){
+  const g=s.battle
+  if(!damageOnEntry(i)||choice!==i||!canDragCard(g,i))return
+  clearAim();choice=null
+  return rpc('play',{x:i,y:g.id,step:g.step,target:'skipDamage'})
+ }
  if(a==='placeUnit')return placeCard(i)
  if(a==='sourceUnit')return
  if(a==='swap'||a==='pass'||a==='play'){clearAim();if(dialog.open)dialog.close()}
