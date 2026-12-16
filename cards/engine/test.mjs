@@ -38,7 +38,7 @@ for(let n=0;n<12;n++){
   const who=w.games[0].turn, b=call(who).battle
   assert(!b.hands&&!b.stocks&&!b.legacy)
   if(!b.boards.flat().length&&b.rounds.length)assert.equal(b.hand.length,3)
-  call(who,b.swaps?'swap':'play',{step:b.step,x:b.hand[0],y:b.id})
+  call(who,b.swaps?'swap':'play',{step:b.step,x:b.hand[0],target:arc(b).options(b.a===who?0:1,b.hand[0])[0],y:b.id})
   assert(++steps<44)
  }
  assert(call(85).recent[0].credited)
@@ -46,19 +46,19 @@ for(let n=0;n<12;n++){
 assert.equal(call(611).tasks[1].n,12)
 for(const x of ['easy','raven','veteran']){
  let b=call(939,'train',{x}).battle
- while(!b.done)b=call(939,'play',{x:b.hand[0],step:b.step,y:b.id}).battle
+ while(!b.done)b=call(939,'play',{x:b.hand[0],target:arc(b).options(0,b.hand[0])[0],step:b.step,y:b.id}).battle
  assert.equal(call(939).battle,null)
 }
 const js=readFileSync(new URL('../grimoire.js',import.meta.url),'utf8')
 const extract=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)))
-const simulate=Function(extract('const DECK_SIZE=','const base=')+extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
+const simulate=Function(extract('const DECK_SIZE=','const base=')+extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spellIds=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
 const [guest,world]=simulate
 const profile=guest(world,1,'read')
 assert.equal(profile.coins,0);assert.equal(profile.packs,1)
 assert.equal(guest(world,1,'train',{x:'raven',rev:profile.rev}).battle.hand.length,10)
 console.log('Guest, migrated accounts, slots, auction, repeated PvP, rewards and bots OK')
 
-import {strength,sum,deploy,profiles} from './rules.mjs'
+import {arc,strength,sum,deploy,profiles} from './rules.mjs'
 assert.equal(strength(110,[110],[]),11)
 assert.equal(strength(110,[110,7],[]),8)
 assert.equal(sum([110,109],[]),22)
@@ -82,7 +82,7 @@ for(const level of ['veteran','raven']){
  call(939,'train',{x:level})
  const g=w.games.find(g=>g.a===939)
  g.hands[0]=[105,14,16,17,18];g.hands[1]=[6,8,11,12,13]
- g.boards[0]=[7]
+ g.boards=[[7],[]];g.turn=g.a;g.pass=[false,false]
  call(939,'play',{x:105,y:g.id,step:g.step})
  assert.equal(w.games[0].boards[1].length,1)
  call(939,'leave',{y:g.id,step:w.games[0].step})
@@ -91,9 +91,9 @@ console.log('Balance 4.4, row protection, stacked effects, guest parity and bot 
 
 import {allIds,ordinaryIds,cards,spec} from './rules.mjs'
 import {pack} from './game.mjs'
-assert.equal(allIds.length,159)
-assert.equal(spec.length,173)
-assert.equal(profiles.length,173)
+assert.equal(allIds.length,171)
+assert.equal(spec.length,185)
+assert.equal(profiles.length,185)
 assert(js.includes(JSON.stringify(cards)))
 assert.deepEqual(cards.slice(158,161).map(c=>c[0]),['Эрик Грейсвинд','Ривер Рейнфолл','Люцериэль «Пламя Небес»'])
 assert.equal(cards[5][0],'Ривер Марксон')
@@ -113,17 +113,17 @@ const expanded=[158,159,160,...deck.slice(3)]
 call(85,'deck',{slot:0,deck:expanded,name:'Три героя'})
 assert.deepEqual(call(85).deck,expanded)
 for(let i=0;i<30;i++)assert(pack({bag:[],foils:[]},'lands').prize.some(x=>x>=141&&x<=157))
-console.log('159 cards, crafting, deck, groups and original location guarantee OK')
+console.log('171 cards, crafting, deck, groups and original location guarantee OK')
 
 // Album filtering uses independent dimensions. The personal standard is always gilded.
 const albumTest=Function(
  "const mode='Альбом',s={bag:[0,5,5,110,105],gilt:[5,110]},faces=[],face=0,bot=null,esc=String,heroArt=()=>[];"+
- extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+
+ extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spellIds=','let choice=null')+
  "const count=i=>s.bag.filter(v=>v===i).length;"+extract('function card(i,foreign','function show(html)')+
  extract('const normalizeCard=','function refreshCards()')+extract('const albumState=','function deckAction(')+
  ';return {albumState,albumResults,albumControls,resetAlbum,queries,finder,tile}')()
 const {albumState:f,albumResults:results,resetAlbum:clear}=albumTest
-assert.equal(results().length,160)
+assert.equal(results().length,172)
 for(const group of new Set(cards.map(c=>c[1]).filter(x=>x!=="Хроника")))assert(albumTest.albumControls().includes('data-x="'+group+'"'))
 f.gold=true
 assert.deepEqual(results(),[0,5,110])

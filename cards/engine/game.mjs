@@ -1,4 +1,4 @@
-import {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
+import {arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -117,19 +117,25 @@ function track(g){
  }
 }
 function table(w,p,level){
- const g={tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level){
- const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!divine(i))
- const hand=level==='raven'?[divines[rand(divines.length)]]:[]
+ const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!isSpell(i)&&!divine(i))
+ const hand=level==='raven'?[divines[rand(divines.length)],180,182]:level==='veteran'?[draw(spellIds.slice())]:[]
  const fits=i=>!hand.includes(i)&&!capError([...hand,i])
- if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(choices.length)hand.push(draw(choices))}
+ if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(hand.length<10&&choices.length)hand.push(draw(choices))}
  while(hand.length<10)hand.push(draw(pool.filter(fits)))
  const deck=hand.slice()
+ if(level==='raven')deck.push(173,175)
  while(deck.length<DECK_SIZE)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
  g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
- w.games.push(g);return g
+ w.games.push(g)
+ if(level&&g.magic){
+  g.opener=g.starter=g.turn=rand(2)?g.a:g.b
+  if(g.turn===-1)robot(g)
+ }
+ return g
 }
 const stats=d=>({initial:d.slice(),cards:0,heroes:0,lands:0,fallen:0,support:0,combo:0,links:0,used:[],margin:0,plain:d.every(i=>kind(i)<2)})
 function seat(g,p){
@@ -138,7 +144,7 @@ function seat(g,p){
  check(!capError(p.deck),capError(p.deck))
  const pool=p.deck.slice();const hand=sample(pool,10);g.hands.push(hand);g.stocks.push(sample(pool,pool.length));if(g.tactical)g.drawn[g.hands.length-1]=hand.slice();g.stats.push(stats(p.deck))
 }
-function move(g,k,i){
+function move(g,k,i,target){
  const side=g.turn===g.a?0:1,opp=1-side,h=g.hands[side],v=g.stats[side]
  check(!g.done&&!g.pass[side]&&g.b)
  if(k==='pass')g.pass[side]=true
@@ -152,13 +158,14 @@ function move(g,k,i){
  g.step++;return
  }
  check(k==='play')
- ;[g.boards[side],g.boards[opp]]=deploy(i,g.boards[side],g.boards[opp],g.rounds,side?'right':'left')
+ if(g.magic)arc(g).apply(side,i,target)
+ else [g.boards[side],g.boards[opp]]=deploy(i,g.boards[side],g.boards[opp],g.rounds,side?'right':'left')
  h.splice(h.indexOf(i),1);v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
  track(g);if(!h.length)g.pass[side]=true
  }
  g.step++;g.swaps[side]=0
  if(g.pass.every(Boolean)){
- const [left,right]=g.boards,a=sum(left,right),b=sum(right,left)
+ const [left,right]=g.boards,a=g.magic?arc(g).score(0):sum(left,right),b=g.magic?arc(g).score(1):sum(right,left)
  g.rounds.push({a,b,left,right,shared:!!g.tactical&&a===b})
  if(a>b||g.tactical&&a===b)g.wa++
  if(b>a||g.tactical&&a===b)g.wb++
@@ -172,9 +179,10 @@ function move(g,k,i){
  hand.push(...cards)
  return cards
  })
+ if(g.magic)for(let s of [0,1])g.magic.discard[s].push(...g.boards[s])
  g.pass=[false,false];g.boards=[[],[]]
  g.swaps=g.stocks.map(stock=>Number(g.rounds.length===1&&stock.length>0))
- g.starter=g.turn=a===b?(g.starter===g.a?g.b:g.a):a>b?g.a:g.b
+ g.starter=g.turn=g.magic?(g.rounds.length===1?(g.opener===g.a?g.b:g.a):g.opener):a===b?(g.starter===g.a?g.b:g.a):a>b?g.a:g.b
  return
  }
  // Finish pre-4.0 tables under their original rules.
@@ -195,9 +203,30 @@ function botMargin(i,b,a,rounds){
  }
  return sum(us,them)-sum(them,us)
 }
+function magicBot(g){
+ const board=arc(g),lead=board.score(1)-board.score(0)
+ if((g.pass[0]&&lead>0)||(!g.pass[0]&&lead>(g.level==='easy'?5:9)&&g.rounds.length<2))return move(g,'pass')
+ let pickMove,best=-Infinity
+ for(const i of g.hands[1]){
+  const opts=board.options(1,i)
+  if(!opts.length&&!isSpell(i))opts.push(null)
+  for(const v of opts){
+   const defend=i===180||i===182
+   const value=defend?board.protectionValue(i,v,lead):0
+   if(defend&&!value)continue
+   const sim=arc(structuredClone(g))
+   sim.apply(1,i,v,true)
+   const n=g.level==='easy'?Math.random():sim.score(1)-sim.score(0)+value
+   if(n>best){best=n;pickMove=[i,v]}
+  }
+ }
+ if(!pickMove)return move(g,'pass')
+ move(g,'play',...pickMove)
+}
 function robot(g){
  for(let k=0;!g.done&&g.turn===-1;k++){
  check(k<32)
+ if(g.magic){magicBot(g);continue}
  const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1]
  let x,stop=g.pass[0]&&lead>0
  if(g.level==='easy'){stop||=!g.pass[0]&&lead>=5;x=hand[rand(hand.length)]}
@@ -250,7 +279,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,hand:g.hands[i],swaps:g.swaps[i],
+ return {magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,hand:g.hands[i],swaps:g.swaps[i],
  opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 
@@ -344,7 +373,7 @@ if(act!=='read'&&act!=='pulse'){
   const q=player(t.id)
   check(id===t.direct&&q&&!g&&!ticket&&!w.games.some(u=>[u.a,u.b].includes(q.me)),'Игрок занят или вызов устарел.')
   check(leaders(w).slice(0,3).some(t=>t.id===id),'Состав лидеров изменился.')
-  refresh(q,now);g=table(w,q,null);g.b=id;seat(g,p);g.starter=g.turn=rand(2)?g.a:g.b;q.rev++;break}
+  refresh(q,now);g=table(w,q,null);g.b=id;seat(g,p);g.opener=g.starter=g.turn=rand(2)?g.a:g.b;q.rev++;break}
 
  case 'read':break
  case 'queue': case 'pulse': case 'ready': case 'cancelQueue':{
@@ -364,7 +393,7 @@ if(act!=='read'&&act!=='pulse'){
  const rival=player(other.id)
  check(!g&&rival&&!w.games.some(m=>[m.a,m.b].includes(other.id)))
  refresh(rival,now)
- g=table(w,rival,null);g.b=id;seat(g,p);g.starter=g.turn=rand(2)?g.a:g.b;rival.rev++
+ g=table(w,rival,null);g.b=id;seat(g,p);g.opener=g.starter=g.turn=rand(2)?g.a:g.b;rival.rev++
  dropTicket(other);dropTicket(ticket);ticket=null
  }
  }else if(!ticket.peer){
@@ -392,6 +421,11 @@ if(act!=='read'&&act!=='pulse'){
  case 'loginPack':
  check(p.loginPacks>0&&p.packs>0,'Сегодняшний набор уже открыт')
  p.loginPacks--;p.packs--;extraData=pack(p,'login');break
+ case 'spellPack':{
+ check(!p.spellsClaimed,'Подарок уже получен')
+ const prize=sample(spellIds.slice(),5),shine=prize.filter(()=>rand(100)===0)
+ for(const i of prize)gift(p,i,shine.includes(i))
+ p.spellsClaimed=true;extraData={prize,shine};break}
  case 'landsPack':
  check(!p.landsGiftOpened,'Подарочный набор уже получен')
  p.landsGiftOpened=true;extraData=pack(p,'lands');break
@@ -459,14 +493,15 @@ if(act!=='read'&&act!=='pulse'){
  g=table(w,p,act==='host'?null:x);break}
  case 'join':{
  check(!g);g=w.games.find(g=>g.id===x&&!g.b&&g.a!==id);check(g)
+ if(!g.magic&&p.deck.some(isSpell))throw Error("Для магии открой новый стол")
  if(g.hands[0].length+g.stocks[0].length===16){const owner=player(g.a),cards=[...g.hands[0],...g.stocks[0]];upgradePlayer(owner);expandDeck(cards,owner.bag);g.stocks[0].unshift(...cards.slice(16))}
- g.b=id;seat(g,p);g.starter=g.turn=rand(2)?g.a:g.b;player(g.a).rev++;break}
+ g.b=id;seat(g,p);g.opener=g.starter=g.turn=rand(2)?g.a:g.b;player(g.a).rev++;break}
  case 'leave':check(g&&g.id===y)
  if(g.b)finish(w,g,now,id);else w.games=w.games.filter(t=>t!==g)
  g=null;break
  case 'play':case 'swap':case 'pass':{
  check(g&&g.id===y&&g.step===b.step&&g.turn===id)
- move(g,act,x);if(g.level)robot(g);else player(g.a===id?g.b:g.a).rev++
+ move(g,act,x,b.target);if(g.level)robot(g);else player(g.a===id?g.b:g.a).rev++
  if(g.done){finish(w,g,now);if(!g.level)g=null}
  break}
  default:check(false)
@@ -477,7 +512,7 @@ if(act!=='read'&&act!=='pulse'){
  payHonors(p)
  const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
- return {...data,hall:dossier(w,p,now),landsGiftAvailable:!p.landsGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
+ return {...data,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,landsGiftAvailable:!p.landsGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
  stock:cards.map((_,i)=>i).slice(1).map(i=>({i,cost:allIds.includes(i)?cost(i):0,value:value(i),normal:free(i),gold:extra(p,i),income:value(i)*(free(i)+3*extra(p,i))}))}
