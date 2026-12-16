@@ -276,7 +276,7 @@ function badge(label){
 }
 function tile(i,act='zoom',locked=false,foreign=false){
  const [title,type,img]=card(i,foreign);
- const gilded=i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i));
+ const gilded=act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
  const land=type==='Локации',divineArt=typeof img==='number'&&!land&&img>=12,cell=land?img-20:divineArt?img-12:img;
  return `<button class="tile ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}">
  <span class="art ${land?'landArt':divineArt?'celestial':''}" ${typeof img==='number'?`style="background-position:${cell%4*100/3}% ${Math.floor(cell/4)*(divineArt?100:50)}%"`:''}>${typeof img==='string'&&img?`<img src="${esc(img)}" alt="" referrerpolicy="no-referrer" loading="lazy">`:''}</span>
@@ -415,12 +415,27 @@ function editor(){
  return '<h2>Мои колоды</h2>'+deckSlots(true)+'<p>Выбери готовую колоду для следующей дуэли или сохрани текущие 16 карт в любой слот. Одну карту можно использовать в нескольких колодах.</p><div class="distribution">'+marks.map((m,r)=>'<span>'+m+' · <b>'+lane(draft,r).length+'</b></span>').join('')+'</div>'+title('Колода · '+draft.length+'/16',btn('writeSlot','Сохранить в №'+(s.activeSlot+1),s.activeSlot,draft.length!==16||!!capError(draft),'gold'))+'<div class="limits">'+caps.map(([ids,max,label])=>{const n=draft.filter(v=>ids.includes(v)).length;return '<span class="'+(n>max?'excess':n===max?'full':'')+'">'+label+' <b>'+n+'/'+max+'</b></span>'}).join('')+'</div><p>Выбери 16 разных карт. Бог занимает одно из двух легендарных мест. На старте придут 10 карт. Остальные 6 идут в резерв для замен и добора. Нажми на карту, чтобы изучить её эффект. Перемещай карты кнопками «В запас» и «В колоду». Текущая дуэль сохранит прежний состав.</p>'+finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Сбросить колоду'))+'<div id="reserveCards">'+deckGrid(unique().filter(i=>!draft.includes(i)))+'</div>'
 }
 const opts=ids=>ids.map(i=>`<option value="${i}">${name(i)}</option>`).join('');
+const amount=n=>Number(n||0).toLocaleString('ru-RU')
 function market(){
- if(s.guest)return title('Обмен')+'<p>Обмен доступен после входа. На рынок можно выставить только повторы.</p>'+btn('login','Войти');
- let dup=unique().filter(i=>i&&s.stock[i-1].normal>0);
- return title('Обмен',btn('read','Обновить'))+'<p>Последняя копия и личная карта останутся у тебя. Новое предложение заменит старое. Золотое оформление остаётся у владельца. Пока сделка не состоялась, карты остаются у владельцев.</p>'+
- (dup.length?`<div class="line box"><label>Отдаю <select id="give">${opts(dup)}</select></label><label>Ищу <select id="want">${opts(cards.map((_,i)=>i).filter(Boolean))}</select></label>${btn('offer','Предложить','','','gold')}</div>`:'<p>Повторов пока нет. Открой набор.</p>')+
- (s.market||[]).map(o=>`<div class="line box"><span>${o.owner===s.me?'Ты':'Игрок №'+o.owner} · отдаёт <b>${name(o.give)}</b> за <b>${name(o.want)}</b></span>${o.owner===s.me?btn('withdraw','Снять'):btn('ask',s.stock[o.want-1].normal>0?'Обменять':'Нет повтора',o.id,!s.stock[o.want-1].normal)}</div>`).join('')+(!s.market?.length?'<p>На рынке пока нет предложений.</p>':'')
+ const head=title('Аукционный дом Ворона',btn('read','Обновить'))
+ if(s.guest)return head+'<p>Войди, чтобы продавать и покупать карты.</p>'+btn('login','Войти')
+ const lots=s.lots||[],mine=lots.filter(o=>o.owner===s.me),other=lots.filter(o=>o.owner!==s.me).sort((a,b)=>a.price-b.price)
+ const ids=unique().filter(i=>i&&s.stock[i-1].normal>0)
+ function shelf(rows,own){
+ return '<div class="lotShelf">'+rows.map(o=>{
+ const mins=Math.ceil(o.remaining/60000)
+ return '<article class="box">'+tile(o.give,'lotCard')+'<small>'+rarity(o.give)+' · '+(own?'Мой лот':esc(o.seller))+'</small><b>◉ '+amount(o.price)+'</b><small>Осталось при обновлении · '+Math.floor(mins/60)+' ч '+mins%60+' мин</small>'+
+ (own?btn('delistAsk','Снять бесплатно',o.id):btn('purchaseAsk',s.coins>=o.price?'Купить':'Не хватает '+amount(o.price-s.coins),o.id,s.coins<o.price,'gold'))+'</article>'
+ }).join('')+'</div>'
+ }
+ return head+'<style>.lotShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:12px}.lotShelf article.box{margin:0;display:grid;align-content:start;gap:8px;min-width:0;overflow-wrap:anywhere;padding:10px}.lotShelf .tile{width:100%;margin:0}.lotShelf b:not(.power){color:#ffd988;font-size:19px}.lotShelf button:not(.tile){align-self:end;white-space:normal}.lotForm label{min-width:0;flex:1 1 155px}.lotForm select,.lotForm input{display:block;width:100%;box-sizing:border-box;min-width:0;max-width:100%;font-size:16px;padding:10px;background:#171516;color:#f4dfbb;border:1px solid #786341;border-radius:10px}</style>'+
+ '<p>Продажа обычных повторов за монеты Ворона. Цена фиксированная. Лот действует 72 часа. Комиссия при продаже 10% с округлением вверх. Золотое оформление остаётся у тебя.</p>'+
+ title('Мои лоты · '+mine.length+' / 5')+
+ (mine.length>=5?'<p>Сними один лот, чтобы выставить новый.</p>':ids.length?
+ '<div class="line box lotForm"><label>Карта<select id="lotCard">'+opts(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2"></label>'+btn('listAsk','Выставить','','','gold')+'</div>':'<p>Свободных обычных повторов пока нет.</p>')+
+ shelf(mine,true)+title('Витрина · '+other.length)+
+ (other.length?shelf(other,false):'<p>Сейчас других лотов нет. Загляни позже или выстави свой повтор.</p>')+
+ '<details class="rules"><summary>История сделок · последние 20</summary>'+((s.sales||[]).map(t=>'<p>'+new Date(t.date).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · '+(t.bought?'Куплено':'Продано')+' · '+name(t.card)+' · <b>'+(t.bought?'':'+')+amount(t.amount)+' ◉</b></p>').join('')||'<p>Сделок пока нет.</p>')+'</details>'
 }
 let searchClock=0
 function searchBanner(){
@@ -599,7 +614,7 @@ function paint(){
  if(!s.me){ui.innerHTML='<section class="banner"><h1>Гримуар Мардиты</h1><p>'+esc(err||'Открываем коллекцию…')+'</p>'+(err?btn('read','Повторить'):'')+'</section>';return}
  ui.innerHTML=`<section class="banner"><small>АВАНГАРД　 /　 ВТОРАЯ ЭКСПЕДИЦИЯ</small><h1>Гримуар Мардиты 4.1</h1>${wallet()}
  <div class="line"><span>${unique().filter(Boolean).length} / ${allIds.length} карт　 ·　 ★ ${s.gilt?.length||0}</span><div class="packActions">${btn('loginPack',s.loginPacks?'За вход · '+s.loginPacks+' × 5 карт':'За вход · получено','',!s.loginPacks||loading,'gold')}${s.packs>s.loginPacks?btn('pack','Наградные · '+(s.packs-s.loginPacks),'',loading):''}</div></div></section>
- ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Обмен','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
+ ${searchBanner()}<div class="tabs">${['Альбом','Колода','Дуэль','Поручения','Кузница','Магазин','Аукцион','История'].map(t=>btn('page',t,t,false,mode===t?'active':'')).join('')}</div>
  <div class="line status">${s.guest?'<small>Гостевой режим · Прогресс исчезнет после перезагрузки. Войди для PvP и сохранения коллекции.</small>'+btn('login','Войти','',false,'gold'):'<small>Игрок №'+s.me+' · Награды за вход обновляются в полночь по Москве</small>'}${btn('read','Обновить')}</div>
  ${err?`<p class="notice" role="status">${esc(err)}</p>`:''}
 
@@ -613,9 +628,9 @@ function paint(){
  <p>До двух побед или трёх раундов. В конце сравниваются победы, возможна ничья. Карты из коллекции не расходуются.</p>
  <p>Бесплатный набор выдаётся при первом заходе в Гримуар в новый день после 00:00 МСК. За пропущенные дни наборы не копятся. За 3 победы в PvP за неделю даётся 1 набор. Новая неделя начинается в понедельник в 00:00 МСК. Первая победа на уровне «Ворон» приносит ещё 1 набор за неделю. Мастер может выдать по набору за участие в сессии D&D и за особое достижение. ОС не расходуются.</p>
  <p>В каждом наборе независимо от других есть 3% шанса на бога. Лимита за неделю нет. Сила богов фиксирована. У большинства она равна 10, у Кегадора, Нерождённого Бога и Богини Крыс — 9, у Джейры и Вольмина — 11. Дары выбирают подходящие карты в порядке появления на поле и не действуют на богов. Только один бог в колоде.</p>
- <p>У каждой карты из набора 1% шанса стать золотой. Оформление навсегда закрепляется за этой картой в твоём альбоме и видно на поле. Обмен повторами передаёт обычную копию. Сила остаётся прежней.</p>
+ <p>У каждой карты из набора 1% шанса стать золотой. Оформление навсегда закрепляется за этой картой в твоём альбоме и видно на поле. На аукционе продаются обычные повторы. Сила остаётся прежней.</p>
  <p>В ежедневном наборе 5 разных карт без гарантии редкости. В наградных наборах и в магазине гарантирована хотя бы одна редкая карта или выше. ● Обычная, ◆ редкая, ♛ легендарная, ✦ легендарный бог, ✧ личная. Личную карту выдаёт только мастер, и она всегда золотая. Согласование героя само по себе карту не даёт. На личной карте — портрет и герб Авангарда. В дуэли сопернику доступен только открытый портрет героя. Наборы бесплатные, очки снабжения и листы героев не затрагиваются.</p></details>
- ${mode==='Поручения'?quests():mode==='Магазин'?shop():mode==='Кузница'?forge():mode==='История'?journal():mode==='Колода'?editor():mode==='Обмен'?market():mode==='Дуэль'?duel():album()}
+ ${mode==='Поручения'?quests():mode==='Магазин'?shop():mode==='Кузница'?forge():mode==='История'?journal():mode==='Колода'?editor():mode==='Аукцион'?market():mode==='Дуэль'?duel():album()}
  <footer>Вторая экспедиция · Гримуар Мардиты</footer>`
  if(rewardOpen&&$('#packGM')){$('#packGM').open=true;$('#rewardName').value=rewardName;$('#rewardKind').value=rewardKind}
  if(awardsOpen&&$('#recipient'))$('#recipient').closest('details').open=true;
@@ -692,7 +707,7 @@ function pantheon(){
  const gift=s.lastSealGift
  const icons=[0,1,2,3,4,5,6].map(i=>'<span class="'+(full||i<s.seals?'lit':'')+'">✦</span>').join('')
  return '<section class="seals"><div><b>Печати Пантеона · '+(full?'Пантеон собран':s.seals+' / 7')+'</b>'+
- '<p>'+(full?'Все 14 богов уже в альбоме.':'Первое выполненное поручение дня даёт печать. За семь печатей получишь случайного недостающего бога. Пропуски не сбрасывают прогресс. Боги из наборов и обмена не влияют на печати.')+'</p>'+
+ '<p>'+(full?'Все 14 богов уже в альбоме.':'Первое выполненное поручение дня даёт печать. За семь печатей получишь случайного недостающего бога. Пропуски не сбрасывают прогресс. Боги из наборов и с аукциона не влияют на печати.')+'</p>'+
  '<small>Боги в альбоме · '+n+'/14'+(!full&&s.sealDay===s.day?'　✓ Печать за сегодня получена':'')+'</small>'+
  (gift?'<div>Последний дар · '+btn('related',name(gift.god),gift.god,false,'cardLink')+'</div>':'')+
  '</div><div class="runes" aria-hidden="true">'+icons+'</div></section>'
@@ -755,7 +770,7 @@ async function rpc(act='read',payload={},silent=false){
  const body={rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
  if(!session){
-  if(['host','join','offer','trade','award','reward','face'].includes(act))throw Error('Войди в кабинет')
+  if(['host','join','listLot','removeLot','purchaseLot','award','reward','face'].includes(act))throw Error('Войди в кабинет')
   guestWorld??=makeGuest()
   data=structuredClone(guestRun(guestWorld,1,act,body))
   data.guest=true
@@ -782,7 +797,9 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='melt')err='Получено '+(s.dust-last.dust)+' пыли. Последние копии сохранены.'
  if(act==='create')err=cards[payload.x][0]+' · Карта добавлена в альбом.'
  if(act==='roll')err='Поручение заменено. Следующая замена в полночь по Москве.'
- if(act==='trade')err='Обмен завершён.'
+ if(act==='listLot')err='Лот выставлен на 72 часа.'
+ if(act==='removeLot')err='Лот снят. Повтор снова доступен.'
+ if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
  if(data.prize){if(act==='pack'||act==='loginPack'){mode='Альбом';queries[mode]='';filter='Все'}reveal(data.prize,act)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
  else if(s.battle)bot=null;
@@ -830,7 +847,7 @@ root.addEventListener('click',async e=>{
  const gold=a==='foilAsk',list=s.stock.filter(t=>t.gold+t.normal&&(!i||t.i===i))
  const quote=i?list[0].value*(gold?3:1):list.reduce((v,t)=>v+t.income,0)
  const body=i?(gold?'★ Золотой повтор · ':'Обычный повтор · ')+name(i):'Все повторы, включая золотые и скрытые фильтром.<br>'+list.map(t=>name(t.i)+' ×'+(t.normal+t.gold)+(t.gold?' (★ '+t.gold+')':'')).join('<br>')
- return askAction(i?'Распылить копию?':'Распылить все повторы?',body+'<br><b>Получишь '+quote+' пыли.</b><br>Последние копии сохранятся. Предложение обмена без повтора будет снято. Отменить распыление нельзя.','melt',{x:i,y:+gold,quote})
+ return askAction(i?'Распылить копию?':'Распылить все повторы?',body+'<br><b>Получишь '+quote+' пыли.</b><br>Последние копии сохранятся. Лоты аукциона защищены от распыления. Отменить распыление нельзя.','melt',{x:i,y:+gold,quote})
  }
 
  if(a==='checkReward'){
@@ -849,7 +866,7 @@ root.addEventListener('click',async e=>{
  if(a==='logMode')return goLog(b.dataset.x);
  if(a==='logPage')return goLog(logMode,i);
  if(a==='page'&&b.dataset.x==='История'){dialog.close();return goLog('pvp')}
- if(a==='page'){mode=b.dataset.x;if(s.me&&['Альбом','Дуэль','Обмен','Поручения','Кузница','Магазин'].includes(mode)){paint();return rpc()}}
+ if(a==='page'){mode=b.dataset.x;if(s.me&&['Альбом','Дуэль','Аукцион','Поручения','Кузница','Магазин'].includes(mode)){paint();return rpc()}}
  else if(a==='login'){window.openCabinetModal();return}
  else if(a==='take'||a==='replaceCard'){
   const value=$('#swapOut')?.value;
@@ -892,8 +909,19 @@ root.addEventListener('click',async e=>{
  else if(a==='stop'){if(s.battle)return askAction('Завершить тренировку?','Сдача не приносит наград.','leave',{y:s.battle.id});bot=null;choice=null}
  else if(a==='copy'){const link=location.origin+location.pathname+'?table='+s.battle.id+'#cards';try{await navigator.clipboard.writeText('Гримуар Мардиты · Дуэль · стол №'+s.battle.id+' '+link);err='Ссылка и номер стола скопированы.'}catch{err=link}}
  else if(a==='quit'){show('<h2>Сдаться?</h2><p>Результат останется в истории без наград и прогресса.</p>'+btn('leave','Да, сдаться'));return}
- else if(a==='ask'){const o=s.market.find(v=>v.id===i);show('<h2>Подтвердить обмен?</h2><p>Отдаёшь '+name(o.want)+', получаешь '+name(o.give)+'.</p>'+btn('trade','Обменять',i));return}
- else if(a==='offer')return rpc(a,{x:+$('#give').value,y:+$('#want').value});
+ else if(a==='lotCard')return zoom(i,true)
+ else if(a==='listAsk'){
+ const x=Number($('#lotCard').value),y=Number($('#lotPrice').value)
+ if(!Number.isSafeInteger(y)||y<2||y>999999)return show('<p>Введи целую цену от 2 до 999 999 монет.</p>'+btn('close','Вернуться'))
+ const fee=Math.ceil(y/10)
+ return askAction('Выставить карту?',name(x)+' · '+rarity(x)+'<br>Цена · '+amount(y)+' ◉<br>Комиссия · '+amount(fee)+' ◉<br>Получишь '+amount(y-fee)+' ◉. На 72 часа эта копия станет недоступна для распыления.','listLot',{x,y})
+ }
+ else if(a==='purchaseAsk'||a==='delistAsk'){
+ const o=s.lots.find(t=>t.id===i)
+ if(!o)return rpc()
+ if(a==='delistAsk')return askAction('Снять лот?',name(o.give)+' · Бесплатно','removeLot',{x:i})
+ return askAction('Купить карту?',name(o.give)+' · обычное оформление<br>Продавец · '+esc(o.seller)+'<br>Спишется '+amount(o.price)+' ◉. Останется '+amount(s.coins-o.price)+' ◉.','purchaseLot',{x:i,y:o.price})
+ }
  else if(a==='leave'){dialog.close();return rpc(a,{x:i,y:s.battle.id,round:s.battle.rounds.length})}
  else {dialog.close();return rpc(a,{x:i})}
  paint()
