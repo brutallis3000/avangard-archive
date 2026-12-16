@@ -4,6 +4,7 @@ const section=document.querySelector('#tab-cards'),root=section.attachShadow({mo
 root.innerHTML='<link rel="stylesheet" href="./cards/grimoire.css?v=25-clear-sight"><div></div><dialog></dialog>';
 const rarityFrameStyle=document.createElement('style');
 rarityFrameStyle.textContent="\n/* Card frames communicate rarity; row insignia alone communicates the combat line. */\nbutton.tile[data-rarity]{\n --tone:#a6adb7;--edge-dark:#4e5660;--halo:transparent;--row-tone:#ebbc75;\n border:2px solid var(--tone);box-shadow:0 5px 15px #0009,0 0 0 1px var(--edge-dark),0 0 12px var(--halo);\n}\nbutton.tile[data-rarity=\"blue\"]{--tone:#64b2ee;--edge-dark:#244d76;--halo:#368fdb35}\nbutton.tile[data-rarity=\"epic\"]{--tone:#bd83ed;--edge-dark:#593576;--halo:#995de54d}\nbutton.tile[data-rarity=\"legend\"]{--tone:#e9c16e;--edge-dark:#89632e;--halo:#e6ac454a}\nbutton.tile[data-rarity=\"god\"]{--tone:#ffb94e;--edge-dark:#92531c;--halo:#ff9a4f77}\nbutton.tile[data-rarity=\"personalCard\"]{--tone:#8dd3c2;--edge-dark:#356d65;--halo:#5ac8b13d}\nbutton.tile[data-rarity].suit1{--row-tone:#c3a4f5}\nbutton.tile[data-rarity].suit2{--row-tone:#80d5d9}\nbutton.tile[data-rarity] .mark{color:var(--row-tone);border-color:var(--row-tone)}\nbutton.tile[data-rarity] .power{color:#f3e5cd;border-color:#93816b}\nbutton.tile[data-rarity] .tag{color:#dce1ea;border-color:#737d8b}\nbutton.tile[data-rarity]:after{border-color:color-mix(in srgb,var(--tone) 60%,transparent)}\nbutton.tile[data-rarity=\"god\"]:after{border:3px double #ffd68e;border-radius:35% 35% 8px 8px}\nbutton.tile[data-rarity=\"god\"] .label{background:linear-gradient(transparent,#422617 32%,#170e16)}\nbutton.tile[data-rarity=\"blue\"] .label{background:linear-gradient(transparent,#101925 30%,#0c111b)}\nbutton.tile[data-rarity=\"epic\"] .label{background:linear-gradient(transparent,#21182e 30%,#101019)}\nbutton.tile[data-rarity] .label small{color:var(--tone)}\nbutton.tile[data-rarity]:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 6px 24px #000b,0 0 0 2px var(--edge-dark),0 0 18px var(--halo)}\nbutton.tile[data-rarity]:focus-visible{outline:2px solid #fff4dc;outline-offset:3px}\n.picked button.tile[data-rarity]{outline:2px solid #fff4dc;outline-offset:2px}\n.rarity.god{--ink:#ffd18b;--bg:#713d14}\n.rarity.common{--ink:#cbd0d7;--bg:#30343b}\nbutton.tile[data-rarity].locked{--halo:transparent}\nbutton.tile[data-rarity].locked .art{opacity:.55}\n@media(max-width:680px){.arena button.tile[data-rarity],.backs button.tile[data-rarity]{border-width:1px}}\n@media(prefers-reduced-motion:reduce){button.tile[data-rarity].foil:before{animation:none;background-position:46% 0}}\n";
+rarityFrameStyle.textContent+="\n@media(min-width:1120px){.shop{grid-template-columns:repeat(5,minmax(0,1fr))}}\n@media(min-width:761px) and (max-width:1119px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.shop article{padding:clamp(10px,1.15vw,18px);background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 22%,#09111f),#0b111c 75%);box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0004}\n.shop h3{font-size:clamp(18px,1.5vw,23px);line-height:1.16;text-wrap:balance;margin:13px 0 0}\n.shop p{margin:10px 0 18px;text-wrap:balance}\n.shop .purchase{margin-top:auto}\n.shop .purchase:disabled{opacity:.76}\n.shop .ravenCover,.sealpack .ravenCover{position:relative;display:block;isolation:isolate;width:min(85%,190px);aspect-ratio:.63;margin:10px auto 12px;border:2px solid var(--metal);border-radius:11px;outline:none;overflow:hidden;background:#0b0c13;box-shadow:0 12px 19px #000a,0 0 16px color-mix(in srgb,var(--metal) 28%,transparent),0 0 0 2px #070914}\n.sealpack .ravenCover{width:100%;margin:0}\n.ravenCover:before{content:\"\";position:absolute;inset:0;background:linear-gradient(transparent 66%,#02061244 79%,#05070eee 99%),url(\"./cards/raven-packs.webp\") var(--panel) center/510% 100% no-repeat;box-shadow:inset 0 0 15px #000b}\n.ravenCover svg{position:absolute;inset:0;width:100%;height:100%;color:var(--metal);filter:drop-shadow(0 1px 2px #000)}\n.ravenCover small{position:absolute;bottom:7.6%;left:0;width:100%;color:#fff2d6;font:600 clamp(9px,.8vw,12px) Georgia;letter-spacing:.18em;text-shadow:0 1px 4px #000}\n.ravenCover.gilt:after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffd55025 44%,#fffbd97a 50%,#bceaff40 53%,transparent 62%) 100% 0/320% 100%;animation:ravenGlint 6s ease infinite;mix-blend-mode:screen}\n@keyframes ravenGlint{0%,55%{background-position:100% 0}90%,100%{background-position:0 0}}\n@media(max-width:560px){.shop .ravenCover{width:92%}.shop h3{min-height:2.32em;display:grid;align-items:center}.shop p{font-size:13px}}\n@media(prefers-reduced-motion:reduce){.ravenCover.gilt:after{animation:none;background-position:55% 0}.shop article:hover .packet{transform:none}}\n";
 root.append(rarityFrameStyle);
 const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -757,9 +758,9 @@ function paint(){
  if(ui.classList.contains('fit'))setScreen(!!$('[data-a=expand]'));
  entrances();
 }
-function reveal(ids,act){
+function reveal(ids,act,packId){
  const gold=s.shine?.length||0,legend=ids.some(divine);
- show('<div class="opening"><div class="sealpack" aria-hidden="true"><div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span></div><small>'+(act==='chroniclePack'?'Хроника':act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт</small><h2>Новый набор</h2>'+grid(ids,'unseal')+
+ show('<div class="opening"><div class="sealpack" aria-hidden="true">'+(act==='buy'&&catalog[packId]?ravenCover(packId):'<div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span>')+'</div><small>'+(act==='chroniclePack'?'Хроника':act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт</small><h2>Новый набор</h2>'+grid(ids,'unseal')+
  '<div class="line haul"><b>'+(legend?'Бог Пантеона　':'')+(gold?'★ Золотых карт · '+gold:'Карты добавлены в альбом')+'</b>'+btn('close','Готово','','','gold')+'</div>'+btn('skip','Пропустить','','','skip')+'</div>');
  dialog.querySelectorAll('.tile').forEach((el,i)=>{el.style.setProperty('--delay',1.2+i*.42+'s');el.style.setProperty('--angle',(i-2)*7+'deg')});
 }
@@ -768,11 +769,11 @@ function pick(a){return a.splice(Math.floor(Math.random()*a.length),1)[0]}
 let smith='Повторы',findSmith='',smithTier='Все';
 const money={god:'бог',coins:'монет',dust:'пыли',packs:'наб.'}
 const catalog=[
- ['Полевой','Редкая карта или выше',200,'#78bcba','✧'],
- ['Сокровища Мардиты','Две редкие карты или выше',400,'#90bcff','◆'],
- ['Летопись легенд','Легендарная карта',1200,'#cf9bff','♛'],
- ['Золотая печать','Золотая карта любой редкости',2000,'#ffd680','✦'],
- ['Знак Ясного Взора','Гарантированная эпическая карта',800,'#bd81ff','👁']
+ ['Полевой','Редкая карта или выше',200,'#80c4f4',0.2],
+ ['Сокровища Мардиты','Две редкие карты или выше',400,'#64b2ee',25.1],
+ ['Летопись легенд','Легендарная карта',1200,'#e9c16e',74.9],
+ ['Золотая печать','Золотая карта любой редкости',2000,'#ffdf91',99.8],
+ ['Знак Ясного Взора','Гарантированная эпическая карта',800,'#bd83ed',50]
 ]
 function wallet(){
  const amount=n=>Number(n||0).toLocaleString('ru-RU')
@@ -842,9 +843,14 @@ function quests(){
  '<div class="quests weekly">'+weekly+'</div>'+rewardsPanel()+
  '<details class="rules"><summary>Последние награды</summary>'+(s.receipts.map(e=>'<p>'+e.day+' · '+esc(e.label)+' · <b>+'+e.n+' '+money[e.unit]+'</b></p>').join('')||'<p>Выполни первое задание.</p>')+'</details>'
 }
+function ravenCover(i){
+ const [, , ,color,panel]=catalog[i]
+ const corners=['','translate(180 0) scale(-1 1)','translate(0 286) scale(1 -1)','translate(180 286) scale(-1 -1)'].map(t=>'<g transform="'+t+'"><path d="M5 42V21L21 5H49M5 29L29 5M11 13L13 11L15 13L13 15Z"/><path fill="currentColor" d="M5 48L2 40L5 34L8 40Z M48 5L40 2L34 5L40 8Z"/></g>').join('')
+ return '<div class="packet ravenCover'+(i===3?' gilt':'')+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg><small>МАРДИТА</small></div>'
+}
 function shop(){
- return title('Лавка Ворона','<small>◉ '+s.coins+' монет</small>')+'<p>В каждом наборе 5 разных карт. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color,mark])=>
- '<article style="--metal:'+color+'"><div class="packet"><i>'+mark+'</i><small>МАРДИТА</small></div><h3>'+title+'</h3><p>'+desc+'</p>'+btn('buyAsk','Купить · ◉ '+price,i,s.guest||price>s.coins,'purchase')+'</article>')(catalog[i])).join('')+'</div><p>В «Знаке Ясного Взора» всегда одна эпическая карта. В остальных наборах шанс получить эпическую карту — 5% за набор. Бог выпадает в 3% наборов. Каждая карта с вероятностью 1% становится золотой. Набор «Золотая печать» гарантирует хотя бы одну такую карту. Все наборы в лавке содержат минимум одну редкую карту или выше. У бесплатного набора за вход такой гарантии нет.</p>'
+ return title('Лавка Ворона','<small>◉ '+s.coins+' монет</small>')+'<p>В каждом наборе 5 разных карт. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color])=>
+ '<article style="--metal:'+color+'">'+ravenCover(i)+'<h3>'+title+'</h3><p>'+desc+'</p>'+btn('buyAsk','Купить · ◉ '+price,i,s.guest||price>s.coins,'purchase')+'</article>')(catalog[i])).join('')+'</div><p>В «Знаке Ясного Взора» всегда одна эпическая карта. В остальных наборах шанс получить эпическую карту — 5% за набор. Бог выпадает в 3% наборов. Каждая карта с вероятностью 1% становится золотой. Набор «Золотая печать» гарантирует хотя бы одну такую карту. Все наборы в лавке содержат минимум одну редкую карту или выше. У бесплатного набора за вход такой гарантии нет.</p>'
 }
 function forgeList(){
  const recycle=smith==='Повторы'
@@ -922,7 +928,7 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='listLot')err='Лот выставлен на 72 часа.'
  if(act==='removeLot')err='Лот снят. Повтор снова доступен.'
  if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
- if(data.prize){if(['pack','loginPack','landsPack','chroniclePack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act)}
+ if(data.prize){if(['pack','loginPack','landsPack','chroniclePack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
  else if(s.battle)bot=null;
  if(prior&&!s.battle&&!prior.bot&&prior.b&&s.recent?.[0]?.id===prior.id&&mode==='Дуэль'){
