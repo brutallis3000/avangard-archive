@@ -28,7 +28,7 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||req.headers.has('range'))return;
   const url=new URL(req.url);
   if(url.origin!==self.location.origin)return;
-  const immutable=/^\/static\/av\/[0-9a-f]{20}\.(jpg|webp|woff2)$/.test(url.pathname);
+  const immutable=url.pathname==='/assets/vendor/supabase-2.120.1.js'||/^\/static\/av\/[0-9a-f]{20}\.(jpg|webp|woff2)$/.test(url.pathname);
   const doc=req.mode==='navigate'||url.pathname.endsWith('.html');
   const db=url.pathname==='/db.json';
   if(!immutable&&!doc&&!db&&!['style','image','manifest','script','font'].includes(req.destination))return;

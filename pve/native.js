@@ -493,7 +493,7 @@ root.addEventListener('error',e=>{
   el.dataset.attempt=String(next);el.src=url;
  }else if(!el.dataset.fallback){
   const id=Number(el.closest('.tile')?.dataset.x)
-  if(el.src.startsWith('https://static.tildacdn.com/')&&allIds.includes(id)){
+  if(!el.src.includes('/pve/cards/backup/')&&allIds.includes(id)){
    el.dataset.fallback='local';el.src='/pve/cards/backup/'+id+'.jpg'
   }else{el.dataset.fallback='crest';el.src=cards[0][2]}
  }else if(el.dataset.fallback==='local'){

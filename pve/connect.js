@@ -20,9 +20,9 @@ async function loadGame(){
   if(profile.me!==snapshot.me)throw Error('session')
   const face=profile.heroes?.find(h=>h.id===profile.faceId)||profile.heroes?.[0]
   Object.assign(collection,{bag:snapshot.bag,gilt:snapshot.gilt,deck:snapshot.deck,face:face||{},hero:face?.name||'Знамя героя'})
-  for(const name of ['rules','battle','music','effects','native','rewards','ui']){
-   await new Promise((ok,no)=>{const script=document.createElement('script');script.onload=ok;script.onerror=no;script.src='/pve/'+name+'.js?v=4';document.body.append(script)})
-  }
+  await Promise.all(['rules','battle','music','effects','native','rewards','ui'].map(name=>
+   new Promise((ok,no)=>{const script=document.createElement('script');script.async=false;script.onload=ok;script.onerror=no;script.src='/pve/'+name+'.js?v=5';document.body.append(script)})
+  ))
  }catch(e){
   loadingRoot.innerHTML='<section class="cover"><h2>'+(e.message==='session'?'Войди в Гримуар, чтобы начать приключение':'Не удалось открыть Хроники')+'</h2><a href="/grimoire/">К Гримуару</a>　<button onclick="location.reload()">Повторить</button></section>'
  }

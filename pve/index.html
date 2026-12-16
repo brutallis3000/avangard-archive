@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Охотник и добыча · Гримуар Мардиты</title><link rel="stylesheet" href="/pve/style.css"><style>.honLinks{display:flex;flex-wrap:wrap;gap:8px}.honLinks a{color:#e8d4af;font-size:13px;text-decoration:none;padding:6px;border:1px solid #816042;border-radius:8px}body.battle .honLinks{display:none}@media(max-width:850px){header{flex-wrap:wrap;height:auto;min-height:60px}.honLinks{order:6;width:100%;justify-content:center}}</style></head>
+<!doctype html><html lang="ru"><head><base href="/"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Охотник и добыча · Гримуар Мардиты</title><link rel="stylesheet" href="/pve/style.css"><style>.honLinks{display:flex;flex-wrap:wrap;gap:8px}.honLinks a{color:#e8d4af;font-size:13px;text-decoration:none;padding:6px;border:1px solid #816042;border-radius:8px}body.battle .honLinks{display:none}@media(max-width:850px){header{flex-wrap:wrap;height:auto;min-height:60px}.honLinks{order:6;width:100%;justify-content:center}}</style><link rel="preload" as="script" href="/assets/vendor/supabase-2.120.1.js"></head>
 <body><header><button class="brand" onclick="location.href='/grimoire/'"><svg viewBox="0 0 48 48" width="38" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 13Q13 5 3 8v29q12-2 21 5 9-7 21-5V8q-10-3-21 5v29M8 4q10 0 16 6 6-6 16-6M9 15l9 3m-9 4 9 3m-9 4 9 3m12-10 5-6 5 6-5 7z"/></svg>Гримуар Мардиты</button><button onclick="home()" class="nav">Хроники Авангарда</button><nav class="honLinks" aria-label="Гримуар"><a href="/grimoire/?section=honor">Достижения</a><a href="/grimoire/?section=hunt">Доска розыска</a><a href="/grimoire/?section=style">Персонализация</a></nav><aside id="wallet"></aside><button id="sound" onclick="audioToggle()" aria-label="Музыка"></button></header>
 <main id="app"><section class="cover">Открываем Хроники Авангарда…</section></main><section hidden id="tab-cards" class="active"></section><dialog id="modal"></dialog>
 <script>const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
@@ -8,7 +8,7 @@ function waitForRootSupabase(){
  if(client)return Promise.resolve(client)
  if(loading)return loading
  loading=new Promise((resolve,reject)=>{
- const sources=['https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js']
+ const sources=['/assets/vendor/supabase-2.120.1.js']
  function load(){
  if(!sources.length){loading=null;reject(Error('Кабинет временно недоступен. Повтори вход.'));return}
  const js=document.createElement('script');js.src=sources.shift()
@@ -22,4 +22,4 @@ function waitForRootSupabase(){
  load()
  });return loading
 }
-</script><script src="/pve/connect.js?v=4"></script></body></html>
+</script><script src="/pve/connect.js?v=5"></script></body></html>

@@ -10,7 +10,7 @@
 *{box-sizing:border-box}body{margin:0;color:#e1e7f3;background:radial-gradient(ellipse at top,#232539 0,transparent 600px),#090e16;font:15px/1.45 system-ui,sans-serif;color-scheme:dark;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
 main,footer{max-width:1390px;margin:auto}footer{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0 36px;border-top:1px solid #293445}a{color:#eed09e;text-underline-offset:4px}button,input{font:inherit;border:1px solid #49536a;background:#192434;padding:11px 15px;border-radius:12px;color:inherit}button{cursor:pointer}dialog{background:#101a28;border:1px solid #766449;padding:22px;border-radius:18px;width:min(380px,94vw)}dialog::backdrop{background:#04070bcc}form{display:grid;gap:14px}input{width:100%;margin-top:5px;font-size:16px}h2{font:24px Georgia,serif;color:#efcf97;margin:0}form button[type=submit]{background:#eed09e;color:#171421;font-weight:650}#notice{color:#ffbdad}#notice:empty{display:none}
 #cabinetModal{max-height:calc(100% - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 24px);top:env(safe-area-inset-top,0px);bottom:env(safe-area-inset-bottom,0px);overflow:auto}
-</style></head>
+</style><link rel="preload" as="script" href="/assets/vendor/supabase-2.120.1.js"></head>
 <body><main><section class="active" id="tab-cards">Открываем Гримуар…</section></main>
 <footer><a href="/">← Архив Авангарда</a><button type="button" id="account">Войти</button></footer>
 <dialog id="cabinetModal"><form id="login" method="dialog">
@@ -29,7 +29,7 @@ function waitForRootSupabase(){
  if(client)return Promise.resolve(client)
  if(loading)return loading
  loading=new Promise((resolve,reject)=>{
- const sources=['https://unpkg.com/@supabase/supabase-js@2/dist/umd/supabase.js','https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.js']
+ const sources=['/assets/vendor/supabase-2.120.1.js']
  function load(){
  if(!sources.length){loading=null;reject(Error('Кабинет временно недоступен. Повтори вход.'));return}
  const js=document.createElement('script');js.src=sources.shift()
@@ -63,5 +63,5 @@ form.onsubmit=async e=>{
  finally{submit.disabled=false}
 }
 </script>
-<script src="/cards/grimoire.js?v=honor18" onerror="document.querySelector('#tab-cards').textContent='Не удалось загрузить Гримуар. Обнови страницу.'"></script>
+<script src="/cards/grimoire.js?v=honor19" onerror="document.querySelector('#tab-cards').textContent='Не удалось загрузить Гримуар. Обнови страницу.'"></script>
 </body></html>
