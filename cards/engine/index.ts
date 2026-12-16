@@ -14,7 +14,7 @@ function duelEvent(w,me,act,b,before,modern){
  if(!g||g.level||!(g.b>0))return null
  const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
- return {gameId:g.id,balanceVersion:g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+ return {gameId:g.id,balanceVersion:g.magic?.pantheon55?'5.5':g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
 }
@@ -71,6 +71,7 @@ Deno.serve(async req=>{
   if(out.battle?.magic?.casts52&&b.knights52!==true)return reply({error:'Вышел Гримуар 5.2. Обнови страницу для продолжения дуэли.'})
   if(out.battle?.magic?.balance53&&b.balance53!==true)return reply({error:'Вышел Гримуар 5.3. Обнови страницу для продолжения дуэли.'})
   if(out.battle?.magic?.diplomacy54&&b.diplomacy54!==true)return reply({error:'Вышел Гримуар 5.4. Обнови страницу для продолжения дуэли.'})
+  if(out.battle?.magic?.pantheon55&&b.pantheon55!==true)return reply({error:'Вышел Гримуар 5.5. Обнови страницу для продолжения дуэли.'})
   const {players,...arena}=w
   try{const event=duelEvent(w,meta.me,act,b,prior,modern);if(event)arena.duelTelemetry=event}catch(e){console.warn('grimoire analytics failed',String(e))}
   const changed=players.filter((p,i)=>JSON.stringify(p)!==before[i])

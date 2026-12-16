@@ -186,7 +186,7 @@ function ravenTurn(g){
     if(guard&&!defense)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -253,7 +253,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -288,7 +288,14 @@ function seat(g,p){
  upgradePlayer(p)
  check(p.deck.length===DECK_SIZE&&new Set(p.deck).size===DECK_SIZE,'Проверь состав колоды')
  check(!capError(p.deck),capError(p.deck))
- const pool=p.deck.slice();const hand=sample(pool,10);g.hands.push(hand);g.stocks.push(sample(pool,pool.length));if(g.tactical)g.drawn[g.hands.length-1]=hand.slice();g.stats.push(stats(p.deck))
+ const pool=p.deck.slice(),hand=sample(pool,10)
+ // Keep ten cards, one random opening slot is reserved for the deck's god.
+ const godIndex=g.magic?.pantheon55?pool.findIndex(divine):-1
+ if(godIndex>=0){
+  const k=rand(hand.length),other=hand[k]
+  hand[k]=pool[godIndex];pool[godIndex]=other
+ }
+ g.hands.push(hand);g.stocks.push(sample(pool,pool.length));if(g.tactical)g.drawn[g.hands.length-1]=hand.slice();g.stats.push(stats(p.deck))
 }
 // Only public board changes are recorded. Never persist a raw request or either hand.
 function fieldValues(g){
@@ -303,12 +310,12 @@ function recordMove(g,side,k,i,target,before){
  }
  const fx=k==='play'&&g.magic?.fx?.step===g.step+1?g.magic.fx:null
  const points=after.map((values,s)=>[...values.values()].reduce((a,b)=>a+b,z?z.initiative(s):0))
- const targets=fx?.volley||((fx?.v!=null)?[fx.v]:[])
+ const targets=fx?.mended||(fx?.returned!=null?[fx.returned]:null)||fx?.volley||((fx?.v!=null)?[fx.v]:[])
  const hits=fx?.hits||[]
  const notes=[]
  if(target==='skipDamage'&&fx)notes.push('skip')
  if(fx&&i===61&&g.magic.diplomacy54&&!targets.length)notes.push('noRecruit')
- if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52)&&!hits.length&&!notes.length)notes.push('quiet')
+ if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52||i===108&&g.magic.pantheon55)&&!hits.length&&!notes.length)notes.push('quiet')
  if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')
  const effect={targets,hits,notes,saves:fx?.saves||[],deaths:fx?.deaths||[]}
  ;(g.moves??=[]).push([g.step+1,g.rounds.length+1,side,k==='pass'?null:i,points,changes,effect])
