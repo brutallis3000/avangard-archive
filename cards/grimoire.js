@@ -925,9 +925,15 @@ function markCard(g,i){
  }
  ui.querySelector('.prepPanel').outerHTML=prepPanel(g)
 }
-function pileButtons(g){
+function pileButtons(g){return ''}
+function pileDocks(g){
  if(!g.tactical||g.done)return ''
- return '<span class="pileBar">'+btn('stock','Добор <strong>'+g.reserve+'</strong>')+btn('discard','Сброс <strong>'+piles(g).flat().length+'</strong>')+'</span>'
+ const discard=piles(g).flat().length,stock=g.reserve||0
+ return `<button class="pileDock discardDock" data-a="discard" aria-label="Открыть сброс, карт: ${discard}">
+  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Сброс</b><strong>${discard}</strong><small>Рассмотреть</small>
+ </button><button class="pileDock stockDock" data-a="stock" aria-label="Открыть добор, карт: ${stock}">
+  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
+ </button>`
 }
 function unitEffects(o){
  const fx=[[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
@@ -956,7 +962,7 @@ function battlefield(g){
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions">${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
  <div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
  ${g.done?'':`<div class="line palm">${pileButtons(g)}<b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.preparing?'':btn('pass','Пас','',!myTurn)}</div>
- <div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div>
+ <div class="handLayout">${pileDocks(g)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}${g.preparing?`<button class="handInspect" data-a="inspectHand" data-x="${v}" aria-label="Изучить карту ${esc(name(v))}" title="Изучить карту">ⓘ</button>`:''}</div>`).join('')}</div></div>
  ${controls}`}
  <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
@@ -2765,6 +2771,7 @@ root.addEventListener('click',async e=>{
  const a=b.dataset.a,i=Number(b.dataset.x);
  if(a.startsWith('hon'))return HonorUI.action(a,i,b.dataset.origin);
  if(a==='stock'||a==='discard')return viewPile(s.battle,a==='stock')
+ if(a==='inspectHand'){if(s.battle?.preparing&&s.battle.hand?.includes(i))zoom(i,true);return}
  if(a==='returnUnit')return resolveAim(i)
  if(a==='cancelAim')return resetChoice()
  if(a==='skipDamage'){
@@ -2897,7 +2904,7 @@ if(a==='updates')return openReleases();
  clearAim()
  choice=choice===i?null:i;
  if(choice!=null&&isSpell(i)&&s.battle?.magic&&canDragCard(s.battle,i)&&arc(s.battle).options(mineSide(s.battle),i).length)return placeCard(i)
- const hand=ui.querySelector('.hand'),panel=hand?.nextElementSibling;
+ const hand=ui.querySelector('.hand'),panel=hand?.closest('.handLayout')?.nextElementSibling||hand?.nextElementSibling;
  if(s.battle&&panel?.matches('p,.forecast')){
   dismiss();
   for(const card of hand.querySelectorAll('[data-a="choose"]'))card.parentElement.classList.toggle('picked',choice===Number(card.dataset.x));
