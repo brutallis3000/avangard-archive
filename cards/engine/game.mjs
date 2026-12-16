@@ -289,10 +289,33 @@ function seat(g,p){
  check(!capError(p.deck),capError(p.deck))
  const pool=p.deck.slice();const hand=sample(pool,10);g.hands.push(hand);g.stocks.push(sample(pool,pool.length));if(g.tactical)g.drawn[g.hands.length-1]=hand.slice();g.stats.push(stats(p.deck))
 }
+// Only public board changes are recorded. Never persist a raw request or either hand.
+function fieldValues(g){
+ const z=g.magic&&arc(g)
+ return g.boards.map((ids,s)=>new Map(ids.map(i=>[i,z?z.power(s,i):strength(i,ids,g.boards[1-s])])))
+}
+function recordMove(g,side,k,i,target,before){
+ const z=g.magic&&arc(g),after=fieldValues(g),changes=[]
+ for(let s=0;s<2;s++)for(const id of new Set([...before[s].keys(),...after[s].keys()])){
+  const a=before[s].get(id),b=after[s].get(id)
+  if(a!==b)changes.push([s,id,a??null,b??null])
+ }
+ const fx=k==='play'&&g.magic?.fx?.step===g.step+1?g.magic.fx:null
+ const points=after.map((values,s)=>[...values.values()].reduce((a,b)=>a+b,z?z.initiative(s):0))
+ const targets=fx?.volley||((fx?.v!=null)?[fx.v]:[])
+ const hits=fx?.hits||[]
+ const notes=[]
+ if(target==='skipDamage'&&fx)notes.push('skip')
+ if(fx&&[4,6,22,27,47,74].includes(i)&&!hits.length&&!notes.length)notes.push('quiet')
+ if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')
+ const effect={targets,hits,notes,saves:fx?.saves||[],deaths:fx?.deaths||[]}
+ ;(g.moves??=[]).push([g.step+1,g.rounds.length+1,side,k==='pass'?null:i,points,changes,effect])
+}
 function move(g,k,i,target){
  check(!g.prep,'Сначала завершите замену карт. Если кнопки нет, обнови Гримуар.')
  const side=g.turn===g.a?0:1,opp=1-side,h=g.hands[side],v=g.stats[side]
  check(!g.done&&!g.pass[side]&&g.b)
+ const before=fieldValues(g)
  if(k==='pass')g.pass[side]=true
  else{
  check(h.includes(i))
@@ -309,6 +332,7 @@ function move(g,k,i,target){
  h.splice(h.indexOf(i),1);v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
  track(g);if(!h.length)g.pass[side]=true
  }
+ recordMove(g,side,k,i,target,before)
  g.step++;g.swaps[side]=0
  if(g.pass.every(Boolean)){
  const [left,right]=g.boards,a=g.magic?arc(g).score(0):sum(left,right),b=g.magic?arc(g).score(1):sum(right,left)
@@ -450,7 +474,7 @@ function finish(w,g,now,conceded=0){
  if(!level){p.wins++;p.weekly++;pay(p,'wins',1);if(p.weekly===3)p.packs++}
  }
  }
- const entry={victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
+ const entry={moves:g.moves,victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  payHonors(p)
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}
@@ -461,7 +485,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
+ return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
  opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 

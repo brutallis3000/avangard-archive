@@ -16,7 +16,6 @@ function duelEvent(w,me,act,b,before,modern){
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
  return {gameId:g.id,balanceVersion:modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
-  decks:act==='join'?g.hands.map((h,i)=>[...h,...g.stocks[i]].sort((a,b)=>a-b)):null,
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
 }
 
