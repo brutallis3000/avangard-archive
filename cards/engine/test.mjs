@@ -113,3 +113,27 @@ call(85,'deck',{slot:0,deck:expanded,name:'Три героя'})
 assert.deepEqual(call(85).deck,expanded)
 for(let i=0;i<30;i++)assert(pack({bag:[],foils:[]},'lands').prize.some(x=>x>=141&&x<=157))
 console.log('160 cards, crafting, deck, groups and original location guarantee OK')
+
+// Album filtering uses independent dimensions. The personal standard is always gilded.
+const albumTest=Function(
+ "const mode='Альбом',s={bag:[0,5,5,110,105],gilt:[5,110]},faces=[],face=0,bot=null,esc=String,heroArt=()=>[];"+
+ extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spec=','let choice=null')+
+ "const count=i=>s.bag.filter(v=>v===i).length;"+extract('function card(i,foreign','function show(html)')+
+ extract('const normalizeCard=','function refreshCards()')+extract('const albumState=','function deckAction(')+
+ ';return {albumState,albumResults,albumControls,resetAlbum,queries,finder,tile}')()
+const {albumState:f,albumResults:results,resetAlbum:clear}=albumTest
+assert.equal(results().length,161)
+for(const group of new Set(cards.map(c=>c[1])))assert(albumTest.albumControls().includes('data-x="'+group+'"'))
+f.gold=true
+assert.deepEqual(results(),[0,5,110])
+f.rarities.add('Обычная');assert.deepEqual(results(),[5])
+f.rarities.add('Эпическая');assert.deepEqual(results(),[5,110])
+f.group='Орден';assert.deepEqual(results(),[110])
+clear();f.owned='Повторы';assert.deepEqual(results(),[5])
+clear();f.rarities.add('Легендарная');assert(!results().includes(105))
+clear();f.rarities.add('Легендарный бог');assert(results().includes(105))
+clear();f.owned='Не собраны';f.lane='➶ Дозор';albumTest.queries['Альбом']='Рейнфолл'
+assert.deepEqual(results(),[159])
+assert(albumTest.tile(5).includes(' foil '))
+assert(!albumTest.tile(159).includes(' foil '))
+console.log('Collection filters, foil edition, personal banner and rarity separation OK')
