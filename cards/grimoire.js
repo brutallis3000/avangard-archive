@@ -416,6 +416,16 @@ function editor(){
 }
 const opts=ids=>ids.map(i=>`<option value="${i}">${name(i)}</option>`).join('');
 const amount=n=>Number(n||0).toLocaleString('ru-RU')
+function guidePrice(i){
+ if(divine(i))return [800,'от 800']
+ if(legendary.includes(i))return [350,'250–500']
+ if(rareIds.includes(i))return [90,'60–120']
+ return [30,'20–40']
+}
+function lotHint(i){
+ const [price,range]=guidePrice(i)
+ return '<span>'+rarity(i)+' · ориентир '+range+' ◉</span> '+btn('usePrice','Поставить '+price+' ◉',price)
+}
 function market(){
  const head=title('Аукционный дом Ворона',btn('read','Обновить'))
  if(s.guest)return head+'<p>Войди, чтобы продавать и покупать карты.</p>'+btn('login','Войти')
@@ -432,7 +442,7 @@ function market(){
  '<p>Продажа обычных повторов за монеты Ворона. Цена фиксированная. Лот действует 72 часа. Комиссия при продаже 10% с округлением вверх. Золотое оформление остаётся у тебя.</p>'+
  title('Мои лоты · '+mine.length+' / 5')+
  (mine.length>=5?'<p>Сними один лот, чтобы выставить новый.</p>':ids.length?
- '<div class="line box lotForm"><label>Карта<select id="lotCard">'+opts(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2"></label>'+btn('listAsk','Выставить','','','gold')+'</div>':'<p>Свободных обычных повторов пока нет.</p>')+
+ '<div class="line box lotForm"><label>Карта<select id="lotCard">'+opts(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2" value="'+guidePrice(ids[0])[0]+'"></label>'+btn('listAsk','Выставить','','','gold')+'<div id="lotHint" class="line" style="flex:1 0 100%;min-width:0" aria-live="polite">'+lotHint(ids[0])+'</div></div>':'<p>Свободных обычных повторов пока нет.</p>')+
  shelf(mine,true)+title('Витрина · '+other.length)+
  (other.length?shelf(other,false):'<p>Сейчас других лотов нет. Загляни позже или выстави свой повтор.</p>')+
  '<details class="rules"><summary>История сделок · последние 20</summary>'+((s.sales||[]).map(t=>'<p>'+new Date(t.date).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · '+(t.bought?'Куплено':'Продано')+' · '+name(t.card)+' · <b>'+(t.bought?'':'+')+amount(t.amount)+' ◉</b></p>').join('')||'<p>Сделок пока нет.</p>')+'</details>'
@@ -813,7 +823,14 @@ async function rpc(act='read',payload={},silent=false){
  finally{busy=false;loading=false;if(!silent||last!==s||err)paint()}
 }
 
-ui.onchange=e=>{if(e.target.id==='tier'){tier=e.target.value;refreshCards();return}if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){const hero=faces[+e.target.value];if(!hero||busy){e.target.value=face;return}e.target.disabled=true;rpc('face',{hero:hero.id})}};
+ui.onchange=e=>{
+ if(e.target.id==='lotCard'){
+ const id=Number(e.target.value)
+ $('#lotHint').innerHTML=lotHint(id)
+ $('#lotPrice').value=guidePrice(id)[0]
+ return
+ }
+ if(e.target.id==='tier'){tier=e.target.value;refreshCards();return}if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.id==='filter'){filter=e.target.value;paint()}if(e.target.id==='face'){const hero=faces[+e.target.value];if(!hero||busy){e.target.value=face;return}e.target.disabled=true;rpc('face',{hero:hero.id})}};
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
@@ -910,6 +927,7 @@ root.addEventListener('click',async e=>{
  else if(a==='copy'){const link=location.origin+location.pathname+'?table='+s.battle.id+'#cards';try{await navigator.clipboard.writeText('Гримуар Мардиты · Дуэль · стол №'+s.battle.id+' '+link);err='Ссылка и номер стола скопированы.'}catch{err=link}}
  else if(a==='quit'){show('<h2>Сдаться?</h2><p>Результат останется в истории без наград и прогресса.</p>'+btn('leave','Да, сдаться'));return}
  else if(a==='lotCard')return zoom(i,true)
+ else if(a==='usePrice'){$('#lotPrice').value=i;return}
  else if(a==='listAsk'){
  const x=Number($('#lotCard').value),y=Number($('#lotPrice').value)
  if(!Number.isSafeInteger(y)||y<2||y>999999)return show('<p>Введи целую цену от 2 до 999 999 монет.</p>'+btn('close','Вернуться'))
