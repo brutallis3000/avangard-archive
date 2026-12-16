@@ -1,4 +1,4 @@
-import {order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
+import {storyLinks,storyPreview,isStory,playable,troop,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -58,7 +58,7 @@ const jobs={
  daily:['Выполни 15 поручений',15,2,'packs']
 }
 const make=k=>({k,label:jobs[k][0],need:jobs[k][1],reward:jobs[k][2],unit:jobs[k][3]||'coins',n:0})
-const support=[1,9,10,55,56,75,79,82,87,90,99,100,103,104,105,106,107,108,113,114,115,116,118,120]
+const support=[...allIds.filter(isStory),1,9,10,55,56,75,79,82,87,90,99,100,103,104,105,106,107,108,113,114,115,116,118,120]
 const group=(i,t)=>cards[i][1]===t
 const possible=p=>{
  const ids=[...new Set(p.bag)]
@@ -122,11 +122,11 @@ function table(w,p,level){
  if(level){
  const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!divine(i))
  const hand=level==='raven'?[divines[rand(divines.length)]]:[]
- const fits=i=>!hand.includes(i)&&!capError([...hand,i])
+ const fits=i=>(!isStory(i)||hand.filter(isStory).length<2)&&!hand.includes(i)&&!capError([...hand,i])
  if(level!=='easy')for(let r=0;r<3;r++)for(let k of [0,1,2+rand(4)]){const choices=pool.filter(i=>row(i)===r&&spec[i]%6===k&&fits(i));if(choices.length)hand.push(draw(choices))}
  while(hand.length<10)hand.push(draw(pool.filter(fits)))
  const deck=hand.slice()
- while(deck.length<16)deck.push(draw(pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))))
+ while(deck.length<16)deck.push(draw(pool.filter(i=>(!isStory(i)||deck.filter(isStory).length<3)&&!deck.includes(i)&&!capError([...deck,i]))))
  g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
  w.games.push(g);return g
@@ -150,6 +150,7 @@ function move(g,k,i){
  g.step++;return
  }
  check(k==='play')
+ check(playable(i,g.boards[side]),'Сначала сыграй союзника без Хроники. Боги не могут получать усиление.')
  ;[g.boards[side],g.boards[opp]]=deploy(i,g.boards[side],g.boards[opp],g.rounds,side?'right':'left')
  h.splice(h.indexOf(i),1);v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
  track(g);if(!h.length)g.pass[side]=true
@@ -185,7 +186,7 @@ function move(g,k,i){
 function botMargin(i,b,a,rounds){
  const [us,them]=deploy(i,b,a,rounds,'right',true)
  if(i===61){
-  const targets=them.filter(v=>ordinaryIds.includes(v)&&profiles[v][1]<=4&&!us.includes(v))
+  const targets=them.filter(v=>troop(v)&&ordinaryIds.includes(v)&&profiles[v][1]<=4&&!us.includes(v))
   if(targets.length)return targets.reduce((acc,v)=>{
    const own=[...us,v],other=them.filter(z=>z!==v)
    return acc+sum(own,other)-sum(other,own)
@@ -196,7 +197,8 @@ function botMargin(i,b,a,rounds){
 function robot(g){
  for(let k=0;!g.done&&g.turn===-1;k++){
  check(k<32)
- const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1]
+ const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1].filter(i=>playable(i,b))
+ if(!hand.length){move(g,'pass');continue}
  let x,stop=g.pass[0]&&lead>0
  if(g.level==='easy'){stop||=!g.pass[0]&&lead>=5;x=hand[rand(hand.length)]}
  else{
@@ -207,8 +209,8 @@ function robot(g){
  if(!stop&&g.level==='raven'){
  if(ahead)x=(order.find(([i,n])=>n>0&&!divine(i))||ahead)[0]
  else if(hand.length>1){
- const pairs=hand.flatMap(i=>hand.filter(j=>j!==i).map(j=>{const [f,opp]=deploy(i,b,a,g.rounds,'right',true),n=botMargin(j,f,opp,g.rounds);return [i,n>0?n+(divine(i)||divine(j)?100:0):1000-n]}))
- x=pairs.sort((l,r)=>l[1]-r[1]||Number(divine(l[0]))-Number(divine(r[0])))[0][0]
+ const pairs=hand.flatMap(i=>hand.filter(j=>j!==i&&playable(j,[...b,i])).map(j=>{const [f,opp]=deploy(i,b,a,g.rounds,'right',true),n=botMargin(j,f,opp,g.rounds);return [i,n>0?n+(divine(i)||divine(j)?100:0):1000-n]}))
+ if(pairs.length)x=pairs.sort((l,r)=>l[1]-r[1]||Number(divine(l[0]))-Number(divine(r[0])))[0][0]
  }
  }
  }
