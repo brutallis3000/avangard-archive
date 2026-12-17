@@ -165,3 +165,6 @@
 @media (prefers-reduced-motion:reduce) {
   :host button.tile[data-rarity].foil::before { animation:none }
 }
+
+/* Keep the marshal shimmer without covering the portrait. */
+:host .arena .units .marshal .commandSeal::before { content:none }

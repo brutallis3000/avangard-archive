@@ -1776,25 +1776,68 @@ function lotHint(i){
  const [price,range]=guidePrice(i)
  return '<span>'+rarity(i)+' · ориентир '+range+' ◉</span> '+btn('usePrice','Поставить '+price+' ◉',price)
 }
-function market(){
- const head=title('Аукционный дом Ворона',btn('read','Обновить'))
- if(s.guest)return head+'<p>Войди, чтобы продавать и покупать карты.</p>'+btn('login','Войти')
- const lots=s.lots||[],mine=lots.filter(o=>o.owner===s.me),other=lots.filter(o=>o.owner!==s.me).sort((a,b)=>a.price-b.price)
- const ids=unique().filter(i=>i&&s.stock[i-1].normal>0)
- function shelf(rows,own){
+function lotShelf(rows,own){
  return '<div class="lotShelf">'+rows.map(o=>{
  const mins=Math.ceil(o.remaining/60000)
  return '<article class="box">'+tile(o.give,'lotCard')+'<small>'+rarity(o.give)+' · '+(own?'Мой лот':esc(o.seller))+'</small><b>◉ '+amount(o.price)+'</b><small>Осталось при обновлении · '+Math.floor(mins/60)+' ч '+mins%60+' мин</small>'+
  (own?btn('delistAsk','Снять бесплатно',o.id):btn('purchaseAsk',s.coins>=o.price?'Купить':'Не хватает '+amount(o.price-s.coins),o.id,s.coins<o.price,'gold'))+'</article>'
  }).join('')+'</div>'
  }
- return head+'<style>.lotShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:12px}.lotShelf article.box{margin:0;display:grid;align-content:start;gap:8px;min-width:0;overflow-wrap:anywhere;padding:10px}.lotShelf .tile{width:100%;margin:0}.lotShelf b:not(.power){color:#ffd988;font-size:19px}.lotShelf button:not(.tile){align-self:end;white-space:normal}.lotForm label{min-width:0;flex:1 1 155px}.lotForm select,.lotForm input{display:block;width:100%;box-sizing:border-box;min-width:0;max-width:100%;font-size:16px;padding:10px;background:#171516;color:#f4dfbb;border:1px solid #786341;border-radius:10px}</style>'+
+const lotFilter={query:'',tier:'',order:'asc'}
+function lotResults(){
+ const query=normalizeCard(lotFilter.query).replace(/\s+/g,' ')
+ const lots=s.lots||[],mine=[],other=[]
+ let myTotal=0
+ for(const lot of lots){
+  const own=lot.owner===s.me
+  if(own)myTotal++
+  if(lotFilter.tier&&rarity(lot.give)!==lotFilter.tier)continue
+  if(query&&!normalizeCard(card(lot.give)[0]).replace(/\s+/g,' ').includes(query))continue
+  ;(own?mine:other).push(lot)
+ }
+ function group(rows,own,total){
+  const count=rows.length===total?total:rows.length+' из '+total
+  const label=title((own?'Мои лоты':'Витрина')+' · '+count)
+  const dir=lotFilter.order==='desc'?-1:1
+  if(rows.length)return label+lotShelf(rows.sort((a,b)=>dir*(a.price-b.price)||a.id-b.id),own)
+  return label+'<p>'+(total?'По этим фильтрам лотов нет.':own?'У тебя пока нет активных лотов.':'Сейчас других лотов нет.')+'</p>'
+ }
+ return group(mine,true,myTotal)+group(other,false,lots.length-myTotal)
+}
+function updateLots(e){
+ const results=ui.querySelector('#lotResults')
+ if(!results)return
+ if(e.target.closest('#lotReset')){
+  $('#lotQuery').value=''
+  $('#lotTier').value=''
+  $('#lotOrder').value='asc'
+ }else if(!['lotQuery','lotTier','lotOrder'].includes(e.target.id))return
+ lotFilter.query=$('#lotQuery').value
+ lotFilter.tier=$('#lotTier').value
+ lotFilter.order=$('#lotOrder').value
+ results.innerHTML=lotResults()
+}
+ui.addEventListener('input',e=>{if(e.target.id==='lotQuery')updateLots(e)})
+ui.addEventListener('change',e=>{if(['lotTier','lotOrder'].includes(e.target.id))updateLots(e)})
+ui.addEventListener('click',e=>{if(e.target.closest('#lotReset'))updateLots(e)})
+function lotControls(){
+ const options=['Обычная','Редкая','Эпическая','Легендарная','Легендарный бог','Магическая']
+ return `<div class="lotFilters" role="search" aria-label="Поиск по лотам">
+ <input id="lotQuery" type="search" placeholder="Название карты…" aria-label="Название карты на аукционе" value="${esc(lotFilter.query)}">
+ <select id="lotTier" aria-label="Редкость карты на аукционе"><option value="">Все редкости</option>${options.map(t=>'<option'+(t===lotFilter.tier?' selected':'')+'>'+t+'</option>').join('')}</select>
+ <select id="lotOrder" aria-label="Сортировка по цене"><option value="asc">Сначала дешевле</option><option value="desc"${lotFilter.order==='desc'?' selected':''}>Сначала дороже</option></select>
+ <button type="button" id="lotReset">Сбросить фильтры</button></div><div id="lotResults">${lotResults()}</div>`
+}
+function market(){
+ const head=title('Аукционный дом Ворона',btn('read','Обновить'))
+ if(s.guest)return head+'<p>Войди, чтобы продавать и покупать карты.</p>'+btn('login','Войти')
+ const ids=unique().filter(i=>i&&s.stock[i-1].normal>0)
+ return head+'<style>.lotFilters{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin:20px 0}.lotFilters>*{min-width:0;width:100%;box-sizing:border-box;padding:10px;border-radius:9px;background:#1c1920;color:#f5e9d7;border:1px solid #70543c;font-size:15px}@media(max-width:860px){.lotFilters{grid-template-columns:1fr 1fr}}@media(max-width:460px){.lotFilters{grid-template-columns:1fr}}.lotShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:12px}.lotShelf article.box{margin:0;display:grid;align-content:start;gap:8px;min-width:0;overflow-wrap:anywhere;padding:10px}.lotShelf .tile{width:100%;margin:0}.lotShelf b:not(.power){color:#ffd988;font-size:19px}.lotShelf button:not(.tile){align-self:end;white-space:normal}.lotForm label{min-width:0;flex:1 1 155px}.lotForm select,.lotForm input{display:block;width:100%;box-sizing:border-box;min-width:0;max-width:100%;font-size:16px;padding:10px;background:#171516;color:#f4dfbb;border:1px solid #786341;border-radius:10px}</style>'+
  '<p>Продажа обычных повторов за монеты Ворона. Цена фиксированная. Лот действует 72 часа. Комиссия при продаже 10% с округлением вверх. Золотое оформление остаётся у тебя.</p>'+
- title('Мои лоты · '+mine.length)+
+ title('Выставить карту')+
  (ids.length?
  '<div class="line box lotForm"><label>Карта<select id="lotCard" style="max-width:100%">'+lotOptions(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2" value="'+guidePrice(ids[0])[0]+'"></label>'+btn('listAsk','Выставить','','','gold')+'<div id="lotHint" class="line" style="flex:1 0 100%;min-width:0" aria-live="polite">'+lotHint(ids[0])+'</div></div>':'<p>Свободных обычных повторов пока нет.</p>')+
- shelf(mine,true)+title('Витрина · '+other.length)+
- (other.length?shelf(other,false):'<p>Сейчас других лотов нет. Загляни позже или выстави свой повтор.</p>')+
+ lotControls()+
  '<details class="rules"><summary>История сделок · последние 20</summary>'+((s.sales||[]).map(t=>'<p>'+new Date(t.date).toLocaleString('ru-RU',{timeZone:'Europe/Moscow'})+' МСК · '+(t.bought?'Куплено':'Продано')+' · '+name(t.card)+' · <b>'+(t.bought?'':'+')+amount(t.amount)+' ◉</b></p>').join('')||'<p>Сделок пока нет.</p>')+'</details>'
 }
 let searchClock=0
@@ -2713,7 +2756,7 @@ function quests(){
 function ravenCover(i){
  const [, , ,color,panel]=catalog[i]
  const corners=['','translate(180 0) scale(-1 1)','translate(0 286) scale(1 -1)','translate(180 286) scale(-1 -1)'].map(t=>'<g transform="'+t+'"><path d="M5 42V21L21 5H49M5 29L29 5M11 13L13 11L15 13L13 15Z"/><path fill="currentColor" d="M5 48L2 40L5 34L8 40Z M48 5L40 2L34 5L40 8Z"/></g>').join('')
- return '<div class="packet ravenCover'+(i===3?' gilt':i===0?' field':'')+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg>'+(i===0?'<i class="avSun"></i>':'')+'<small>МАРДИТА</small></div>'
+ return '<div class="packet ravenCover'+(i===3?' gilt':i===0?' field':'')+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg><small>МАРДИТА</small></div>'
 }
 function shop(){
  return title('Лавка Ворона',btn('currency','◉ '+s.coins+' монет ›','coins'))+'<p>В каждом наборе 5 разных карт. Во всех пяти наборах могут выпасть заклинания. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color])=>
