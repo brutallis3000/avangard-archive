@@ -231,12 +231,12 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
     const margin=sim.score(1)-sim.score(0),gain=(margin-before)*(side?1:-1)
-    const steal=i===61&&z.diplomacyTargets(side).length>0
+    const steal=i===61&&!state.magic.balance614&&z.diplomacyTargets(side).length>0
     const kills=next.magic.fx.deaths.filter(([s])=>s!==side)
     const denied=kills.reduce((n,[s,x])=>n+Math.min(2,(links[x]?.length||0)*.55)+([85,100,139].includes(x)?2:0),0)
     const cost=reserveValue(i,ids)
@@ -298,7 +298,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{balance613:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -454,7 +454,7 @@ function magicBot(g){
     const sim=arc(next)
     sim.apply(1,i,v,true)
     const margin=sim.score(1)-sim.score(0),gain=margin-before
-    const steal=i===61&&z.diplomacyTargets(1).length>0
+    const steal=i===61&&!state.magic.balance614&&z.diplomacyTargets(1).length>0
     const cost=divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1]
     const score=gain+defense*.65+carryRating(state,next,1,i,v)+(steal?6:0)-(i===174&&gain<4?2:0)
     out.push({i,v,next,margin,cost,score})
@@ -534,7 +534,7 @@ function finish(w,g,now,conceded=0){
  }
  }
  const entry={moves:g.moves,victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
- if(level==='raven'&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion='6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial).spent}
+ if(level==='raven'&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion=g.magic.balance614?'6.1.4':'6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial).spent}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  payHonors(p)
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}

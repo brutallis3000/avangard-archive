@@ -31,7 +31,7 @@ test('Клиент и сервер используют одни цены и п�
   const magic={casts52:[0,0],balance53:true,diplomacy54:true,pantheon55:true}
   assert.equal(api.battleDesc({magic},id),legacyDescription(id))
   assert.equal(api.battleDesc({magic:{...magic,supply1:true}},id),legacyDescription(id,true))
-  assert.equal(api.battleDesc({magic:{...magic,supply1:true,balance613:true}},id),profiles[id][4])
+  assert.equal(api.battleDesc({magic:{...magic,supply1:true,balance613:true,balance614:true}},id),profiles[id][4])
  }
  api.useClassic(true)
  try {

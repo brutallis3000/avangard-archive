@@ -181,7 +181,7 @@ test('HTTP-обработчик отделяет новые матчи от 5.5,
  await import('./index.ts')
  const send=async(act,supply1)=>{
   const payload={catalogVersion:159,balanceVersion:'5.0',knights52:true,balance53:true,diplomacy54:true,pantheon55:true,
-   supply1,balance613:supply1,y:g.id,step:g.step,rev:world.players[0].rev}
+   supply1,balance613:supply1,balance614:supply1,y:g.id,step:g.step,rev:world.players[0].rev}
   const req=new Request('https://test.invalid/game',{method:'POST',headers:{authorization:'Bearer local'},body:JSON.stringify({act,payload})})
   return (await handler(req)).json()
  }
@@ -189,11 +189,11 @@ test('HTTP-обработчик отделяет новые матчи от 5.5,
  assert.equal(committed.length,0)
  assert.equal((await send('pass',true)).battle,null)
  assert.equal(committed.length,1)
- assert.equal(committed[0].arena.duelTelemetry.balanceVersion,'6.1.3')
+ assert.equal(committed[0].arena.duelTelemetry.balanceVersion,'6.1.4')
  assert.equal(committed[0].arena.duelTelemetry.after,null)
  assert.equal(committed[0].arena.duelTelemetry.result.winner,0)
  delete g.magic.supply1
- delete g.magic.balance613
+ delete g.magic.balance613;delete g.magic.balance614
  assert.equal((await send('pass')).battle,null)
  assert.equal(committed.length,2)
  assert.equal(committed[1].arena.duelTelemetry.balanceVersion,'5.5')

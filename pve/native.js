@@ -74,7 +74,7 @@ function forecastHtml(g,chosen){
  if(g.magic){
   const copy=structuredClone(g);copy.turn=g.step
   const z=campaign(copy)
-  random=chosen===61&&z.diplomacyTargets(0).length>0
+  random=chosen===61&&!g.magic.balance614&&z.diplomacyTargets(0).length>0
   if(!isSpell(chosen)&&!z.options(0,chosen).length&&!random){
    projected=previewCampaignMove(copy,chosen,null)
    if(g.magic.supply1){
@@ -131,7 +131,8 @@ function target(i,options,continuing=false){
    const copy=structuredClone(g)
    previewCampaignMove(copy,i,v)
    if(i===180)hints.push(nextBoard(copy)[side].includes(v)?'Может перейти в следующий раунд':'Только на этот раунд')
-   if(!copy.boards[side].includes(v))hints.push('Погибнет')
+   if(i===61&&copy.boards[0].includes(v))hints.push('Перейдёт на твою сторону')
+   else if(!copy.boards[side].includes(v))hints.push('Погибнет')
    else{
     const to=fieldRow(copy,side,v)
     if(to!==r)where+=' → '+marks[to]
@@ -139,7 +140,7 @@ function target(i,options,continuing=false){
   }
   return '<div>'+tile(v,'aimAt',false,!friend)+'<span class="targetState">'+where+'<small>'+hints.join(' · ')+'</small></span>'+btn('aimAt',label,v,n>=2)+'</div>'
  }).join('')
- dialog.innerHTML=btn('close','Отмена')+'<h2>'+name(i)+'</h2><p>'+esc(desc[i])+'</p>'+
+ dialog.innerHTML=btn('close','Отмена')+'<h2>'+name(i)+'</h2><p>'+linked(desc[i],i)+'</p>'+
   (combat.optional(i,g.magic)?btn('quiet','Выставить без эффекта выхода',i):'')+
   (options.length?'<h3>'+(i===173?'Распредели стрелы · '+arrows.length+'/'+count:i===183?'Кого вернуть?':friend?'Выбери союзника':'Выбери цель')+'</h3><div class="pileGrid">'+grid+'</div>':
     btn('strike','Применить эффект',i,false,'gold'))+
@@ -594,7 +595,7 @@ function drawBook(){
  return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
  const chosen=draft.includes(i)
  const blocked=edit&&!chosen&&(draft.length>=20?'Колода заполнена':capError([...draft,i]))
- return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?(chosen?btn('replaceCard','Заменить',i):'')+btn('change',(chosen?'✓ Убрать':blocked&&draft.length<20?esc(blocked):'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!!blocked,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
+ return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?(chosen?btn('replaceCard','Заменить',i):'')+btn('change',(chosen?'✓ Убрать':blocked&&draft.length<20?esc(blocked):'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!!blocked,chosen?'gold':''):'<p>'+linked(desc[i],i)+'</p>')+'</article>'
  }).join('')+'</div>'
  }).join('')
 }
