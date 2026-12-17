@@ -280,3 +280,17 @@ console.log('Campaign pressure descriptions, client handshake and score parity O
  assert.equal(end.gate,0)
  assert.equal(end.done,'loss')
 }
+{
+ const state=begin([1],3)
+ Object.assign(state,{gate:4,side:1,pass:[false,false],boards:[[],[]],turn:3,wins:[1,0]})
+ state.hands[1]=[192,194,195]
+ const next=step({bag,state},{act:'bot'})
+ assert.equal(next.gate,2)
+}
+{
+ const state=begin([1],1)
+ Object.assign(state,{side:1,pass:[true,false],boards:[[],[]],wins:[0,1],archive:[{left:[1],right:[192]}],rounds:[[2,7]]})
+ const end=step({bag,state},{act:'bot'})
+ assert.equal(end.done,'loss')
+ assert.deepEqual(end.rounds.at(-1),[0,0])
+}
