@@ -1,5 +1,5 @@
 // Adapt the rendered board, never the deck, rules, RPCs or opponent state.
-const rmBoard = (() => {
+function createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,mineSide,getFaces,getFace,getBattle,s,campaign}) {
   const path = {
     columns:'M3 4h18v16H3zM12 4v16M3 9.5h18M3 14.5h18',
     rows:'M3 3h18v18H3zM3 6h18M3 9h18M3 12h18M3 15h18M3 18h18',
@@ -72,17 +72,17 @@ const rmBoard = (() => {
   const portraits={easy:'/static/av/eric-158.jpg',veteran:'/cards/paintings/missions/110.webp',raven:'/static/av/0a51044de03f1f3c59c7.jpg'}
   function crest(bar,foe,g){
     const skin=bar.querySelector('.matchBadge')
-    const pic=foe?(portraits[g.level]||'/cards/paintings/v1/112.webp'):'/cards/paintings/v1/114.webp'
+    const pic=campaign?campaign.portrait(foe,g):foe?(portraits[g.level]||'/cards/paintings/v1/112.webp'):'/cards/paintings/v1/114.webp'
     if(!skin){
       const image=document.createElement('span')
       image.className='rmFace'
-      image.innerHTML='<img alt="" src="'+pic+'">'
+      const img=document.createElement("img");img.alt="";img.src=pic;image.append(img)
       bar.prepend(image)
     }else{
       const label=skin.querySelector('strong')
       // The shared client uses "Ты" here. Only the local player gets the selected hero's name.
       if(!foe){
-        const character=faces[face]?.name || s.hall?.self?.name
+        const character=getFaces()[getFace()]?.name || s.hall?.self?.name
         if(character){
           label.textContent=(s.hall?.self?.skin?.[3]?'♛ ':'')+character
           skin.setAttribute('aria-label','Рассмотреть портрет · '+character)
@@ -118,7 +118,7 @@ const rmBoard = (() => {
     list.addEventListener('click',e=>{if(e.target.closest('[data-a="page"]'))dialog.close()})
   }
   function render(){
-    const board=ui.querySelector(':scope>.arena'),g=bot||s.battle
+    const board=ui.querySelector(':scope>.arena'),g=getBattle()
     const active=!!board&&!!g
     section.classList.toggle('rm-battle',active)
     ui.classList.toggle('rmTable',active)
@@ -132,7 +132,7 @@ const rmBoard = (() => {
     }
     const tools=ui.querySelector('.matchActions')
     if(!g.preparing||g.done)layout(board,tools)
-    for(const [action,icon] of Object.entries({turnLog:'log',during:'quests',expand:'expand',stop:'leave',quit:'leave'})){
+    for(const [action,icon] of Object.entries({turnLog:'log',during:campaign?'log':'quests',expand:'expand',stop:'leave',quit:'leave'})){
       const button=tools.querySelector('[data-a="'+action+'"]')
       if(!button)continue
       const title=button.title||button.textContent
@@ -155,7 +155,8 @@ const rmBoard = (() => {
       open.title='Разделы Гримуара'
       open.setAttribute('aria-label',open.title)
       open.innerHTML=glyph('menu')
-      open.onclick=sections
+      open.onclick=campaign?campaign.conditions:sections
+      if(campaign){open.title="Осложнения и усиления";open.setAttribute("aria-label",open.title);open.innerHTML=glyph("quests")}
       heading.prepend(open)
     }
     ui.querySelector('.match>b').setAttribute('role','status')
@@ -203,4 +204,4 @@ const rmBoard = (() => {
     })
   }
   return {render,expand}
-})()
+}
