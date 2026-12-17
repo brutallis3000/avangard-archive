@@ -422,17 +422,8 @@ document.addEventListener('musicchange',e=>{
  button.setAttribute('aria-label',e.detail.hint)
  button.setAttribute('aria-pressed',String(e.detail.enabled))
 })
-const refs=new Map(allIds.map(i=>[cards[i][0],i]));
-for(const [label,id] of Object.entries({
- 'Жан-Пьер':16,Келгар:2,Келгару:2,Келгара:2,Ропперт:66,Эйден:4,Финн:36,Эллара:80,
- 'Рагнара Каменного Следа':41,Бринну:56,Альдором:110,Дорбаном:111,Гроделем:112,Мэританом:109,
- Лиссиль:44,'Леди Джейру':24,'Ингвара Улгорда':43,Элвара:19,'капитана Северина Крейна':79,
- Торна:14,'Аду Фейбл':12,Библиотеку:31,Рагнара:41,Каскара:40,Феодорикса:85
-}))refs.set(label,id);
-const refPattern=new RegExp('(?<![\\p{L}\\d])('+[...refs.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','gu');
-function linked(text,i){
- return text.split(refPattern).map((part,k)=>k%2&&refs.get(part)!==i?btn('related',esc(part),refs.get(part),false,'cardLink'):esc(part)).join('')
-}
+const linked=GrimoireField.cardLinks(cards,btn,esc,(id,source)=>
+ id===67&&source>=first?bossForms[(g?.k??stage)===3?1:0]:id)
 let trail=[];
 function combatInfo(i){
  if(mode!=='Дуэль'||!g?.boards)return ''
@@ -498,7 +489,7 @@ function alternatives(id){
  replacement=id
  dialog.innerHTML=btn('close','Закрыть')+'<h2>Заменить · '+name(id)+'</h2>'+
  (pool.length?'<p>Выбери карту взамен. Показаны доступные варианты с учётом лимитов.</p><div class="grid">'+
- pool.map(x=>'<article>'+tile(x,'replaceWith')+'<p>'+esc(desc[x])+'</p>'+btn('replaceWith','Взять в колоду',x,false,'gold')+'</article>').join('')+'</div>':'<p>В коллекции пока нет подходящей замены.</p>')
+ pool.map(x=>'<article>'+tile(x,'replaceWith')+'<p>'+linked(desc[x],x)+'</p>'+btn('replaceWith','Взять в колоду',x,false,'gold')+'</article>').join('')+'</div>':'<p>В коллекции пока нет подходящей замены.</p>')
  dialog.showModal()
  dialog.scrollTop=0
 }
