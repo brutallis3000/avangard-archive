@@ -1570,18 +1570,7 @@ function announceLands(){
  patchSeen.add(key);
  try{localStorage.setItem(key,'1')}catch{}
 }
-const refs=new Map(allIds.map(i=>[cards[i][0],i]));
-for(const [label,id] of Object.entries({
- 'Маргретта Марино':83,'Маргретту Марино':83,'Маргретте Марино':83,'Маргретты Марино':83,'Маргреттой Марино':83,
- 'Жан-Пьер':16,Келгар:2,Келгару:2,Келгара:2,Ропперт:66,Эйден:4,Финн:36,Эллара:80,
- 'Рагнара Каменного Следа':41,Бринну:56,Альдором:110,Дорбаном:111,Гроделем:112,Мэританом:109,
- Лиссиль:44,'Леди Джейру':24,'Ингвара Улгорда':43,Элвара:19,'капитана Северина Крейна':79,
- Торна:14,'Аду Фейбл':12,Библиотеку:31,Рагнара:41,Каскара:40,Феодорикса:85
-}))refs.set(label,id);
-const refPattern=new RegExp('(?<![\\p{L}\\d])('+[...refs.keys()].sort((a,b)=>b.length-a.length).map(x=>x.replace(/[.*+?^\x24{}()|[\]\\]/g,'\\$&')).join('|')+')(?![\\p{L}\\d])','gu');
-function linked(text,i){
- return text.split(refPattern).map((part,k)=>k%2&&refs.get(part)!==i?btn('related',esc(part),refs.get(part),false,'cardLink'):esc(part)).join('')
-}
+const linked=GrimoireField.cardLinks(cards,btn,esc)
 let trail=[];
 function combatInfo(i,foreign){
  const g=bot||s.battle;
@@ -1739,7 +1728,7 @@ function patronDeck(id,bag,active=[]){
 function patronTip(i){
  const [tip,core]=patrons[i]
  const have=core.filter(count)
- return '<div class="box"><b>План на партию</b><p>'+esc(tip)+'</p><p>'+ (have.length?'В твоей коллекции':'Ищи в наборах')+' · '+(have.length?have:core).slice(0,4).map(x=>btn('related',name(x),x,false,'cardLink')).join(' · ')+'</p>'+
+ return '<div class="box"><b>План на партию</b><p>'+linked(tip,i)+'</p><p>'+ (have.length?'В твоей коллекции':'Ищи в наборах')+' · '+(have.length?have:core).slice(0,4).map(x=>btn('related',name(x),x,false,'cardLink')).join(' · ')+'</p>'+
  (count(i)?btn('patronPreview','Собрать вокруг бога',i,false,'gold'):'')+'</div>'
 }
 function patronShelf(){
@@ -1748,7 +1737,7 @@ function patronShelf(){
  const id=draft.find(divine)??gods[0]
  return '<section class="box"><b>Бог в стартовой руке</b><p>Бог из колоды всегда входит в первые 10 карт. При замене его можно вернуть в резерв.</p>'+
  (gods.length>1?'<label>Покровитель <select id="patronChoice">'+opts([id,...gods.filter(x=>x!==id)])+'</select></label> ':'<b>'+name(id)+'</b> ')+btn('patronPicker','Посмотреть сборку',id,false,'gold')+
- (draft.includes(id)?'<p>'+esc(patrons[id][0])+'</p>':'')+'</section>'
+ (draft.includes(id)?'<p>'+linked(patrons[id][0],id)+'</p>':'')+'</section>'
 }
 function previewPatron(i){
  const cards=patronDeck(i,s.bag,draft||s.deck)
@@ -1756,7 +1745,7 @@ function previewPatron(i){
  const ready=cards.length===DECK_SIZE
  const suggested=cards.filter(x=>patrons[i][1].includes(x)||patrons[i][2].includes(x))
  const missing=patrons[i][1].filter(x=>!count(x)).slice(0,4)
- show('<h2>'+name(i)+'</h2><p>'+esc(desc[i])+'</p><p>'+esc(patrons[i][0])+'</p>'+
+ show('<h2>'+name(i)+'</h2><p>'+linked(desc[i],i,'patronInfo')+'</p><p>'+linked(patrons[i][0],i,'patronInfo')+'</p>'+
  '<h3>Из твоих карт · '+cards.length+'/20</h3><p>Подходят к плану · '+suggested.length+'. Остальные места занимают доступные карты. '+(ready?'Сборка заменит черновик. Сохранённые колоды останутся без изменений, пока ты сам не выберешь слот.':'Пока не хватает разных карт для полной колоды.')+'</p>'+
  btn('patronBuild','Открыть в редакторе',i,!ready,'gold')+
  (missing.length?'<p>Ещё пригодятся · '+missing.map(x=>btn('patronInfo',name(x),x,false,'cardLink')).join(' · ')+'</p>':'')+
