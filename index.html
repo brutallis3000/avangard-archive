@@ -1076,12 +1076,11 @@ window.esc = esc;
   }
   .grand-web-stage.panning { cursor: grabbing; }
   .grand-web-world {
-    position: absolute; left: 0; top: 0; width: 4400px; height: 3200px;
-    transform-origin: 0 0; will-change: transform; overflow: visible;
+    position: absolute; inset: 0; overflow: hidden;
   }
   .grand-web-svg {
     position: absolute; inset: 0; width: 100%; height: 100%;
-    pointer-events: none; z-index: 1; overflow: visible;
+    pointer-events: none; z-index: 1; overflow: hidden;
   }
   .gweb-line {
     stroke: rgba(148, 178, 214, 0.24); stroke-width: 2;
@@ -1097,11 +1096,11 @@ window.esc = esc;
     stroke-linecap: round;
   }
   .gweb-node {
-    position: absolute; transform: translate(-50%, -50%); z-index: 3;
+    position: absolute; transform: translate(-50%, -50%) scale(var(--web-scale)); z-index: 3;
     width: 148px; display: flex; flex-direction: column; align-items: center; text-align: center;
-    cursor: pointer; transition: transform 0.16s ease, opacity 0.16s ease;
+    cursor: pointer; transition: none;
   }
-  .gweb-node:hover, .gweb-node.selected { transform: translate(-50%, -50%) scale(1.08); z-index: 20; }
+  .gweb-node:hover, .gweb-node.selected { transform: translate(-50%, -50%) scale(var(--web-scale)) scale(1.08); z-index: 20; }
   .gweb-node.dimmed { opacity: 0.22; }
   .gweb-node.connected { opacity: 1; z-index: 12; }
   .gweb-ring {
@@ -3319,7 +3318,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <div class="grand-web-layout">
       <div class="grand-web-stage" id="grandWebStage">
         <div class="grand-web-world" id="grandWebWorld">
-          <svg class="grand-web-svg" id="grandWebSvg" viewBox="0 0 4400 3200"></svg>
+          <svg class="grand-web-svg" id="grandWebSvg"><g id="grandWebEdges"></g></svg>
           <div id="grandWebNodesLayer"></div>
         </div>
       </div>
@@ -16911,9 +16910,21 @@ function resetGrandWebNodeLayout() {
 }
 
 function applyGrandWebTransform() {
-  const world = document.getElementById('grandWebWorld');
-  if (!world) return;
-  world.style.transform = `translate(${gwebPanX}px, ${gwebPanY}px) scale(${gwebScale})`;
+  const edges = document.getElementById('grandWebEdges');
+  const layer = document.getElementById('grandWebNodesLayer');
+  if (!edges || !layer) return;
+  // Only project coordinates. The SVG and HTML layers stay viewport-sized.
+  edges.setAttribute('transform', `translate(${gwebPanX} ${gwebPanY}) scale(${gwebScale})`);
+  edges.style.setProperty('--thread-width', Math.max(1.5, 3.6 * gwebScale) + 'px');
+  for (const node of layer.children) positionGrandWebNode(node);
+}
+
+function positionGrandWebNode(node) {
+  const x = gwebPanX + node.webPoint.x * gwebScale;
+  const y = gwebPanY + node.webPoint.y * gwebScale;
+  node.style.left = x + 'px';
+  node.style.top = y + 'px';
+  node.style.setProperty('--web-scale', gwebScale);
 }
 
 function zoomGrandWeb(delta, clientX, clientY) {
@@ -17318,7 +17329,7 @@ function focusGrandWebNode(id) {
 }
 
 function renderGrandWeb() {
-  const svg = document.getElementById('grandWebSvg');
+  const svg = document.getElementById('grandWebEdges');
   const nodesLayer = document.getElementById('grandWebNodesLayer');
   if (!svg || !nodesLayer) return;
 
@@ -17382,6 +17393,7 @@ function renderGrandWeb() {
   });
 
   nodesLayer.innerHTML = '';
+  applyGrandWebTransform();
   all.forEach(ent => {
     const p = posMap.get(ent.id);
     if (!p) return;
@@ -17401,8 +17413,8 @@ function renderGrandWeb() {
       gwebLinkSourceId === ent.id ? 'link-pick-src' : '',
       (gwebLinkMode && gwebLinkSourceId && gwebLinkSourceId !== ent.id) ? 'link-pick-dst' : ''
     ].filter(Boolean).join(' ');
-    node.style.left = p.x + 'px';
-    node.style.top = p.y + 'px';
+    node.webPoint = p;
+    positionGrandWebNode(node);
 
     const ringContent = ent.img
       ? `<img loading="lazy" decoding="async" src="${ent.img}" alt="${ent.name}">`
@@ -17432,8 +17444,7 @@ function renderGrandWeb() {
         if (Math.hypot(dx, dy) > 4) movedNode = true;
         p.x = Math.round(origX + dx);
         p.y = Math.round(origY + dy);
-        node.style.left = p.x + 'px';
-        node.style.top = p.y + 'px';
+        positionGrandWebNode(node);
 
         edges.forEach((e, eIdx) => {
           if (e.a !== ent.id && e.b !== ent.id) return;
@@ -20899,7 +20910,13 @@ main :is(.npc-status-pill,.badge,.mission-status-pill){padding:4px 8px;border-ra
 :is(#tab-rules,#tab-lore) b{color:#eff1f7}
 #tab-web .grand-web-toolbar{padding:12px}
 #tab-web .grand-web-stage{background-color:#0a1018;border:1px solid var(--edge);border-radius:15px!important;box-shadow:none}
-#tab-web .gweb-line.active-thread{stroke:#fc8595}
+#tab-web .gweb-line.active-thread{stroke:#fc8595;vector-effect:non-scaling-stroke;stroke-width:var(--thread-width,1.5px)}
+#tab-web :is(.grand-web-toolbar,.grand-web-inspector){backdrop-filter:none;background:#121923}
+#tab-web.active{animation:none}
+/* Keep the diagram out of the backdrop while the archive is open. */
+body:has(#entityModal.open) #tab-web .grand-web-world{visibility:hidden}
+#entityModal.open,#entityModal.open .modal-sticky-bar{backdrop-filter:none;animation:none}
+#entityModal.open .modal-sticky-bar{background:#111821}
 #tab-web .gweb-node.selected .gweb-ring{border-color:#ff657e;box-shadow:0 0 0 5px #d933553a}
 #tab-web .gweb-title{font-weight:540;letter-spacing:0}
 #tab-web .grand-web-inspector{padding:18px}
