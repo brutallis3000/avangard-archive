@@ -19,9 +19,20 @@ test('Сборка Гримуара для отдельного домена', a
   const menu = read("index.html")
   for(const name of ["duel","album","deck","shop"]){
     assert.ok(menu.includes("/grimoire/?section="+name))
-    assert.ok(read("cards/grimoire.js").includes(name+":"))
+    assert.ok(read("cards/grimoire-6.js").includes(name+":"))
   }
-  for(const asset of ["menu.js","pve/archive.webp","pve/index.html"])assert.ok(existsSync(join(dir,asset)))
+  for(const asset of ["menu-6.js","pve/archive.webp","pve/index.html"])assert.ok(existsSync(join(dir,asset)))
+  const client = read('cards/grimoire-6.js')
+  const original = readFileSync(new URL('../cards/grimoire.js', import.meta.url),'utf8')
+  const engine = js => js.slice(js.indexOf('const guestRun='),js.indexOf('return run\n})()')+14)
+  assert.ok(engine(original).length>29000)
+  assert.equal(engine(client),engine(original))
+  assert.doesNotThrow(()=>new Function(client))
+  assert.doesNotThrow(()=>new Function(read('menu-6.js')))
+  assert.ok(client.includes("const rmBoard ="))
+  for (const [,file] of client.matchAll(/['"(]\.?\/(cards\/paintings\/[^'")]+|static\/av\/[\w.-]+|pve\/[\w-]+\.webp)['")]/g)) {
+    if (!file.includes('+') && !file.includes('$')) assert.ok(existsSync(join(dir,file)),file)
+  }
   const page = read('grimoire/index.html')
   assert.match(page, /<base href="\/"/)
   const host = readFileSync(new URL('../CNAME',import.meta.url),'utf8').trim()
@@ -35,7 +46,7 @@ test('Сборка Гримуара для отдельного домена', a
   const {cards} = await import(pathToFileURL(join(dir,'pve/combat.mjs')))
   assert.ok(cards.length > 0)
   for (const card of cards) {
-    if (card && typeof card[2] === 'string' && /\.(jpg|webp|png)$/.test(card[2])) {
+    if (card && typeof card[2] === 'string' && /\.(jpg|webp|png|svg)$/.test(card[2])) {
       assert.ok(existsSync(join(dir,card[2])),card[2])
     }
   }

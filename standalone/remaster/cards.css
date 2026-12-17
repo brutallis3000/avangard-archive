@@ -1,0 +1,139 @@
+/* Each card keeps the original rarity, row and gold edition as distinct signals.
+   Sizes inside cards track the existing inline-size container, including previews. */
+:host button.tile[data-rarity] {
+  --rm-metal:color-mix(in srgb, var(--tone) 75%, #e0b980);
+  --rm-shadow:color-mix(in srgb, var(--tone) 25%, #120f11);
+  --rm-spark:color-mix(in srgb, var(--tone) 46%, #fff8df);
+  --rm-x:0; --rm-y:0;
+}
+:host button.tile[data-rarity=arcane] { --tone:#59e2d6 }
+:host button.tile[data-rarity].foil { --rm-metal:#f5c061; --rm-shadow:#603209; --rm-spark:#fff6bc }
+:host button.tile[data-rarity]:not(.foil,.readyTarget,.floatingCard,.marshal) {
+  border-color:var(--rm-shadow);
+  box-shadow:0 1px 0 #f7ddb346,0 6px 12px -4px #000b,0 0 12px var(--halo);
+}
+:host button.tile[data-rarity]:not(.foil)::after {
+  content:""; display:block; pointer-events:none; position:absolute;
+  z-index:4; inset:0; border-radius:inherit; border:0;
+  padding:clamp(1.5px,1.4cqw,4px);
+  background:linear-gradient(130deg,var(--rm-spark),var(--rm-metal) 10%,var(--rm-shadow) 23%,var(--rm-metal) 35%,var(--rm-spark) 43%,var(--rm-shadow) 59%,var(--rm-metal) 78%,var(--rm-spark) 88%,var(--rm-shadow));
+  mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+  mask-composite:exclude;
+}
+:host .units button.tile[data-rarity]:not(.foil)::after { padding:1px }
+:host button.tile[data-rarity] .art::after {
+  content:''; position:absolute; inset:0; pointer-events:none;
+  box-shadow:inset 0 0 7cqw #0704099c;
+  background:linear-gradient(180deg,#100b133f,transparent 23%);
+}
+/* Filigree and faceted stone use the four existing corner mounts. */
+:host :is(.grid,.detail,.enlarge,.deckItem) button.tile[data-rarity]:not(.foil) .giltWork {
+  display:block; position:absolute; inset:3cqw; pointer-events:none; z-index:2;
+  border:1px solid color-mix(in srgb,var(--rm-metal) 50%,transparent);
+  border-radius:4cqw;
+}
+:host button.tile[data-rarity]:not(.foil) .giltWork i {
+  width:12%; background:linear-gradient(135deg,var(--rm-spark),var(--rm-metal) 45%,var(--rm-shadow));
+}
+:host button.tile[data-rarity]:not(.foil) .giltWork b {
+  width:7.5%; top:58.5%; color:transparent; font-size:0;
+  background:conic-gradient(from 45deg,var(--rm-shadow),var(--tone) 25%,var(--rm-spark) 50%,var(--tone) 75%,var(--rm-shadow));
+  border:1px solid var(--rm-spark); border-radius:2px;
+  transform:translate(-50%,-50%) rotate(45deg);
+  box-shadow:0 0 0 2px #1c1513,0 0 0 3px var(--rm-metal),0 0 11px var(--halo);
+}
+:host button.tile[data-rarity]:not(.foil) .giltWork b::before,
+:host button.tile[data-rarity]:not(.foil) .giltWork b::after { display:none }
+:host button.tile[data-rarity]:not(.foil) .giltWork::before {
+  content:''; position:absolute; inset:58.5% 0 auto; height:1px;
+  background:linear-gradient(90deg,transparent,var(--rm-metal) 22%,var(--rm-spark),var(--rm-metal) 78%,transparent);
+}
+:host :is(.grid,.detail,.enlarge,.deckItem) button.tile[data-rarity]:not(.foil) .label {
+  background:linear-gradient(#0b0c13b8,var(--rm-shadow) 18%,#100f15fa 74%,#0b0a0f);
+  padding-top:7cqw;
+}
+:host button.tile[data-rarity] .label strong { text-shadow:0 1px 3px #000 }
+:host button.tile[data-rarity] .label small { color:var(--rm-spark) }
+:host button.tile[data-rarity] :is(.mark,.power,.tag) { z-index:6; text-shadow:0 1px 3px #000 }
+:host button.tile[data-rarity]:not(.foil) .power {
+  background:radial-gradient(ellipse at 42% 25%,var(--rm-shadow),#0e0e16 83%);
+  color:#fff6df; border-color:var(--rm-spark); border-radius:50%;
+  box-shadow:0 0 0 1px #241911,0 0 0 2px var(--rm-metal),0 2px 6px 2px #0009;
+}
+:host button.tile[data-rarity] .mark {
+  border-radius:4px 4px 45% 45%;
+  background:linear-gradient(155deg,#393238,#161317 68%);
+  box-shadow:0 0 0 1px #211613,0 2px 4px #000b;
+}
+:host :is(.grid,.detail,.enlarge,.deckItem) button.tile[data-rarity] :is(.power,.mark) {
+  top:5cqw; padding:0; width:19cqw; height:19cqw; line-height:18cqw; font-size:11cqw;
+}
+:host :is(.grid,.detail,.enlarge,.deckItem) button.tile[data-rarity] .power { left:5cqw }
+:host :is(.grid,.detail,.enlarge,.deckItem) button.tile[data-rarity] .mark { right:5cqw }
+:host button.tile[data-rarity] .tag { border-color:#a98c65; color:#f2deb6; background:#161318ec }
+:host button.tile[data-rarity].locked { --rm-metal:color-mix(in srgb,var(--tone) 50%,#5f554c); --rm-shadow:#25242b; --rm-spark:color-mix(in srgb,var(--tone) 60%,#cfbeac) }
+:host button.tile[data-rarity]:focus-visible { outline:2px solid #fff0c1; outline-offset:3px }
+:host .picked button.tile[data-rarity] { outline:2px solid #ffe6ab; outline-offset:2px }
+
+/* Ornamental notch and glass highlight distinguish the two top tiers. */
+:host button.tile[data-rarity]:is([data-rarity=god],[data-rarity=legend]):not(.foil) .giltWork i { width:17% }
+:host button.tile[data-rarity=god]:not(.foil) .giltWork b {
+  width:9%; color:#ffeaaa; font:5cqw/1 Georgia; background:radial-gradient(#a0511f,#4a140f);
+}
+:host button.tile[data-rarity=god]:not(.foil) .giltWork::after {
+  content:""; position:absolute; inset:-1px 25% auto; height:8cqw;
+  background:linear-gradient(115deg,#702b13,#ffefb6 45%,#ad611d 60%,#efbe65);
+  clip-path:polygon(0 0,100% 0,65% 18%,60% 48%,55% 40%,50% 100%,45% 40%,40% 48%,35% 18%);
+}
+
+/* Motion inside stationary hit areas keeps aim, hover rules and drag intact. */
+@media (prefers-reduced-motion:no-preference) {
+  :host button.tile[data-rarity] .art > img {
+    transform-origin:50% 37%;
+    transition:transform .28s ease-out;
+  }
+  :host button.tile[data-rarity] :is(.mark,.power) { transition:translate .18s ease-out }
+  :host button.tile[data-rarity][data-rm-light] .art > img {
+    transform:perspective(260cqw) rotateX(calc(var(--rm-y) * -6deg)) rotateY(calc(var(--rm-x) * 8deg)) translate(calc(var(--rm-x) * -2%),calc(var(--rm-y) * -1.6%)) scale(1.115);
+    transition-duration:.11s;
+  }
+  :host button.tile[data-rarity][data-rm-light] .art::after {
+    background:
+      radial-gradient(ellipse at calc(50% + var(--rm-x)*48%) calc(50% + var(--rm-y)*48%),color-mix(in srgb,var(--rm-spark) 27%,transparent),transparent 58%),
+      linear-gradient(calc(125deg + var(--rm-x)*16deg),transparent 22%,#fff5d517 41%,transparent 56%);
+  }
+  :host button.tile[data-rarity][data-rm-light] :is(.mark,.power) {
+    translate:calc(var(--rm-x)*.85cqw) calc(var(--rm-y)*.85cqw);
+  }
+  :host button.tile[data-rarity][data-rm-light]:not(.foil)::after {
+    background:linear-gradient(calc(123deg + var(--rm-x)*36deg + var(--rm-y)*23deg),var(--rm-spark),var(--rm-metal) 17%,var(--rm-shadow) 36%,var(--rm-spark) 47%,var(--rm-metal) 55%,var(--rm-shadow) 70%,var(--rm-spark));
+    padding:clamp(2px,2cqw,5px);
+  }
+  :host :is(.artFocus,.artZoom,.honPerson,.matchBadge) .regaliaRim::before {
+    animation:rmPortraitFire 5.8s ease-in-out infinite alternate;
+  }
+  :host :is(.detail,.picked) button.tile[data-rarity]:not(.lifted,.locked) .art::before {
+    content:''; pointer-events:none; position:absolute; inset:0; z-index:1;
+    background:
+      radial-gradient(circle at 13% 48%,#ffecaf 0 .4cqw,#ffaf3d88 .6cqw,transparent 1.2cqw),
+      radial-gradient(circle at 88% 40%,var(--rm-spark) 0 .3cqw,transparent .85cqw),
+      radial-gradient(circle at 75% 33%,#ffe4a3 0 .25cqw,transparent .7cqw),
+      radial-gradient(circle at 18% 25%,var(--rm-metal) 0 .3cqw,transparent .6cqw),
+      radial-gradient(ellipse at 98% 20%,color-mix(in srgb,var(--rm-metal) 39%,transparent),transparent 56%),
+      radial-gradient(ellipse at 8% 67%,#f391483d,transparent 38%);
+    animation:rmRimLight 5.3s ease-in-out infinite;
+  }
+}
+@keyframes rmRimLight {
+  0% { opacity:0; transform:translate3d(-1%,12%,0) }
+  33% { opacity:.92 }
+  64% { opacity:.68; transform:translate3d(1%,0,0) }
+  100% { opacity:0; transform:translate3d(-.5%,-12%,0) }
+}
+@keyframes rmPortraitFire {
+  from { box-shadow:inset 0 0 6px #150f13b0,0 0 3px #f3984260; filter:brightness(.93) }
+  to { box-shadow:inset 2px 0 9px #f7af5545,0 0 11px #ffbd666e; filter:brightness(1.12) }
+}
+@media (prefers-reduced-motion:reduce) {
+  :host button.tile[data-rarity].foil::before { animation:none }
+}
