@@ -208,3 +208,5 @@
 .rm-rail .rm-scroll svg {width:12px}
 .rm-rail .rm-scroll:first-child svg {transform:rotate(180deg)}
 @media(max-width:540px){.rm-rail{margin-bottom:14px}.rm-lobby .rm-pvp > button[data-a=login]:not(.tile){font-size:14px;padding:12px 14px}}
+
+.rm-lobby .rm-practice .training button:nth-child(4) {--art:url(/pve/scenes/IMG_0281.jpeg);--col:#f0a363;--pos:40%;border-color:#9c5935;background-color:#311a20}

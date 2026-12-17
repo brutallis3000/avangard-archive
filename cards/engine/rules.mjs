@@ -26,7 +26,7 @@ function supplyCost(id){
  if(!Number.isInteger(id)||!Object.hasOwn(supplyPrices,id))throw RangeError('Карта недоступна для сборки')
  return supplyPrices[id]
 }
-function checkDeck(ids,bag){
+function checkDeck(ids,bag,budget=100){
  if(!Array.isArray(ids)||ids.length>20)return {valid:false,error:'Нужно 20 карт'}
  const used=new Set(ids)
  if(used.size!==ids.length)return {valid:false,error:'Повтор карты'}
@@ -38,10 +38,10 @@ function checkDeck(ids,bag){
   if(divine(i))gods++
   if(isSpell(i))spells++
  }
- const d={spent,left:100-spent,gods,spells,valid:false}
+ const d={spent,left:budget-spent,gods,spells,valid:false}
  if(gods>1)return {...d,error:'Не больше одного бога'}
  if(spells>4)return {...d,error:'Не больше четырёх заклинаний'}
- if(spent>100)return {...d,error:'Превышен бюджет на '+(spent-100)+' ОС'}
+ if(spent>budget)return {...d,error:'Превышен бюджет на '+(spent-budget)+' ОС'}
  if(ids.length===20)return {...d,valid:true,reserve:0}
  let need=20-ids.length,reserve=0
  for(const i of supplyPool){

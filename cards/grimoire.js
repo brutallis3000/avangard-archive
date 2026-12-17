@@ -78,7 +78,7 @@ function supplyCost(id){
  if(!Number.isInteger(id)||!Object.hasOwn(supplyPrices,id))throw RangeError('Карта недоступна для сборки')
  return supplyPrices[id]
 }
-function checkDeck(ids,bag){
+function checkDeck(ids,bag,budget=100){
  if(!Array.isArray(ids)||ids.length>20)return {valid:false,error:'Нужно 20 карт'}
  const used=new Set(ids)
  if(used.size!==ids.length)return {valid:false,error:'Повтор карты'}
@@ -90,10 +90,10 @@ function checkDeck(ids,bag){
   if(divine(i))gods++
   if(isSpell(i))spells++
  }
- const d={spent,left:100-spent,gods,spells,valid:false}
+ const d={spent,left:budget-spent,gods,spells,valid:false}
  if(gods>1)return {...d,error:'Не больше одного бога'}
  if(spells>4)return {...d,error:'Не больше четырёх заклинаний'}
- if(spent>100)return {...d,error:'Превышен бюджет на '+(spent-100)+' ОС'}
+ if(spent>budget)return {...d,error:'Превышен бюджет на '+(spent-budget)+' ОС'}
  if(ids.length===20)return {...d,valid:true,reserve:0}
  let need=20-ids.length,reserve=0
  for(const i of supplyPool){
@@ -840,7 +840,7 @@ function carryRating(state,next,side,id,target){
 }
 
 let choice=null;
-const levels={easy:'Новичок',veteran:'Ветеран',raven:'Ворон'};
+const levels={easy:'Новичок',veteran:'Ветеран',raven:'Ворон',flock:'Стая Воронов'};
 function pvpLabel(action){
  return action+'<br><small>+30 монет за победу</small>'
 }
@@ -849,8 +849,9 @@ function trainingMenu(){
  return '<div class="training">'+Object.entries(levels).map(([key,label],i)=>btn('train','<b>'+label+'</b><span>'+[
  'Играет обычными картами и ударом молнии.',
  'Распределяет силы по трём рядам и бережёт сильные карты.',
- 'Начинает с богом на руке и просчитывает комбинации.'
- ][i]+'</span><small>'+(s.guest?'Гостевой бой без наград':key==='raven'?'+10 монет за победу<br>'+status:key==='veteran'?'+5 монет за победу':'0 монет за победу')+'</small>',key,loading)).join('')+'</div>';
+ 'Начинает с богом на руке и собирает колоду под его способность.',
+ '130 ОС и видит твою руку. Испытание для самых сильных колод.'
+ ][i]+'</span><small>'+(s.guest?'Гостевой бой без наград':key==='flock'?(s.flockWeek===s.week?'Награда за эту неделю получена':'2 набора + 15 монет за первую победу недели'):key==='raven'?'+10 монет за победу<br>'+status:key==='veteran'?'+5 монет за победу':'0 монет за победу')+'</small>',key,loading)).join('')+'</div>';
 }
 
 function moveList(g){
@@ -1250,9 +1251,9 @@ function battlefield(g){
  };
  const controls=prepPanel(g)||forecastHtml(g,chosen);
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
- ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,marked,backs:g.bot&&g.level==='raven'?null:HonorUI.handBack(g.opponent?.skin?.[0],sizes[foe]-peek.length)})}
+ ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,marked,backs:g.bot&&['raven','flock'].includes(g.level)?null:HonorUI.handBack(g.opponent?.skin?.[0],sizes[foe]-peek.length)})}
  ${g.done?"":controls}
- <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
+ <div class="results">${g.done?advantage:""}${!s.guest&&g.credited&&g.done&&g.level==='flock'&&g.wa>g.wb?'<p class="notice">'+(g.flockPrize?'★ Стая Воронов повержена! +2 набора и 15 монет.':'Недельная награда уже получена.')+'</p>':g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 const count=i=>s.bag.filter(v=>v===i).length;
 function heroArt(h){
@@ -1754,6 +1755,7 @@ function news610(){
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${btn('updates','Изменения карт')}${btn('close610','Понятно')}</div></aside>`
 }
 const releases=[
+ ['0.1.10','Стая Воронов','Ворон собирает разнообразные колоды вокруг каждого бога. Новое испытание: Стая Воронов имеет 130 ОС и знает твою руку. Первая победа в неделю приносит 2 набора карт и 15 монет.'],
  ['0.1.9','Рыцари Ясного Взора','Мэритан: 9 силы и +1 двум первым другим рыцарям. Бернард получил +1 к базовой силе, способности Румаля и Страгнира усилены. Дорбан стоит 7 ОС. Начатые бои используют старые правила.'],
  ['0.1.8','Явление богов','Каждый из 14 богов выходит на поле со своим эффектом. У богов янтарные рамки, у всех легендарных карт — золотые рамки маршалов. Каждая покупка набора в Лавке даёт 30 пыли Мардиты.'],
  ['0.1.7','Альдрик и Людвиг','Ауры Альдрика Грейма и Людвига Фолькмара дают +2 к силе первым двум другим союзным картам своего ряда, кроме богов. Базовая сила 6 и стоимость 7 ОС сохранены. Начатые бои используют прежнюю ауру.'],
@@ -1933,7 +1935,7 @@ function rewardsPanel(){
  const progress=Math.min(3,s.weekly||0);
  const log=(s.rewards||[]).map(r=>r.category==='raven'?'Ворон · неделя с '+esc(r.event_key):r.category==='weekly'?'PvP · неделя с '+esc(r.event_key):(r.category==='session'?'Сессия':'Достижение')+' · '+esc(r.event_key));
  return `<details class="rules"><summary>Награды · Победы за неделю ${progress}/3 · ${progress===3?'Набор начислен':'За 3 победы +1 набор'}</summary>
- <p>До понедельника, 00:00 МСК. За первую победу над Вороном на высшей сложности положен отдельный набор. ${s.ravenPaid?'Награда за Ворона получена.':'Победи Ворона на этой неделе.'} Ежедневный набор выдаётся при первом входе за день.</p>
+ <p>До понедельника, 00:00 МСК. За первую победу над обычным Вороном положен отдельный набор. ${s.ravenPaid?'Награда за Ворона получена.':'Победи Ворона на этой неделе.'} За первую победу над Стаей Воронов: 2 набора и 15 монет. ${s.flockWeek===s.week?'Награда за Стаю получена.':'Награда за Стаю доступна.'} Ежедневный набор выдаётся при первом входе за день.</p>
  ${log.length?'<b>Последние награды</b>'+log.map(item=>'<p>+1 набор · '+item+'</p>').join(''):''}</details>`
 }
 function packPanel(){
@@ -2992,7 +2994,7 @@ function paint(){
  entrances();
  const table=mode==='Дуэль'&&(bot||s.battle)
  GrimoireField.huntAfter(ui,hunt,table,table?mineSide(table):0)
- GrimoireField.presence(client,ui,!s.guest&&mode==='Дуэль'&&s.battle?.b&&!s.battle.done?(s.battle.bot?(s.battle.level==='raven'?'raven':null):'pvp'):null);
+ GrimoireField.presence(client,ui,!s.guest&&mode==='Дуэль'&&s.battle?.b&&!s.battle.done?(s.battle.bot?(['raven','flock'].includes(s.battle.level)?'raven':null):'pvp'):null);
  if(restore&&choice===restore.i&&mode==='Дуэль'&&s.battle&&$('.hand')){
   if(restore.i===183&&dialog.open)aiming=restore
   else {
@@ -3167,7 +3169,7 @@ async function rpc(act='read',payload={},silent=false){
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={playback:!GrimoireField.reduced(),catalogVersion:159,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
+ const body={playback:!GrimoireField.reduced(),catalogVersion:159,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
  if(!registeredSession){
   if(['pack','loginPack','buy','landsPack','spellPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
@@ -3691,43 +3693,73 @@ const ravenPartners={
  177:[67,89],178:[78,72],179:[111,140],180:[7,58,101],
  181:[10,29,116],182:[91,64],183:[91,64],184:[74,136]
 }
-function ravenSpells(deck,pool){
- const linked=id=>ravenPartners[id].filter(v=>deck.includes(v)).length
- const small=deck.filter(v=>!divine(v)&&profiles[v][1]<=5).length
- const spells=[],roles=new Set()
- const choices=spellIds.map(id=>{
-  const role=id<=176||id===184?'damage':id<=179?'control':'support'
-  const fit=(id===180&&small>=3?1:0)+(id===183&&deck.some(v=>!divine(v)&&profiles[v][1]>=7)?1:0)
-  const score=2.2*linked(id)+fit+(deck.includes(114)?1.8:0)+
-   (id===175||id===174?0.8:0)+rand(400)/100-.18*supplyCost(id)
-  return {id,role,score}
- }).sort((a,b)=>b.score-a.score)
- for(const {id,role,score} of choices){
-  if(spells.length===4)break
-  if(score<3.4+.28*spells.length+(roles.has(role)?.6:0))continue
-  if(capError([...deck,...spells,id],[...pool,...deck,...spells,id]))continue
-  spells.push(id);roles.add(role)
- }
- return spells
+// Pick a patron first, then draft toward its actual effect.
+const ravenThemes={
+ 24:[3,44,121,8,38,12,14,22,41,91,128,183],
+ 104:[45,23,129,75,56,141,83,84,144,131,155],
+ 105:[45,110,112,133,138,129,131,135,83,84,144],
+ 106:[2,86,88,100,103,143,150,50,28,29,97,99,101],
+ 107:[3,44,8,38,40,41,83,84,55,56,141,134,135],
+ 108:[4,6,22,27,47,74,136,134,16,36,80,175,184],
+ 113:[2,12,19,4,6,22,31,44,56,74,84,92,94,98,141],
+ 114:[4,16,36,80,31,30,129,13,173,174,175,176,179,181],
+ 115:[8,38,12,14,22,40,41,43,130,128,160,20,21],
+ 116:[50,60,61,109,110,112,137,138,85,91,29,181,184],
+ 117:[55,56,141,75,77,14,111,126,68,67,179,174],
+ 118:[7,10,29,51,58,101,127,85,137,6,22,141,83,84,144],
+ 119:[43,122,67,89,61,59,111,14,176,177,178,179],
+ 120:[55,56,141,75,77,40,41,130,3,44,76,92,94,148]
 }
-function buildRaven(){
- const pool=allIds.filter(i=>!isSpell(i)&&!divine(i))
- const deck=[...draw(cores.slice()),draw(divines.slice())]
- const available=[...deck,...pool]
- const pairs=pool.filter(i=>!deck.includes(i)).flatMap(i=>(links[i]||[]).filter(j=>j>i&&!deck.includes(j)&&affinity(i,j)===2&&pool.includes(j)&&
-  !capError([...deck,i,j],available)).map(j=>[i,j]))
- if(pairs.length)deck.push(...draw(pairs))
- const spells=ravenSpells(deck,pool)
- // Set aside late-game spells, especially resurrection without a discard.
- const reserve=spells.filter(i=>i===183)
- for(const i of spells)if(i!==183){
-  if(deck.filter(isSpell).length<2)deck.push(i)
-  else reserve.push(i)
+const ravenAdvanced=level=>level==='raven'||level==='flock'
+const ravenBudget=level=>level==='flock'?130:100
+function buildRaven(level='raven',forcedGod){
+ const budget=ravenBudget(level),god=forcedGod??draw(divines.slice())
+ check(divine(god),'Неизвестный покровитель')
+ const theme=ravenThemes[god],pool=allIds.filter(i=>!divine(i))
+ const deck=[god],available=[god,...pool]
+ const fit=i=>!checkDeck([...deck,i],available,budget).error
+ const archetype=draw(cores.filter(c=>c.some(i=>theme.includes(i))||rand(3)===0))??draw(cores.slice())
+ const themeUnits=theme.filter(i=>!isSpell(i))
+ if(level==='flock'){
+  for(const i of sample(themeUnits.slice(),3+rand(2)))if(fit(i))deck.push(i)
+  for(const i of sample(archetype.slice(),2+rand(2)))if(!deck.includes(i)&&fit(i))deck.push(i)
+ }else{
+  // Preserve actual combinations instead of taking isolated themed cards.
+  for(const i of archetype)if(fit(i))deck.push(i)
+  for(let n=0;n<3;n++){
+   const choices=themeUnits.filter(i=>!deck.includes(i)&&fit(i)).map(i=>[i,profiles[i][1]+2.7*bond(i,deck)-.65*supplyCost(i)+rand(400)/100]).sort((a,b)=>b[1]-a[1])
+   if(choices.length)deck.push(choices[0][0])
+  }
  }
- const value=i=>profiles[i][1]+Math.min(5,2*bond(i,deck))+
-  (deck.some(j=>row(j)===row(i))?0:2)+([59,61,74,6,22,47,85].includes(i)?3:0)+
-  (spells.some(id=>ravenPartners[id].includes(i))?2:0)
- return finishBotDeck(deck,pool,reserve,18,value)
+ const openingCore=deck.slice(1),rowFocus=rand(3),style=rand(3),spellInterest=rand(5)
+ while(deck.length<20){
+  const remaining=budget-deck.reduce((n,i)=>n+supplyCost(i),0),slots=20-deck.length
+  const ideal=remaining/slots
+  const spellCount=deck.filter(isSpell).length
+  const n=[0,1,2].map(r=>deck.filter(i=>!isSpell(i)&&row(i)===r).length)
+  const score=i=>{
+   const linked=Math.min(6,bond(i,deck)*2.1)
+   const patron=theme.includes(i)?level==='flock'?5:3.2:0
+   const core=archetype.includes(i)?1.5:0
+   const price=supplyCost(i),spell=isSpell(i)
+   const spellLinks=spell?ravenPartners[i]?.filter(v=>deck.includes(v)).length||0:deck.filter(isSpell).filter(v=>ravenPartners[v]?.includes(i)).length
+   const base=spell?4.5+spellInterest*.8+spellLinks*1.6-spellCount*.9:profiles[i][1]+linked+Math.min(2,spellLinks)+(level==='raven'&&[59,61,74,6,22,47,85].includes(i)?2.5:0)
+   const rowFit=spell?0:(style===0?Number(row(i)===rowFocus)*1.4:style===1?Math.max(0,3-n[row(i)])*.5:0)
+   const over=level==='flock'&&order.includes(i)?Math.max(0,deck.filter(v=>order.includes(v)).length-1)*1.5+(i===109&&!theme.includes(i)?2:0):0
+   return base+patron+core+rowFit+(level==='raven'?rand(280)/100-.45*Math.abs(price-ideal):rand(500)/100-1.6*Math.abs(price-ideal))-over
+  }
+  const candidates=pool.filter(i=>!deck.includes(i)&&(spellCount<4||!isSpell(i)))
+  const options=sample(candidates.slice(),Math.min(candidates.length,level==='raven'?20:32))
+  const sorted=(slots===1?candidates:options).map(i=>[i,score(i)]).sort((a,b)=>slots===1?supplyCost(b[0])-supplyCost(a[0])||b[1]-a[1]:b[1]-a[1])
+  const choice=sorted.find(([i])=>fit(i))?.[0]??candidates.find(fit)
+  check(choice!=null,'В пуле Ворона не хватает доступных карт.')
+  deck.push(choice)
+ }
+ check(checkDeck(deck,undefined,budget).valid,'Проверь колоду Ворона.')
+ // Random hand, guaranteed god, resurrection in reserve.
+ const others=sample(deck.filter(i=>i!==god),19)
+ const early=[...openingCore,...others.filter(i=>i!==183&&!openingCore.includes(i))].slice(0,9),late=others.filter(i=>!early.includes(i))
+ return [...sample([god,...early],10),...late]
 }
 function reserveValue(i,hand){
  return (divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1])+Math.min(6,bond(i,hand)*3)
@@ -3792,13 +3824,13 @@ function ravenTurn(g){
  // Consider different cards even when many spells target the same row.
  const rank=m=>m.score+(passed?0:Math.min(5,bond(m.i,hand)*2.5))-
    (danger&&finish||passed?0:.32*m.cost)
- const seen=new Set(),short=moves.sort((a,b)=>rank(b)-rank(a)).filter(m=>!seen.has(m.i)&&seen.add(m.i)).slice(0,4)
+ const seen=new Set(),short=moves.sort((a,b)=>rank(b)-rank(a)).filter(m=>!seen.has(m.i)&&seen.add(m.i)).slice(0,g.level==='flock'?6:4)
  let cheapest=Infinity,winning
  for(const m of short){
   const rest=hand.filter(i=>i!==m.i)
   // Plausible counters from public information only. No private draw or stock.
   const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])]
-  const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
+  const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,g.level==='flock'?g.hands[0]:[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
    .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!(g.magic.supply1?capError:legacyCapError)([...new Set([...exposed,i])])),0)
   const reply=replies[0]
   const follow=choices(reply?.next??m.next,rest)
@@ -3824,7 +3856,7 @@ function startHands(g){
  if(!g.level||g.prep[1])return
  const hand=g.hands[1]
  // Only own cards and public discard are used. No reserve order or enemy hand.
- const value=i=>g.level==='raven'?(i===183&&!g.magic.discard[1].length?2:reserveValue(i,hand)):divine(i)?15:i===183?(g.magic.discard[1].length?8:2):isSpell(i)?6:
+ const value=i=>ravenAdvanced(g.level)?(i===183&&!g.magic.discard[1].length?2:reserveValue(i,hand)):divine(i)?15:i===183?(g.magic.discard[1].length?8:2):isSpell(i)?6:
   profiles[i][1]+([4,6,22,47,59,61,74].includes(i)?2:0)
  const weak=hand.filter(i=>value(i)<=(g.level==='easy'?3:4)).sort((a,b)=>value(a)-value(b))
  lockHand(g,1,weak.slice(0,g.swaps[1]))
@@ -3832,9 +3864,10 @@ function startHands(g){
 function table(w,p,level){
  const g={magic:{knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
- if(level==='raven'){
- const deck=buildRaven()
- g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
+ if(ravenAdvanced(level)){
+ const recentGods=(p.log||[]).filter(e=>e.level===level&&divine(e.ravenGod)).slice(0,2).map(e=>e.ravenGod)
+ const deck=buildRaven(level,draw(divines.filter(i=>!recentGods.includes(i))))
+ g.raven010=true;g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }else if(level){
  const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!isSpell(i)&&!divine(i))
  const easy=level==='easy',deck=easy?[175]:[draw([175,184]),174]
@@ -3984,7 +4017,7 @@ function botMargin(i,b,a,rounds){
  return sum(us,them)-sum(them,us)
 }
 function magicBot(g){
- if(g.level==='raven'&&g.tactical)return ravenTurn(g)
+ if(ravenAdvanced(g.level)&&g.tactical)return ravenTurn(g)
  const board=arc(g),lead=board.score(1)-board.score(0),hand=g.hands[1]
  const passed=g.pass[0],hard=g.level==='raven',easy=g.level==='easy'
  const mustWin=g.wa>0,spare=hand.length-g.hands[0].length
@@ -4072,6 +4105,8 @@ function finish(w,g,now,conceded=0){
  const side=p.me===a?0:1,v=g.stats[side],won=result===p.me
  const valid=!conceded&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===p.day
  const packs=p.packs
+ const flockPrize=false
+ if(flockPrize){p.flockWeek=p.week;p.packs+=2;p.coins+=15;p.receipts.unshift({day:p.day,label:'Стая Воронов',n:2,unit:'packs'},{day:p.day,label:'Стая Воронов',n:15,unit:'coins'});p.receipts.length=Math.min(16,p.receipts.length)}
  if(valid){
  if(!level)pay(p,'pvp',1)
  for(const k of ['heroes','links','lands','margin','fallen','support','combo'])pay(p,k,v[k])
@@ -4083,8 +4118,9 @@ function finish(w,g,now,conceded=0){
  }
  }
  const entry={moves:g.moves,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
+ if(ravenAdvanced(level))entry.ravenGod=g.stats[1].initial.find(divine)
  p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
- if(level){g.wonPack=entry.prize;g.credited=entry.credited}
+ if(level){g.wonPack=entry.prize;g.flockPrize=flockPrize;g.credited=entry.credited}
  }
  w.games=w.games.filter(x=>x!==g)
 }
@@ -4092,7 +4128,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
+ return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,flockPrize:!!g.flockPrize,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
  sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 
@@ -4173,7 +4209,7 @@ function run(w,id,act,b={},now=Date.now()){
  const peer=player(o.owner);check(peer);drop(p,o.want);drop(peer,o.give);gift(p,o.give);gift(peer,o.want);peer.rev++
  w.offers=w.offers.filter(t=>t!==o);break}
  case 'host':case 'train':{
- check(!g,"Сначала заверши текущую партию");check(act==='host'||['raven','easy','veteran'].includes(x))
+ check(!g,"Сначала заверши текущую партию");check(act==='host'||['raven','easy','veteran','flock'].includes(x))
  g=table(w,p,act==='host'?null:x);break}
  case 'join':{
  check(!g);g=w.games.find(g=>g.id===x&&!g.b&&g.a!==id);check(g)
@@ -4206,7 +4242,7 @@ function run(w,id,act,b={},now=Date.now()){
  default:check(false)
  }
  w.offers=w.offers.filter(o=>{const a=player(o.owner);return a&&dup(a,o.give)>0&&count(a,o.give)>gold(a,o.give)})
- const {log,publicFace,legacy,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
+ const {log,publicFace,legacy,...data}=p,rows=log.filter(e=>b.log==='raven'?ravenAdvanced(e.level):b.log==='local'?e.level&&!ravenAdvanced(e.level):!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
  return {...data,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:w.offers,lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),

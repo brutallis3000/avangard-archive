@@ -170,43 +170,73 @@ const ravenPartners={
  177:[67,89],178:[78,72],179:[111,140],180:[7,58,101],
  181:[10,29,116],182:[91,64],183:[91,64],184:[74,136]
 }
-function ravenSpells(deck,pool){
- const linked=id=>ravenPartners[id].filter(v=>deck.includes(v)).length
- const small=deck.filter(v=>!divine(v)&&profiles[v][1]<=5).length
- const spells=[],roles=new Set()
- const choices=spellIds.map(id=>{
-  const role=id<=176||id===184?'damage':id<=179?'control':'support'
-  const fit=(id===180&&small>=3?1:0)+(id===183&&deck.some(v=>!divine(v)&&profiles[v][1]>=7)?1:0)
-  const score=2.2*linked(id)+fit+(deck.includes(114)?1.8:0)+
-   (id===175||id===174?0.8:0)+rand(400)/100-.18*supplyCost(id)
-  return {id,role,score}
- }).sort((a,b)=>b.score-a.score)
- for(const {id,role,score} of choices){
-  if(spells.length===4)break
-  if(score<3.4+.28*spells.length+(roles.has(role)?.6:0))continue
-  if(capError([...deck,...spells,id],[...pool,...deck,...spells,id]))continue
-  spells.push(id);roles.add(role)
- }
- return spells
+// Pick a patron first, then draft toward its actual effect.
+const ravenThemes={
+ 24:[3,44,121,8,38,12,14,22,41,91,128,183],
+ 104:[45,23,129,75,56,141,83,84,144,131,155],
+ 105:[45,110,112,133,138,129,131,135,83,84,144],
+ 106:[2,86,88,100,103,143,150,50,28,29,97,99,101],
+ 107:[3,44,8,38,40,41,83,84,55,56,141,134,135],
+ 108:[4,6,22,27,47,74,136,134,16,36,80,175,184],
+ 113:[2,12,19,4,6,22,31,44,56,74,84,92,94,98,141],
+ 114:[4,16,36,80,31,30,129,13,173,174,175,176,179,181],
+ 115:[8,38,12,14,22,40,41,43,130,128,160,20,21],
+ 116:[50,60,61,109,110,112,137,138,85,91,29,181,184],
+ 117:[55,56,141,75,77,14,111,126,68,67,179,174],
+ 118:[7,10,29,51,58,101,127,85,137,6,22,141,83,84,144],
+ 119:[43,122,67,89,61,59,111,14,176,177,178,179],
+ 120:[55,56,141,75,77,40,41,130,3,44,76,92,94,148]
 }
-function buildRaven(){
- const pool=allIds.filter(i=>!isSpell(i)&&!divine(i))
- const deck=[...draw(cores.slice()),draw(divines.slice())]
- const available=[...deck,...pool]
- const pairs=pool.filter(i=>!deck.includes(i)).flatMap(i=>(links[i]||[]).filter(j=>j>i&&!deck.includes(j)&&affinity(i,j)===2&&pool.includes(j)&&
-  !capError([...deck,i,j],available)).map(j=>[i,j]))
- if(pairs.length)deck.push(...draw(pairs))
- const spells=ravenSpells(deck,pool)
- // Set aside late-game spells, especially resurrection without a discard.
- const reserve=spells.filter(i=>i===183)
- for(const i of spells)if(i!==183){
-  if(deck.filter(isSpell).length<2)deck.push(i)
-  else reserve.push(i)
+const ravenAdvanced=level=>level==='raven'||level==='flock'
+const ravenBudget=level=>level==='flock'?130:100
+function buildRaven(level='raven',forcedGod){
+ const budget=ravenBudget(level),god=forcedGod??draw(divines.slice())
+ check(divine(god),'Неизвестный покровитель')
+ const theme=ravenThemes[god],pool=allIds.filter(i=>!divine(i))
+ const deck=[god],available=[god,...pool]
+ const fit=i=>!checkDeck([...deck,i],available,budget).error
+ const archetype=draw(cores.filter(c=>c.some(i=>theme.includes(i))||rand(3)===0))??draw(cores.slice())
+ const themeUnits=theme.filter(i=>!isSpell(i))
+ if(level==='flock'){
+  for(const i of sample(themeUnits.slice(),3+rand(2)))if(fit(i))deck.push(i)
+  for(const i of sample(archetype.slice(),2+rand(2)))if(!deck.includes(i)&&fit(i))deck.push(i)
+ }else{
+  // Preserve actual combinations instead of taking isolated themed cards.
+  for(const i of archetype)if(fit(i))deck.push(i)
+  for(let n=0;n<3;n++){
+   const choices=themeUnits.filter(i=>!deck.includes(i)&&fit(i)).map(i=>[i,profiles[i][1]+2.7*bond(i,deck)-.65*supplyCost(i)+rand(400)/100]).sort((a,b)=>b[1]-a[1])
+   if(choices.length)deck.push(choices[0][0])
+  }
  }
- const value=i=>profiles[i][1]+Math.min(5,2*bond(i,deck))+
-  (deck.some(j=>row(j)===row(i))?0:2)+([59,61,74,6,22,47,85].includes(i)?3:0)+
-  (spells.some(id=>ravenPartners[id].includes(i))?2:0)
- return finishBotDeck(deck,pool,reserve,18,value)
+ const openingCore=deck.slice(1),rowFocus=rand(3),style=rand(3),spellInterest=rand(5)
+ while(deck.length<20){
+  const remaining=budget-deck.reduce((n,i)=>n+supplyCost(i),0),slots=20-deck.length
+  const ideal=remaining/slots
+  const spellCount=deck.filter(isSpell).length
+  const n=[0,1,2].map(r=>deck.filter(i=>!isSpell(i)&&row(i)===r).length)
+  const score=i=>{
+   const linked=Math.min(6,bond(i,deck)*2.1)
+   const patron=theme.includes(i)?level==='flock'?5:3.2:0
+   const core=archetype.includes(i)?1.5:0
+   const price=supplyCost(i),spell=isSpell(i)
+   const spellLinks=spell?ravenPartners[i]?.filter(v=>deck.includes(v)).length||0:deck.filter(isSpell).filter(v=>ravenPartners[v]?.includes(i)).length
+   const base=spell?4.5+spellInterest*.8+spellLinks*1.6-spellCount*.9:profiles[i][1]+linked+Math.min(2,spellLinks)+(level==='raven'&&[59,61,74,6,22,47,85].includes(i)?2.5:0)
+   const rowFit=spell?0:(style===0?Number(row(i)===rowFocus)*1.4:style===1?Math.max(0,3-n[row(i)])*.5:0)
+   const over=level==='flock'&&order.includes(i)?Math.max(0,deck.filter(v=>order.includes(v)).length-1)*1.5+(i===109&&!theme.includes(i)?2:0):0
+   return base+patron+core+rowFit+(level==='raven'?rand(280)/100-.45*Math.abs(price-ideal):rand(500)/100-1.6*Math.abs(price-ideal))-over
+  }
+  const candidates=pool.filter(i=>!deck.includes(i)&&(spellCount<4||!isSpell(i)))
+  const options=sample(candidates.slice(),Math.min(candidates.length,level==='raven'?20:32))
+  const sorted=(slots===1?candidates:options).map(i=>[i,score(i)]).sort((a,b)=>slots===1?supplyCost(b[0])-supplyCost(a[0])||b[1]-a[1]:b[1]-a[1])
+  const choice=sorted.find(([i])=>fit(i))?.[0]??candidates.find(fit)
+  check(choice!=null,'В пуле Ворона не хватает доступных карт.')
+  deck.push(choice)
+ }
+ check(checkDeck(deck,undefined,budget).valid,'Проверь колоду Ворона.')
+ // Random hand, guaranteed god, resurrection in reserve.
+ const others=sample(deck.filter(i=>i!==god),19)
+ const early=[...openingCore,...others.filter(i=>i!==183&&!openingCore.includes(i))].slice(0,9),late=others.filter(i=>!early.includes(i))
+ return [...sample([god,...early],10),...late]
 }
 function reserveValue(i,hand){
  return (divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1])+Math.min(6,bond(i,hand)*3)
@@ -271,13 +301,13 @@ function ravenTurn(g){
  // Consider different cards even when many spells target the same row.
  const rank=m=>m.score+(passed?0:Math.min(5,bond(m.i,hand)*2.5))-
    (danger&&finish||passed?0:.32*m.cost)
- const seen=new Set(),short=moves.sort((a,b)=>rank(b)-rank(a)).filter(m=>!seen.has(m.i)&&seen.add(m.i)).slice(0,4)
+ const seen=new Set(),short=moves.sort((a,b)=>rank(b)-rank(a)).filter(m=>!seen.has(m.i)&&seen.add(m.i)).slice(0,g.level==='flock'?6:4)
  let cheapest=Infinity,winning
  for(const m of short){
   const rest=hand.filter(i=>i!==m.i)
   // Plausible counters from public information only. No private draw or stock.
   const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])]
-  const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
+  const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,g.level==='flock'?g.hands[0]:[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
    .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!(g.magic.supply1?capError:legacyCapError)([...new Set([...exposed,i])])),0)
   const reply=replies[0]
   const follow=choices(reply?.next??m.next,rest)
@@ -303,7 +333,7 @@ function startHands(g){
  if(!g.level||g.prep[1])return
  const hand=g.hands[1]
  // Only own cards and public discard are used. No reserve order or enemy hand.
- const value=i=>g.level==='raven'?(i===183&&!g.magic.discard[1].length?2:reserveValue(i,hand)):divine(i)?15:i===183?(g.magic.discard[1].length?8:2):isSpell(i)?6:
+ const value=i=>ravenAdvanced(g.level)?(i===183&&!g.magic.discard[1].length?2:reserveValue(i,hand)):divine(i)?15:i===183?(g.magic.discard[1].length?8:2):isSpell(i)?6:
   profiles[i][1]+([4,6,22,47,59,61,74].includes(i)?2:0)
  const weak=hand.filter(i=>value(i)<=(g.level==='easy'?3:4)).sort((a,b)=>value(a)-value(b))
  lockHand(g,1,weak.slice(0,g.swaps[1]))
@@ -311,9 +341,10 @@ function startHands(g){
 function table(w,p,level){
  const g={magic:{knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
- if(level==='raven'){
- const deck=buildRaven()
- g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
+ if(ravenAdvanced(level)){
+ const recentGods=(p.log||[]).filter(e=>e.level===level&&divine(e.ravenGod)).slice(0,2).map(e=>e.ravenGod)
+ const deck=buildRaven(level,draw(divines.filter(i=>!recentGods.includes(i))))
+ g.raven010=true;g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }else if(level){
  const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!isSpell(i)&&!divine(i))
  const easy=level==='easy',deck=easy?[175]:[draw([175,184]),174]
@@ -445,7 +476,7 @@ function botMargin(i,b,a,rounds){
  return sum(us,them)-sum(them,us)
 }
 function magicBot(g){
- if(g.level==='raven'&&g.tactical)return ravenTurn(g)
+ if(ravenAdvanced(g.level)&&g.tactical)return ravenTurn(g)
  const board=arc(g),lead=board.score(1)-board.score(0),hand=g.hands[1]
  const passed=g.pass[0],hard=g.level==='raven',easy=g.level==='easy'
  const mustWin=g.wa>0,spare=hand.length-g.hands[0].length
@@ -534,8 +565,10 @@ function finish(w,g,now,conceded=0){
  const side=p.me===a?0:1,v=g.stats[side],won=result===p.me
  const valid=!conceded&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===p.day
  const packs=p.packs
- const victoryCoins=valid&&won?(!level?30:level==='raven'?10:level==='veteran'?5:0):0
- if(victoryCoins)p.coins+=victoryCoins
+ const flockPrize=valid&&won&&level==='flock'&&p.flockWeek!==p.week
+ if(flockPrize){p.flockWeek=p.week;p.packs+=2;p.coins+=15;p.receipts.unshift({day:p.day,label:'Стая Воронов',n:2,unit:'packs'},{day:p.day,label:'Стая Воронов',n:15,unit:'coins'});p.receipts.length=Math.min(16,p.receipts.length)}
+ const victoryCoins=flockPrize?15:valid&&won?(!level?30:level==='raven'?10:level==='veteran'?5:0):0
+ if(victoryCoins&&!flockPrize)p.coins+=victoryCoins
  if(valid){
  tacticRounds(p,g,side);challenges(p,g,side,won)
  if(!level)pay(p,'pvp',1)
@@ -548,10 +581,10 @@ function finish(w,g,now,conceded=0){
  }
  }
  const entry={moves:g.moves,victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
- if(level==='raven'&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion=g.magic.knights019?'0.1.9':g.magic.aura617?'6.1.7':g.magic.reserve616?'6.1.6':g.magic.balance614?'6.1.4':'6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial).spent}
+ if(ravenAdvanced(level)&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion=g.raven010?'0.1.10':g.magic.knights019?'0.1.9':g.magic.aura617?'6.1.7':g.magic.reserve616?'6.1.6':g.magic.balance614?'6.1.4':'6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial,undefined,ravenBudget(level)).spent;entry.ravenGod=g.stats[1].initial.find(divine)}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  payHonors(p)
- if(level){g.wonPack=entry.prize;g.credited=entry.credited}
+ if(level){g.wonPack=entry.prize;g.flockPrize=flockPrize;g.credited=entry.credited}
  }
  w.games=w.games.filter(x=>x!==g)
 }
@@ -559,7 +592,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
+ return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,flockPrize:!!g.flockPrize,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
  opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 
@@ -779,7 +812,7 @@ if(act!=='read'&&act!=='pulse'){
  break}
  case 'trade':case 'withdraw':case 'offer':check(false,'Обмен заменён аукционом. Перезагрузи страницу.')
  case 'host':case 'train':{
- check(!g,"Сначала заверши текущую партию");check(act==='host'||['raven','easy','veteran'].includes(x))
+ check(!g,"Сначала заверши текущую партию");check(act==='host'||['raven','easy','veteran','flock'].includes(x))
  g=table(w,p,act==='host'?null:x);break}
  case 'join':{
  check(!g);g=w.games.find(g=>g.id===x&&!g.b&&g.a!==id);check(g)
@@ -817,7 +850,7 @@ if(act!=='read'&&act!=='pulse'){
  for(const t of [...queue])if(t.direct&&(queue.some(u=>u.id===t.direct)||w.games.some(g=>[g.a,g.b].includes(t.direct))))dropTicket(t)
  for(const q of w.players)if(q.honors)publishRank(w,q)
  payHonors(p)
- const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,...data}=p,rows=log.filter(e=>b.log==='raven'?e.level==='raven':b.log==='local'?e.level&&e.level!=='raven':!e.level)
+ const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,...data}=p,rows=log.filter(e=>b.log==='raven'?ravenAdvanced(e.level):b.log==='local'?e.level&&!ravenAdvanced(e.level):!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
  return {...data,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,landsGiftAvailable:!p.landsGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
@@ -1145,4 +1178,4 @@ function tacticRounds(p,g,side){
 }
 
 // Export the same authoritative turn handler to the local regression suite.
-export {move as applyDuelTurn, reserveBot}
+export {move as applyDuelTurn, reserveBot,buildRaven,ravenTurn,lockHand,table,finish,refresh}

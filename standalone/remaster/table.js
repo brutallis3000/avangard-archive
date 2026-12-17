@@ -69,7 +69,7 @@ function createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,mineSide,g
     }
     syncScreen()
   }
-  const portraits={easy:'/static/av/eric-158.jpg',veteran:'/cards/paintings/missions/110.webp',raven:'/static/av/0a51044de03f1f3c59c7.jpg'}
+  const portraits={easy:'/static/av/eric-158.jpg',veteran:'/cards/paintings/missions/110.webp',raven:'/static/av/0a51044de03f1f3c59c7.jpg',flock:'/static/av/0a51044de03f1f3c59c7.jpg'}
   function crest(bar,foe,g){
     const skin=bar.querySelector('.matchBadge')
     const pic=campaign?campaign.portrait(foe,g):foe?(portraits[g.level]||'/cards/paintings/v1/112.webp'):'/cards/paintings/v1/114.webp'
@@ -124,7 +124,7 @@ function createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,mineSide,g
     ui.classList.toggle('rmTable',active)
     ui.classList.toggle('rmFinished',active&&!!g.done)
     if(!active)return
-    const [scene,focus]=campaign?([[279,57],[269,56],[266,47],[283,45]][g.k]||[283,45]):g.level==='raven'?[281,36]:g.level?[273,50]:[272,62]
+    const [scene,focus]=campaign?([[279,57],[269,56],[266,47],[283,45]][g.k]||[283,45]):['raven','flock'].includes(g.level)?[281,36]:g.level?[273,50]:[272,62]
     ui.style.setProperty('--battleScene','url("/pve/scenes/IMG_'+String(scene).padStart(4,'0')+'.jpeg")')
     ui.style.setProperty('--battleFocus',focus+'%')
     if(g.done){
