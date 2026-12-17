@@ -1071,7 +1071,7 @@ window.esc = esc;
       radial-gradient(circle at 50% 50%, rgba(226, 164, 90, 0.08) 0%, rgba(14, 22, 36, 0.55) 45%, rgba(4, 6, 10, 0.97) 100%),
       repeating-radial-gradient(circle at 50% 50%, rgba(87, 115, 150, 0.08) 0 1px, transparent 1px 110px);
     border: 1px solid var(--border-moon); border-radius: 16px;
-    overflow: hidden; user-select: none; cursor: grab; touch-action: none;
+    overflow: clip; contain: paint; user-select: none; cursor: grab; touch-action: none;
     box-shadow: 0 20px 55px rgba(0, 0, 0, 0.92), inset 0 1px 0 rgba(255, 255, 255, 0.06);
   }
   .grand-web-stage.panning { cursor: grabbing; }
@@ -1093,7 +1093,8 @@ window.esc = esc;
   .gweb-line.dimmed { opacity: 0.08; }
   .gweb-line.active-thread {
     stroke: #ffe0a8; stroke-width: 3.6; stroke-dasharray: none; opacity: 1;
-    filter: drop-shadow(0 0 8px rgba(226, 164, 90, 0.9));
+    /* Avoid a separate blur surface for each long diagonal. */
+    stroke-linecap: round;
   }
   .gweb-node {
     position: absolute; transform: translate(-50%, -50%); z-index: 3;
@@ -16915,17 +16916,18 @@ function applyGrandWebTransform() {
   world.style.transform = `translate(${gwebPanX}px, ${gwebPanY}px) scale(${gwebScale})`;
 }
 
-function zoomGrandWeb(delta) {
+function zoomGrandWeb(delta, clientX, clientY) {
   const stage = document.getElementById('grandWebStage');
-  const prevScale = gwebScale;
-  gwebScale = Math.max(0.10, Math.min(2.0, Math.round((gwebScale + delta) * 100) / 100));
-  if (stage) {
-    const cx = stage.clientWidth / 2;
-    const cy = stage.clientHeight / 2;
-    const ratio = gwebScale / prevScale;
-    gwebPanX = cx - (cx - gwebPanX) * ratio;
-    gwebPanY = cy - (cy - gwebPanY) * ratio;
-  }
+  if (!stage) return;
+  const next = Math.max(0.10, Math.min(2, gwebScale + delta));
+  if (next === gwebScale) return;
+  const rect = stage.getBoundingClientRect();
+  const cx = clientX == null ? stage.clientWidth / 2 : clientX - rect.left - stage.clientLeft;
+  const cy = clientY == null ? stage.clientHeight / 2 : clientY - rect.top - stage.clientTop;
+  const ratio = next / gwebScale;
+  gwebPanX = cx - (cx - gwebPanX) * ratio;
+  gwebPanY = cy - (cy - gwebPanY) * ratio;
+  gwebScale = next;
   applyGrandWebTransform();
 }
 
@@ -17626,7 +17628,9 @@ function renderGrandWeb() {
 
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
-    if (typeof zoomGrandWeb === 'function') zoomGrandWeb(e.deltaY < 0 ? 0.14 : -0.14);
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? stage.clientHeight : 1;
+    const pixels = Math.max(-180, Math.min(180, e.deltaY * unit));
+    zoomGrandWeb(gwebScale * Math.expm1(-pixels * 0.0014), e.clientX, e.clientY);
   }, { passive: false });
 })();
 
