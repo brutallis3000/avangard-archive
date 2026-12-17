@@ -440,23 +440,23 @@ function passNotice(host){
  if(!reduced())tag.animate?.([{opacity:0,scale:'.86'},{opacity:1,scale:'1',offset:.15},{opacity:1,offset:.77},{opacity:0}],1350)
  setTimeout(()=>tag.remove(),1350)
 }
-const online='<div data-online role="status" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px;margin:12px auto;padding:10px 12px;color:#edcf98;border-block:1px solid #bc995144;background:#0d101acc;font:14px system-ui"><strong>Сейчас в боях · —</strong><span>PvE · —</span><span>Ворон · —</span><span>PvP · —</span></div>'
+const online='<div data-online role="status" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px;margin:12px auto;padding:10px 12px;color:#edcf98;border-block:1px solid #bc995144;background:#0d101acc;font:14px system-ui"><strong>В Гримуаре · —</strong><span>В боях · —</span><span>PvE · —</span><span>Ворон · —</span><span>PvP · —</span></div>'
 let mode=null,client=null,container=null,previous,stats,pending=false,timer,showing=false
 function displayCounts(){
  const bar=container?.querySelector('[data-online]')
  if(!bar)return
  const n=['pve','raven','pvp'].map(k=>stats?.[k])
- const ok=n.every(x=>Number.isSafeInteger(x)&&x>=0)
- const values=[ok?n.reduce((a,b)=>a+b):null,...n]
- ;['Сейчас в боях','PvE','Ворон','PvP'].forEach((label,i)=>bar.children[i].textContent=label+' · '+(ok?values[i]:'—'))
- bar.title='Уникальные игроки за последнюю минуту. Без гостей и тренировок. В PvP считаются оба игрока.'
+ const ok=[stats?.online,...n].every(x=>Number.isSafeInteger(x)&&x>=0)
+ const values=[stats?.online,ok?n.reduce((a,b)=>a+b):null,...n]
+ ;['В Гримуаре','В боях','PvE','Ворон','PvP'].forEach((label,i)=>bar.children[i].textContent=label+' · '+(ok?values[i]:'—'))
+ bar.title='Аккаунты за последнюю минуту. Игроки в боях входят в общий онлайн. Гости не учитываются.'
 }
 async function refresh(){
- if(pending||!client?.rpc||document.hidden||(!mode&&!container?.querySelector('[data-online]')&&!previous))return
+ if(pending||!client?.rpc||document.hidden)return
  const current=mode
  pending=true
  try{
-  const {data,error}=await client.rpc('mardita_activity',{activity:current||(previous?'leave':'read')})
+  const {data,error}=await client.rpc('mardita_activity',{activity:current||(previous?'leave':'online')})
   stats=error?null:data
   previous=current
  }catch{stats=null}
