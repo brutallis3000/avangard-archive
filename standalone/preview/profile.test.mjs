@@ -9,7 +9,7 @@ const createStore=()=>{
 }
 const duel='grimoire-41',story='grimoire-pve'
 async function invoke(user,fn,act='read',payload={}){
- const body=fn===duel?{act,payload}:{act,...payload,supply1:true,pressureVersion:2}
+ const body=fn===duel?{act,payload}:{act,...payload,supply1:true,balance613:true,pressureVersion:2}
  const {data}=await user.functions.invoke(fn,{body})
  assert.equal(data.error,undefined)
  return data

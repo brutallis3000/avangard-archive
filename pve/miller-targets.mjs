@@ -54,6 +54,6 @@ if(other){
  scopes.tuning=r=>r.k<+offset
  scopes.check=r=>r.k>=+offset
 }
-const result={samples:other?[[+first,+count],[+offset,+extra]]:[[+first,+count]],version:'6.1.0-rc.2',first:+first,decks:rows.length,games:rows.length*8,formations,
+const result={samples:other?[[+first,+count],[+offset,+extra]]:[[+first,+count]],version:'6.1.3-rc.1',first:+first,decks:rows.length,games:rows.length*8,formations,
  sha256:h.digest('hex'),...Object.fromEntries(Object.entries(scopes).map(([name,filter])=>[name,target.map((_,k)=>stats(k,filter))]))}
 console.log(JSON.stringify(result,null,2))
