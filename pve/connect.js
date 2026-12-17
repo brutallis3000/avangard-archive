@@ -35,9 +35,9 @@ async function loadGame(){
   if(profile.me!==snapshot.me)throw Error('session')
   const face=profile.heroes?.find(h=>h.id===profile.faceId)||profile.heroes?.[0]
   Object.assign(collection,importDecks(profile,snapshot.deck),{bag:snapshot.bag,gilt:snapshot.gilt,deck:snapshot.deck,face:face||{},hero:face?.name||'Знамя героя'})
-  combat=await import("/pve/combat.mjs?v=balance614")
+  combat=await import("/pve/combat.mjs?v=hunt616")
   await Promise.all(['rules','battle','music','effects','native','rewards','ui'].map(name=>
-   new Promise((ok,no)=>{const script=document.createElement('script');script.async=false;script.onload=ok;script.onerror=no;script.src='/pve/'+name+'.js?v=art22';document.body.append(script)})
+   new Promise((ok,no)=>{const script=document.createElement('script');script.async=false;script.onload=ok;script.onerror=no;script.src='/pve/'+name+'.js?v=hunt616';document.body.append(script)})
   ))
  }catch(e){
   loadingRoot.innerHTML='<section class="cover"><h2>'+(e.message==='refresh'?'Обнови страницу Хроник, чтобы играть по новым правилам.':e.message==='session'?'Войди в Гримуар, чтобы начать приключение':'Не удалось открыть Хроники')+'</h2><a href="/grimoire/">К Гримуару</a>　<button onclick="location.reload()">Повторить</button></section>'
