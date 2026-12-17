@@ -472,7 +472,7 @@ function finish(w,g,now,conceded=0){
  const side=p.me===a?0:1,v=g.stats[side],won=result===p.me
  const valid=!conceded&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===p.day
  const packs=p.packs
- const victoryCoins=valid&&won?(!level?10:level==="raven"?5:0):0
+ const victoryCoins=valid&&won?(!level?30:level==='raven'?10:level==='veteran'?5:0):0
  if(victoryCoins)p.coins+=victoryCoins
  if(valid){
  tacticRounds(p,g,side);challenges(p,g,side,won)
