@@ -1,6 +1,31 @@
 // Shared arena, score rails, opponent hand, player hand and piles for all modes.
 const GrimoireField=(()=>{
 function style(rarityFrameStyle){
+rarityFrameStyle.textContent+=`
+:host .enlarge:has(>.ruleBack){
+ display:block;width:min(254px,calc(100vw - 20px));pointer-events:none
+}
+.ruleBack{
+ box-sizing:border-box;display:grid;place-items:center;position:relative;
+ min-height:min(320px,64dvh);padding:36px 24px;border:1px solid #d5ac71;border-radius:14px;
+ color:#fff1d6;text-align:center;text-wrap:pretty;overflow-wrap:anywhere;
+ font:18px/1.38 Georgia,serif;background:radial-gradient(ellipse at center,#252034,#110f1c 85%);
+ box-shadow:inset 0 0 0 5px #15111e,inset 0 0 0 6px #947245,0 6px 26px #0009
+}
+.ruleBack:before,.ruleBack:after{
+ content:"─  ✦  ─";position:absolute;color:#d9b677;font-size:14px;top:10px
+}
+.ruleBack:after{top:auto;bottom:10px}
+@media(max-height:460px){
+ :host .enlarge:has(>.ruleBack){width:min(330px,calc(100vw - 20px))}
+ .ruleBack{font-size:15px;line-height:1.26;padding:29px 20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ruleBack{animation:readRule .14s ease-out}
+ @keyframes readRule{from{opacity:0;transform:perspective(700px) rotateY(-26deg)}}
+}
+`
+
 rarityFrameStyle.textContent+=`\n/* Equal gutters keep each formation on the arena centreline. */
 .arena .rank,.fit .arena .rank{--rail:clamp(74px,8vw,125px);grid-template-columns:var(--rail) minmax(0,1fr) var(--rail)}
 @media(max-width:680px){.arena .rank,.fit .arena .rank{--rail:clamp(52px,12vw,70px)}}
@@ -146,5 +171,50 @@ function cast(id,mine,tile,dialog,root){
  ;(dialog.open?dialog:root).append(el)
  return el
 }
-return {render,style,unitEffects,cast,hiddenHand,inspectBotBack}
+// Keep the real tile in place for targeting, dragging and swaps.
+function rulePreview(preview,el,text){
+ const face=document.createElement('div')
+ face.className='ruleBack'
+ face.textContent=text
+ preview.replaceChildren(face)
+ for(let size=parseFloat(getComputedStyle(face).fontSize);face.offsetHeight>innerHeight-20&&size>12;){
+  face.style.fontSize=--size+'px'
+ }
+ const r=preview.anchor=el.getBoundingClientRect(),w=preview.offsetWidth,h=preview.offsetHeight
+ const clamp=(v,max)=>Math.max(8,Math.min(v,max-8))
+ let x=r.left+(r.width-w)/2,y=r.top+(r.height-h)/2
+ if(el.closest('.hand')&&r.top>=h+18)y=r.top-h-10
+ else if(r.right+w+18<=innerWidth)x=r.right+10
+ else if(r.left>=w+18)x=r.left-w-10
+ else y=r.top>innerHeight-r.bottom?r.top-h-10:r.bottom+10
+ preview.style.left=clamp(x,innerWidth-w)+'px'
+ preview.style.top=clamp(y,innerHeight-h)+'px'
+}
+
+const onTable='.hand .tile, .handInspect, .arena .tile'
+function holdToRead(ui,open,dismiss){
+ let press
+ function end(){
+  clearTimeout(press?.timer)
+  if(press?.reading)dismiss()
+  press=null
+ }
+ ui.addEventListener('pointerdown',e=>{
+  end()
+  const el=e.target.closest(onTable)
+  if(!el||!e.isPrimary||e.pointerType!=='touch')return
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+   if(el.isConnected)press.reading=open(el)
+  },420)}
+ })
+ ui.addEventListener('pointermove',e=>{
+  if(press?.id===e.pointerId&&!press.reading&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=8)end()
+ })
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{
+  if(press?.id===e.pointerId)end()
+ },true)
+ ui.addEventListener('contextmenu',e=>{if(press&&e.target.closest(onTable))e.preventDefault()})
+ window.addEventListener('blur',end)
+}
+return {render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()
