@@ -174,7 +174,7 @@ function fight(){
  clearTimeout(timer)
  if(g.done)return result()
  if(view!=='battle')render('battle','')
- useCampaignRules(!!g.magic,!!g.magic?.supply1,!!g.magic?.balance613)
+ useCampaignRules(!!g.magic,!!g.magic?.supply1,!!g.magic?.balance613,!!g.magic?.balance614)
  native.draw()
  if(g.choice)return popup('<div class="over">Ложное отступление</div><h2>Врата · '+g.gate+'/20</h2><p>Преследование даёт +2 силы до конца раунда и отнимает 6 прочности. При нуле врата падут.</p><button onclick="modal.close();sendTurn(&quot;retreat&quot;,true)">Преследовать</button> <button onclick="modal.close();sendTurn(&quot;retreat&quot;,false)">Удерживать · +2</button>')
  if(g.pause){

@@ -35,7 +35,7 @@ class LocalSite(SimpleHTTPRequestHandler):
 def main():
     with ThreadingHTTPServer(("127.0.0.1", 8611), LocalSite) as server:
         url = "http://127.0.0.1:8611/"
-        print("Гримуар Мардиты 6.1.3 • Локальная игра", url, flush=True)
+        print("Гримуар Мардиты 6.1.4 • Локальная игра", url, flush=True)
         print("Для остановки нажми Ctrl+C или закрой окно.", flush=True)
         if "--no-browser" not in sys.argv:
             Timer(0.5, webbrowser.open, args=(url,)).start()

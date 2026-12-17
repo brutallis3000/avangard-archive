@@ -27,7 +27,7 @@ for(const file of ['assets/vendor/supabase-2.120.1.js','assets/vendor/SUPABASE-L
 
 const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; media-src \'self\' blob:; connect-src \'self\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'self\'">'
 const boot='<script src="/standalone/preview/boot.js"></script>'
-const localTitle='Тест 6.1.3 · '
+const localTitle='Тест 6.1.4 · '
 function page(html){
  let content=sub(html,'<head>','<head>'+csp)
  content=sub(content,'<title>','<title>'+localTitle)
@@ -39,7 +39,7 @@ function page(html){
 let menu=read('index.html')
 menu=sub(menu,'Хроники Авангарда','Хроники Миллера')
 menu=sub(menu,'<footer>','<footer style="letter-spacing:.04em"><button type="button" id="account" style="border:0;color:inherit;background:none;cursor:pointer;font:inherit">↺ Сбросить тест</button>')
-menu=sub(menu,/<a href="\/grimoire\/">✧　Поручения<\/a><span>Версия [^<]+<\/span>/,'<span>Локальный тест · 6.1.3</span>')
+menu=sub(menu,/<a href="\/grimoire\/">✧　Поручения<\/a><span>Версия [^<]+<\/span>/,'<span>Локальный тест · 6.1.4</span>')
 menu=sub(menu,'</footer>','</footer>'+boot)
 write('index.html',page(menu))
 
@@ -47,10 +47,10 @@ let game=read('cards/grimoire-6.js')
 // Reuse the two-column arena for local test instructions plus the bot selector.
 game=sub(game,/ '<h3>Против игрока · PvP<\/h3>'\+[\s\S]*?(?= '<h3>Против бота<\/h3>')/,
  ` '<h3>Засада в Дозоре</h3><div><p style="margin-bottom:14px">Эдель и Игмунд сдвигают врагов в Дозор. Затем Гарн бьёт по двум целям, Азалар добивает раненого, а Гарнизон обстреливает Авангард.</p>'+btn('chronicles','Против Миллера','','','gold')+'</div>'+\n`)
-game=sub(game,'Награда за весь матч. Сыграйте минимум два раунда и выложите хотя бы по три карты каждый. Завершите бой без сдачи до полуночи по Москве.','Локальный тест 6.1.3 · Коллекция, награды и прогресс сохраняются только в этом браузере. Сетевые бои отключены.')
+game=sub(game,'Награда за весь матч. Сыграйте минимум два раунда и выложите хотя бы по три карты каждый. Завершите бой без сдачи до полуночи по Москве.','Локальный тест 6.1.4 · Коллекция, награды и прогресс сохраняются только в этом браузере. Сетевые бои отключены.')
 game=sub(game,"'Магазин','Аукцион','История',...HonorUI.pages","'Магазин','История',...HonorUI.pages.filter(t=>t!=='Доска розыска')")
 game=sub(game,/ btn\('leaders','<span>♛[^\n]+/," '</div>'")
-game=sub(game,"const identity=s.guest?'Гость':'Игрок №'+s.me", "const identity='Тест 6.1.3'")
+game=sub(game,"const identity=s.guest?'Гость':'Игрок №'+s.me", "const identity='Тест 6.1.4'")
 game=sub(game,"label.textContent=s.guest?'Гость':'№'+s.me","label.textContent=identity")
 game=sub(game,"if(!s.guest)label.className='rm-player-id'","label.title='Локальный профиль'")
 game=sub(game,"Награды за вход обновляются в полночь по Москве","Тестовый профиль · Всё сохраняется в этом браузере")
@@ -67,9 +67,9 @@ lobby=sub(lobby,/grimoire-6\.js\?v=\w+/,'grimoire-6.js?v='+digest)
 write('grimoire/index.html',page(lobby))
 let story=sub(read('pve/index.html'),vendor,'')
 story=sub(story,/<script>const AVANGARD_SB_URL[\s\S]+?<\/script>/,boot)
-story=sub(story,'class="nav">Хроники Авангарда','class="nav">Хроники · Тест 6.1.3')
+story=sub(story,'class="nav">Хроники Авангарда','class="nav">Хроники · Тест 6.1.4')
 write('pve/index.html',page(story))
-write('pve/ui.js',sub(read('pve/ui.js'),'Глава I <i></i> Предательство в Цитадели','Тест 6.1.3 <i></i> Предательство в Цитадели'))
+write('pve/ui.js',sub(read('pve/ui.js'),'Глава I <i></i> Предательство в Цитадели','Тест 6.1.4 <i></i> Предательство в Цитадели'))
 const manifest=JSON.parse(read('manifest.webmanifest'))
 write('manifest.webmanifest',JSON.stringify({...manifest,name:localTitle+manifest.name,short_name:'Мардита · Тест'},null,2))
 console.log('Готова локальная версия в',out)
