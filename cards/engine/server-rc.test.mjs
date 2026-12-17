@@ -198,3 +198,24 @@ test('HTTP-обработчик отделяет новые матчи от 5.5,
  assert.equal(committed.length,2)
  assert.equal(committed[1].arena.duelTelemetry.balanceVersion,'5.5')
 })
+
+test('Показ ответа Ворона не раскрывает руку и не сохраняется в партии',()=>{
+ const {call,world,lock}=fixture()
+ call(1,'train',{x:'raven'})
+ lock()
+ const g=world.games[0]
+ const card=g.hands[0].find(i=>!isSpell(i)&&!arc(g).options(0,i).length)
+ const result=call(1,'play',{x:card,y:g.id,step:g.step,playback:true})
+ const first=result.frames[0]
+ assert.equal(first.step,g.step+1)
+ assert.equal(first.turn,-1)
+ assert.equal(first.moves.at(-1)[3],card)
+ assert(first.step<result.battle.step)
+ assert.deepEqual(first.boards[1],g.boards[1])
+ for(const frame of result.frames){
+  assert(!frame.hands&&!frame.stocks&&!frame.stats&&!frame.foe)
+  assert.equal(frame.hand.length,9)
+ }
+ assert(!world.games[0].frames)
+ assert(!call(1).frames)
+})

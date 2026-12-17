@@ -83,3 +83,21 @@ test('Гость собирает колоду и завершает трени�
   assert.equal(world.games.length,0)
  }
 })
+
+test('Эффекты на карте отделяют защиту ряда от щита и не показывают истёкшие бонусы',()=>{
+ const field=Function(readFileSync(new URL('field.js',import.meta.url),'utf8')+';return GrimoireField')()
+ const state={shield:3,d:2,fragile:true,shieldBoost:2,boostRound:1,spellBoost:4,spellRound:2}
+ const html=field.effects(state,{guard:85,name:id=>'Источник '+id,round:2,carry:true,pve:true})
+ assert.match(html,/Источник 85/)
+ assert.match(html,/Прямой урон/)
+ assert.match(html,/пожара/)
+ for(const label of ['Щит · 3','Урон · −2','Хрупкость','Бонус магии · +4','Защита ряда','Переход в следующий раунд']){
+  assert(html.includes('<summary>'+label+'</summary>'))
+ }
+ assert(!html.includes('Бонус щита'))
+ assert.equal(field.effects({},{}),'')
+ assert(!field.effects({shield:2}).includes('Защита ряда'))
+ const loss=field.effects({},{losses:[[5,1]],name:()=> 'Ривер'})
+ assert.match(loss,/Ослабление · −1/)
+ assert.match(loss,/Ривер/)
+})

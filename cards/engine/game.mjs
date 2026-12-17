@@ -488,9 +488,10 @@ function magicBot(g){
  if(easy&&!passed)return play(draw(moves.filter(m=>m.score>=moves[0].score-2)))
  return play(moves[0])
 }
-function robot(g){
+function robot(g,capture){
  for(let k=0;!g.done&&!g.prep&&g.turn===-1;k++){
  check(k<32)
+ if(capture)capture()
  if(g.magic){magicBot(g);continue}
  const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1]
  let x,stop=g.pass[0]&&lead>0
@@ -786,7 +787,15 @@ if(act!=='read'&&act!=='pulse'){
  case 'play':case 'swap':case 'pass':{
  check(!g?.prep,'Заверши замены. Если кнопки нет, обнови Гримуар.')
  check(g&&g.id===y&&g.step===b.step&&g.turn===id)
- move(g,act,x,b.target);if(g.level)robot(g);else player(g.a===id?g.b:g.a).rev++
+ move(g,act,x,b.target)
+ if(g.level){
+  // Capture projected, public positions only. Never persist playback in the game.
+  const capture=b.playback===true&&act!=='swap'?()=>{
+   const frames=extraData.frames??=[]
+   if(frames.length<12)frames.push(structuredClone(project(g,p,w)))
+  }:null
+  robot(g,capture)
+ }else player(g.a===id?g.b:g.a).rev++
  if(g.done){finish(w,g,now);if(!g.level)g=null}
  break}
  default:check(false)

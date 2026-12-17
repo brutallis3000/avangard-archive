@@ -30,8 +30,8 @@ test('Локальная сборка исключает форму входа �
   assert(content.includes(version),path)
  }
  assert(read('cards/grimoire-6.js').includes('Натиск Миллера'))
- assert(read('pve/index.html').includes('balance614'))
- assert(read('grimoire/index.html').includes('balance614'))
+ assert(read('pve/index.html').includes('balance615'))
+ assert(read('grimoire/index.html').includes('balance615'))
  assert(menu.indexOf('id="account"')>0&&menu.indexOf('id="account"')<menu.indexOf('/standalone/preview/boot.js'))
  const {previewClient}=await import(pathToFileURL(join(dir,'standalone/preview/profile.mjs')).href)
  let json=null

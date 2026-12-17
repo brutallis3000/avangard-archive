@@ -2,6 +2,39 @@
 const GrimoireField=(()=>{
 function style(rarityFrameStyle){
 rarityFrameStyle.textContent+=`
+:host :is(.arena,.hand) .tile,:host :is(.arena,.hand) .tile *,:host .ruleBack{ -webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important }
+:host :is(.arena,.hand) .tile img{pointer-events:none!important;-webkit-user-drag:none!important}
+:host .arena .rank.guarded{
+ outline:1px solid #78e6e5a8;outline-offset:-2px;
+ box-shadow:inset 0 0 16px #27b4c638,inset 0 2px #a9fbfb88,inset 0 -2px #67d7ed88
+}
+:host .arena .rank.guarded>small .rankGuard{
+ display:inline-flex;align-items:center;gap:3px;color:#b8f9ff;text-shadow:0 1px 3px #001821;
+ font-weight:bold;white-space:nowrap;line-height:1.15
+}
+.rankGuard:before{content:'';display:inline-block;width:.92em;height:1.08em;
+ background:linear-gradient(100deg,#e1ffff 45%,#60d5de 50%,#23889d);
+ clip-path:polygon(50% 0,98% 17%,89% 68%,50% 100%,11% 68%,2% 17%)}
+@media(prefers-reduced-motion:no-preference){
+ .rank.guardRise{position:relative}
+ .rank.guardRise:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(105deg,transparent 36%,#95ffff55 47%,#d1ffffaa 50%,#95ffff55 53%,transparent 64%) 120% 0/300% 100% no-repeat;
+ animation:guardSweep .86s ease-out .33s both}
+ @keyframes guardSweep{from{background-position:120% 0;opacity:0}25%{opacity:.9}to{background-position:-20% 0;opacity:0}}
+ .guarded .rankGuard:before{animation:breathGuard 2.6s ease-in-out infinite alternate}
+ @keyframes breathGuard{from{opacity:.64}to{opacity:1}}
+}
+.liveEffects{margin:12px 0;text-align:left;min-width:0}
+.liveEffects>small{display:block;color:#e3c696;font:600 12px system-ui;margin-bottom:6px}
+.liveEffects details.liveEffect{margin:5px 0;padding:0;overflow:hidden;border:1px solid #79dbd76b;
+ border-radius:8px;color:#b7f4ed;background:#0d252bc9;font:14px/1.4 system-ui}
+.liveEffects details.harm{color:#ffc7a6;background:#301c22d9;border-color:#eb956066}
+.liveEffects details summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+ list-style:none;padding:9px 12px;min-height:40px;line-height:1.3;font-weight:600;color:inherit}
+.liveEffects summary::-webkit-details-marker{display:none}
+.liveEffects summary:after{content:'＋';margin-left:8px}
+.liveEffects details[open] summary:after{content:'−'}
+.liveEffects details>div{padding:0 12px 12px;color:#f5ebd8;overflow-wrap:anywhere}
 :host .enlarge:has(>.ruleBack){
  display:block;width:min(254px,calc(100vw - 20px));pointer-events:none
 }
@@ -181,6 +214,45 @@ function pileDocks(g,piles){
   <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
  </button>`
 }
+// Inputs are the current board projection. Card labels supplied by the UI are escaped.
+function guardWaves(ui,match,previous,visible){
+ ui.querySelectorAll('.rank').forEach((line,j)=>{
+  if(!line.classList.contains('guarded'))return
+  const key=match+'-guard-'+j
+  visible.add(key)
+  if(previous.has(key)||reduced())return
+  line.classList.add('guardRise')
+ })
+}
+function effects(o={},ctx={}){
+ const {guard,carry,round,from,to,losses=[],name,pve,fire,penalty,weakness}=ctx
+ const rows=[]
+ function add(label,text,bad=false){
+  rows.push('<details class="liveEffect'+(bad?' harm':'')+'"><summary>'+label+'</summary><div>'+text+'</div></details>')
+ }
+ if(guard!=null)add('Защита ряда','Источник · '+name(guard)+'. Враги не могут снизить силу карт этого ряда своими постоянными эффектами.'+(pve?' Защита также отменяет штраф акта и потери от пожара.':'')+' Прямой урон, в том числе от «Огненного шара», проходит. Его поглощает личный щит.')
+ if(o.shield>0)add('Щит · '+o.shield,'Поглощает урон по этой карте. Каждое заблокированное очко урона расходует одно очко щита. Остаток урона снижает силу.')
+ if(carry)add('Переход в следующий раунд','Сейчас эта карта перейдёт в следующий раунд, если останется на столе и сохранит щит. Переходит только одна карта на сторону. При переходе щит исчезает, полученный урон сохраняется.')
+ if(o.ward)add('Защита от гибели','Когда сила упадёт до нуля, карта один раз останется на поле с 1 силой. После этого защита исчезнет.')
+ if(o.fragile)add('Хрупкость','Следующее попадание, которое пробьёт щит, нанесёт ещё 2 урона и снимет хрупкость. Полностью поглощённый удар её не расходует.',true)
+ if(o.mute)add('Подавление','Собственная способность карты отключена. Если она защищала ряд, эта защита больше не действует.',true)
+ if(o.strip)add('Рассеивание','Усиления сняты. Сила от способностей больше не может превысить базовую. Уже полученный урон остаётся.',true)
+ if(o.d>0)add('Урон · −'+o.d,'Уже полученный урон снижает силу карты. Новый щит не лечит этот урон.',true)
+ if(o.plus)add((o.plus>0?'Усиление · +':'Изменение силы · ')+o.plus,'Суммарная прямая поправка к силе карты после применения эффектов.',o.plus<0)
+ if(o.shieldBoost&&o.boostRound===round&&!o.strip)add('Бонус щита · +'+o.shieldBoost,'Карта получила дополнительную силу до конца раунда благодаря наложению щита.')
+ if(o.spellBoost&&o.spellRound===round&&!o.strip)add('Бонус магии · +'+o.spellBoost,'Магический эффект усилил карту до конца раунда.')
+ if(from&&to&&from!==to)add('Перемещение',from+' → '+to+'. Эффекты ряда теперь зависят от нового положения карты.')
+ for(const [id,n] of losses)add('Ослабление · −'+n,'Источник · '+name(id)+'. Пока действует способность этой карты, сила снижена на '+n+'.',true)
+ if(fire)add('Пожар · −'+fire,'Огонь снижает силу на '+fire+'. Защита ряда отменяет этот штраф.',true)
+ if(penalty)add(weakness+' · −'+penalty,'Осложнение акта снижает силу этой карты на '+penalty+'. Защита ряда отменяет штраф.',true)
+ return rows.length?'<section class="liveEffects"><small>Эффекты на карте</small>'+rows.join('')+'</section>':''
+}
+function hint(text,html){
+ const box=document.createElement('template')
+ box.innerHTML=html
+ const labels=Array.from(box.content.querySelectorAll('.liveEffect summary'),e=>e.textContent)
+ return labels.length?text+'\n\n'+labels.join(' · ')+'\nКоснись карты, чтобы узнать об эффектах.':text
+}
 function unitEffects(o,carry=false){
  const fx=[[carry,'↻','Останется в следующем раунде, если сохранит щит'],[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
  const shield=o.shield?'<span class="wardGlass" aria-label="Щит '+o.shield+'"><span>'+o.shield+'</span></span>':''
@@ -243,6 +315,7 @@ function rulePreview(preview,el,text){
 
 const onTable='.hand .tile, .arena .tile'
 function holdToRead(ui,open,dismiss){
+ ui.addEventListener("dragstart",e=>{if(e.target.closest(onTable))e.preventDefault()})
  let press
  function end(){
   clearTimeout(press?.timer)
@@ -263,7 +336,7 @@ function holdToRead(ui,open,dismiss){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{
   if(press?.id===e.pointerId)end()
  },true)
- ui.addEventListener('contextmenu',e=>{if(press&&e.target.closest(onTable))e.preventDefault()})
+ ui.addEventListener('contextmenu',e=>{if(e.target.closest(onTable)&&(press||e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches))e.preventDefault()})
  window.addEventListener('blur',end)
 }
 // Alternate forms in narrative, abilities and deck plans. Prefer the longest match.
@@ -318,5 +391,85 @@ function cardLinks(cards,btn,esc,resolve=(id)=>id){
   return id===source?esc(part):btn(action,esc(part),id,false,'cardLink')
  }).join('')
 }
-return {cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+function arrive(slot,enemy,delay){
+ if(reduced())return
+ if(!slot.animate){slot.classList.add('landing');return}
+ const art=slot.querySelector('button')
+ const tint=enemy?'244,113,80':'101,198,255'
+ const origin=enemy?slot.closest('.arena')?.querySelector('.backs'):null
+ const a=origin?.getBoundingClientRect(),b=slot.getBoundingClientRect()
+ const dx=a?.width?a.left+a.width/2-b.left-b.width/2:0
+ const dy=a?.width?a.top+a.height/2-b.top-b.height/2:(enemy?-1:1)*Math.min(155,innerHeight*.19)
+ // Keep the flight above clipped, scrolling rows without disturbing layout.
+ const root=slot.getRootNode()
+ const image=art.querySelector('img')
+ const ghost=(image||art).cloneNode(true)
+ ghost.removeAttribute('loading')
+ ghost.inert=true
+ ghost.setAttribute('aria-hidden','true')
+ ghost.style.cssText='position:fixed!important;pointer-events:none!important;z-index:9999!important;margin:0!important;left:'+b.left+'px!important;top:'+b.top+'px!important;width:'+b.width+'px!important;height:'+b.height+'px!important;min-width:0!important;min-height:0!important'
+ ghost.style.objectFit='cover'
+ ghost.style.objectPosition='center 25%'
+ ghost.style.borderRadius='6px'
+ ghost.style.boxShadow='0 0 16px rgba('+tint+',.65)'
+ root.append(ghost)
+ const travel=enemy?520:390
+ const flight=ghost.animate([
+  {opacity:0,transform:'translate('+dx+'px,'+dy+'px) perspective(600px) rotateY('+ (enemy?105:-36)+'deg) rotateZ('+(enemy?9:-6)+'deg) scale(.64)'},
+  {opacity:1,transform:'translate('+(dx*.25)+'px,'+(dy*.36)+'px) perspective(600px) rotateY(16deg) scale(1.19)',offset:.62},
+  {opacity:1,transform:'none'}
+ ],{delay,duration:travel,fill:'backwards',easing:'cubic-bezier(.22,.6,.35,1)'})
+ flight.onfinish=flight.oncancel=()=>ghost.remove()
+ slot.animate([{opacity:0},{opacity:0}],{duration:delay+travel})
+ slot.animate([{boxShadow:'0 0 25px 6px rgba('+tint+',.9)',transform:'scale(.94)'},{transform:'scale(1.04)',offset:.33},{boxShadow:'0 0 0 transparent',transform:'none'}],{delay:delay+travel,duration:340,easing:'ease-out'})
+}
+function passed(before,after,mine){
+ return !!after.moves?.some(([step,,side,id])=>step>before.step&&side===1-mine&&id===null)
+}
+function passNotice(host){
+ const parent=host.open?host:document.fullscreenElement||host
+ const target=parent.shadowRoot||parent
+ target.querySelector('.passNotice')?.remove()
+ const tag=document.createElement('div')
+ tag.className='passNotice'
+ tag.setAttribute('role','status')
+ tag.innerHTML='<small style="display:block;font:600 12px system-ui;letter-spacing:.18em;color:#ffddaa">СОПЕРНИК</small>ПАС'
+ tag.style.cssText='position:fixed;inset:50% auto auto 50%;translate:-50% -50%;pointer-events:none;z-index:2147483646;width:min(92vw,540px);text-align:center;padding:12px 0;color:#ffe4a8;font:bold clamp(28px,5vw,46px) Georgia;letter-spacing:.12em;text-shadow:0 2px 6px #000;background:linear-gradient(90deg,transparent,#390f12f5 26%,#390f12f5 74%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#ffd288,transparent) 1'
+ target.append(tag)
+ if(!reduced())tag.animate?.([{opacity:0,scale:'.86'},{opacity:1,scale:'1',offset:.15},{opacity:1,offset:.77},{opacity:0}],1350)
+ setTimeout(()=>tag.remove(),1350)
+}
+const online='<div data-online role="status" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px;margin:12px auto;padding:10px 12px;color:#edcf98;border-block:1px solid #bc995144;background:#0d101acc;font:14px system-ui"><strong>Сейчас в боях · —</strong><span>PvE · —</span><span>Ворон · —</span><span>PvP · —</span></div>'
+let mode=null,client=null,container=null,previous,stats,pending=false,timer,showing=false
+function displayCounts(){
+ const bar=container?.querySelector('[data-online]')
+ if(!bar)return
+ const n=['pve','raven','pvp'].map(k=>stats?.[k])
+ const ok=n.every(x=>Number.isSafeInteger(x)&&x>=0)
+ const values=[ok?n.reduce((a,b)=>a+b):null,...n]
+ ;['Сейчас в боях','PvE','Ворон','PvP'].forEach((label,i)=>bar.children[i].textContent=label+' · '+(ok?values[i]:'—'))
+ bar.title='Уникальные игроки за последнюю минуту. Без гостей и тренировок. В PvP считаются оба игрока.'
+}
+async function refresh(){
+ if(pending||!client?.rpc||document.hidden||(!mode&&!container?.querySelector('[data-online]')&&!previous))return
+ const current=mode
+ pending=true
+ try{
+  const {data,error}=await client.rpc('mardita_activity',{activity:current||(previous?'leave':'read')})
+  stats=error?null:data
+  previous=current
+ }catch{stats=null}
+ finally{pending=false;displayCounts();if(current!==mode)refresh()}
+}
+function presence(sb,ui,activity){
+ const visible=!!ui.querySelector('[data-online]')
+ const changed=client!==sb||mode!==activity||container!==ui||visible!==showing
+ showing=visible
+ client=sb;container=ui;mode=activity
+ displayCounts()
+ if(!timer){timer=setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh)}
+ if(changed)refresh()
+}
+return {guardWaves,effects,hint,presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()
