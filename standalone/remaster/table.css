@@ -381,3 +381,12 @@
    --unit-height:max(var(--single),var(--double),min(42cqh,42px))}
  :host .rmTable .arena.rmPaired .units:has(.stagedUnit){--half-count:var(--half-next)}
 }
+
+.rmTable .rmEnemy>small[hidden]{display:none}
+.rmTable .backs .rmFoeCount{position:absolute;top:calc(100% + 3px);left:50%;transform:translateX(-50%);white-space:nowrap;pointer-events:none;
+  font:600 clamp(12px,1.55dvh,18px)/1.2 system-ui;color:#ffe1a3;background:#100e12ed;border:1px solid #aa8555;border-radius:20px;padding:2px 10px;box-shadow:0 2px 6px #0008}
+.rmTable .rmFoeCount:before{content:'В руке · '}
+@media(max-height:700px),(max-width:970px){
+ .rmTable .backs .rmFoeCount{top:auto;bottom:-4px;left:auto;right:4%;transform:none;padding:1px 5px;font-size:12px}
+ .rmTable .rmFoeCount:before{content:none}
+}

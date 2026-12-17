@@ -14,9 +14,13 @@ const rmBoard = (() => {
   }
   const glyph = key => '<svg viewBox="0 0 24 24" class="rmGlyph" aria-hidden="true"><path d="'+path[key]+'"/></svg>'
   // Both arrangements use the same six drop targets and the same order in the DOM.
-  const layoutKey='mardita.board.layout'
-  let paired=true
-  try { paired=localStorage.getItem(layoutKey)!=='rows' } catch {}
+  const touch=matchMedia('(pointer:coarse) and (hover:none)').matches
+  const layoutKey=touch?'mardita.board.layout':'mardita.board.desktopLayout'
+  let paired=touch
+  try {
+    const saved=localStorage.getItem(layoutKey)
+    if(saved)paired=saved==='columns'
+  } catch {}
   function layout(board,tools){
     const switcher=document.createElement('button')
     switcher.type='button'
@@ -37,21 +41,33 @@ const rmBoard = (() => {
     tools.prepend(switcher)
   }
   // Keep the native fullscreen action separate from the always-on viewport layout.
+  const fullElement=()=>document.fullscreenElement||document.webkitFullscreenElement
   function syncScreen(){
     const b=ui.querySelector('[data-a=expand]')
     if(!b)return
-    b.hidden=!document.fullscreenEnabled
-    b.title=document.fullscreenElement?'Свернуть':'На весь экран'
+    b.hidden=false
+    b.title=fullElement()?'Свернуть':'На весь экран'
     b.setAttribute('aria-label',b.title)
-    b.setAttribute('aria-pressed',String(!!document.fullscreenElement))
+    b.setAttribute('aria-pressed',String(!!fullElement()))
   }
   document.addEventListener('fullscreenchange',syncScreen)
+  document.addEventListener('webkitfullscreenchange',syncScreen)
   async function expand(){
     dismiss()
+    const html=document.documentElement
     try {
-      if(document.fullscreenElement)await document.exitFullscreen()
-      else await document.documentElement.requestFullscreen({navigationUI:'hide'})
-    } catch {syncScreen()}
+      if(fullElement()){
+        await (document.exitFullscreen||document.webkitExitFullscreen).call(document)
+      }else if(document.fullscreenEnabled!==false&&html.requestFullscreen){
+        await html.requestFullscreen({navigationUI:'hide'})
+      }else if(document.webkitFullscreenEnabled!==false&&html.webkitRequestFullscreen){
+        await html.webkitRequestFullscreen()
+      }else throw Error()
+    } catch {
+      const installed=matchMedia('(display-mode: standalone)').matches||navigator.standalone
+      show('<h2>Полный экран</h2><p>'+(installed?'Игра уже запущена с домашнего экрана.':'Браузер не разрешил скрыть панели. На iPhone открой сайт в Safari, нажми «Поделиться» → «На экран Домой» и запусти игру с иконки. На Android выбери «Установить приложение» в меню браузера, если этот пункт доступен.')+'</p>'+btn('close','К матчу'))
+    }
+    syncScreen()
   }
   const portraits={easy:'/static/av/eric-158.jpg',veteran:'/cards/paintings/missions/110.webp',raven:'/static/av/0a51044de03f1f3c59c7.jpg'}
   function crest(bar,foe,g){
@@ -175,6 +191,16 @@ const rmBoard = (() => {
     const pass=ui.querySelector('.palm [data-a=pass]')
     if(pass)board.querySelector('.rmMe').append(pass)
     const backs=board.querySelector('.backs')
+    if(backs&&!board.classList.contains('preparing')){
+      const foe=1-mineSide(g)
+      const n=g.bot?(g.foeSize??g.foe.length):g.sizes[foe]
+      const count=document.createElement('b')
+      count.className='rmFoeCount'
+      count.textContent=n
+      count.setAttribute('aria-hidden','true')
+      backs.append(count)
+      if(!g.pass[foe])board.querySelector('.rmEnemy>small').hidden=true
+    }
     if(backs)backs.querySelectorAll('.foeSleeve,.backs>span').forEach((el,i,all)=>{
       const offset=i-(all.length-1)/2
       el.style.setProperty('--tilt',offset*3+'deg')
