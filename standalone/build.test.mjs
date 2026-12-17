@@ -23,6 +23,8 @@ test('Сборка Гримуара для отдельного домена', a
   }
   for(const asset of ["menu-6.js","pve/archive.webp","pve/index.html"])assert.ok(existsSync(join(dir,asset)))
   const client = read('cards/grimoire-6.js')
+  assert.ok(client.includes("auction:'Аукцион'") && client.includes("forge:'Кузница'"))
+  assert.doesNotMatch(client,/mine\.length\s*>=\s*5|Сними один лот, чтобы выставить новый/)
   const release = client.match(/const releases=\[\s*\['([^']+)'/)?.[1]
   assert.ok(release && menu.includes('Версия '+release), 'Одинаковая версия в меню и журнале изменений')
   const original = readFileSync(new URL('../cards/grimoire.js', import.meta.url),'utf8')

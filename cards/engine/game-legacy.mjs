@@ -357,7 +357,6 @@ if(act!=='read'&&act!=='pulse'){
  p.activeSlot=slot;p.deck=d.slice();break}
  case 'listLot':{
  check(allIds.includes(x)&&free(x)>0,'Для продажи нужен свободный обычный повтор.')
- check(mine().length<5,'Можно выставить до пяти карт.')
  check(Number.isSafeInteger(y)&&y>=2&&y<=999999,'Цена от 2 до 999 999 монет.')
  w.offers.push({id:++w.seq,owner:id,give:x,price:y,expires:now+72*3600000})
  break}

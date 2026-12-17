@@ -1790,8 +1790,8 @@ function market(){
  }
  return head+'<style>.lotShelf{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(158px,100%),1fr));gap:12px}.lotShelf article.box{margin:0;display:grid;align-content:start;gap:8px;min-width:0;overflow-wrap:anywhere;padding:10px}.lotShelf .tile{width:100%;margin:0}.lotShelf b:not(.power){color:#ffd988;font-size:19px}.lotShelf button:not(.tile){align-self:end;white-space:normal}.lotForm label{min-width:0;flex:1 1 155px}.lotForm select,.lotForm input{display:block;width:100%;box-sizing:border-box;min-width:0;max-width:100%;font-size:16px;padding:10px;background:#171516;color:#f4dfbb;border:1px solid #786341;border-radius:10px}</style>'+
  '<p>Продажа обычных повторов за монеты Ворона. Цена фиксированная. Лот действует 72 часа. Комиссия при продаже 10% с округлением вверх. Золотое оформление остаётся у тебя.</p>'+
- title('Мои лоты · '+mine.length+' / 5')+
- (mine.length>=5?'<p>Сними один лот, чтобы выставить новый.</p>':ids.length?
+ title('Мои лоты · '+mine.length)+
+ (ids.length?
  '<div class="line box lotForm"><label>Карта<select id="lotCard" style="max-width:100%">'+lotOptions(ids)+'</select></label><label>Цена в монетах<input id="lotPrice" type="number" inputmode="numeric" min="2" max="999999" step="1" placeholder="от 2" value="'+guidePrice(ids[0])[0]+'"></label>'+btn('listAsk','Выставить','','','gold')+'<div id="lotHint" class="line" style="flex:1 0 100%;min-width:0" aria-live="polite">'+lotHint(ids[0])+'</div></div>':'<p>Свободных обычных повторов пока нет.</p>')+
  shelf(mine,true)+title('Витрина · '+other.length)+
  (other.length?shelf(other,false):'<p>Сейчас других лотов нет. Загляни позже или выстави свой повтор.</p>')+

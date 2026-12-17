@@ -40,7 +40,7 @@ for (const path of files) {
   copyFileSync(join(root,path), join(out,path))
 }
 
-let game = replaceOnce(read('cards/grimoire.js'), "{'honor':", "{duel:'Дуэль',deck:'Колода',album:'Альбом',shop:'Магазин','honor':")
+let game = replaceOnce(read('cards/grimoire.js'), "{'honor':", "{duel:'Дуэль',deck:'Колода',album:'Альбом',shop:'Магазин',auction:'Аукцион',forge:'Кузница','honor':")
 game=replaceOnce(game, 'announceChronicles();announceLands()',
   "if(!urlParams.has('section')&&!invitation){announceChronicles();announceLands()}")
 // Only the separate site gets the view layer. Preserve the shared client's action handlers.
@@ -48,11 +48,12 @@ const parts=['table','lobby','audio','cards','packs']
 const bundle=ext=>parts.map(file=>read('standalone/remaster/'+file+'.'+ext)).join('\n')
 game=replaceOnce(game, "if(a==='expand')return toggleScreen();", "if(a==='expand')return rmBoard.expand();")
 game=replaceOnce(game, "btn('read','Повторить'):'')+'</section>';return}", "btn('read','Повторить'):'')+'</section>';rmBoard.render();return}")
-game=replaceOnce(game, 'loading="lazy" decoding="async"', 'loading="${act===\'zoom\'?\'lazy\':\'eager\'}" decoding="async"')
+game=replaceOnce(game, 'loading="lazy" decoding="async"', 'loading="${act===\'zoom\'||act===\'lotCard\'?\'lazy\':\'eager\'}" decoding="async"')
 game=replaceOnce(game, 'units.scrollLeft=units.scrollWidth', 'units.scrollLeft=units.scrollWidth; units.scrollTop=units.scrollHeight')
 game=replaceOnce(game, ' entrances();', ' rmBoard.render();\n entrances();')
 game=replaceOnce(game, 'paint();rpc().then(()=>{',bundle('js')+'\npaint();rpc().then(()=>{')
 game=replaceOnce(game, 'const releases=[', `const releases=[
+ ['6.0.3','Аукцион и редкость карт','На аукционе можно выставить все свободные обычные повторы. У золотых карт цвет рамки показывает редкость, а звезда отмечает золотое оформление. Текст в фильтрах стал контрастнее.'],
  ['6.0.2','Крупные карты на столе','На широком экране твои ряды слева, а ряды соперника справа. Кнопка с полосками рядом со звуком возвращает классический вид. Главное меню и аккаунт теперь в правом верхнем углу.'],
  ['6.0.1','Больше места на поле','Расширили боевые ряды. Карты на столе сохраняют пропорции карт в руке. Под портретом теперь видно имя выбранного героя. Длинные имена переносятся на следующую строку.'],
  ['6.0','Новый облик Гримуара','Стол занимает весь экран. Трофеи раундов отмечены ромбами под портретами. В магазине можно бесплатно посмотреть пример открытия набора. Музыка включается кнопкой с динамиком. Карты, колоды и правила дуэли сохранены.'],`)

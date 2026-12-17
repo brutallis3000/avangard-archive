@@ -7,12 +7,18 @@
   --rm-x:0; --rm-y:0;
 }
 :host button.tile[data-rarity=arcane] { --tone:#59e2d6 }
-:host button.tile[data-rarity].foil { --rm-metal:#f5c061; --rm-shadow:#603209; --rm-spark:#fff6bc }
-:host button.tile[data-rarity]:not(.foil,.readyTarget,.floatingCard,.marshal) {
-  border-color:var(--rm-shadow);
-  box-shadow:0 1px 0 #f7ddb346,0 6px 12px -4px #000b,0 0 12px var(--halo);
+:host button.tile[data-rarity=common] { --rm-metal:var(--tone); --rm-spark:#edf4ff }
+/* Use the game's rarity palette for both editions, including the outer glow. */
+:host button.tile[data-rarity].foil {
+  --halo:color-mix(in srgb,var(--tone) 28%,transparent);
+  --rm-edge:0 0 0 1px var(--tone);
 }
-:host button.tile[data-rarity]:not(.foil)::after {
+:host button.tile[data-rarity]:not(.foil,.readyTarget,.floatingCard,.marshal),
+:host button.tile[data-rarity].foil:not(.readyTarget,.floatingCard) {
+  border-color:var(--rm-shadow);
+  box-shadow:var(--rm-edge,0 1px 0 #f7ddb346),0 6px 12px -4px #000b,0 0 12px var(--halo);
+}
+:host button.tile[data-rarity][data-side]::after {
   content:""; display:block; pointer-events:none; position:absolute;
   z-index:4; inset:0; border-radius:inherit; border:0;
   padding:clamp(1.5px,1.4cqw,4px);
@@ -20,7 +26,29 @@
   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
   mask-composite:exclude;
 }
-:host .units button.tile[data-rarity]:not(.foil)::after { padding:1px }
+:host .units button.tile[data-rarity]::after { padding:1px }
+:host button.tile[data-rarity].foil::before { box-shadow:inset 0 0 6cqw #ffa91244 }
+:host button.tile[data-rarity].foil .giltWork { border-color:transparent; box-shadow:none }
+:host button.tile[data-rarity].foil .giltWork i { width:13% }
+/* In play there is no edition caption. Keep the gold seal clear of the power
+   counter, row badge and status effects on the right. */
+:host :is(.units,.hand) button.tile[data-rarity].foil .giltWork {
+  display:block; inset:0; border:0;
+}
+:host :is(.units,.hand) .foil .giltWork i,
+:host :is(.units,.hand) .foil .giltWork b::before,
+:host :is(.units,.hand) .foil .giltWork b::after { display:none }
+:host :is(.units,.hand) button.tile[data-rarity].foil .giltWork b {
+  top:5cqw; transform:translateX(-50%); width:clamp(10px,17cqw,20px); font-size:clamp(9px,12cqw,16px);
+  box-shadow:0 0 0 1px #ffec93,0 1px 5px #271408;
+}
+:host .units button.tile[data-rarity].foil .giltWork b { left:5cqw; transform:none }
+@container (max-width:68px) {
+  :host :is(.units,.hand) button.tile[data-rarity].foil .giltWork b {
+    background:none; box-shadow:none; color:#ffe78d; text-shadow:0 1px 2px #090503,0 0 3px #442000;
+    width:9px; font-size:11px;
+  }
+}
 :host button.tile[data-rarity] .art::after {
   content:''; position:absolute; inset:0; pointer-events:none;
   box-shadow:inset 0 0 7cqw #0704099c;
@@ -105,7 +133,7 @@
   :host button.tile[data-rarity][data-rm-light] :is(.mark,.power) {
     translate:calc(var(--rm-x)*.85cqw) calc(var(--rm-y)*.85cqw);
   }
-  :host button.tile[data-rarity][data-rm-light]:not(.foil)::after {
+  :host button.tile[data-rarity][data-rm-light]::after {
     background:linear-gradient(calc(123deg + var(--rm-x)*36deg + var(--rm-y)*23deg),var(--rm-spark),var(--rm-metal) 17%,var(--rm-shadow) 36%,var(--rm-spark) 47%,var(--rm-metal) 55%,var(--rm-shadow) 70%,var(--rm-spark));
     padding:clamp(2px,2cqw,5px);
   }
