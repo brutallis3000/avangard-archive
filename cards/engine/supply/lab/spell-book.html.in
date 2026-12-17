@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Книга заклинаний · Гримуар Мардиты</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--gold:#e5c181;--ivory:#ffeac4;--line:#cfa66148;--muted:#bfb5b0;--serif:Georgia,'Times New Roman',serif;--art:url('{{ART}}');--tint:164,114,244}
+body{margin:0;color:#e9e3de;font:15px/1.53 system-ui,sans-serif;background:radial-gradient(ellipse at 82% 0,rgba(var(--tint),.11),transparent 47%),radial-gradient(ellipse at 0 45%,#3a2024,transparent 58%),#0b0b10;min-height:100vh}
+body:after{content:'';position:fixed;inset:0;pointer-events:none;opacity:.042;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='170' height='170'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect filter='url(%23n)' width='100%25' height='100%25'/%3E%3C/svg%3E")}
+main{max-width:1180px;padding:24px 32px 32px;margin:auto}
+button{color:inherit;cursor:pointer;background:none;font:inherit;border:0;padding:0;touch-action:manipulation}
+button:hover{color:#fff3d4}button:focus-visible{outline:2px solid #ffdfa2;outline-offset:-2px;border-radius:4px}
+svg{display:block;flex:none}h1,h2,h3,p{margin:0}h1,h2,h3{font:400 24px/1.13 var(--serif);color:var(--ivory);text-wrap:balance}
+header,.brand,.meta,.line,.head,.sample,.stats,.slot,.action,.tabs,.count,.switch{display:flex;align-items:center}
+header{gap:16px;margin-bottom:23px}
+.brand{gap:14px;color:var(--gold)}
+h1{font-size:clamp(28px,3vw,39px)}
+.kicker{font:600 10.5px/1.4 system-ui,sans-serif;letter-spacing:1.75px;text-transform:uppercase;color:var(--gold)}
+.brand .kicker{margin-bottom:4px;letter-spacing:2.6px}
+.line{flex:1;height:1px;background:linear-gradient(90deg,transparent,#c69859aa,transparent);justify-content:center}
+.line:after{content:'';display:block;width:6px;height:6px;transform:rotate(45deg);background:#201820;border:1px solid #deb074;box-shadow:0 0 0 4px #211b21}
+.note{font-size:12px;color:var(--muted);text-align:right}
+.note strong{font:18px/1.55 var(--serif);color:var(--gold);display:block}
+.book{display:grid;grid-template-columns:30% minmax(0,1fr);background:#14131a;box-shadow:0 13px 55px #000b;border:1px solid #967653;outline:1px solid #94734a88;outline-offset:4px;border-radius:8px;isolation:isolate}
+aside{background:linear-gradient(to left,#0007,transparent 6%,transparent 93%,#0002),linear-gradient(148deg,#271e22,#121116 78%);border-right:1px solid #896d4d;padding:22px 18px 18px;border-radius:8px 0 0 8px;min-width:0}
+.head{justify-content:space-between;margin:0 10px 12px}
+#list{display:grid;gap:2px}
+.slot{width:100%;text-align:left;gap:12px;padding:6px 9px;border-radius:4px;position:relative;font:17px/1.13 var(--serif);color:#e0d7ce;border:1px solid transparent;min-width:0}
+.slot:hover{background:#bd976413}
+.slot[aria-pressed=true]{border-color:#b78a54aa;background:linear-gradient(90deg,#65402b80,#56353860);color:var(--ivory);box-shadow:inset 3px 0 var(--gold)}
+.slot .os{margin-left:auto;font:14px var(--serif);padding-left:1px;color:var(--gold)}
+.art{background-image:var(--art);background-size:400% 300%;background-repeat:no-repeat;aspect-ratio:1;display:block}
+.slot .art{width:36px;border-radius:4px;box-shadow:0 0 0 1px #796550;flex:none}
+.slot[aria-pressed=true] .art{box-shadow:0 0 0 1px var(--gold),0 0 11px #cba56244}
+article{min-width:0;position:relative;background:linear-gradient(90deg,#0009,transparent 4%),radial-gradient(ellipse at 18% 13%,rgba(var(--tint),.13),transparent 47%),linear-gradient(130deg,#17151b,#131319);padding:24px clamp(22px,3vw,40px);border-radius:0 8px 8px 0}
+.meta{gap:15px;margin-bottom:24px}
+.count{gap:12px;font:16px var(--serif);color:var(--gold);font-variant-numeric:tabular-nums}
+.turn{display:grid;place-items:center;min-width:33px;min-height:33px;border:1px solid var(--line);border-radius:50%;color:var(--gold)}
+.turn:hover{border-color:var(--gold);background:#79655030}
+.turn:last-child svg{transform:rotate(180deg)}
+.hero{display:grid;grid-template-columns:34% minmax(0,1fr);grid-template-areas:'art title' 'art effect';gap:16px 30px;align-items:start}
+.plate{grid-area:art;position:relative;align-self:start;margin:14px 5px 16px}
+.portrait{position:relative;box-shadow:0 0 0 1px #f1c47d,0 0 0 4px #15131a,0 0 0 5px #ad8149,0 3px 22px 6px #000a,inset 0 0 25px #000a;border-radius:10px}
+.filigree{position:absolute;inset:-4.6%;width:109.2%;height:109.2%;color:var(--gold);pointer-events:none}
+.portrait:after{position:absolute;content:'';inset:0;border-radius:inherit;background:linear-gradient(122deg,transparent 36%,rgba(255,244,213,.25) 50%,transparent 65%);background-size:350% 100%;background-position:0 0;opacity:0}
+.bloom .portrait:after{animation:sweep .86s ease-out}
+@keyframes sweep{0%{background-position:100% 0;opacity:0}25%,72%{opacity:1}100%{background-position:0 0;opacity:0}}
+.title{grid-area:title}
+h2{font-size:clamp(31px,3.55vw,45px);line-height:1.04;overflow-wrap:anywhere;letter-spacing:-.7px}
+.supply{color:var(--gold);margin-top:11px;gap:7px;display:flex;align-items:center;font-size:13px;font-weight:500;line-height:1.25}
+.effect{grid-area:effect}
+.tabs{gap:20px;border-bottom:1px solid var(--line);margin:0 0 10px}
+.tabs button{font:18px var(--serif);color:var(--muted);padding:0 3px 8px;border-bottom:2px solid transparent;margin-bottom:-1px}
+.tabs button[aria-pressed=true]{color:var(--gold);border-color:#e0b577}
+#text{font-size:15px;line-height:1.54}
+#allies{margin-top:20px;color:#d4cbca;font:17px/1.4 var(--serif)}
+#allies span{margin-right:12px}
+.sample{align-items:flex-start;justify-content:space-between;gap:22px}
+.action{flex:none;gap:9px;justify-content:center;align-self:center;line-height:1;border:1px solid #cba56f;color:#ffe4ad;border-radius:5px;font:18px var(--serif);padding:12px 20px;background:linear-gradient(#70302ed9,#471925);box-shadow:inset 0 0 0 3px #38121288,0 4px 11px #0005}
+.action:hover{background:linear-gradient(#893937,#5d1b29)}
+.example{border-block:1px solid var(--line);padding:20px 0;margin:20px 0 18px}
+h3{font-size:22px;margin-bottom:6px}
+#setup{font-size:14px;color:#dbd2cb}
+#steps{margin:16px 0 0;padding:12px 16px 12px 42px;border-radius:2px;background:#06070b60;border-left:2px solid #ad8760;font-size:14px}
+#steps li{padding-left:6px}#steps li+li{margin-top:7px}#steps li::marker{font:16px var(--serif);color:var(--gold)}
+.stats{gap:24px;margin-top:12px}
+.metric{flex:1;min-width:0}
+.label{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-size:14px;color:var(--muted)}
+.label b{font:24px var(--serif);font-variant-numeric:tabular-nums;color:#e3dddc}
+.track{display:block;height:4px;background:#38323a;border-radius:3px;margin-top:6px;overflow:hidden}
+.track i{display:block;background:#a49baa;height:100%}
+.metric:last-child b{color:var(--ivory)}.metric:last-child i{background:linear-gradient(90deg,#9f713b,#ebc481)}
+#caption{font-size:12px;line-height:1.45;color:#b9afb0;margin-top:13px}
+@media(min-width:941px){.slot{min-height:clamp(49px,6.1vh,60px)}}
+@media(max-width:1020px){main{padding:18px 20px 28px}.slot{font-size:16px;gap:8px;padding:6px 7px}aside{padding:23px 10px 15px}.hero{column-gap:23px}}
+@media(max-width:900px){
+ .book{display:block}aside{padding:7px 8px;background:#211d21;border-right:none;border-bottom:1px solid var(--line);border-radius:8px 8px 0 0}
+ .head,.slot .name,.slot .os{display:none}#list{display:flex;gap:4px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#775738 #151318;padding:2px 0}
+ .slot{padding:4px;width:auto;flex:1 0 auto;justify-content:center}.slot[aria-pressed=true]{box-shadow:inset 0 -2px var(--gold)}
+ .slot .art{width:clamp(36px,5.7vw,50px)}
+ article{border-radius:0 0 8px 8px;background:radial-gradient(ellipse at 15% 0,rgba(var(--tint),.18),transparent 52%),#16151c}
+ .turn{width:39px;height:39px}.meta{margin-bottom:17px}
+}
+@media(max-width:625px){
+ main{padding:16px 14px 24px}.brand{gap:9px}.brand svg{width:30px;height:32px}.brand .kicker{font-size:9px;letter-spacing:1.8px;margin-bottom:2px}
+ header{gap:7px;flex-wrap:wrap;margin:0 1px 14px}header .line{display:none}.note{text-align:left;font-size:11px;flex-basis:100%}.note strong{display:inline;font:inherit;color:var(--gold);margin-right:5px}.note strong:after{content:' ·'}
+ article{padding:12px 16px 18px}.hero{grid-template-columns:32% minmax(0,1fr);grid-template-areas:'art title' 'effect effect';gap:8px 18px;align-items:center}
+ .plate{margin:9px 5px 13px}.meta{margin-bottom:8px;gap:9px}.meta .kicker{font-size:10px;letter-spacing:1.1px}.count{gap:9px;flex:none}
+ h2{font-size:clamp(23px,6.4vw,36px);letter-spacing:-.4px}.supply{font-size:12px;flex-wrap:wrap;gap:3px;margin-top:8px}
+ .tabs button{padding:5px 6px 7px}.tabs{gap:14px}#text{font-size:14px}#allies{font-size:16px;margin-top:13px}#allies span{display:block;margin-bottom:5px}
+ .sample{display:block}.action{margin-top:13px;width:100%;min-height:44px}.example{padding:15px 0;margin:16px 0}
+ #steps{padding-left:32px;padding-right:10px}.stats{gap:16px}.label{font-size:13px}.label b{font-size:21px}
+}
+@media(max-width:375px){.hero{grid-template-columns:28% minmax(0,1fr);column-gap:15px}.supply{font-size:11px}.label{display:block}.label b{display:block}h1{font-size:25px}h2{font-size:21px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" style="position:absolute">
+<defs>
+<path id="chevron" d="M12 4 6 10l6 6" fill="none" stroke="currentColor" stroke-width="1.5"/>
+<path id="star" d="M12 1 14 9 23 12 14 15 12 23 10 15 1 12 10 9Z" fill="currentColor"/>
+<g id="corner" fill="#1b1518" stroke="currentColor" stroke-width=".66">
+<path d="M10 55 10 10 55 10 31 14 22 22 14 31Z"/><path d="M9 9 22 16 16 22Z" fill="currentColor"/><path d="M14 44 14 57 23 23 57 14 44 14" fill="none"/>
+</g>
+</defs>
+</svg>
+<main>
+<header>
+<div class="brand">
+<svg width="48" height="50" viewBox="0 0 52 54" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true">
+<path d="M26 14Q16 6 3 10V44Q13 40 26 49Q39 40 49 44V10Q36 6 26 14V49M8 16l12 3m-12 5 12 3m-12 5 12 3"/>
+<path d="M37 18 43 26 37 34 31 26Z"/><path d="M26 1v7m-6-5 3 5m9-5-3 5"/>
+</svg>
+<div><div class="kicker">Гримуар Мардиты</div><h1>Книга заклинаний</h1></div>
+</div>
+<div class="line"></div>
+<div class="note"><strong>Тестовая сборка · 100 ОС</strong>Основной сервер без изменений</div>
+</header>
+<div class="book">
+<aside><div class="head kicker"><span>Заклинания</span><span>ОС</span></div><nav id="list" aria-label="Выбор заклинания"></nav></aside>
+<article>
+<div class="meta"><div id="group" class="kicker"></div><div class="line"></div>
+<div class="count">
+<button type="button" class="turn" id="prev" aria-label="Предыдущее заклинание"><svg width="20" height="20"><use href="#chevron"/></svg></button>
+<span id="page"></span>
+<button type="button" class="turn" id="next" aria-label="Следующее заклинание"><svg width="20" height="20"><use href="#chevron"/></svg></button>
+</div></div>
+<div class="hero">
+<div class="plate" aria-hidden="true">
+<div class="art portrait" id="picture"></div>
+<svg class="filigree" viewBox="0 0 240 240" fill="none">
+<use href="#corner"/><use href="#corner" transform="rotate(90 120 120)"/><use href="#corner" transform="rotate(180 120 120)"/><use href="#corner" transform="rotate(270 120 120)"/>
+<path d="M95 10H145L120 19Z M95 230H145L120 221Z" fill="#25181b" stroke="currentColor"/>
+<path d="M120 4 127 11 120 18 113 11Z M120 222 127 229 120 236 113 229Z" fill="currentColor"/><path d="M120 8 123 11 120 14 117 11Z M120 226 123 229 120 232 117 229Z" fill="#792e30"/>
+</svg>
+</div>
+<div class="title"><h2 id="name" aria-live="polite"></h2><div class="supply"><svg width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg><span id="cost"></span></div></div>
+<div class="effect">
+<div class="tabs" role="group" aria-label="Правила карты">
+<button id="new" type="button" aria-pressed="true">После</button><button id="old" type="button" aria-pressed="false">До</button></div>
+<p id="text" aria-live="polite"></p>
+</div>
+</div>
+<div id="allies"><span class="kicker">Связки с картами</span><bdi id="names"></bdi></div>
+<p id="terms" style="color:#c4b8aa;font-size:13px;line-height:1.55;margin:12px 0 0">Бонусы к силе действуют до конца раунда. Первым считается союзник, который раньше вышел на поле и может получить бонус. Боги не могут быть целью заклинания.</p>
+<section class="example">
+<div class="sample">
+<div><h3>Пример новой связки</h3><p id="setup"></p></div>
+<button type="button" class="action" id="cast" aria-controls="steps" aria-expanded="false">
+<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><use href="#star"/></svg><span id="verb">Разыграть</span>
+</button>
+</div>
+<ol id="steps" hidden></ol>
+</section>
+<section>
+<h3>Результат колоды</h3>
+<div id="stats" class="stats"></div>
+<p id="caption"></p>
+</section>
+</article>
+</div>
+</main>
+<script>
+'use strict';
+const spells={{SPELLS}};
+const el=id=>document.getElementById(id);
+const tones=['171,91,242','227,92,35','68,115,238','89,180,224','183,85,221','230,139,61','162,168,211','75,162,218','75,178,129','223,163,70','212,164,92','198,40,67'];
+const num=x=>x.toLocaleString('ru-RU',{maximumFractionDigits:2});
+const node=(tag,text,cls)=>{const a=document.createElement(tag);if(text!=null)a.textContent=text;if(cls)a.className=cls;return a};
+function paint(a,id){const n=id-173;a.style.backgroundPosition=((n%4)*100/3)+'% '+Math.floor(n/4)*50+'%'}
+function stat(label,value){
+ const box=node('div',null,'metric'),row=node('div',label,'label'),track=node('div',null,'track'),fill=node('i');
+ row.append(node('b',num(value)+'%'));
+ fill.style.width=value+'%';track.append(fill);box.append(row,track);return box;
+}
+const items=spells.map((s,i)=>{
+ const b=node('button',null,'slot'),pic=node('span',null,'art');
+ paint(pic,s.id);b.type='button';b.title=s.name;b.setAttribute('aria-label',s.name+', '+s.cost+' ОС');
+ b.append(pic,node('span',s.name,'name'),node('span',s.cost,'os'));
+ b.addEventListener('click',()=>select(i));el('list').append(b);return b;
+});
+let index=0;
+function rules(old){
+ el('terms').hidden=old;el('allies').hidden=old||!spells[index].allies.length;
+ el('old').setAttribute('aria-pressed',String(old));el('new').setAttribute('aria-pressed',String(!old));
+ el('text').textContent=old?spells[index].old:spells[index].description;
+ if(old)reveal(false);
+}
+function reveal(show){
+ el('cast').setAttribute('aria-expanded',String(show));el('steps').hidden=!show;
+ el('verb').textContent=show?'Свернуть':'Разыграть';
+ const p=el('picture').parentElement;p.classList.remove('bloom');
+ if(show){rules(false);void p.clientWidth;p.classList.add('bloom');el('steps').scrollIntoView({block:'nearest'})}
+}
+function select(i){
+ index=(i+spells.length)%spells.length;
+ const s=spells[index],r=s.stats;
+ items.forEach((b,j)=>b.setAttribute('aria-pressed',String(index===j)));
+ const nav=el('list'),slot=items[index];nav.scrollLeft=slot.offsetLeft-nav.offsetLeft+(slot.offsetWidth-nav.clientWidth)/2;
+ el('name').textContent=s.name;el('page').textContent=String(index+1).padStart(2,'0')+' / '+spells.length;
+ el('group').textContent=s.group;el('cost').textContent=s.cost+' ОС';
+ document.documentElement.style.setProperty('--tint',tones[s.id-173]);paint(el('picture'),s.id);rules(false);
+ el('allies').hidden=!s.allies.length;el('names').textContent=s.allies.join(' · ');
+ el('setup').textContent=s.example.setup;el('steps').replaceChildren(...s.example.steps.map(x=>node('li',x)));reveal(false);
+ el('stats').replaceChildren(stat('До',r.before),stat('После',r.after));
+ const noun=({one:'дуэль',few:'дуэли'})[new Intl.PluralRules('ru').select(r.games)]||'дуэлей';
+ el('caption').textContent='Одно заклинание в колоде. Боты сыграли '+num(r.games)+' '+noun+' с каждым вариантом. Ничья даёт половину победы. Маленькая разница может быть случайной.';
+}
+el('cast').onclick=()=>reveal(el('steps').hidden);
+el('prev').onclick=()=>select(index-1);el('next').onclick=()=>select(index+1);
+el('old').onclick=()=>rules(true);el('new').onclick=()=>rules(false);
+document.addEventListener('keydown',e=>{
+ if(e.altKey||e.ctrlKey||e.metaKey||!['ArrowLeft','ArrowRight'].includes(e.key))return;
+ e.preventDefault();select(index+(e.key==='ArrowRight'?1:-1));if(el('list').contains(document.activeElement))items[index].focus({preventScroll:true});
+});
+select(0);
+</script>
+</body>
+</html>

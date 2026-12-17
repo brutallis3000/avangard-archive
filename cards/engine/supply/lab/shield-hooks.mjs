@@ -10,7 +10,7 @@ export const modes={
   light:{bonus:2,carry:'light'},
   order:{bonus:2,carry:'defender'}
 }
-const get=name=>modes[name]||modes[name?.replace(/Counter$/,'')]||{}
+const get=name=>name==='reworkCounter'?modes.light:modes[name]||modes[name?.replace(/Counter$/,'')]||{}
 function eligible(rule,id,base){
  return Boolean(rule.carry)&&(rule.carry!=='light'||base<=5)&&(rule.carry!=='defender'||defenders.includes(id))
 }
