@@ -266,3 +266,31 @@ console.log('Campaign forecast and 85/86 OS threshold OK')
  assert.equal(requests.length,4)
 }
 console.log('Campaign pressure descriptions, client handshake and score parity OK')
+
+// A pass leaves Miller free to finish the gate, even with a lead on points.
+{
+ const state=begin([1],3)
+ Object.assign(state,{gate:4,side:1,pass:[true,false],boards:[[],[192]],turn:1})
+ state.hands[1]=[194,195,189]
+ ctx.shown=structuredClone(state)
+ assert.equal(run('g=shown;decide(g)'),194)
+ const next=step({bag,state},{act:'bot'})
+ assert.equal(next.gate,2)
+ const end=step({bag,state:next},{act:'bot'})
+ assert.equal(end.gate,0)
+ assert.equal(end.done,'loss')
+}
+{
+ const state=begin([1],3)
+ Object.assign(state,{gate:4,side:1,pass:[false,false],boards:[[],[]],turn:3,wins:[1,0]})
+ state.hands[1]=[192,194,195]
+ const next=step({bag,state},{act:'bot'})
+ assert.equal(next.gate,2)
+}
+{
+ const state=begin([1],1)
+ Object.assign(state,{side:1,pass:[true,false],boards:[[],[]],wins:[0,1],archive:[{left:[1],right:[192]}],rounds:[[2,7]]})
+ const end=step({bag,state},{act:'bot'})
+ assert.equal(end.done,'loss')
+ assert.deepEqual(end.rounds.at(-1),[0,0])
+}
