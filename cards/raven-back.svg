@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+<title>Печать Ворона</title>
+<defs>
+ <linearGradient id="gold" x2=".35" y2="1"><stop stop-color="#885634"/><stop offset=".23" stop-color="#ffedac"/><stop offset=".44" stop-color="#b68148"/><stop offset=".7" stop-color="#ffe4a0"/><stop offset="1" stop-color="#825027"/></linearGradient>
+ <radialGradient id="sky"><stop stop-color="#33718a"/><stop offset=".6" stop-color="#112949"/><stop offset="1" stop-color="#060b19"/></radialGradient>
+ <linearGradient id="plume" x2=".4" y2="1"><stop stop-color="#509ec0"/><stop offset=".43" stop-color="#203755"/><stop offset="1" stop-color="#05081a"/></linearGradient>
+ <radialGradient id="moon"><stop stop-color="#ffffe1"/><stop offset=".72" stop-color="#a1edf0"/><stop offset="1" stop-color="#50adc6"/></radialGradient>
+ <pattern id="stars" width="48" height="66" patternUnits="userSpaceOnUse"><path d="M12 9v8m-3-4h6" stroke="#f3cb7e"/><circle cx="37" cy="50" r="1.5" fill="#ade3ee"/></pattern>
+ <path id="star" d="M0-30 5-6 21 0 5 6 0 30-5 6-21 0-5-6Z" fill="url(#gold)"/>
+ <g id="corner" fill="none" stroke="url(#gold)">
+  <path d="M21 179V21H165L65 64Z" stroke-width="2"/>
+  <path d="M30 116Q65 53 130 30Q64 53 30 30Q55 62 30 116Z" fill="#1e3c56"/>
+  <path d="M21 174Q19 81 93 66T200 18M22 215Q44 108 99 104T200 36"/>
+  <path d="M46 96Q57 69 84 80Q102 58 112 69Q120 80 101 86L70 87Z" fill="url(#gold)"/>
+  <path d="M23 23 48 32 52 52 32 48Z" fill="#70c8d8" stroke-width="3"/>
+ </g>
+ <g id="wing" stroke-linejoin="round">
+  <path d="M199 449C122 412 36 311 45 148Q75 195 132 219Q85 229 111 289Z" fill="#0b1326" stroke="url(#gold)" stroke-width="4"/>
+  <path d="M47 159Q66 210 119 231L88 242Q52 221 47 159M49 208Q59 246 100 263L124 297Q67 280 49 208M59 261Q82 304 136 314L156 352Q80 331 59 261M79 317Q107 354 151 367L169 400Q110 379 79 317M111 375Q135 396 170 412L198 447Q146 423 111 375" fill="url(#plume)" stroke="#80b5c5" stroke-width="2"/>
+  <path d="M52 229Q72 296 144 325M94 343Q122 380 160 386M127 388Q165 416 175 417" fill="none" stroke="#e0b972" stroke-width="2"/>
+ </g>
+</defs>
+<rect width="400" height="600" rx="22" fill="url(#sky)"/>
+<rect width="400" height="600" rx="22" fill="url(#stars)" opacity=".55"/>
+<g fill="none" stroke="url(#gold)">
+ <rect x="5" y="5" width="390" height="590" rx="19" stroke-width="6"/>
+ <rect x="14" y="14" width="372" height="572" rx="14" stroke-width="1.6"/>
+ <path d="M200 25 376 300 200 575 24 300Z" stroke-width="3"/>
+ <ellipse cx="200" cy="300" rx="173" ry="223"/><ellipse cx="200" cy="300" rx="165" ry="213" stroke-dasharray="2 7" stroke-width="4"/>
+ <circle cx="200" cy="249" r="128" stroke-width="3"/><circle cx="200" cy="249" r="117" stroke-dasharray="2 6" stroke-width="7"/>
+</g>
+<use href="#corner"/><use href="#corner" transform="translate(400) scale(-1 1)"/>
+<use href="#corner" transform="translate(0 600) scale(1 -1)"/><use href="#corner" transform="rotate(180 200 300)"/>
+<use href="#star" x="200" y="83"/><use href="#star" x="200" y="517"/>
+<circle cx="200" cy="249" r="108" fill="url(#moon)" stroke="#f8dfa2" stroke-width="4"/>
+<path d="M176 145A108 108 0 0 0 259 340A115 115 0 0 1 176 145" fill="white" opacity=".57"/>
+<use href="#wing"/><use href="#wing" transform="translate(400) scale(-1 1)"/>
+<path d="M129 274Q145 210 201 201Q244 194 263 224Q312 233 321 269Q290 253 253 261Q227 272 246 300L263 329 242 322 254 352 234 341 236 370 200 447 161 370 144 381 151 337 119 355 135 306 105 316Z" fill="#050814" stroke="url(#gold)" stroke-width="4"/>
+<path d="M132 290Q172 188 249 228Q210 217 169 264L190 256 146 316 155 284ZM245 238 265 228Q302 240 312 259L278 245Z" fill="url(#plume)"/>
+<path d="M247 254Q272 242 308 258L269 254Z" fill="#7792a5"/>
+<path d="M194 232 245 231 222 248Z" fill="#348297"/><circle cx="221" cy="237" r="6" fill="#d7ffff"/>
+<path d="M164 301 154 339 200 405 225 348 197 370 174 323 168 342ZM182 286 202 347 229 307 202 324Z" fill="url(#plume)"/>
+<path d="M147 360 200 395 253 360 200 460Z" fill="#061426" stroke="url(#gold)" stroke-width="5"/>
+<path d="M200 383 219 407 200 445 181 407Z" fill="url(#moon)" stroke="url(#gold)" stroke-width="4"/>
+<use href="#star" x="29" y="300"/><use href="#star" x="371" y="300"/>
+</svg>

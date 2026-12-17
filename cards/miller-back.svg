@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 600">
+<title>Эликсир Миллера</title>
+<defs>
+ <radialGradient id="velvet"><stop stop-color="#b73722"/><stop offset=".51" stop-color="#58151e"/><stop offset="1" stop-color="#150a14"/></radialGradient>
+ <linearGradient id="brass" x2=".28" y2="1"><stop stop-color="#94532e"/><stop offset=".24" stop-color="#fff1bc"/><stop offset=".49" stop-color="#b55b28"/><stop offset=".72" stop-color="#ffdc82"/><stop offset="1" stop-color="#804025"/></linearGradient>
+ <linearGradient id="bone" x2=".9" y2=".38"><stop stop-color="#a9623b"/><stop offset=".45" stop-color="#fff5c8"/><stop offset="1" stop-color="#cf8349"/></linearGradient>
+ <radialGradient id="blood" cy=".35"><stop stop-color="#fff7a4"/><stop offset=".34" stop-color="#ff7514"/><stop offset=".72" stop-color="#da1525"/><stop offset="1" stop-color="#500a24"/></radialGradient>
+ <pattern id="grid" width="36" height="56" patternUnits="userSpaceOnUse"><path d="M0 28 18 0 36 28 18 56Z" fill="none" stroke="#dc7850"/><circle cx="18" cy="28" r="2" fill="#ecab67"/></pattern>
+ <g id="filigree" fill="none" stroke="url(#brass)">
+  <path d="M19 141V19H156L111 39H39V100Z" stroke-width="3"/>
+  <path d="M29 207Q62 163 37 129Q29 68 89 60Q139 48 164 21M20 233Q43 150 102 121Q156 85 169 40" stroke-width="3"/>
+  <path d="M56 157Q104 108 77 91C52 76 41 110 61 114C74 115 73 100 65 104M87 125Q120 97 111 75L158 58Q138 96 87 125Z" stroke-width="3"/>
+  <path d="M56 53H83L54 81Z" fill="#fc9857"/>
+  <path d="M19 19 56 26 34 36 26 58Z" fill="url(#brass)"/>
+  <circle cx="41" cy="158" r="6" fill="#ff7145"/>
+ </g>
+ <g id="seal" stroke="url(#brass)" stroke-width="3">
+  <path d="M200 23 232 73 200 122 168 73Z" fill="#2b0a15"/>
+  <circle cx="200" cy="73" r="22" fill="none"/>
+  <path d="M200 44Q171 84 200 90Q229 84 200 44Z" fill="url(#blood)"/>
+ </g>
+ <g id="pin" stroke="url(#brass)" fill="#2c0d13">
+  <path d="M195 86H205L210 460 200 520 190 460Z" stroke-width="3"/>
+  <path d="M174 146H226V156H174ZM189 140V85H211V140Z" fill="url(#brass)"/>
+  <path d="M191 98H209M191 109H209M191 120H209M191 131H209" stroke="#5d1817" stroke-width="5"/>
+ </g>
+</defs>
+<rect width="400" height="600" rx="22" fill="url(#velvet)"/>
+<rect width="400" height="600" rx="22" fill="url(#grid)" opacity=".18"/>
+<g fill="none" stroke="url(#brass)">
+ <rect x="5" y="5" width="390" height="590" rx="19" stroke-width="6"/>
+ <rect x="13" y="13" width="374" height="574" rx="14" stroke-width="2"/>
+ <path d="M200 39 378 300 200 561 22 300Z" stroke-width="3"/>
+ <path d="M200 94 353 399H47ZM200 506 47 201H353Z" stroke-width="2"/>
+ <circle cx="200" cy="300" r="163" stroke-width="5"/>
+ <circle cx="200" cy="300" r="151" stroke-width="12" stroke-dasharray="2 8"/>
+ <circle cx="200" cy="300" r="139" stroke-width="2"/>
+</g>
+<use href="#filigree"/><use href="#filigree" transform="translate(400) scale(-1 1)"/>
+<use href="#filigree" transform="translate(0 600) scale(1 -1)"/><use href="#filigree" transform="rotate(180 200 300)"/>
+<use href="#seal"/><use href="#seal" transform="rotate(180 200 300)"/>
+<use href="#pin" transform="rotate(38 200 300)"/><use href="#pin" transform="rotate(-38 200 300)"/>
+<path d="M167 178H233V238A101 101 0 1 1 167 238Z" fill="#300e16" stroke="url(#brass)" stroke-width="8"/>
+<path d="M177 184V246Q84 282 121 375M222 184V246Q287 268 290 333" fill="none" stroke="#ffedc5" stroke-width="4"/>
+<path d="M118 302Q151 284 193 301T285 297A90 90 0 1 1 118 302Z" fill="url(#blood)" stroke="#ffab42" stroke-width="3"/>
+<path d="M177 147H223L218 173H182Z" fill="#9e5531" stroke="#ffca78" stroke-width="3"/>
+<rect x="152" y="165" width="96" height="25" rx="8" fill="url(#brass)" stroke="#5e2221" stroke-width="3"/>
+<path d="M162 201H238M162 211H238M162 221H238" stroke="url(#brass)" stroke-width="6"/>
+<path d="M167 360Q146 356 155 333C128 302 151 264 200 264S272 302 245 333Q254 356 233 360L223 377H177Z" fill="url(#bone)" stroke="#61111d" stroke-width="5"/>
+<path d="M161 306Q194 311 193 326Q161 348 161 306M239 306Q206 311 207 326Q239 348 239 306M200 332 190 351 200 348 210 351Z" fill="#260917"/>
+<path d="M188 363V377M200 361V377M212 363V377" stroke="#591524" stroke-width="5"/>
+<path d="M137 362Q157 402 200 407Q251 402 271 357" fill="none" stroke="#ff914e" stroke-width="4"/>
+<g fill="#ffe591"><circle cx="190" cy="237" r="5"/><circle cx="213" cy="252" r="7"/><circle cx="135" cy="339" r="4"/><circle cx="265" cy="319" r="7"/></g>
+<path d="M38 269 52 300 38 331 24 300ZM362 269 376 300 362 331 348 300Z" fill="url(#blood)" stroke="url(#brass)" stroke-width="4"/>
+</svg>

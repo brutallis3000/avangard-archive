@@ -112,8 +112,27 @@ function unitEffects(o){
  return shield+(fx.length?'<span class="effectRail" aria-label="'+fx.map(e=>e[2]).join(', ')+'">'+fx.map(e=>'<span>'+e[1]+'</span>').join('')+'</span>':'')
 }
 
+// Only the public count and cosmetic appear in the hidden hand.
+const designs={
+ raven:['Печать Ворона','/cards/raven-back.svg'],
+ doctor:['Эликсир Миллера','/cards/miller-back.svg']
+}
+function hiddenHand(count,label,sleeve,action,index){
+ if(!(count>0))return ''
+ return `<button type="button" class="foeHand" data-a="${action}" data-x="${index}" style="--held:${count}" aria-label="Рассмотреть рубашку соперника · ${label}" title="Рассмотреть рубашку">${sleeve.repeat(count)}</button>`
+}
+function botBack(level,zoom=false){
+ const [label,url]=designs[level]
+ return `<i class="regaliaSleeve ${zoom?'':'foeSleeve'}" role="img" aria-label="${label}" style="background-image:url('${url}');background-size:100% 100%"></i>`
+}
+function botHand(level,count){
+ return hiddenHand(count,designs[level][0],botBack(level),'inspectBotBack',level)
+}
+function inspectBotBack(level){
+ return `<div class="artFocus"><h2>${designs[level][0]}</h2>${botBack(level,true)}</div>`
+}
 function render({g,header,line,m,foe,sizes,peek,tile,backs,advantage,delta,myTurn,btn,piles,chosen,name,marked=[]}){
- return `<div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${backs??'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
+ return `<div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${backs??botHand(g.level,sizes[foe]-peek.length)}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
  ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.preparing?'':btn('pass','Пас','',!myTurn)}</div>
  <div class="handLayout">${pileDocks(g,piles)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}${g.preparing?`<button class="handInspect" data-a="inspectHand" data-x="${v}" aria-label="Изучить карту ${name(v)}" title="Изучить карту">ⓘ</button>`:''}</div>`).join('')}</div></div>
  `}`
@@ -127,5 +146,5 @@ function cast(id,mine,tile,dialog,root){
  ;(dialog.open?dialog:root).append(el)
  return el
 }
-return {render,style,unitEffects,cast}
+return {render,style,unitEffects,cast,hiddenHand,inspectBotBack}
 })()

@@ -985,7 +985,7 @@ function battlefield(g){
  };
  const controls=prepPanel(g)||forecastHtml(g,chosen);
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
- ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,name,marked,backs:g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):null})}
+ ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,name,marked,backs:g.bot&&g.level==='raven'?null:HonorUI.handBack(g.opponent?.skin?.[0],sizes[foe]-peek.length)})}
  ${g.done?"":controls}
  <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
@@ -2347,7 +2347,7 @@ const missions=['Горящий архив','Последний эксперим
  function handBack(index,count){
   if(!(count>0))return '';
   const i=valid(index,backs.length)?index:-1;
-  return `<button type="button" class="foeHand" data-a="honFoeBack" data-x="${i}" style="--held:${count}" aria-label="Рассмотреть рубашку соперника · ${backs[i]||'Стандартная'}" title="Рассмотреть рубашку">${back(i,'foeSleeve').repeat(count)}</button>`;
+  return GrimoireField.hiddenHand(count,backs[i]||'Стандартная',back(i,'foeSleeve'),'honFoeBack',i)
  }
  function badge(p,hero,label=p.name){
   const k=p.skin||[],title=valid(k[2],titles.length)?titles[k[2]]:'';
@@ -2854,6 +2854,7 @@ ui.addEventListener('click',e=>{
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
+ if(a==='inspectBotBack')return show(GrimoireField.inspectBotBack('raven'))
  if(a.startsWith('hon'))return HonorUI.action(a,i,b.dataset.origin);
  if(a==='turnCard')return zoom(i,true,b.dataset.side==='foe',false,[],turnDetail)
  if(turnDetail.contains(b)){
