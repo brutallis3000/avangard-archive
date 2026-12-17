@@ -27,7 +27,7 @@ const files = new Set([
 ])
 for (const pattern of ['cards/*.webp','cards/*.svg','cards/paintings/**/*.webp',
   'cards/regalia/*.webp','pve/*.js','pve/*.webp','pve/music/*.mp3',
-  'pve/scenes/*.jpeg','pve/art/*.webp','pve/cards/*.css','pve/cards/backup/*.jpg']) {
+  'standalone/icons/*.png','pve/scenes/*.jpeg','pve/art/*.webp','pve/cards/*.css','pve/cards/backup/*.jpg']) {
   for (const path of globSync(pattern,{cwd:root})) files.add(path)
 }
 // Only ship the archive portraits referenced by the client and campaign catalogue.
@@ -69,7 +69,7 @@ write('cards/grimoire-6.js',game)
 let html = replaceOnce(read('grimoire/index.html'), ' · Вторая экспедиция</title>', '</title>')
 html = replaceOnce(html, '← Архив Авангарда', '← Главное меню')
 html = replaceOnce(html, 'href="/?cabinet=1"', 'href="' + archive.href + '?cabinet=1"')
-html = replaceOnce(html, '</head>', '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/book.svg"></head>')
+html = replaceOnce(html, '</head>', '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/book.svg"><link rel="apple-touch-icon" sizes="180x180" href="/standalone/icons/mardita-180.png"><meta name="apple-mobile-web-app-title" content="Гримуар"><meta name="apple-mobile-web-app-capable" content="yes"></head>')
 html=replaceOnce(html,html.match(/\/cards\/grimoire\.js\?v=[\w.-]+/)?.[0] || '/cards/grimoire.js','/cards/grimoire-6.js?v='+version(game))
 html=replaceOnce(html,'</style>',`html:has(#tab-cards.rm-battle),body:has(#tab-cards.rm-battle){overflow:hidden;padding:0}
 body:has(#tab-cards.rm-battle)>footer{display:none}</style>`)
@@ -85,6 +85,6 @@ write('manifest.webmanifest', JSON.stringify({
   id:'/', name:'Гримуар Мардиты', short_name:'Гримуар', lang:'ru',
   start_url:'/', scope:'/', display:'standalone',
   background_color:'#0b1019', theme_color:'#0b1019',
-  icons:[{src:'/book.svg', sizes:'any', type:'image/svg+xml'}]
+  icons:[192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png',sizes:size+'x'+size,type:'image/png',purpose:'any'}))
 }, null, 2))
 console.log('Гримуар собран в',out)
