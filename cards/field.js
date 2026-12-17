@@ -282,6 +282,7 @@ function unitEffects(o,carry=false){
 // Only the public count and cosmetic appear in the hidden hand.
 const designs={
  raven:['Печать Ворона','/cards/raven-back.svg'],
+ flock:['Печать Ворона','/cards/raven-back.svg'],
  doctor:['Эликсир Миллера','/cards/miller-back.svg']
 }
 function hiddenHand(count,label,sleeve,action,index){
