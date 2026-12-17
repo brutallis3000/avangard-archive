@@ -1,6 +1,6 @@
 // Shared Grimoire catalogue and abilities. Campaign-only units follow the entire catalogue.
-export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell} from '../cards/engine/rules.mjs'
-import {arc,profiles,divine} from '../cards/engine/rules.mjs'
+export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell} from '../cards/engine/rules.mjs?v=551'
+import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=551'
 export const units=profiles
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
