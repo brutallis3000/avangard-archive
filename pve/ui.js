@@ -1,7 +1,5 @@
-const key='hunter.deck.'+viewer
 let timer
-let data={deck:null}
-try{data.deck=JSON.parse(localStorage.getItem(key)||'null')}catch{}
+const data={deck:collection.deck.slice(),slot:collection.activeSlot}
 syncRewards()
 function campaignDraft(deck){
  const draft=[]
@@ -15,16 +13,12 @@ function completeCampaignDeck(deck){
  // Prefer a player's active cards, then owned commons. Never touch the Grimoire deck.
  return campaignDraft([...deck,...collection.deck,...ordinaryIds,...ids])
 }
-const suggestedCards=[]
-if(!valid(data.deck)){
- const kept=campaignDraft(Array.isArray(data.deck)&&data.deck.length===20?data.deck:collection.deck)
- data.deck=completeCampaignDeck(kept)
- suggestedCards.push(...data.deck.slice(kept.length))
-}
 function deckNotice(deck){
- if(deck.length<20)return '<p class="notice">В колоде '+deck.length+'/20. Для боя нужны 20 разных карт с учётом лимитов редкости. Заклинания Гримуара в Хрониках недоступны.</p>'
- if(deck===data.deck&&suggestedCards.length)return '<p class="notice">Колода Хроник готова · 20/20. Для этого приключения добавлены карты из коллекции — '+suggestedCards.map(i=>i===0?'Знамя героя':cards[i][0]).join(', ')+'. Основная колода не изменилась.</p>'
- return ''
+ if(!valid(deck))return '<p class="notice">Проверь колоду Гримуара · '+deck.length+'/20. '+(capError(deck)||'Нужны 20 разных карт из коллекции.')+'</p>'
+ const slot=collection.slots[data.slot]
+ if(deck!==data.deck)return ''
+ const label=slot&&slot.cards.join()===deck.join()?slot.name:'Состав на этот бой'
+ return '<p>Колода · '+String(label).replaceAll('&','&amp;').replaceAll('<','&lt;')+' · 20/20</p>'
 }
 function nextAct(){const i=data.cleared.indexOf(false);return i<0?3:i}
 let stage=nextAct(),view='',draft,step=0
@@ -41,10 +35,9 @@ const icons=[
 const icon=i=>'<svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'
 function audioToggle(){music.toggle()}
 music.refresh()
-function save(){suggestedCards.length=0;localStorage.setItem(key,JSON.stringify(data.deck))}
 function prize(a){return '<span class="coin">◉ '+a[3]+'</span> <span class="dust">✧ '+a[4]+'</span>'}
 function render(v,html){
- if(v!=='battle')native.hide()
+ if(v!=='battle'){native.hide();useCampaignRules(true)}
  if(view!==v)window.scrollTo(0,0)
  view=v;document.body.className=v;music.scene(v)
  const {coins,dust}=funds()
@@ -92,7 +85,7 @@ function story(i){
  stage=i;const m=missions[i]
  scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>Колода противника · ${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions"><button class="gold" onclick="begin()" ${valid(data.deck)?'':'disabled'}>В бой　→</button><button class="${data.deck.length?'':'gold'}" onclick="editor(true)">Выбрать колоду</button></div>`)
 }
-function rules(){popup(`<h2>Дуэль Гримуара</h2><p><b>Как читать карты</b> · «Получает» относится к самой карте, «даёт» — к другим картам. Отдельные бонусы складываются, если не указано иное. Условие с «или» даёт бонус один раз. В своём ряду учитывается сама карта. Противоположный ряд — ряд противника напротив неё. Первые карты определяются по порядку на поле среди подходящих карт.</p><p>При первом входе Хроники берут подходящие карты из активной колоды Гримуара и дополняют их картами из коллекции. Для боя нужны 20 разных карт. Если сумма их базовой силы ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери карту в руке и нажми «Разыграть». Она займёт свой ряд. Связки меняют силу прямо на поле. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
+function rules(){popup(`<h2>Дуэль Гримуара</h2><p><b>Как читать карты</b> · «Получает» относится к самой карте, «даёт» — к другим картам. Отдельные бонусы складываются, если не указано иное. Условие с «или» даёт бонус один раз. В своём ряду учитывается сама карта. Противоположный ряд — ряд противника напротив неё. Первые карты определяются по порядку на поле среди подходящих карт.</p><p>Хроники используют активную колоду Гримуара. Можно выбрать другую сохранённую колоду и сделать временные замены перед боем. В колоде 20 разных карт, включая до 4 заклинаний. Бог из колоды всегда попадает в стартовую десятку. При расчёте поддержки заклинание учитывается как 5 очков. Если суммарная сила колоды ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери отряд в руке и нажми «Разыграть». Он займёт свой ряд. Связки меняют силу прямо на поле. Заклинания выбирай в руке и нажимай «Разыграть», затем укажи цель. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
 function art(i){
  if(isBoss(i))return 'background:url(/pve/fulko-'+bossForms.indexOf(i)+'.webp) 50% 25% /cover no-repeat'
  if(i===first+21)return 'background:url(/pve/archive.webp) 40% 100% /230% auto no-repeat'
@@ -103,7 +96,7 @@ function art(i){
 function catalog(){native.book(false)}
 function editor(from=false){native.book(true,from)}
 let sending=false
-async function sendTurn(act,x){
+async function sendTurn(act,x,target){
  if(sending)return
  clearTimeout(timer)
  sending=true
@@ -111,7 +104,7 @@ async function sendTurn(act,x){
  try{
   let out
   try{
-   out=await invoke('grimoire-pve',{act,x,stage,step:snapshot.step})
+   out=await invoke('grimoire-pve',{act,x,target,stage,step:snapshot.step})
   }catch(e){
    if(e.message==='rejected'||e.message==='session')throw e
    // A lost response may follow a committed turn. Never replay a mutation.
@@ -127,6 +120,7 @@ async function sendTurn(act,x){
   if(g&&act!=='start'&&!out.stale)Object.assign(g,out.state)
   else g=out.state
   fight()
+  if(act==='play'&&!out.stale&&isSpell(x)&&!g.done)native.cast(x)
  }catch(e){
   if(e.message==='rejected'&&act==='start'){
    popup('<h3>Бой не начат</h3><p>Сервер отклонил старт. Проверь колоду и выбранный акт.</p><button onclick="modal.close();editor(true)">Изменить колоду</button> <button onclick="location.reload()">Обновить</button>')
@@ -143,15 +137,27 @@ async function sendTurn(act,x){
 function begin(){if(valid(data.deck))sendTurn('start',data.deck);else editor(true)}
 function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
 
-function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+missionRule(g.k,g.balance===2)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
+function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+complication(g).split('<b>')[1].split('</b>')[0].replace(' ›','')+'</p><p>'+missionRule(g.k,g.balance===2)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
 function action(i){
  if(g.side||g.pause||g.choice||g.done)return
+ if(i!=null&&g.magic){
+  const options=campaign(g).options(0,i)
+  if(isSpell(i)&&!options.length){
+   popup('<h3>Нет подходящей цели</h3><button onclick="modal.close()">Назад</button>')
+   return
+  }
+  if(options.length||combat.optional(i)&&[27,108,134].includes(i)&&g.boards[1].length){
+   native.target(i,options)
+   return
+  }
+ }
  sendTurn('play',i)
 }
 function confirmPass(){
  popup('<h3>Спасовать до конца раунда?</h3><p>Миллер сможет продолжать выкладывать карты.</p><button onclick="modal.close()">Отмена</button> <button class="gold" onclick="modal.close();action(null)">Пас</button>')
 }
 function select(i){if(g.side||g.pause||g.choice)return
+ if(g.selected===i&&isSpell(i))return action(i)
  g.selected=g.selected===i?null:i;fight()
 }
 function waitForModal(){if(view!=='battle')return;if(modal.open||native.inspecting())timer=setTimeout(waitForModal,300);else fight()}
@@ -159,6 +165,7 @@ function fight(){
  clearTimeout(timer)
  if(g.done)return result()
  if(view!=='battle')render('battle','')
+ useCampaignRules(!!g.magic)
  native.draw()
  if(g.choice)return popup('<div class="over">Ложное отступление</div><h2>Врата · '+g.gate+'/20</h2><p>Преследование даёт +2 силы до конца раунда и отнимает 6 прочности. При нуле врата падут.</p><button onclick="modal.close();sendTurn(&quot;retreat&quot;,true)">Преследовать</button> <button onclick="modal.close();sendTurn(&quot;retreat&quot;,false)">Удерживать · +2</button>')
  if(g.pause){

@@ -30,17 +30,7 @@
 .condition strong,.condition b{color:#f3cd8e;flex:none}
 .condition b{margin-left:auto;font-weight:500}
 .condition strong{font:600 16px Georgia}
-.fit>.condition.condition{display:flex;margin:0;font-size:clamp(11px,1.52vh,14px);padding:4px 10px;gap:8px}
-.fit{grid-template-rows:clamp(34px,5vh,52px) auto minmax(0,1fr) clamp(30px,4vh,44px) 19% clamp(52px,7vh,80px)}
 @media(max-width:900px){.condition{gap:6px;flex-wrap:wrap;font-size:12px}.condition span{order:3;flex:0 0 100%}.condition b{font-size:11px}.condition strong{font-size:14px}}
-@media(max-height:540px){.fit{grid-template-rows:28px auto minmax(0,1fr) 24px 18% 29px}}
-.fit.phone{grid-template-rows:28px auto minmax(0,1fr) 24px 18% 29px}
-.fit.phone .condition,.fit:not(.phone) .condition{flex-wrap:nowrap}
-.fit .condition span{order:0;flex:1}
-.fit.phone .condition,.fit.phone .condition b,.fit.phone .condition strong{font:10px/1.1 system-ui;padding:1px 3px}
-.fit.phone .condition b{max-width:24%}
-.fit.phone .condition strong{max-width:14%}
-@media(max-width:570px){.fit:not(.phone) .condition{flex-wrap:wrap}.fit:not(.phone) .condition span{order:3;flex-basis:100%}}
 
 button.tile[data-rarity="boss"]{
  --tone:#9adfff;--edge-dark:#164592;--halo:#2087ffad;

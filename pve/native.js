@@ -5,11 +5,12 @@ let choice,bot=null,busy=false,mode='Дуэль',serial=0,previous
 const s=collection,faces=[collection.face],face=0,levels={doctor:'Фулько Миллер'}
 
 const rpc=(a,b)=>{if(a==='play')action(b.x)}
-root.innerHTML='<link rel="stylesheet" href="/pve/cards/grimoire.css?v=1"><div></div><dialog></dialog>';
+root.innerHTML='<link rel="stylesheet" href="/cards/grimoire.css?v=turnCards56"><div></div><dialog></dialog>';
 const rarityFrameStyle=document.createElement('style');
 rarityFrameStyle.textContent="\n/* Card frames communicate rarity; row insignia alone communicates the combat line. */\nbutton.tile[data-rarity]{\n --tone:#a6adb7;--edge-dark:#4e5660;--halo:transparent;--row-tone:#ebbc75;\n border:2px solid var(--tone);box-shadow:0 5px 15px #0009,0 0 0 1px var(--edge-dark),0 0 12px var(--halo);\n}\nbutton.tile[data-rarity=\"blue\"]{--tone:#64b2ee;--edge-dark:#244d76;--halo:#368fdb35}\nbutton.tile[data-rarity=\"epic\"]{--tone:#bd83ed;--edge-dark:#593576;--halo:#995de54d}\nbutton.tile[data-rarity=\"legend\"]{--tone:#e9c16e;--edge-dark:#89632e;--halo:#e6ac454a}\nbutton.tile[data-rarity=\"god\"]{--tone:#ffb94e;--edge-dark:#92531c;--halo:#ff9a4f77}\nbutton.tile[data-rarity=\"personalCard\"]{--tone:#8dd3c2;--edge-dark:#356d65;--halo:#5ac8b13d}\nbutton.tile[data-rarity].suit1{--row-tone:#c3a4f5}\nbutton.tile[data-rarity].suit2{--row-tone:#80d5d9}\nbutton.tile[data-rarity] .mark{color:var(--row-tone);border-color:var(--row-tone)}\nbutton.tile[data-rarity] .power{color:#f3e5cd;border-color:#93816b}\nbutton.tile[data-rarity] .tag{color:#dce1ea;border-color:#737d8b}\nbutton.tile[data-rarity]:after{border-color:color-mix(in srgb,var(--tone) 60%,transparent)}\nbutton.tile[data-rarity=\"god\"]:after{border:3px double #ffd68e;border-radius:35% 35% 8px 8px}\nbutton.tile[data-rarity=\"god\"] .label{background:linear-gradient(transparent,#422617 32%,#170e16)}\nbutton.tile[data-rarity=\"blue\"] .label{background:linear-gradient(transparent,#101925 30%,#0c111b)}\nbutton.tile[data-rarity=\"epic\"] .label{background:linear-gradient(transparent,#21182e 30%,#101019)}\nbutton.tile[data-rarity] .label small{color:var(--tone)}\nbutton.tile[data-rarity]:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 6px 24px #000b,0 0 0 2px var(--edge-dark),0 0 18px var(--halo)}\nbutton.tile[data-rarity]:focus-visible{outline:2px solid #fff4dc;outline-offset:3px}\n.picked button.tile[data-rarity]{outline:2px solid #fff4dc;outline-offset:2px}\n.rarity.god{--ink:#ffd18b;--bg:#713d14}\n.rarity.common{--ink:#cbd0d7;--bg:#30343b}\nbutton.tile[data-rarity].locked{--halo:transparent}\nbutton.tile[data-rarity].locked .art{opacity:.55}\n@media(max-width:680px){.arena button.tile[data-rarity],.backs button.tile[data-rarity]{border-width:1px}}\n@media(prefers-reduced-motion:reduce){button.tile[data-rarity].foil:before{animation:none;background-position:46% 0}}\n";
 rarityFrameStyle.textContent+="\n@media(min-width:1120px){.shop{grid-template-columns:repeat(5,minmax(0,1fr))}}\n@media(min-width:761px) and (max-width:1119px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.shop article{padding:clamp(10px,1.15vw,18px);background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 22%,#09111f),#0b111c 75%);box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0004}\n.shop h3{font-size:clamp(18px,1.5vw,23px);line-height:1.16;text-wrap:balance;margin:13px 0 0}\n.shop p{margin:10px 0 18px;text-wrap:balance}\n.shop .purchase{margin-top:auto}\n.shop .purchase:disabled{opacity:.76}\n.shop .ravenCover,.sealpack .ravenCover{position:relative;display:block;isolation:isolate;width:min(85%,190px);aspect-ratio:.63;margin:10px auto 12px;border:2px solid var(--metal);border-radius:11px;outline:none;overflow:hidden;background:#0b0c13;box-shadow:0 12px 19px #000a,0 0 16px color-mix(in srgb,var(--metal) 28%,transparent),0 0 0 2px #070914}\n.sealpack .ravenCover{width:100%;margin:0}\n.ravenCover:before{content:\"\";position:absolute;inset:0;background:linear-gradient(transparent 66%,#02061244 79%,#05070eee 99%),url(\"./cards/raven-packs.webp\") var(--panel) center/510% 100% no-repeat;box-shadow:inset 0 0 15px #000b}\n.ravenCover svg{position:absolute;inset:0;width:100%;height:100%;color:var(--metal);filter:drop-shadow(0 1px 2px #000)}\n.ravenCover small{position:absolute;bottom:7.6%;left:0;width:100%;color:#fff2d6;font:600 clamp(9px,.8vw,12px) Georgia;letter-spacing:.18em;text-shadow:0 1px 4px #000}\n.ravenCover.gilt:after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffd55025 44%,#fffbd97a 50%,#bceaff40 53%,transparent 62%) 100% 0/320% 100%;animation:ravenGlint 6s ease infinite;mix-blend-mode:screen}\n@keyframes ravenGlint{0%,55%{background-position:100% 0}90%,100%{background-position:0 0}}\n@media(max-width:560px){.shop .ravenCover{width:92%}.shop h3{min-height:2.32em;display:grid;align-items:center}.shop p{font-size:13px}}\n@media(prefers-reduced-motion:reduce){.ravenCover.gilt:after{animation:none;background-position:55% 0}.shop article:hover .packet{transform:none}}\n";
 rarityFrameStyle.textContent+="\n.tile.bannerHero .heroCrest,.ravenCover .avSun{background:#050403 url(\"./cards/avangard-sun.svg\") center/contain no-repeat;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px #b79558,0 2px 6px #000b}\n.ravenCover .avSun{display:block;position:absolute;z-index:3;aspect-ratio:1;width:19%;top:36%;left:5%}\n:host button.tile[data-x=\"142\"][data-rarity] .art.painting img{object-fit:cover;object-position:68% 0}\n.ravenCover.field:before{background:linear-gradient(transparent 46%,#07152355 65%,#030714f5 100%),url(\"./cards/citadel-snow.webp\") 68% top/cover no-repeat}\n.ravenCover.field .avSun{width:33%;top:auto;bottom:15%;left:33.5%}\n\n.tile.bannerHero:has(.art img) .heroCrest{display:none}\n";
+GrimoireField.style(rarityFrameStyle)
 root.append(rarityFrameStyle);
 const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -28,10 +29,10 @@ function card(i,foreign=false){
  const h=foreign?s.battle?.rivalFace:faces[face];
  return [h?.name||cards[0][0],'Личная',heroArt(h)[0]||'',cards[0][3]];
 }
-const name=i=>esc(card(i)[0]),rarity=i=>isBoss(i)?'Босс':divine(i)?'Легендарный бог':!i?'Личная':legendary.includes(i)?'Легендарная':epics.includes(i)?'Эпическая':rareIds.includes(i)?'Редкая':'Обычная';
+const name=i=>esc(card(i)[0]),rarity=i=>isSpell(i)?'Магическая':isBoss(i)?'Босс':divine(i)?'Легендарный бог':!i?'Личная':legendary.includes(i)?'Легендарная':epics.includes(i)?'Эпическая':rareIds.includes(i)?'Редкая':'Обычная';
 const btn=(a,t,x='',off=false,cls='')=>`<button class="${cls}" data-a="${a}" data-x="${x}" ${off?'disabled':''}>${t}</button>`;
 const tiers={
- 'Босс':['boss','✦'],
+ 'Босс':['boss','✦'],'Магическая':['arcane','✧'],
  'Обычная':['common','●'],'Редкая':['blue','◆'],'Эпическая':['epic','◈'],'Легендарная':['legend','♛'],
  'Легендарный бог':['god','✦'],'Личная':['personalCard','✧']
 };
@@ -47,10 +48,10 @@ function tile(i,act='zoom',locked=false,foreign=false,previewGold=false){
  const gilded=previewGold||act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
  const illustrated=fullArt(i),src=i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}">
- <span class="art${illustrated?' painting':''}">${i>=first?'<span class="doctorPic" style="'+art(i)+'"></span>':typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
+ <span ${isSpell(i)?'style="background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${i>=first?'<span class="doctorPic" style="'+art(i)+'"></span>':!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
  ${type==="Маршалы"&&['info','rival'].includes(act)?'<span class="commandSeal" aria-hidden="true"></span>':''}
- <b class="power">${basePower[kind(i)]}</b><span class="mark" title="${marks[row(i)]}" aria-label="${marks[row(i)]}">${marks[row(i)].split(' ')[0]}</span>
+ <b class="power">${isSpell(i)?'✧':basePower[kind(i)]}</b><span class="mark" title="${marks[row(i)]}" aria-label="${marks[row(i)]}">${marks[row(i)].split(' ')[0]}</span>
  ${act==='close'?badge(rarity(i)):''}
  <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
  <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${gilded?'★ ':''}${isBoss(i)?'Фулько Миллер':divine(i)?'Пантеон':type}</small><strong>${isBoss(i)?title.split(' — ')[1]:esc(title)}</strong><em>${isBoss(i)?'Босс':talents[kind(i)]}</em></span>
@@ -67,16 +68,61 @@ function forecastHtml(g,chosen){
  const m=g.bot||s.me===g.a?0:1,mine=g.boards[m],enemy=g.boards[1-m],myTurn=!g.done&&g.turn===(m?g.b:g.a);
  let controls='';
  if(chosen!=null){
- const [t,future]=deploy(chosen,mine,enemy,g.archive,'left',true);
- const projected=score(g,[t,future]).totals
+ let projected,random=false
+ if(g.magic){
+  const copy=structuredClone(g),z=campaign(copy)
+  random=chosen===61&&z.diplomacyTargets(0).length>0
+  if(!isSpell(chosen)&&!z.options(0,chosen).length&&!random){
+   z.play(chosen,null,true)
+   projected=score(copy).totals
+  }
+ }else{
+  const [t,future]=deploy(chosen,mine,enemy,g.archive,'left',true)
+  random=chosen===61&&enemy.some(v=>(ordinaryIds.includes(v)||doctor.includes(v))&&basePower[v]<=4&&!mine.includes(v))
+  projected=score(g,[t,future]).totals
+ }
  controls=`<div class="forecast"><div><b>${name(chosen)} · ${marks[row(chosen)]}</b> ${btn('info','Рассмотреть',chosen)}<br>${linked(desc[chosen],chosen)}</div>
- ${myTurn?`<div class="line"><strong>${chosen===61&&enemy.some(v=>(ordinaryIds.includes(v)||doctor.includes(v))&&(classic||basePower[v]<=4)&&!mine.includes(v))?'Случайный переход':'<span>Счёт после хода　</span>'+projected[0]+' : '+projected[1]}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
+ ${myTurn?`<div class="line"><strong>${random?'Случайный переход':!projected?(isSpell(chosen)&&!campaign(g).options(0,chosen).length?'Нет цели':'Выбери цель'):'<span>Счёт после хода　</span>'+projected[0]+' : '+projected[1]}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
  }
 
- return controls||'<p>Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+ return controls||'<p>'+(g.magic?'':'Сохранённый бой · прежние правила. ')+'Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+}
+function piles(game){
+ return game.magic?[game.magic.dead[0],game.magic.discard[0],game.spent||[]]:[[],game.archive.flatMap(r=>r.left)]
+}
+function viewPile(draw){
+ const ids=draw?g.stock:piles(g).flat()
+ dialog.innerHTML=btn('close','Закрыть')+'<h2>'+(draw?'Добор':'Сброс')+'</h2>'+
+  (draw?'<p>Порядок добора скрыт.</p>':'')+
+  (!ids?'<p>Состав недоступен. Обнови бой.</p>':!ids.length?'<p>Пока пусто.</p>':
+   '<div class="pileGrid">'+ids.map(i=>tile(i,'info')).join('')+'</div>')
+ dialog.showModal();dialog.scrollTop=0
+}
+let arrows=[]
+function target(i,options,continuing=false){
+ dismiss()
+ const z=campaign(g),friend=z.friend(i),side=friend?0:1
+ if(!continuing)arrows=[]
+ const count=options.length===1?2:3
+ const values=score(g).values[side]
+ const grid=options.map(v=>{
+  const n=arrows.filter(id=>id===v).length
+  const power=values[g.boards[side].indexOf(v)]
+  const label=i===173?'Стрела · '+n+'/2':power==null?'Вернуть':'Выбрать · '+power
+  return '<div>'+tile(v,'aimAt',false,!friend)+btn('aimAt',label,v,n>=2)+'</div>'
+ }).join('')
+ dialog.innerHTML=btn('close','Отмена')+'<h2>'+name(i)+'</h2><p>'+esc(desc[i])+'</p>'+
+  (combat.optional(i)?btn('quiet','Выставить без урона',i):'')+
+  (options.length?'<h3>'+(i===173?'Распредели стрелы · '+arrows.length+'/'+count:i===183?'Кого вернуть?':friend?'Выбери союзника':'Выбери цель')+'</h3><div class="pileGrid">'+grid+'</div>':
+    btn('strike','Применить эффект',i,false,'gold'))+
+  (i===173?btn('resetArrows','Сбросить выбор')+btn('fireArrows','Выпустить стрелы','',arrows.length!==count,'gold'):'')
+ dialog.dataset.source=String(i)
+ if(!dialog.open)dialog.showModal()
+ if(!continuing)dialog.scrollTop=0
 }
 function battlefield(g){
- const {values,totals,ranks,bonus}=score(g)
+ const {values,totals:projected,ranks,bonus}=score(g)
+ const totals=g.totals??projected
  const strength=(v,a)=>values[g.boards.indexOf(a)][a.indexOf(v)]
  const sum=(a,b,r)=>r==null?totals[g.boards.indexOf(a)]:ranks[g.boards.indexOf(a)][r]
 
@@ -89,14 +135,12 @@ function battlefield(g){
  const header=i=>`<div class="score"><strong>${i===m?'Ты':g.bot?missions[g.k][1]:'Игрок №'+(i?g.b:g.a)}</strong><small>${bonus[i]?'+'+bonus[i]+' бонус　':''}${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${sum(g.boards[i],g.boards[1-i])}</b></div>`;
  const line=(i,r)=>{
  const a=g.boards[i],b=g.boards[1-i],units=lane(a,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
- return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
+ return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${rowProtected(a,r)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{})}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
  };
  const controls=forecastHtml(g,chosen);
- return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" class="during" aria-label="Журнал боя" title="Журнал боя">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
- ${complication({...g,turn:g.step})}<div class="arena">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
- ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)} · ${g.tactical?'Резерв · '+g.reserve:'Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${btn('pass','Пас','',!myTurn)}</div>
- <div class="hand">${g.hand.map(v=>`<div class="${v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div>
- ${controls}`}
+ return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" aria-label="Журнал боя" title="Журнал боя">Ходы</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
+ ${complication({...g,turn:g.step})}${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,name})}
+ ${g.done?"":controls}
  <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 let previousField=new Set(),previousHand='';
@@ -345,33 +389,13 @@ section.vault{display:block;width:100%;max-width:none;border-radius:16px;padding
 .grid article .tile{width:100%}
 .match>b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42vw}
 :host(.playing) .notice{margin:6px 0}
-/* Keep the battlefield, hand and action strip on the same centre line. */
-.arena .rank,.fit .arena .rank{
- --side:clamp(82px,8%,120px);
- grid-template-columns:var(--side) minmax(0,1fr) var(--side);
-}
-.arena .rank small{text-align:center}
-.arena .units,.hand{justify-content:safe center}
-.palm,.forecast,.forecast .line,.fit>.forecast{
- justify-content:center;text-align:center;column-gap:clamp(8px,2vw,32px)
-}
-.hand+p{text-align:center}
-.fit>.palm{column-gap:clamp(6px,2vw,32px)}
-.fit>:is(.arena,.palm,.hand,.forecast,.match){min-width:0}
-@media(max-width:850px),(max-height:650px){
- .arena .rank,.fit .arena .rank{--side:65px}
- .palm,.fit>.palm,.forecast,.forecast .line,.fit>.forecast{column-gap:5px}
-}
-@media(max-width:600px){
- .arena .rank,.fit .arena .rank{--side:55px}
- .arena .rank small{font-size:9px}
-}
+.handLayout+p{text-align:center}
 .fit>.notice{display:none!important}
 @media(max-width:600px){.match>b{font-size:11px}.reserveBar button{padding:7px}.reserveBar{gap:4px}}
 `
 root.append(extra)
 const effectsSheet=document.createElement('link')
-effectsSheet.rel='stylesheet';effectsSheet.href='/pve/cards/effects.css'
+effectsSheet.rel='stylesheet';effectsSheet.href='/pve/cards/effects.css?v=11'
 root.append(effectsSheet)
 let priorFrame=null
 document.addEventListener('musicchange',e=>{
@@ -398,13 +422,16 @@ function combatInfo(i){
  const side=g.boards.findIndex(a=>a.includes(i))
  if(side<0)return ''
  const a=g.boards[side],losses=[]
- strength(i,a,g.boards[1-side],losses)
+ if(g.magic)campaign(g).power(side,i,losses)
+ else strength(i,a,g.boards[1-side],losses)
  const value=score(g).values[side][a.indexOf(i)]
- const burn=rowProtected(a,row(i))?0:g.burn[i]||0
+ const protectedCard=rowProtected(a,row(i))||!!g.magic&&i===137
+ const burn=protectedCard?0:g.burn[i]||0
  const hit=side===0&&penaltyTargets(g).includes(i)
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+
+  (g.magic?.states[side][i]?.d?'<br>Урон · '+g.magic.states[side][i].d:'')+
   losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+
-  (hit?'<br>'+weaknessNames[g.k]+(rowProtected(a,row(i))?' · ряд защищён':' −'+penalty(g.k,i)):'')+(burn?'<br>Пожар −'+burn:'')+'</p>'
+  (hit?'<br>'+weaknessNames[g.k]+(protectedCard?' · защита':' −'+penalty(g.k,i)):'')+(burn?'<br>Пожар −'+burn:'')+'</p>'
 }
 function showCard(i,path=[]){
  trail=[...path.slice(-20),i]
@@ -423,29 +450,27 @@ function showCard(i,path=[]){
  dialog.scrollTop=0
 }
 let fromStory=false,sourceSlot=null,original=[],replacement=null
-// Spell IDs share the Doctor's number range. Only show their Grimoire names here.
-const spellNames=["Волшебная стрела", "Огненный шар", "Молния", "Луч холода", "Рассеивание магии", "Удержание личности", "Волна грома", "Щит", "Лечение ран", "Защита от смерти", "Возрождение", "Прикосновение вампира"]
 function pickDeck(index){
  const deck=index<0?data.deck:collection.slots[index]?.cards
  if(!deck||mode!=='Колода')return
  if(draft.join()!==original.join()&&!window.confirm('Заменить внесённые изменения выбранной колодой?'))return
  sourceSlot=index
- draft=index<0?deck.slice():completeCampaignDeck(deck)
+ draft=deck.slice()
  original=draft.slice()
  drawBook()
 }
 function savedDecks(){
- let html='<div class="deckSources"><h3>Сохранённые колоды Гримуара</h3><div class="line">'+btn('pickDeck','Текущая PvE',-1,false,sourceSlot===-1?'gold':'')
+ let html='<div class="deckSources"><h3>Сохранённые колоды Гримуара</h3><div class="line">'+btn('pickDeck','Выбранная',-1,false,sourceSlot===-1?'gold':'')
  collection.slots.forEach((slot,k)=>{
   if(slot)html+=btn('pickDeck',esc(slot.name)+(k===collection.activeSlot?' · активная':''),k,false,k===sourceSlot?'gold':'')
  })
- html+='</div><p>Меняй карты в копии для Хроник. Колоды Гримуара останутся без изменений.</p>'
+ html+='</div><p>Меняй карты перед боем. Колоды Гримуара останутся без изменений.</p>'
  const base=collection.slots[sourceSlot]?.cards
  if(base){
   const missing=base.filter(id=>!draft.includes(id))
   const added=draft.filter(id=>!base.includes(id))
-  if(missing.some(id=>!ids.includes(id)))html+='<p>Хроники пропускают заклинания и карты, которых нет в коллекции.</p>'
-  if(missing.length)html+='<p>Вне колоды · '+missing.map(id=>id>=first?esc(spellNames[id-first]||'Недоступная карта'):name(id)).join(', ')+'</p>'
+  if(missing.some(id=>!ids.includes(id)))html+='<p>Некоторых карт уже нет в коллекции. Замени их перед боем.</p>'
+  if(missing.length)html+='<p>Вне колоды · '+missing.map(id=>id>=first?'Недоступная карта':name(id)).join(', ')+'</p>'
   if(added.length)html+='<p>Добавлены · '+added.map(name).join(', ')+'</p>'
  }
  return html+'</div>'
@@ -489,15 +514,15 @@ function drawBook(){
  dismiss()
  const edit=mode==='Колода'
  const cap=capError(draft)
- let head=edit?'<h2>Колода Хроник</h2>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
+ let head=edit?'<h2>Колода Гримуара</h2>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
  const ready=edit&&valid(draft)
  const changed=edit&&JSON.stringify(data.deck)!==JSON.stringify(draft)
  const issue=cap||(!ready&&draft.length===20?'Проверь состав. Нужны 20 разных карт из доступной коллекции.':'')
  head+='<div class="line reserveBar">'+btn('return',changed?'Отменить изменения':'← Назад')+
-  (edit?'<b>Колода · '+draft.length+'/20</b>'+btn('launch',fromStory?'В бой · '+roman[stage]:'В бой · выбрать акт','',!ready,'gold')+btn('save','Сохранить для PvE','',!ready):'')+
+  (edit?'<b>Колода · '+draft.length+'/20</b>'+btn('launch',fromStory?'В бой · '+roman[stage]:'В бой · выбрать акт','',!ready,'gold')+btn('save','Выбрать для боя','',!ready):'')+
   (edit&&issue?'<p class="notice" role="status" style="flex-basis:100%;margin:0">'+esc(issue)+'</p>':'')+'</div>'
  if(edit)head+=savedDecks()+deckNotice(draft)+(draft.length<20?btn('fill','Дополнить до 20'):'')+
-  '<p>В бой пойдут выбранные карты. Чтобы запомнить состав на этом устройстве, нажми «Сохранить для PvE».</p>'+riskPanel(stage,draft)
+  '<p>Замены действуют до обновления страницы. Чтобы изменить сохранённую колоду, открой редактор Гримуара.</p>'+riskPanel(stage,draft)
  ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
  const pool=edit?lane([...draft,...ids.filter(v=>!draft.includes(v))],r):doctor.filter(i=>suit(i)===r)
  return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
@@ -537,7 +562,7 @@ function launchDraft(){
   if(modal.open)modal.close()
   stage=k
   data.deck=selected
-  suggestedCards.length=0
+  if(sourceSlot>=0)data.slot=sourceSlot
   begin()
  }
  if(fromStory)return playAct(stage)
@@ -550,6 +575,20 @@ root.addEventListener('click',e=>{
  if(sending)return
  const i=Number(el.dataset.x)
  switch(el.dataset.a){
+ case 'stock':case 'discard':viewPile(el.dataset.a==='stock');break
+ case 'resetArrows':target(173,campaign(g).options(0,173));break
+ case 'fireArrows':dialog.close();sendTurn('play',173,arrows.slice());break
+ case 'aimAt':case 'quiet':case 'strike':{
+  const source=Number(dialog.dataset.source)
+  if(source===173){
+   const options=campaign(g).options(0,173)
+   if(arrows.length<(options.length===1?2:3)&&arrows.filter(v=>v===i).length<2)arrows.push(i)
+   target(173,options,true);break
+  }
+  dialog.close()
+  sendTurn('play',source,el.dataset.a==='quiet'?'skipDamage':el.dataset.a==='aimAt'?i:null)
+  break
+ }
  case 'close':dialog.close();break
  case 'related':showCard(i,dialog.open?trail:[]);break
  case 'backCard':if(trail.length>1)showCard(trail.at(-2),trail.slice(0,-2));break
@@ -578,10 +617,8 @@ root.addEventListener('click',e=>{
  case 'save':
   if(valid(draft)){
    data.deck=draft.slice()
-   let stored=true
-   try{save()}catch{stored=false}
+   if(sourceSlot>=0)data.slot=sourceSlot
    fromStory?story(stage):map()
-   if(!stored)popup('<h3>Колода выбрана для этой вкладки</h3><p>Браузер не разрешил сохранить её на устройстве. До обновления страницы можно играть.</p><button onclick="modal.close()">Понятно</button>')
   }
   break
  default:showCard(i)
@@ -604,5 +641,9 @@ root.addEventListener('error',e=>{
   el.dataset.fallback='crest';el.src=cards[0][2]
  }
 },true);
-return {draw,hide,book,rewards,inspecting:()=>dialog.open}
+function cast(i){
+ const el=GrimoireField.cast(i,true,tile,dialog,root)
+ setTimeout(()=>el.remove(),1000)
+}
+return {draw,hide,book,rewards,target,cast,inspecting:()=>dialog.open}
 })()

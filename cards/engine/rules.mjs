@@ -183,14 +183,14 @@ case 119:if(among(4,v=>basePower[v]>=5))total--;break;}
  return Math.max(0,total)
 }
 
-function deploy(i,own,other,past,side,preview=false,powers=basePower,candidates=null){
+function deploy(i,own,other,past,side,preview=false,powers=basePower,candidates=null,eligible=ordinaryIds){
  const a=[...own,i],b=other.slice();
  const strongest=ids=>ids.sort((x,y)=>powers[y]-powers[x]||x-y)[0];
  if(i===24){
   const revived=(past.at(-1)?.[side]||[]).find(v=>ordinaryIds.includes(v)&&basePower[v]<=5&&!a.includes(v));
   if(revived!=null)a.push(revived);
  }else if(i===59){
-  const prey=strongest(b.filter(v=>ordinaryIds.includes(v)||rareIds.includes(v)));
+  const prey=strongest(b.filter(v=>eligible.includes(v)||rareIds.includes(v)));
   if(prey!=null)b.splice(b.indexOf(prey),1);
  }else if(i===61&&!preview){
   const recruit=pick(candidates??b.filter(v=>ordinaryIds.includes(v)&&(classic||basePower[v]<=4)&&!a.includes(v)));
@@ -208,16 +208,19 @@ powers52[61]=7
 const powers54=Object.assign(basePower.slice(),{"24":11,"104":9,"105":11,"106":10,"107":10,"108":10,"113":9,"114":10,"115":10,"116":10,"117":10,"118":10,"119":10,"120":9})
 for(const id of divines)powers52[id]=powers53[id]=powers54[id]
 function duelPowers(g){return !g||g.magic?.pantheon55||classic?basePower:g.magic?.diplomacy54?powers54:g.magic?.balance53?powers53:powers52}
-function arc(duel){
+// Campaign units share the duel rules, with a different catalogue after id 172.
+const duelCatalogue={cards,profiles,ordinaryIds,row}
+function arc(duel,campaign=null){
+ const {cards,profiles,ordinaryIds,row}=campaign||duelCatalogue
  const pantheon=!!duel.magic.pantheon55
- const balance53=!!duel.magic.balance53,basePower=duelPowers(duel)
+ const balance53=!!duel.magic.balance53,basePower=campaign?.basePower??duelPowers(duel)
  // Only tables created with 5.2 have a per-side spell counter.
  const knights=Array.isArray(duel.magic.casts52)
  const changed=triggers
  let g={...duel.magic,b:duel.boards,pass:duel.pass,log:[],round:duel.rounds.length+1}
  const title=i=>cards[i][0]
  const initiative=s=>g.round===1&&duel.opener===(s?duel.b:duel.a)?1:0
- const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i)=>strength(i,B(s),B(1-s)),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
+ const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i,losses)=>strength(i,B(s),B(1-s),losses),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
 const rowProtected=(a,r)=>a.some(v=>!statusOf(a,v).mute&&(v===85||([7,10,29,51,58,101,127].includes(v)&&(statusOf(a,v).lane??profiles[v][3])===r)))
 function strength(i,ours,theirs,losses){
  const row=v=>statusOf(ours,v).lane??profiles[v][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[v][3])===r);
@@ -228,7 +231,7 @@ function strength(i,ours,theirs,losses){
  const r=row(i),power=basePower[i],n=lane(ours,r).length,q=lane(theirs,r).length,lanes=new Set(ours.map(row)).size,oplanes=new Set(theirs.map(row)).size;
  const dead=ours.filter(v=>v!==i&&[8,11,12,14,15,17,19,20,21,22,23,38,39,40,41,42,43,46,160].includes(v)).length,fallen=dead>0,watchers=ours.filter(v=>v!==i&&row(v)===1).length;
  const grouped=ours.filter(v=>[2,16,66].includes(v)).length,buildings=ours.filter(v=>[28,29,30,31,97,98,99,100,101,102,103].includes(v)).length,building=[28,29,30,31,97,98,99,100,101,102,103].includes(i),ordinary=ordinaryIds.includes(i),giants=lane(theirs,r).filter(v=>basePower[v]>=7).length;
- let total=power;
+ let total=power+(campaign?.bonus(i,ours,theirs,statusOf(ours,i))??0);
  if(!changed.includes(i)&&!statusOf(ours,i).mute)switch(i){case 1:if([9].some(v=>ours.includes(v)))total+=1;break;
 case 4:if([13].some(v=>ours.includes(v)))total+=2;break;
 case 5:if(theirs.includes(110))total+=3;else if(!classic&&n===1)total++;break;
@@ -445,7 +448,7 @@ let t=friend(i)?s:1-s,a=v==null?null:st(t,v),line=B(t).filter(x=>pos(t,x)===pos(
 
 if(i<173){
  if([24,59,61].includes(i)){
-  const [ours,theirs]=deploy(i,own,B(t),duel.rounds,s?'right':'left',preview,basePower,i===61&&!preview?diplomacyTargets(s):null)
+  const [ours,theirs]=deploy(i,own,B(t),duel.rounds,s?'right':'left',preview,basePower,i===61&&!preview?diplomacyTargets(s):null,ordinaryIds)
   if(pantheon&&i===24&&ours.length===own.length+2){
    const x=ours.at(-1),o=st(s,x)
    o.d=0;o.plus+=cards[x][1]==='Павшие'?4:2;g.fx.returned=x
@@ -535,7 +538,7 @@ function protectionValue(spell,v,lead){
   // Read power before deploying the marshal, while enemy auras still apply.
   const enemy=1-side
   return B(enemy).filter(v=>ordinaryIds.includes(v)&&!B(side).includes(v)&&
-   (duel.magic.diplomacy54?power(enemy,v)<=5:classic||basePower[v]<=4))
+   (duel.magic.diplomacy54?(campaign?.current(enemy,v,power(enemy,v))??power(enemy,v))<=5:classic||basePower[v]<=4))
  }
  function duelTarget(side){
   if(!knights||g.held[side][134])return null
