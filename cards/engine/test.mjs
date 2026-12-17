@@ -2,7 +2,7 @@ import {run} from './game.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const ids=[85,611,939]
-const deck=[6,7,3,44,20,34,8,38,12,11,121,125,130,79,4,13,92,97,45,96]
+const deck=[6,7,3,44,20,33,8,38,12,11,121,125,130,79,4,13,92,97,45,96]
 const today='2026-12-16',now=Date.parse(today+'T12:00Z')
 let w={players:ids.map(me=>({me,rev:0,coins:0,dust:0,day:today,week:'2026-12-14',log:[],receipts:[],weekly:2,ravenPaid:true,deck,bag:[...deck,me===85?6:7],foils:[6],packs:1,loginPacks:0,wins:4})),seq:38,offers:[],games:[]}
 function call(id,op='read',args={}){
@@ -35,10 +35,19 @@ for(let n=0;n<12;n++){
  assert.equal(call(939).battle,null)
  let steps=0
  while(w.games.length){
+  const g=w.games[0]
+  if(g.prep){
+   for(const id of [g.a,g.b]){
+    const b=call(id).battle
+    assert(b.preparing&&!b.locked)
+    assert.equal(b.swaps,b.rounds.length?1:2)
+    call(id,'lockHand',{x:b.hand.slice(0,b.swaps),step:b.step,y:b.id})
+   }
+  }
   const who=w.games[0].turn, b=call(who).battle
   assert(!b.hands&&!b.stocks&&!b.legacy)
   if(!b.boards.flat().length&&b.rounds.length)assert.equal(b.hand.length,3)
-  call(who,b.swaps?'swap':'play',{step:b.step,x:b.hand[0],target:arc(b).options(b.a===who?0:1,b.hand[0])[0],y:b.id})
+  call(who,'play',{step:b.step,x:b.hand[0],target:arc(b).options(b.a===who?0:1,b.hand[0])[0],y:b.id})
   assert(++steps<44)
  }
  assert(call(85).recent[0].credited)
@@ -46,12 +55,22 @@ for(let n=0;n<12;n++){
 assert.equal(call(611).tasks[1].n,12)
 for(const x of ['easy','raven','veteran']){
  let b=call(939,'train',{x}).battle
- while(!b.done)b=call(939,'play',{x:b.hand[0],target:arc(b).options(0,b.hand[0])[0],step:b.step,y:b.id}).battle
+ let count=0
+ while(!b.done){
+  assert(++count<50)
+  b=b.preparing?call(939,'lockHand',{x:[],step:b.step,y:b.id}).battle:
+    call(939,'play',{x:b.hand[0],target:arc(b).options(0,b.hand[0])[0],step:b.step,y:b.id}).battle
+ }
  assert.equal(call(939).battle,null)
 }
 const js=readFileSync(new URL('../grimoire.js',import.meta.url),'utf8')
-const extract=(a,b)=>js.slice(js.indexOf(a),js.indexOf(b,js.indexOf(a)))
-const simulate=Function(extract('const DECK_SIZE=','const base=')+extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spellIds=','let choice=null')+extract('function pick(a)','let smith=')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
+function extract(a,b){
+ const start=js.indexOf(a),end=js.indexOf(b,start)
+ assert(start>=0&&end>start,'Missing segment: '+a+' → '+b)
+ return js.slice(start,end)
+}
+const shared=extract('const cards=','const section=')+extract('const isGold=','let choice=null')
+const simulate=Function(extract('const DECK_SIZE=','const base=')+shared+extract('function completeDraft','function editor()')+extract('function makeGuest','paint();rpc().then')+';return [guestRun,makeGuest()]')()
 const [guest,world]=simulate
 const profile=guest(world,1,'read')
 assert.equal(profile.coins,0);assert.equal(profile.packs,1)
@@ -59,9 +78,9 @@ assert.equal(guest(world,1,'train',{x:'raven',rev:profile.rev}).battle.hand.leng
 console.log('Guest, migrated accounts, slots, auction, repeated PvP, rewards and bots OK')
 
 import {arc,strength,sum,deploy,profiles} from './rules.mjs'
-assert.equal(strength(110,[110],[]),11)
-assert.equal(strength(110,[110,7],[]),8)
-assert.equal(sum([110,109],[]),22)
+assert.equal(strength(110,[110],[]),10)
+assert.equal(strength(110,[110,7],[]),7)
+assert.equal(sum([110,109],[]),21)
 assert.equal(strength(111,[111],[58,85]),8)
 assert.equal(strength(111,[111],[7]),7)
 assert.equal(sum([58],[111]),4)
@@ -77,10 +96,11 @@ assert.deepEqual(deploy(61,[],[110],[],'right'),[[61],[110]])
 for(const fn of [strength,sum,deploy])assert(js.includes(fn.toString()))
 assert(js.includes(JSON.stringify(profiles)))
 const engine=readFileSync(new URL('./game.mjs',import.meta.url),'utf8')
-assert(js.includes(engine.slice(engine.indexOf('function botMargin'),engine.indexOf('function finish'))))
+assert(js.includes(engine.slice(engine.indexOf('function botMargin'),engine.indexOf('function finish(w,'))))
 for(const level of ['veteran','raven']){
  call(939,'train',{x:level})
  const g=w.games.find(g=>g.a===939)
+ delete g.prep
  g.hands[0]=[105,14,16,17,18];g.hands[1]=[6,8,11,12,13]
  g.boards=[[7],[]];g.turn=g.a;g.pass=[false,false]
  call(939,'play',{x:105,y:g.id,step:g.step})
@@ -118,8 +138,8 @@ console.log('171 cards, crafting, deck, groups and original location guarantee O
 // Album filtering uses independent dimensions. The personal standard is always gilded.
 const albumTest=Function(
  "const mode='Альбом',s={bag:[0,5,5,110,105],gilt:[5,110]},faces=[],face=0,bot=null,esc=String,heroArt=()=>[];"+
- extract('const cards=','const section=')+extract('const divines=','const urlParams=')+extract('const spellIds=','let choice=null')+
- "const count=i=>s.bag.filter(v=>v===i).length;"+extract('function card(i,foreign','function show(html)')+
+ shared+
+ "const count=i=>s.bag.filter(v=>v===i).length;"+extract('function card(i,foreign','function show(html,')+
  extract('const normalizeCard=','function refreshCards()')+extract('const albumState=','function deckAction(')+
  ';return {albumState,albumResults,albumControls,resetAlbum,queries,finder,tile}')()
 const {albumState:f,albumResults:results,resetAlbum:clear}=albumTest
@@ -146,8 +166,8 @@ assert.equal(cards[42][1],'Павшие')
 assert.equal(cards[161][1],'Боссы')
 clear();albumTest.queries['Альбом']='';f.group='Хроника'
 assert.deepEqual(results().sort((a,b)=>a-b),[])
-assert.equal(strength(161,[161],[]),6)
-assert.equal(strength(161,[161],[42,110,109,112]),9)
+assert.equal(strength(161,[161],[]),5)
+assert.equal(strength(161,[161],[42,110,109,112]),8)
 assert.equal(strength(165,[165,42],[119]),7)
 assert.equal(new Set(cards.map(c=>c[0])).size,cards.length)
 w.players[0].dust=100
@@ -181,6 +201,7 @@ assert(!rival.deck&&!rival.hand&&!rival.honors)
 assert.throws(()=>call(611,'accept',{x:token}))
 function checkBounty(){
  const g=w.games[0]
+ delete g.prep
  g.wa=1;g.wb=0;g.turn=939;g.pass=[false,true];g.boards=[[0,1,2],[]];g.stats.forEach(t=>t.cards=4);g.rounds=[{a:20,b:5}]
  const p=w.players[2]
  p.tasks=[];p.dailies=[];p.weekly=5
@@ -212,7 +233,8 @@ console.log('Honors, access, challenges, hidden hands and bounty cooldown OK')
  assert.equal(strength(129,[129,122,50],[]),9)
  assert.equal(strength(129,[129,122,31],[]),10)
  assert.equal(strength(144,[144,83],[]),profiles[144][1]+2)
- const link=Function('cards','allIds','esc','btn',extract('const refs=new Map','let trail=[]')+';return linked')(cards,allIds,x=>x,(a,t,i)=>'['+i+']')
+ const field=Function(readFileSync(new URL('../field.js',import.meta.url),'utf8')+';return GrimoireField')()
+ const link=field.cardLinks(cards,(a,t,i)=>'['+i+']',x=>x)
  for(const name of ['Маргретта Марино','Маргретте Марино','Маргретту Марино','Леди Маргретта Марино'])assert.equal(link(name,144),'[83]')
  assert(link(cards[144][3],144).includes('[83]'))
  assert(link(profiles[144][4],144).includes('[83]'))

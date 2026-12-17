@@ -15,7 +15,7 @@ const miller=[
  ['Операционный стол',5,2,1,'Получает +1 к силе за каждый другой Предмет на поле Доктора, максимум +3.',(h,n)=>Math.min(3,n(1)-1)],
  ['Железный шкаф',6,0,1,'Получает +1 к силе, если в твоём Авангарде больше карт, чем в Авангарде Доктора.',(h,n,a,b)=>Number(lane(b,0).length>lane(a,0).length)],
  ['Набор инструментов',3,1,1,'Даёт +1 к силе первым трём другим Предметам на поле Доктора.'],
- ['Длань Бигби',5,0,2,'Получает +2 к силе, если на твоём поле есть с базовой силой от 6.',(h,n,a,b)=>2*b.some(i=>basePower[i]>=6)],
+ ['Длань Бигби',5,0,2,'Получает +2 к силе, если на твоём поле есть карта с базовой силой от 6.',(h,n,a,b)=>2*b.some(i=>basePower[i]>=6)],
  ['Силовая стена',5,2,2,'Получает +2 к силе, если у Доктора на поле есть карта «Отилюков шар» или «Трещина во вратах».',h=>2*(h(14)||h(16))],
  ['Электрический разряд',4,1,2,'Получает +3 к силе, если твой Дозор занят.',(h,n,a,b)=>3*!!lane(b,1).length],
  ['Магический полёт',4,1,2,'Получает +1 к силе за каждый занятый Доктором ряд, включая свой.',(h,n,a)=>new Set(a.map(row)).size],
@@ -48,11 +48,11 @@ for(const [name,value,r,s,detail] of miller){
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern){
+function useCampaignRules(modern,supply1=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
   profiles[i]=p
-  talents[i]=p[0];basePower[i]=p[1];desc[i]=p[4]
+  talents[i]=p[0];basePower[i]=p[1];desc[i]=modern&&!supply1?combat.legacyDescription(i):p[4]
  })
 }
 function campaign(game,boards=game.boards){
@@ -91,6 +91,7 @@ function penaltyTargets(g,[a,b]=g.boards){
 const pressureAt=[2,3,6,5]
 function pressureBonus(g,[a,b]=g.boards){
  if(!g.pressure||b.length<2)return 0
+ if(g.magic?.supply1)return combat.pressure(g.k,b.length,g.pressureVersion??1)
  const heavy=a.filter(i=>basePower[i]>=6).length
  const formation=b.length>=pressureAt[g.k]?(g.k===0?2:1):0
  return formation+Math.min(g.k===0?2:3,heavy)
@@ -117,16 +118,28 @@ function score(g,boards=g.boards){
  return {values,ranks,bonus,totals,support}
 }
 let g
+// The original Miller aura callbacks consult the active field. A prediction
+// must see the displaced ranks in its own copy, even while resolving deaths.
+function previewCampaignMove(copy,id,target){
+ const active=g
+ try{
+  g=copy
+  campaign(copy).play(id,target,true)
+  return score(copy).totals
+ }finally{g=active}
+}
 function supportFor(k,deck){
  const base=deck.reduce((sum,i)=>sum+(isSpell(i)?5:basePower[i]),0)
- return Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
+ // In the archive and the lab, the Vanguard lends one point to a modest collection.
+ const escort=(k===0||k===1)&&deck.length===20&&combat.checkDeck(deck).spent<=85
+ return Number(escort)+Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
 }
 function start(k,deck){
  if(!valid(deck))throw Error('Нужны 20 разных карт')
  const stocks=[shuffle(deck),enemyDeck(k)]
  combat.opening(stocks[0])
  const support=supportFor(k,deck)
- g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,pressureVersion:2,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
  redraw(g,2)
@@ -162,8 +175,9 @@ function advance(g){
  g.done=g.wins[0]===g.wins[1]?'draw':g.wins[0]>g.wins[1]?'win':'loss'
  return
  }
+ const keep=g.magic?.supply1?combat.carryOver(g,basePower):null
  if(g.magic){
-  for(const side of [0,1])g.magic.discard[side].push(...g.boards[side])
+  if(!keep)for(const side of [0,1])g.magic.discard[side].push(...g.boards[side])
   g.magic.casts52=[0,0]
  }
  g.starter=a===b?1-g.starter:Number(b>a)
@@ -172,6 +186,7 @@ function advance(g){
  const drawn=g.stocks[j].splice(0,Math.min(3,10-h.length));if(!j)g.drawn=drawn;h.push(...drawn)
  })
  clearRound(g)
+ if(keep)g.boards=keep
  if(g.rounds.length===1)redraw(g,1)
  g.pause=true
 }
@@ -190,7 +205,11 @@ function move(g,i,target){
   const fx=g.magic.fx
   for(const [id] of fx.hits)g.log.unshift('Урон · '+names[id])
   for(const [,id] of fx.deaths)g.log.unshift('Погибает · '+names[id])
-  if(fx.v!=null&&!fx.hits.length)g.log.unshift('Цель · '+names[fx.v])
+  if(fx.shift){
+   const [id,from,to]=fx.shift
+   g.log.unshift('Перемещение · '+names[id]+' · '+marks[from]+' → '+marks[to])
+  }
+  if(fx.v!=null&&!fx.hits.length&&!fx.shift)g.log.unshift('Цель · '+names[fx.v])
  }else g.boards=deploy(i,...g.boards,g.archive,'left')
  h.splice(h.indexOf(i),1)
  if(!h.length)g.pass[j]=true
@@ -264,7 +283,27 @@ function decide(g){
  const temp=[1.6,1.05,.72,.56][g.k]
  return options.map(x=>[x.i,x.utility-temp*Math.log(-Math.log(Math.random()))]).sort((a,b)=>b[1]-a[1])[0][0]
 }
-function pressureText(k){
+function formationText(thresholds){
+ // Each threshold grants a point. Describe the total at each attainable level,
+ // including ties (two points unlocked together) and a fight without pressure.
+ const counts=thresholds.map(n=>Math.max(2,n)).sort((a,b)=>a-b)
+ if(!counts.length)return 'В этом акте натиск не действует.'
+ const levels=[...new Set(counts)]
+ const parts=levels.map((first,j)=>{
+  const last=levels[j+1]-1
+  const bonus=counts.lastIndexOf(first)+1
+  const n=last%100
+  const cards=n>=11&&n<=14?'карт':n%10===1?'карту':n%10>=2&&n%10<=4?'карты':'карт'
+  const amount=j===levels.length-1?first+' и более карт':(last===first?first:first+'–'+last)+' '+cards
+  return '+'+bonus+' за '+amount
+ })
+ return 'Противник получает '+parts.join(', ')+' на своей стороне поля.'
+}
+function pressureLevels(k,version){
+ return (version===2?combat.formations:combat.previousFormations)[k]
+}
+function pressureText(k,supply1=true,version=2){
+ if(supply1)return formationText(pressureLevels(k,version))
  const extra=k===0?'При двух своих картах противник получает +2':'При '+['двух','трёх','шести','пяти'][k]+' своих картах противник получает +1'
  return extra+'. Пока у него хотя бы две карты на поле, каждая твоя карта с базовой силой от 6 даёт ему ещё +1 (до +'+(k===0?2:3)+').'
 }

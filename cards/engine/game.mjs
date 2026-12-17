@@ -1,4 +1,4 @@
-import {arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane} from './rules.mjs'
+import {arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane,checkDeck,cost as supplyCost,carryOver,carryRating} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -140,29 +140,41 @@ const cores=[
  [8,38,128,130],[2,100,150,143],[134,135,139,109],[55,56,141,50],
  [76,145,3,44],[86,88,143,23],[4,16,31,129],[85,131,155,144]
 ]
-function buildRaven(){
- const deck=[],pool=allIds.filter(i=>!isSpell(i)&&!divine(i))
- function fit(i){return allIds.includes(i)&&!deck.includes(i)&&!capError([...deck,i])}
- function add(i){if(fit(i))deck.push(i)}
- const core=draw(cores.slice())
- core.forEach(add)
- add(draw(divines.slice()))
- add(175)
- add(draw([174,184,176]))
- // Reinforce the core or bring an independent pair for the next round.
- const pairs=pool.flatMap(i=>(links[i]||[]).filter(j=>j>i&&affinity(i,j)===2&&fit(i)&&fit(j)&&!capError([...deck,i,j])).map(j=>[i,j]))
- if(pairs.length)draw(pairs).forEach(add)
- function recruit(){
+// Only games without supply1 may use these historical limits. Their predealt
+// hands and reserve remain untouched when a guest joins an existing table.
+function legacyCapError(ids){
+ const caps=[[spellIds,4,'Заклинания'],[divines,1,'Боги'],[[...legendary,...divines],2,'Легендарные с богами'],[epics,3,'Эпические'],[rareIds,5,'Редкие'],[[0],1,'Личные']]
+ const cap=caps.find(([pool,max])=>ids.filter(i=>pool.includes(i)).length>max)
+ return cap?cap[2]+' · максимум '+cap[1]:''
+}
+// Reserve mandatory spells before drafting any other card. Test completion in
+// this bot's actual pool, so a cheap spell outside its pool cannot strand it.
+function finishBotDeck(deck,pool,reserve,drawCount,score){
+ const available=[...deck,...reserve,...pool]
+ const fit=i=>!capError([...deck,...reserve,i],available)
+ for(let left=DECK_SIZE-deck.length-reserve.length;left>0;left--){
   const candidates=pool.filter(i=>!deck.includes(i))
-  const options=sample(candidates,Math.min(18,candidates.length))
-  const value=i=>profiles[i][1]+Math.min(5,2*bond(i,deck))+
-   (deck.some(j=>row(j)===row(i))?0:2)+([59,61,74,6,22,47,85].includes(i)?3:0)
-  add(options.sort((a,b)=>value(b)-value(a)).find(fit)??candidates.find(fit))
+  const options=sample(candidates,Math.min(candidates.length,drawCount))
+  const choice=options.sort((a,b)=>score(b)-score(a)).find(fit)??candidates.find(fit)
+  check(choice!=null,'В пуле соперника не хватает доступных карт.')
+  deck.push(choice)
  }
- while(deck.length<10)recruit()
- add(183);add(deck.includes(174)?184:174)
- while(deck.length<DECK_SIZE)recruit()
+ deck.splice(10,0,...reserve)
+ check(checkDeck(deck).valid,'Проверь колоду соперника.')
  return deck
+}
+function buildRaven(){
+ const pool=allIds.filter(i=>!isSpell(i)&&!divine(i))
+ const deck=[...draw(cores.slice()),draw(divines.slice()),175,draw([174,184,176])]
+ const reserve=[183,draw([deck.includes(174)?184:174,180,182])]
+ const available=[...deck,...reserve,...pool]
+ // Reinforce the core or bring an independent pair for the next round.
+ const pairs=pool.flatMap(i=>(links[i]||[]).filter(j=>j>i&&affinity(i,j)===2&&pool.includes(j)&&
+  !capError([...deck,...reserve,i,j],available)).map(j=>[i,j]))
+ if(pairs.length)deck.push(...draw(pairs))
+ const value=i=>profiles[i][1]+Math.min(5,2*bond(i,deck))+
+  (deck.some(j=>row(j)===row(i))?0:2)+([59,61,74,6,22,47,85].includes(i)?3:0)
+ return finishBotDeck(deck,pool,reserve,18,value)
 }
 function reserveValue(i,hand){
  return (divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1])+Math.min(6,bond(i,hand)*3)
@@ -180,13 +192,14 @@ function ravenTurn(g){
    if(!targets.length&&!isSpell(i))targets.push(null)
    if(i===134&&z.duelTarget(side)!=null)targets.push('skipDamage')
    for(const v of targets){
+    if(i===173&&v.length===3&&v[0]===v[1]&&v[1]===v[2])continue
     if(i===174){const r=z.pos(1-side,v);if(rows.has(r))continue;rows.add(r)}
     const guard=i===180||i===182
     const defense=guard&&!passed?z.protectionValue(i,v,before):0
-    if(guard&&!defense)continue
+    if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -195,7 +208,7 @@ function ravenTurn(g){
     const kills=next.magic.fx.deaths.filter(([s])=>s!==side)
     const denied=kills.reduce((n,[s,x])=>n+Math.min(2,(links[x]?.length||0)*.55)+([85,100,139].includes(x)?2:0),0)
     const cost=reserveValue(i,ids)
-    const score=gain+defense*.65+(steal?6:0)+(passed?0:denied+(i===176?1.4:0))
+    const score=gain+defense*.65+carryRating(state,next,side,i,v)+(steal?6:0)+(passed?0:denied+(i===176?1.4:0))
     out.push({i,v,next,margin,cost,score})
    }
   }
@@ -222,7 +235,7 @@ function ravenTurn(g){
   // Plausible counters from public information only. No private draw or stock.
   const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])]
   const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
-   .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!capError([...new Set([...exposed,i])])),0)
+   .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!(g.magic.supply1?capError:legacyCapError)([...new Set([...exposed,i])])),0)
   const reply=replies[0]
   const follow=choices(reply?.next??m.next,rest)
   if(passed)for(const f of follow)if(f.margin>0&&m.cost+f.cost<cheapest){cheapest=m.cost+f.cost;winning=m}
@@ -253,28 +266,17 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
  g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }else if(level){
  const pool=level==='easy'?[...ordinaryIds]:allIds.filter(i=>!isSpell(i)&&!divine(i))
- const hard=level==='raven',easy=level==='easy'
- const hand=hard?[draw(divines.slice()),175,draw([174,184])]:easy?[175]:[draw([175,184]),174]
- // Compare legal draws by strength and row coverage. Keep the reserve unseen.
- function recruit(deck){
-  const legal=pool.filter(i=>!deck.includes(i)&&!capError([...deck,i]))
-  const options=sample(legal,Math.min(legal.length,easy?3:hard&&rand(5)<2?2:1))
-  const value=i=>profiles[i][1]+(!deck.some(j=>row(j)===row(i))?1:0)+([4,6,22,47,74].includes(i)?1.8:0)
-  return options.sort((a,b)=>value(b)-value(a))[0]
- }
- while(hand.length<10)hand.push(recruit(hand))
- const deck=hand.slice()
- if(hard)deck.push(183,hand.includes(174)?184:174)
- else if(!easy)deck.push(180)
- while(deck.length<DECK_SIZE)deck.push(recruit(deck))
- g.b=-1;g.hands.push(hand);g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
+ const easy=level==='easy',deck=easy?[175]:[draw([175,184]),174]
+ const value=i=>profiles[i][1]+(!deck.some(j=>row(j)===row(i))?1:0)+([4,6,22,47,74].includes(i)?1.8:0)
+ finishBotDeck(deck,pool,easy?[]:[180],easy?3:1,value)
+ g.b=-1;g.hands.push(deck.slice(0,10));g.stocks.push(deck.slice(10));g.stats.push(stats(deck))
  }
  w.games.push(g)
  if(level&&g.magic){
@@ -284,10 +286,20 @@ function table(w,p,level){
  return g
 }
 const stats=d=>({initial:d.slice(),cards:0,heroes:0,lands:0,fallen:0,support:0,combo:0,links:0,used:[],margin:0,plain:d.every(i=>kind(i)<2)})
+function validateDeck(ids,bag,modern=true){
+ check(Array.isArray(ids)&&ids.length===DECK_SIZE&&new Set(ids).size===DECK_SIZE,'Собери 20 разных карт.')
+ if(!modern){
+  check(ids.every(i=>Number.isSafeInteger(i)&&(i===0||allIds.includes(i))&&(!bag||bag.includes(i))),'Недоступная карта')
+  const error=legacyCapError(ids)
+  check(!error,error);return
+ }
+ const result=checkDeck(ids,bag)
+ check(result.valid,result.error)
+}
 function seat(g,p){
  upgradePlayer(p)
- check(p.deck.length===DECK_SIZE&&new Set(p.deck).size===DECK_SIZE,'Проверь состав колоды')
- check(!capError(p.deck),capError(p.deck))
+ if(p.rev!=null)check(Array.isArray(p.bag))
+ validateDeck(p.deck,p.bag,!!g.magic?.supply1)
  const pool=p.deck.slice(),hand=sample(pool,10)
  // Keep ten cards, one random opening slot is reserved for the deck's god.
  const godIndex=g.magic?.pantheon55?pool.findIndex(divine):-1
@@ -318,6 +330,8 @@ function recordMove(g,side,k,i,target,before){
  if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52||i===108&&g.magic.pantheon55)&&!hits.length&&!notes.length)notes.push('quiet')
  if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')
  const effect={targets,hits,notes,saves:fx?.saves||[],deaths:fx?.deaths||[]}
+ if(fx?.rewards?.length)effect.rewards=fx.rewards
+ if(fx?.shift)effect.shift=fx.shift
  ;(g.moves??=[]).push([g.step+1,g.rounds.length+1,side,k==='pass'?null:i,points,changes,effect])
 }
 function move(g,k,i,target){
@@ -358,9 +372,10 @@ function move(g,k,i,target){
  hand.push(...cards)
  return cards
  })
- if(g.magic)for(let s of [0,1])g.magic.discard[s].push(...g.boards[s])
+ const nextBoards=g.magic?.supply1?carryOver(g):[[],[]]
+ if(g.magic&&!g.magic.supply1)for(let s of [0,1])g.magic.discard[s].push(...g.boards[s])
  if(g.magic?.casts52)g.magic.casts52=[0,0]
- g.pass=[false,false];g.boards=[[],[]]
+ g.pass=[false,false];g.boards=nextBoards
  g.swaps=g.stocks.map(stock=>Number(g.rounds.length===1&&stock.length>0))
  g.starter=g.turn=g.magic?(g.rounds.length===1?(g.opener===g.a?g.b:g.a):g.opener):a===b?(g.starter===g.a?g.b:g.a):a>b?g.a:g.b
  startHands(g)
@@ -398,17 +413,18 @@ function magicBot(g){
    if(!targets.length&&!isSpell(i))targets.push(null)
    if(i===134&&z.duelTarget(1)!=null)targets.push('skipDamage')
    for(const v of targets){
+    if(i===173&&v.length===3&&v[0]===v[1]&&v[1]===v[2])continue
     if(i===174){const r=z.pos(0,v);if(rows.has(r))continue;rows.add(r)}
     const guard=i===180||i===182
     const defense=guard&&first&&!passed?z.protectionValue(i,v,before):0
-    if(guard&&!defense)continue
+    if(guard&&!defense&&!state.magic.supply1)continue
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:structuredClone(state.magic)}
     const sim=arc(next)
     sim.apply(1,i,v,true)
     const margin=sim.score(1)-sim.score(0),gain=margin-before
     const steal=i===61&&z.diplomacyTargets(1).length>0
     const cost=divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1]
-    const score=gain+defense*.65+(steal?6:0)-(i===174&&gain<4?2:0)
+    const score=gain+defense*.65+carryRating(state,next,1,i,v)+(steal?6:0)-(i===174&&gain<4?2:0)
     out.push({i,v,next,margin,cost,score})
    }
   }
@@ -496,17 +512,26 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
+ return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
  opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
 }
 
 const DECK_SIZE=20
-function expandDeck(cards,bag){
+function expandDeck(cards,bag,starter=false){
  if(cards?.length!==16)return
- while(cards.length<DECK_SIZE){
+ // SQL used to give a chronicle card in a starter slot. Keep it in the
+ // collection, but fill that spot with a playable unit too. Never trim a
+ // saved 20-card deck or an already dealt hand.
+ if(starter)for(let k=cards.length-1;k>=0;k--)if([34,35].includes(cards[k]))cards.splice(k,1)
+ for(let left=DECK_SIZE-cards.length;left>0;left--){
   const pool=ordinaryIds.filter(i=>!cards.includes(i))
+  const collection=[...cards,...pool]
   const owned=pool.filter(i=>bag.includes(i))
-  const options=owned.length?owned:pool
+  const choices=owned.length?owned:pool
+  const legal=choices.filter(i=>!capError([...cards,i],collection))
+  // Retain every existing pick in a migrated non-starter. If the original
+  // choices alone prevent a legal deck, the player repairs it in the editor.
+  const options=legal.length?legal:choices.sort((a,b)=>supplyCost(a)-supplyCost(b)).slice(0,1)
   const n=[0,1,2].map(r=>cards.filter(i=>row(i)===r).length)
   const min=Math.min(...options.map(i=>n[row(i)]))
   const id=pick(options.filter(i=>n[row(i)]===min))
@@ -516,10 +541,11 @@ function expandDeck(cards,bag){
 }
 
 function upgradePlayer(p){
- expandDeck(p.deck,p.bag)
+ const original=p.deck.length===16?p.deck.slice():null
+ if(original)expandDeck(p.deck,p.bag,p.bag.length===16&&original.every(i=>p.bag.includes(i)))
  for(const [i,slot] of (p.slots||[]).entries()){
   if(slot?.cards?.length!==16)continue
-  if(i===p.activeSlot&&slot.cards.every((v,k)=>p.deck[k]===v))slot.cards=p.deck.slice()
+  if(i===p.activeSlot&&slot.cards.every((v,k)=>(original||p.deck)[k]===v))slot.cards=p.deck.slice()
   else expandDeck(slot.cards,p.bag)
  }
 }
@@ -527,7 +553,7 @@ export function run(w,id,act,b={},now=Date.now()){
  check(Number.isSafeInteger(id)&&id>0)
  const player=n=>w.players.find(v=>v.me===n)
  const p=player(id)
- check(p)
+ check(p&&Array.isArray(p.bag))
  book(p)
  w.rankings??={}
  publishRank(w,p)
@@ -576,6 +602,7 @@ if(act!=='read'&&act!=='pulse'){
   check(Array.isArray(x)&&x.length===4&&x.slice(0,3).every((n,j)=>Number.isInteger(n)&&(n===-1||v.allowed[j][n]===true))&&typeof x[3]==='boolean'&&(!x[3]||v.crown),'Сначала открой соответствующие достижения.')
   p.regalia=x.slice();break}
  case 'challenge':{
+  validateDeck(p.deck,p.bag)
   check(id!==x&&leaders(w).slice(0,3).some(t=>t.id===x),'Этот игрок уже вне тройки лидеров.')
   check(!g&&!ticket&&!w.games.some(t=>[t.a,t.b].includes(x))&&!queue.some(t=>t.id===x),'Один из игроков уже занят.')
   check(!queue.some(t=>t.direct===id||t.direct===x),'Уже есть активный вызов.')
@@ -595,7 +622,7 @@ if(act!=='read'&&act!=='pulse'){
  case 'read':break
  case 'queue': case 'pulse': case 'ready': case 'cancelQueue':{
  if(act==='queue'){
- check(!ticket&&!g&&!capError(p.deck))
+ check(!ticket&&!g);validateDeck(p.deck,p.bag)
  ticket={id,start:now,expires:now+25000}
  queue.push(ticket)
  }
@@ -672,7 +699,7 @@ if(act!=='read'&&act!=='pulse'){
  check(Number.isInteger(slot)&&slot>=0&&slot<5,'Нет такого слота')
  const old=p.slots[slot]
  const d=act==='selectDeck'?old?.cards:b.deck;
- check(Array.isArray(d)&&d.length===DECK_SIZE&&new Set(d).size===DECK_SIZE&&d.every(i=>count(p,i))&&!capError(d),'Проверь состав колоды')
+ validateDeck(d,p.bag)
  if(act==='deck'){
  const name=b.name===undefined?old?.name:b.name
  check(typeof name==='string'&&name.trim().length>0&&name.length<=32&&!/[\x00-\x1f]/.test(name),'Введи название до 32 символов')
@@ -681,7 +708,6 @@ if(act!=='read'&&act!=='pulse'){
  if(act==='deck')deckMarks(p,d);p.activeSlot=slot;p.deck=d.slice();break}
  case 'listLot':{
  check(allIds.includes(x)&&free(x)>0,'Для продажи нужен свободный обычный повтор.')
- check(mine().length<5,'Можно выставить до пяти карт.')
  check(Number.isSafeInteger(y)&&y>=2&&y<=999999,'Цена от 2 до 999 999 монет.')
  w.offers.push({id:++w.seq,owner:id,give:x,price:y,expires:now+72*3600000})
  break}

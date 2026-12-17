@@ -1,0 +1,30 @@
+:host button.gmSound,
+:host .match .matchActions button.gmSound {
+  display:inline-grid;
+  place-items:center;
+  align-self:center;
+  flex:0 0 auto;
+  box-sizing:border-box;
+  width:34px;
+  min-width:0;
+  height:34px;
+  padding:0;
+  color:#d5c6b0;
+  background:linear-gradient(160deg,#302924,#100f12);
+  border:1px solid #73604a;
+  border-radius:50%;
+  box-shadow:inset 0 1px 1px #fff2,0 1px 3px #0006;
+  cursor:pointer;
+}
+:host button.gmSound:is(:hover,[aria-pressed=true]),
+:host .match .matchActions button.gmSound:is(:hover,[aria-pressed=true]) {
+  color:#ffdda0;
+  border-color:#c49b5c;
+  box-shadow:inset 0 0 8px #f4ba632f,0 0 7px #dda24326;
+}
+button.gmSound svg {width:57%;height:57%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+button.gmSound[aria-pressed=true] .off,button.gmSound[aria-pressed=false] .on {display:none}
+button.gmSound:focus-visible {outline:2px solid #ffe4a3;outline-offset:2px}
+@media (max-width:760px),(max-height:520px) {
+  :host .match .matchActions button.gmSound {width:28px;height:28px}
+}

@@ -2,7 +2,7 @@ import {run} from './game.mjs'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 const ids=[85,611,939]
-const deck=[6,7,3,44,20,34,8,38,12,11,121,125,130,79,4,13,92,97,45,96]
+const deck=[6,7,3,44,20,33,8,38,12,11,121,125,130,79,4,13,92,97,45,96]
 const today='2026-12-16',now=Date.parse(today+'T12:00Z')
 let w={players:ids.map(me=>({me,rev:0,coins:0,dust:0,day:today,week:'2026-12-14',log:[],receipts:[],weekly:2,ravenPaid:true,deck,bag:[...deck,me===85?6:7],foils:[6],packs:1,loginPacks:0,wins:4})),seq:38,offers:[],games:[]}
 function call(id,op='read',args={}){
@@ -32,11 +32,15 @@ for(let t=0;t<5;t++){
  }
  assert.equal(seen.size,12)
 }
-for(const s of [0,1])for(const i of [...spellIds,74,4,6,22,27,47,67,89]){
- const g={a:1,b:2,opener:1,step:1,rounds:[],pass:[false,false],boards:[[7,3,44,20,34,8],[7,3,44,20,34,8]],magic:{states:[{},{}],dead:[[16],[16]],discard:[[],[]],held:[{},{}]}}
+for(const supply1 of [false,true])for(const s of [0,1])for(const i of [...spellIds,74,4,6,22,27,47,67,89]){
+ const g={a:1,b:2,opener:1,step:1,rounds:[],pass:[false,false],boards:[[7,3,44,20,33,8],[7,3,44,20,33,8]],magic:{supply1,pantheon55:true,balance53:true,diplomacy54:true,casts52:[0,0],states:[{},{}],dead:[[16],[16]],discard:[[],[]],held:[{},{}]}}
  const m=arc(g)
  m.st(s,7).d=1
- const v=m.options(s,i)[0]
+ const v=i===173?m.volleys(s)[0]:m.options(s,i)[0]
+ if(i===173){
+  assert.equal(v.length,3)
+  assert.throws(()=>m.apply(s,i,[7,7,7]),/двух стрел/)
+ }
  if(isSpell(i))assert.throws(()=>m.apply(s,i,999))
  m.apply(s,i,v)
  assert.equal(g.magic.fx.i,i)

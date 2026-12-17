@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Гримуар Мардиты · Испытания перед релизом</title>
+<style>
+*{box-sizing:border-box}html{background:#0d1015;color-scheme:dark;scroll-behavior:smooth;--gold:#e4c389;--silver:#b0bbca;--green:#91d2b9;--line:#393734;--red:#ef9984}
+body{margin:0;color:#e5e3dd;font:16px/1.53 system-ui,sans-serif;background:radial-gradient(ellipse at 60% 180px,#302a23ab,transparent 650px)}
+main{max-width:1180px;padding:0 36px 68px;margin:auto}header,nav,section,.flex,.metrics{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+header{padding:27px 0;justify-content:space-between;border-bottom:1px solid var(--line)}header strong{font:23px Georgia,serif;color:#f6dfa9}
+nav{gap:20px;font-size:14px}a{color:inherit;text-decoration:none}a:hover{color:var(--gold);text-decoration:underline}
+section{margin-top:42px;padding-top:34px;border-top:1px solid var(--line);align-items:flex-start}section>*{width:100%}
+h1,h2,h3,p{margin:0}h1,h2,h3{font:normal 47px/1.12 Georgia,serif;color:#fae6bd}h1{font-size:clamp(39px,5vw,67px);margin:14px 0 17px;letter-spacing:-.03em}h2{font-size:36px}h3{font-size:24px}
+.hero{background:linear-gradient(90deg,#11151b 0%,#11151bf5 35%,#11151b9e 59%,#12161a19),url("@@ART@@") right 29%/62% auto no-repeat,#13171b;border:1px solid #494034;border-radius:12px;padding:44px 4%;margin:30px 0 14px}
+.hero p{max-width:51%;color:#e2ded6}.eyebrow{letter-spacing:.14em;font:600 12px/1.5 system-ui;color:var(--gold);text-transform:uppercase}
+.metrics{display:grid;align-items:stretch;grid-template-columns:repeat(4,1fr);gap:10px}.metrics div,article,.cardlist,.charts,details{border:1px solid var(--line);background:#151920;border-radius:10px;padding:20px}
+.metrics b{display:block;color:#f4dfb7;font:32px Georgia,serif;margin:3px 0 6px}
+small,.small,.muted,.metrics span{color:var(--silver);font-size:14px}
+.bar{margin:0 0 7px;background:#252b34;border-radius:4px;height:7px}.bar i{display:block;background:var(--green);height:100%;border-radius:4px}.bar.old i{background:#858e9b}
+.charts{display:grid;gap:22px;grid-template-columns:repeat(4,1fr)}
+.chart{min-width:0}.chart b{display:block;font:19px/1.22 Georgia;color:#f0d7a6;height:51px}.chart em{font-size:13px;font-style:normal;color:var(--silver)}
+.big{font:30px Georgia,serif;margin:9px 0 12px}.big .after{color:var(--green)}.big .was{font-size:19px;color:#c6cbd3}
+.flex{justify-content:space-between;align-items:center}select,button{padding:10px 15px;border:1px solid #5b5141;background:#1a1e25;border-radius:7px;font:inherit;color:#f4dfb7;cursor:pointer}option{color:#f8eaca;background:#1c2028}button[aria-pressed=true]{border-color:#c49f63;background:#3e3426}
+.cards{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}.cards button{padding:0;text-align:left;overflow:hidden;position:relative}
+.cards img{display:block;width:100%;aspect-ratio:1.55;object-fit:cover;object-position:50% 30%;filter:saturate(.77)}.cards button:hover img{filter:saturate(1)}
+.cards span{display:block;padding:10px 12px;font:20px/1.25 Georgia}.cards small{position:absolute;top:8px;left:8px;background:#101217ee;border:1px solid #a48a5a;padding:3px 8px;border-radius:5px;color:#ffdea4}
+.cardlist{display:grid;grid-template-columns:1.35fr 1fr;gap:30px}.cardlist p{margin:10px 0 0}.figures{align-self:center;line-height:1.8}.figures div{display:flex;justify-content:space-between;gap:14px;border-bottom:1px solid #2a3038;padding:4px 0}
+.pos{color:var(--green)}.neg{color:var(--red)}.table{overflow:auto}table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:15px;white-space:nowrap}td,th{padding:10px 13px;text-align:right;border-bottom:1px solid #2b3038}th{text-align:right;font-size:13px;font-weight:500;color:var(--silver)}th:first-child,td:first-child{text-align:left}tbody tr:hover{background:#ffffff08}
+summary{cursor:pointer;color:var(--gold)}details p{margin:14px 0}article{background:#24201b;border-color:#554832}article strong{color:var(--gold)}footer{margin-top:35px}
+@media(max-width:940px){.metrics,.charts{grid-template-columns:1fr 1fr}.cards span{font-size:16px}.cardlist{grid-template-columns:1fr}.hero{background-size:cover;background-position:center 25%}.hero p{max-width:76%}}
+@media(max-width:650px){body{font-size:15px}main{padding:0 14px 40px}header{padding:16px 0}nav{gap:14px;font-size:13px}.hero{padding:22px 16px;box-shadow:inset 0 0 0 400px #0f141963}.hero p{max-width:100%}
+h2{font-size:29px}.metrics div,.cardlist,.charts,details,article{padding:13px}.metrics b{font-size:26px}.charts{gap:16px}.chart b{font-size:17px}.big{font-size:23px}.big .was{font-size:16px}.cards{grid-template-columns:repeat(3,1fr);gap:6px}.cards small{font-size:12px;padding:2px 6px;top:4px;left:4px}.cards span{font-size:15px;padding:7px 5px}.cardlist{gap:10px}section{margin-top:28px;padding-top:24px}.figures div{font-size:14px}.flex select{max-width:100%}td,th{padding:9px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<main id="top">
+<header><strong>Гримуар Мардиты</strong><nav><a href="#miller">Хроники</a><a href="#cards">Карты</a><a href="#duels">Дуэли</a><a href="#method">Методика</a></nav></header>
+<div class="hero"><div class="eyebrow">Версия 6.1.0-rc.1　·　17 декабря 2026</div><h1>Засада в Дозоре</h1>
+<p>Эдель и Игмунд собирают врагов в одном ряду. Гарн открывает огонь. Как эти связки меняют бой и что стало с четырьмя испытаниями Миллера?</p></div>
+<div class="metrics" id="metrics"></div>
+<section id="miller">
+<div class="flex"><h2>Хроники Миллера</h2><select id="group" aria-label="Выборка Хроник"><option value="all">Все колоды</option><option value="starter">Стартовые колоды</option><option value="spells">С магией</option><option value="units">Без магии, 100 ОС</option><option value="casual">Случайная цель</option><option value="planner">Подбор цели</option></select></div>
+<p>Миллер наращивает натиск за своих бойцов. Сильные карты игрока больше не приносят ему дополнительное очко каждая. В финале Заговор по-прежнему подавляет две сильные карты. У ворот остался выбор между погоней и обороной.</p>
+<div class="charts" id="pve" aria-live="polite"></div><p class="small" id="pvnote"></p>
+<p>Во втором акте колоды стоимостью до 85 ОС включительно получают +1, пока у игрока на поле хотя бы три карты. На 36 дополнительных стартовых колодах во втором акте боты выиграли 29 из 72 боёв против прежних 26. Эти доли побед нельзя перемножать, чтобы предсказать прохождение всей кампании.</p>
+</section>
+<section id="cards"><h2>Пять карт общего пула</h2>
+<p>Нажми на портрет, чтобы сравнить способности. Цели выбираются по порядку выхода среди подходящих карт. Учитывается текущий ряд. Перемещение не запускает способность выхода повторно.</p>
+<div class="cards" id="tabs"></div><div class="cardlist" id="detail" aria-live="polite"></div>
+<div class="table" id="diff"></div>
+<p class="small">В каждом сравнении 800 пар колод, две очередности хода. В обеих колодах вместе встречается только одна изменённая карта. При той же раздаче возвращали старую способность и сравнивали результат владельца карты. Победа даёт 1, ничья ½, поражение 0. Интервал пересекает ноль — данных пока недостаточно для уверенного вывода о направлении изменения.</p>
+</section>
+<article><strong>Колода «Засада в Дозоре»</strong><p>Все пять карт вместе проверили отдельно против 500 колод, меняя право первого хода. Получилась 501 победа, 50 ничьих и 449 поражений. Эти 1 000 партий не входят в основные 100 000.</p></article>
+<section id="duels"><div class="flex"><h2>Итоги дуэлей</h2><select id="cut" aria-label="Группировка дуэлей"><option value="styles">По типу колоды</option><option value="spells">По числу заклинаний</option></select></div>
+<p id="turn"></p><div class="table" id="types"></div>
+<p class="small">Здесь учитываются обе стороны каждой дуэли. Всего 200 000 выступлений колод. Результат группы включает силу её карт, синергию, решения бота и подбор соперников. По этой таблице нельзя определить эффект добавления одной карты.</p>
+<article><strong>Где баланс требует внимания</strong><p>У первого игрока преимущество в 8,36 процентного пункта по доле побед. У колод Кегадора результат с половиной очка за ничью составил 61,4%, у колод Геррала 36,8%. Игмунд чаще сдвигает цель, чем остаётся без цели, но потеря очка за одиночество обошлась его колодам примерно в 1,63 пункта. Эти наблюдения стоит проверить в партиях людей до публикации.</p></article>
+<article><strong>Что проверить за живым столом</strong><p>Попробуй собрать две цели в Дозоре под Гарна или Огненный шар. Проверь, выгодно ли беречь Азалара до ранения врага. После «Дипломатии» две одинаковые карты с одной стороны могут разделять статус и перемещаться вместе. Двойной урон Гарна по таким копиям уже исправлен.</p></article>
+</section>
+<section id="method"><h2>Как проходила проверка</h2><div id="methodbody"></div>
+<details><summary>Состав выборки и ограничения</summary><p id="method2"></p><p>В Хрониках 216 колод прошли четыре акта двумя стратегиями до и после изменений. Среди них 36 стартовых, 36 без магии на 100 ОС и 144 с заклинаниями. Для старого движка в тесте отключили проверку квот редкости, чтобы сравнить одинаковые составы. Эффект натиска, новых карт и изменений магии измерен совместно.</p>
+<p>Интервалы в сравнении карт рассчитаны по среднему изменению на пару колод с поправкой на две очередности. Использована нормальная аппроксимация 95% без поправки на пять одновременных сравнений. Боты не воспроизводят все стратегии игроков.</p></details>
+</section><footer class="flex"><span class="small">Локальный отчёт · Без данных игроков</span><a href="#top">Наверх ↑</a></footer>
+</main>
+<script>
+const {report:r,pve:m}=@@RESULTS@@
+const $=id=>document.getElementById(id), num=x=>x.toLocaleString('ru-RU'),pct=x=>x.toFixed(1).replace('.',',')+'%',pp=x=>(x>0?'+':'')+x.toFixed(2).replace('.',','),pc=x=>x.toFixed(2).replace('.',',')+'%'
+const table=(cols,rows)=>'<table><thead><tr>'+cols.map(c=>'<th>'+c+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr>'+a.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+$('metrics').innerHTML=[[num(r.first.games),'основных дуэлей'],[num(r.controlGames),'повторов со старыми картами'],[num(m.duelsEach*2),'боёв у Миллера до и после'],['100 ОС','на 20 разных карт']].map(([value,label])=>'<div><b>'+value+'</b><span>'+label+'</span></div>').join('')
+function miller(){
+ const group=$('group').value,old=m.before[group],after=m.after[group]
+ $('pve').innerHTML=['Горящий архив','Последний эксперимент','Последний долг маршала','Врата катакомб'].map((name,k)=>{
+  const a=old[k].winPct,b=after[k].winPct
+  return '<div class="chart"><b>'+['I','II','III','IV'][k]+' · '+name+'</b><div class="big"><span class="was">'+pct(a)+' → </span><span class="after">'+pct(b)+'</span></div><div class="bar old"><i style="width:'+a+'%"></i></div><div class="bar"><i style="width:'+b+'%"></i></div><em>'+after[k].wins+' из '+after[k].games+' побед в RC</em></div>'
+ }).join('')
+ $('pvnote').textContent='Доля побед игрока до правок (серый) и после (зелёный). На каждый акт по '+num(after[0].games)+' боёв в каждой версии. Ничьи входят в общее число боёв.'
+}
+$('group').onchange=miller;miller()
+const names=['Эдель','Азалар','Гарн','Игмунд','Гарнизон']
+$('tabs').innerHTML=r.units.map((x,k)=>'<button><img alt="" src="'+x.art+'"><small>'+x.cost+' ОС</small><span>'+names[k]+'</span></button>').join('')
+function card(k){
+ const u=r.units[k]
+ Array.from($('tabs').children).forEach((el,j)=>el.setAttribute('aria-pressed',j===k?'true':'false'))
+ const lines=[['Сыграно',num(u.played)],['Была цель',num(u.triggered)+' · '+pct(u.triggerPct)],['Перемещений',num(u.shifted)],['Попаданий, включая блок',num(u.hits)]]
+ if(u.id===71)lines.push(['Усилений Азалара',num(u.drains)])
+ $('detail').innerHTML='<div><div class="eyebrow">'+u.talent+' · Сила '+u.power+'</div><h3>'+u.name+'</h3><p>'+u.current+'</p><p class="muted">Раньше · '+u.former+'</p></div><div class="figures">'+lines.map(([s,v])=>'<div>'+s+'<b>'+v+'</b></div>').join('')+'</div>'
+}
+Array.from($('tabs').children).forEach((el,j)=>el.onclick=()=>card(j));card(0)
+$('diff').innerHTML=table(['Карта','Было','Стало','Разница, п. п.','Интервал 95%, п. п.'],r.units.map((u,k)=>{
+ const c=u.comparison,cl=c.ci95[0]>0?'pos':c.ci95[1]<0?'neg':''
+ return [names[k],pc(u.old.scorePct),pc(u.now.scorePct),'<span class="'+cl+'">'+pp(c.delta)+'</span>',c.ci95.map(pp).join(' … ')]
+}))
+$('turn').textContent='Первый игрок выиграл '+num(r.first.wins)+' дуэлей ('+pc(r.first.winPct)+'), второй выиграл '+num(r.first.losses)+' ('+pc(100*r.first.losses/r.first.games)+'). Вничью завершились '+num(r.first.draws)+' партий. До третьего раунда дошли '+num(r.three)+'.'
+function show(){
+ const by=$('cut').value
+ const list=r[by].map((s,k)=>({...s,k}))
+ if(by==='styles')list.sort((a,b)=>b.scorePct-a.scorePct)
+ $('types').innerHTML=table([by==='styles'?'Колода':'Заклинаний','Игр','Побед','Ничьих','Поражений','Победы, %','С учётом ничьих'],list.map(s=>[s.name??s.k,num(s.games),num(s.wins),num(s.draws),num(s.losses),pc(s.winPct),pc(s.scorePct)]))
+}
+$('cut').onchange=show;show()
+$('methodbody').textContent='Проверены '+num(r.distinctPairs)+' разных пар колод. При одинаковой раздаче стороны по очереди получали первый ход. В '+num(r.fast.games)+' дуэлях бот оценивал до двух бойцов и одного заклинания. В '+num(r.deep.games)+' играл полный Ворон с расчётом ответного хода. В обоих случаях урон, движения, переносы, победа и пас обрабатывались игровым движком.'
+$('method2').textContent='В колодах встретилось '+r.coverage+' разных карт. Средняя стоимость составила '+r.meanOS.toFixed(2).replace('.',',')+' ОС. Из '+num(r.pairs*2)+' построенных колод '+num(r.full)+' израсходовали ровно 100 ОС. Дополнительно '+num(r.auditGames)+' партий повторили без ускорения подсчёта очков. Победители, число раундов, последовательности сыгранных карт и записи новых эффектов совпали.'
+</script>
+</html>
