@@ -119,6 +119,56 @@ rarityFrameStyle.textContent+=`
 .arena.preparing .backs{opacity:.7}
 :host .prepPanel{padding:7px;flex-wrap:wrap}
 :host .fit .prepPanel{padding:0 4px;flex-wrap:nowrap}
+/* Short landscape tables and the phone's rotated fullscreen fallback. */
+@media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-width:520px){
+ :host .fit:has(>.arena){
+  grid-template-rows:28px minmax(0,1fr) 25px 18% 29px
+ }
+ :host .fit>.arena:has(.rank){
+  grid-template-rows:clamp(23px,7vmin,32px) repeat(3,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr)) clamp(21px,6vmin,28px)
+ }
+ :host .fit .arena .score{grid-template-columns:minmax(0,1fr) auto max-content;gap:8px;white-space:nowrap;line-height:1}
+ :host .fit .arena .score>b{display:flex;align-items:center;justify-content:end;gap:4px;min-width:28px;font-size:15px;line-height:1}
+ :host .fit .arena .score>strong{max-width:26vmax;overflow:hidden;text-overflow:ellipsis}
+ :host .fit .arena .rank{--rail:clamp(66px,10vmax,90px);padding:0 6px;gap:2px}
+ :host .fit .arena .rank>b{font-size:14px}
+ :host .fit .arena .rank>small{font-size:10px;line-height:1.04}
+ :host .fit .arena .units{gap:4px;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ :host .fit .arena .units>div{
+  flex:0 1 176px;min-width:64px;height:calc(100% - 2px);position:relative
+ }
+ :host .fit .arena .units button.tile{
+  width:100%;height:100%;aspect-ratio:auto;display:flex;align-items:center;
+  padding:0;border-width:1px;border-radius:6px;background:#101823;box-shadow:none
+ }
+ :host .fit .arena .units .tile .art{
+  position:relative;inset:auto;flex:none;width:auto;height:100%;aspect-ratio:1;z-index:0;overflow:hidden
+ }
+ :host .fit .arena .units .tile .label{
+  position:static;height:auto;display:block;min-width:0;flex:1;padding:0 25px 0 4px;background:none;text-align:left
+ }
+ :host .fit .arena .units .tile .label strong{
+  display:block;font:600 11px/1.1 system-ui;text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+ }
+ :host .fit .arena .units .tile :is(.label em,.label small,.mark,.power,.commandSeal,.heroCrest){display:none}
+ :host .fit .arena .units>div>b, :host .fit .arena .units>div:has(.wardGlass)>b{
+  inset:1px 1px 1px auto;display:grid;place-items:center;min-width:22px;max-width:none;
+  padding:0 1px;font:bold 15px/1 Georgia;color:#ffdea0;background:#080e18;border:0;border-left:1px solid #86724e;border-radius:0 5px 5px 0
+ }
+ :host .fit .arena .units .wardGlass>span{right:auto;left:1px;top:0;width:16px;height:18px;font-size:11px}
+ :host .fit .arena .units .effectRail{right:25px;top:50%;bottom:auto;transform:translateY(-50%)}
+ :host .fit .arena .units>div:has(.effectRail) .label{padding-right:42px}
+ :host .fit .arena .units>div:has(.effectRail span:nth-child(2)) .label{padding-right:80px}
+ :host .fit .arena .units .tile .label:before{display:none}
+ :host .fit .arena .units>div:has(.effectRail){min-width:108px}
+ :host .fit .arena .units .arrowCount{right:25px;top:1px}
+ :host .fit .arena .units>div:has(.arrowCount) .label{padding-right:49px}
+ @container (width < 100px){
+  :host .fit .arena .units .tile .label{display:none}
+  :host .fit .arena .units .tile .art{width:calc(100% - 23px)}
+ }
+}
+
 :host .fit .palm .pileBar{align-items:center}
 `;
 }
