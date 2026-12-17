@@ -1,9 +1,10 @@
 /* The viewport is the table. The original targets, piles and rows stay in DOM order. */
 :host(.rm-battle){margin:0;max-width:none;--gold:#edca89;--rim:#806342}
 :host .rmTable {
-  --side:clamp(128px,15vw,312px);--rim-gold:#c29c60;--ink:#100f14;
-  --deck:clamp(105px,min(22dvh,13.3vw),260px);--head:clamp(49px,7dvh,76px);
-  --control:clamp(60px,8.5dvh,92px);--palm:clamp(25px,3.8dvh,40px);
+  --side:clamp(112px,10.5vw,208px);--rim-gold:#c29c60;--ink:#100f14;
+  --deck:clamp(102px,min(20.5dvh,12.7vw),252px);--head:clamp(44px,5.6dvh,62px);
+  --control:clamp(48px,5.9dvh,68px);--palm:clamp(22px,3.1dvh,35px);
+  --rm-card-ratio:.69;
   position:fixed;inset:0;display:grid;grid-template-columns:100%;
   grid-template-rows:var(--head) minmax(0,1fr) var(--palm) var(--deck) var(--control);
   height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
@@ -28,7 +29,7 @@
 .rmTable .matchActions [data-a=quit] svg,.rmTable .matchActions [data-a=stop] svg{color:#f6a890}
 /* Opponents flank a single field. Each crest contains the current power and two victory stones. */
 :host .rmTable .arena{grid-row:2;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:repeat(3,minmax(0,1fr)) 9px repeat(3,minmax(0,1fr));position:relative;
-  border:0;background:none;border-radius:0;overflow:visible;min-height:0;padding:1.25dvh 0 .45dvh}
+  border:0;background:none;border-radius:0;overflow:visible;min-height:0;padding:.65dvh 0 .25dvh}
 .rmTable .arena .score{position:relative;grid-row:1/-1;align-self:stretch;justify-items:center;align-content:center;
   display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1.3dvh,17px);padding:4px;
   min-height:0;min-width:0;background:none;--side-color:#93d6ff;--stone:#234e70;color:#fcebd1;isolation:isolate}
@@ -36,15 +37,19 @@
 .rmTable .arena .rmEnemy{grid-column:3;--side-color:#ffb6a1;--stone:#822f31}
 .rmTable .score:before{content:'';position:absolute;inset:0 4%;z-index:-1;background:radial-gradient(ellipse, color-mix(in srgb,var(--stone) 63%,transparent),transparent 72%)}
 .rmTable .score.rmTurn:before{background:radial-gradient(ellipse,var(--stone),transparent 71%)}
-.rmTable .score .rmFace,.rmTable .score .matchBadge .regaliaRim{display:block;width:min(9vw,16dvh);aspect-ratio:1;position:relative}
+.rmTable .arena .score{--face:min(8.15vw,14dvh,calc(var(--side) - 30px))}
+.rmTable .score .rmFace,.rmTable .score .matchBadge .regaliaRim{display:block;width:var(--face);aspect-ratio:1;position:relative}
 .rmTable .rmFace{margin:8px 0;border-radius:50%;padding:4px;background:linear-gradient(140deg,#ffe6a9,#785327 30%,#eac58b 54%,#634321 77%,#ffeca9);box-shadow:0 0 0 3px #171217,0 0 0 4px #b49362,0 0 0 8px #110f1699,0 7px 30px #030306}
 .rmTable .rmFace:before,.rmTable .rmFace:after{content:'';position:absolute;top:50%;left:-5px;width:10px;height:10px;translate:0 -50%;rotate:45deg;border:1px solid #f6db9d;background:var(--stone);box-shadow:0 0 0 2px #151416}
 .rmTable .rmFace:after{left:auto;right:-5px}
 .rmTable .rmFace img{width:100%;height:100%;object-fit:cover;object-position:50% 12%;border-radius:50%;border:2px solid #0f0b0d}
 .rmTable .score.rmTurn .rmFace,.rmTable .score.rmTurn .regaliaRim{filter:drop-shadow(0 0 10px var(--side-color))}
-.rmTable .score .matchBadge{flex-direction:column;text-align:center;gap:8px}
-.rmTable .score .matchBadge span{max-width:100%}
-.rmTable .score strong{font:normal clamp(16px,2.5dvh,30px) Georgia,serif;color:#ffefcf;max-width:95%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 2px 4px #000}
+.rmTable .score .matchBadge{flex-direction:column;text-align:center;gap:8px;width:100%;min-height:0}
+.rmTable .score .matchBadge span{width:100%;min-width:0}
+.rmTable .score strong{font:normal clamp(16px,2.3dvh,27px)/1.1 Georgia,serif;color:#ffefcf;max-width:100%;text-shadow:0 2px 4px #000}
+.rmTable .score .matchBadge :is(strong,small){white-space:normal;overflow-wrap:anywhere;text-wrap:balance;overflow:visible;text-overflow:clip}
+.rmTable .score .matchBadge.rmLong strong{font-size:clamp(13px,min(1.3vw,2.1dvh),21px)}
+.rmTable .score .matchBadge .plainRim:before{width:100%;height:100%;left:0;top:50%;background-size:cover;background-position:50% 20%;border:2px solid #d5b072;box-shadow:0 0 0 2px #160e0e,0 0 0 3px #8a6743,inset 0 0 0 2px #18121a}
 .rmTable .score>small{font:500 clamp(11px,1.5dvh,16px) system-ui;color:#eee2d0}
 .rmTable .score>small:last-child{color:#ffdc95;font-size:11px}
 .rmTable .score>.rmPassed{color:#ffcc87;text-transform:uppercase;letter-spacing:.15em}
@@ -68,7 +73,7 @@
 .rmInsignia{display:flex;align-items:center;gap:22px;font-size:30px;color:#ffdc94;line-height:1}
 .rmInsignia:before,.rmInsignia:after{width:10vw}
 /* Six lanes. The units' original hit areas remain the targeting surface. */
-:host .rmTable .arena .rank{--rail:clamp(58px,9vw,156px);grid-column:2;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);min-height:0;height:100%;padding:0 1.15vw;gap:2px;
+:host .rmTable .arena .rank{--rail:clamp(82px,7.4vw,129px);grid-column:2;grid-template-columns:var(--rail) minmax(0,1fr) var(--rail);min-height:0;height:100%;padding:0 .8vw;gap:2px;
   border:1px solid #ad8c5e70;border-bottom-color:#130f0a94;
   background:linear-gradient(90deg,#2c1718f0,#33161b8f 35%,#39171b95 60%,#29151ae8);
   box-shadow:inset 0 1px #fcdb980c,inset 0 0 14px #0006;position:relative}
@@ -82,14 +87,23 @@
 .rmTable .rank .rmGlyph{width:clamp(16px,2.9dvh,34px);height:auto;color:#ecc78c}
 .rmTable .rank>b{justify-self:end;display:grid;place-items:center;min-width:1.7em;height:1.65em;background:#100e10cc;border:1px solid #b990567d;border-radius:50%;color:#ffe1a3;font:normal clamp(15px,2.55dvh,30px)/1 Georgia;box-shadow:inset 0 0 0 2px #100e12,0 2px 7px #0004}
 .rmTable .divide{grid-column:2;align-self:center;line-height:9px;font-size:13px;background:linear-gradient(90deg,transparent,#e3b772,transparent) center/100% 1px no-repeat;text-shadow:0 0 7px #f5a640}
-:host .rmTable .arena .units{container-type:size;height:100%;align-items:center;padding:0 2px;gap:clamp(3px,.54vw,11px);overflow:auto hidden;scrollbar-width:none;justify-content:safe center}
-:host .rmTable .arena .units>div{flex:0 0 min(93cqh,105px);min-width:0;height:92cqh}
-:host .rmTable .arena .units button.tile{width:100%;height:100%;aspect-ratio:auto;border-radius:7px}
-:host .rmTable .arena .units .tile .art{height:100%;overflow:hidden}
-:host .rmTable .arena .units .tile .art img{object-position:center 25%}
+:host .rmTable .arena .units{container:rm-lane / size;height:100%;align-items:center;padding:0 2px;gap:clamp(3px,.54vw,11px);overflow:auto hidden;scrollbar-width:none;justify-content:safe center}
+/* Derive both axes from a single lane measurement. Width must never depend on the viewport. */
+:host .rmTable .arena .units>div{--unit-height:calc(100cqh - clamp(2px,4cqh,7px));height:var(--unit-height);flex:0 0 calc(var(--unit-height) * var(--rm-card-ratio));min-width:0}
+:host .rmTable .arena .units button.tile{width:100%;height:100%;aspect-ratio:var(--rm-card-ratio);border-radius:clamp(3px,7cqh,9px);display:block}
+:host .rmTable .arena .units .tile .art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
+:host .rmTable .arena .units button.tile[data-rarity] .art img{object-fit:cover;object-position:center 25%}
 :host .rmTable .arena .units .tile .label{display:none}
 :host .rmTable .arena .units>div>b{inset:auto auto 0 0;min-width:1.3em;padding:1px 3px;font:700 clamp(12px,22cqh,21px)/1.1 Georgia;border-radius:0 6px 0 5px}
 .rmTable .units .tile:hover{transform:none;filter:brightness(1.22)}
+/* Keep the power counter off the illustration in very short lanes. It is part of the tap target. */
+@container rm-lane (height < 48px){
+ :host .rmTable .arena .units>div{margin-right:17px}
+ :host .rmTable .arena .units>div>b{inset:auto -17px 0 auto;min-width:17px;font-size:11px;padding:1px 2px;border-radius:3px}
+ :host .rmTable .arena .units button.tile{overflow:visible}
+ :host .rmTable .arena .units button.tile .art{border-radius:inherit}
+ :host .rmTable .arena .units button.tile[data-rarity]::after{content:'';position:absolute;display:block;inset:0 -18px 0 0;opacity:0;pointer-events:auto;mask:none}
+}
 /* Hand and action bar */
 :host .rmTable>.palm{grid-row:3;display:flex;justify-content:space-between;margin:0;gap:2px;padding:0 3vw;align-items:center;font-size:clamp(11px,1.5dvh,16px)}
 :host .rmTable>.palm>b{display:block}
@@ -101,7 +115,7 @@
 :host .rmTable>.handLayout{grid-row:4;grid-template-columns:min(8vw,15dvh) minmax(0,1fr) min(8vw,15dvh);gap:1vw;margin:0;padding:0 1.4vw;align-items:stretch}
 :host .rmTable .handLayout .hand{height:100%;align-items:center;container-type:size;padding:0 3px;gap:min(.68vw,14px);overflow-x:auto;overflow-y:hidden;scrollbar-width:none;justify-content:safe center}
 :host .rmTable .hand>div{flex:0 0 min(60cqh,9.12cqw);min-width:0;max-width:none}
-:host .rmTable .hand .tile{aspect-ratio:.69;border-radius:9px}
+:host .rmTable .hand .tile{aspect-ratio:var(--rm-card-ratio);border-radius:9px}
 :host .rmTable .hand .label{inset:55% 0 0;padding:12% 4% 5%;justify-content:center;gap:4%}
 :host .rmTable .hand .label strong{font:normal clamp(10px,13cqw,19px)/1.05 Georgia}
 :host .rmTable .hand .label em{font-size:clamp(8px,8.6cqw,13px);line-height:1.05}
@@ -136,10 +150,13 @@
  @keyframes rmDealIntro{from{opacity:0;transform:translateY(12px)}}
  @keyframes rmFaceLight{0%{filter:brightness(.93)}100%{filter:brightness(1.2) saturate(1.2)}}
 }
-.rmTable .score .rmFace{flex:none;height:min(9vw,16dvh)}
-.rmTable .score .matchBadge .regaliaRim{aspect-ratio:1/1.39;width:min(9vw,13.3dvh)}
+.rmTable .score .rmFace{flex:none;height:var(--face)}
+.rmTable .score .matchBadge .regaliaRim:not(.plainRim){aspect-ratio:1/1.39;width:min(98%,9.25vw,13.3dvh)}
 .rmTable .score .matchBadge .regaliaDefault{width:min(7vw,10dvh)}
 .rmTable .rmEnemy:has(.matchBadge){padding-top:6dvh}
+@media(min-width:971px) and (min-height:671px){
+ :host .rmTable .hand>div{flex-basis:min(63cqh,9.12cqw)}
+}
 .rmTable .arena .score>small:last-child{position:absolute;bottom:2%}
 .rmTable .score .rmFace img{object-position:center 8%}
 .rmTable .rmIntro span{display:none}
@@ -162,7 +179,7 @@
 }
 @media(max-height:670px) and (orientation:landscape){
  .rmTable .score .matchBadge small{display:none}
- .rmTable .score .matchBadge .regaliaRim{width:11dvh}
+ .rmTable .score .matchBadge .regaliaRim:not(.plainRim){width:11dvh}
  .rmTable .score .rmFace{width:13dvh;height:13dvh;margin:3px 0}
  .rmTable .score .rmFace:before,.rmTable .score .rmFace:after{width:6px;height:6px}
  .rmTable .score .rmGems i{width:8px;height:8px}
@@ -194,7 +211,9 @@
  :host .rmTable>.palm,:host .rmTable>.palm>small{font-size:10px;line-height:1.1}
  .rmTable .score>.rmGems i{width:7px;height:7px}
  .rmTable .score .matchBadge{gap:1px}
- .rmTable .score .matchBadge .regaliaRim{width:11dvh}
+ .rmTable .score .matchBadge .regaliaRim:not(.plainRim){width:10dvh}
+ .rmTable .score .matchBadge .plainRim{width:11dvh}
+ .rmTable .score .matchBadge.rmLong strong{font-size:11px}
  .rmTable .score .matchBadge .regaliaDefault{width:8dvh}
  .rmTable .score strong{font-size:12px}
  .rmTable .score .rmFace{width:11dvh;height:11dvh;padding:2px;margin:4px 0}
@@ -206,11 +225,6 @@
  .rmTable .pileDock b{font-size:10px}
  .rmTable .pileDock strong{font-size:14px}
  .rmTable .pileDock .pileStack{display:none}
- :host .rmTable .arena .units>div{flex-basis:clamp(35px,8.5vw,94px)}
- :host .rmTable .arena .units button.tile{display:flex;align-items:center;background:#111318}
- :host .rmTable .arena .units button.tile .art{position:static;flex:0 0 auto;min-width:0;width:calc(100% - 19px)}
- :host .rmTable .arena .units button.tile .rarity{display:none}
- :host .rmTable .arena .units>div>b{inset:0 0 0 auto;min-width:17px;font-size:12px;display:grid;place-items:center}
  :host .rmTable>.forecast,:host .rmTable>.handLayout+p{font-size:11px;padding:2px 6px;line-height:1.1}
  :host .rmTable .hand .tile .label{padding:0 2px;inset:61% 0 0}
  :host .rmTable .hand .label strong{font-size:9px}
@@ -226,15 +240,18 @@
  .rmTable .rmIntro strong{font-size:clamp(21px,6.6vw,35px)}
  .rmTable .rmIntro{grid-area:2/1/-1}
  .rmTable .arena .rmIntro{padding-bottom:3dvh}
- :host .rmTable .arena{grid-template-columns:1fr 1fr;grid-template-rows:56px repeat(3,minmax(0,1fr)) 5px repeat(3,minmax(0,1fr));padding:0 4px}
- :host .rmTable .arena .score{grid-row:1;display:grid;align-content:center;align-items:center;justify-content:start;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:1fr 1fr;gap:0 8px;padding:5px 6px;font-size:12px;background:linear-gradient(90deg,#103451a8,transparent)}
+ :host .rmTable .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,minmax(0,1fr)) 5px repeat(3,minmax(0,1fr));padding:0 4px}
+ :host .rmTable .arena .score{grid-row:1;display:grid;align-content:center;align-items:center;justify-content:start;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(26px,auto) 24px;gap:3px 6px;padding:3px 6px;font-size:12px;background:linear-gradient(90deg,#103451a8,transparent)}
  .rmTable .arena .rmMe{grid-column:1}
  :host .rmTable .arena .rmEnemy{grid-column:2;background:linear-gradient(270deg,#591d24bf,transparent)}
  .rmTable .score .rmFace{width:32px;height:32px;grid-area:1/1/3/2;padding:1px;margin:0}
  .rmTable .score .rmFace:before,.rmTable .score .rmFace:after{display:none}
  .rmTable .score strong{font-size:13px;grid-area:1/2;text-align:left;justify-self:start}
- .rmTable .score .matchBadge{grid-area:1/1/2/3;width:100%;flex-direction:row;gap:3px;overflow:hidden}
- .rmTable .score .matchBadge .regaliaRim{width:20px;aspect-ratio:1}
+ .rmTable .score .matchBadge{grid-area:1/1/2/3;width:100%;min-height:min-content;flex-direction:row;gap:4px;text-align:left;overflow:visible}
+ .rmTable .score .matchBadge .regaliaRim:not(.plainRim){width:20px}
+ .rmTable .score .matchBadge .plainRim{width:24px}
+ .rmTable .score .matchBadge .plainRim:before{border-width:1px;box-shadow:none}
+ .rmTable .score .matchBadge.rmLong strong{font-size:11px;line-height:1.04}
  .rmTable .score .matchBadge .regaliaDefault{width:18px;font-size:12px}
  .rmTable .score .matchBadge small{display:none}
  .rmTable .score>b{grid-area:1/3/3/4;font-size:24px;min-width:1em}
@@ -302,10 +319,12 @@
  :host .rmTable>.palm>span[role=status]{max-height:100%;overflow:auto}
 }
 @media(max-height:360px) and (orientation:landscape){
+ .rmTable .score .matchBadge.rmLong strong{font-size:10px}
+ .rmTable .arena .score:has(.rmLong)>small{display:none}
  .rmTable .score .rmFace{margin:0}
  .rmTable .score>.rmGems{display:none}
  .rmTable .score>[data-a=pass]{font-size:12px;padding:3px 12px}
  .rmTable .score .rmFace{width:9dvh;height:9dvh}
  .rmTable .score strong{font-size:11px}
- .rmTable .score .matchBadge .regaliaRim{width:9dvh}
+ .rmTable .score .matchBadge .regaliaRim:not(.plainRim),.rmTable .score .matchBadge .plainRim{width:9dvh}
 }

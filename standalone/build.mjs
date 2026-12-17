@@ -52,6 +52,7 @@ game=replaceOnce(game, 'loading="lazy" decoding="async"', 'loading="${act===\'zo
 game=replaceOnce(game, ' entrances();', ' rmBoard.render();\n entrances();')
 game=replaceOnce(game, 'paint();rpc().then(()=>{',bundle('js')+'\npaint();rpc().then(()=>{')
 game=replaceOnce(game, 'const releases=[', `const releases=[
+ ['6.0.1','Больше места на поле','Расширили боевые ряды. Карты на столе сохраняют пропорции карт в руке. Под портретом теперь видно имя выбранного героя. Длинные имена переносятся на следующую строку.'],
  ['6.0','Новый облик Гримуара','Стол занимает весь экран. Трофеи раундов отмечены ромбами под портретами. В магазине можно бесплатно посмотреть пример открытия набора. Музыка включается кнопкой с динамиком. Карты, колоды и правила дуэли сохранены.'],`)
 const css=bundle('css')
 game=replaceOnce(game, 'root.append(rarityFrameStyle);',

@@ -37,6 +37,18 @@ const rmBoard = (() => {
       image.className='rmFace'
       image.innerHTML='<img alt="" src="'+pic+'">'
       bar.prepend(image)
+    }else{
+      const label=skin.querySelector('strong')
+      // The shared client uses "Ты" here. Only the local player gets the selected hero's name.
+      if(!foe){
+        const character=faces[face]?.name || s.hall?.self?.name
+        if(character){
+          label.textContent=(s.hall?.self?.skin?.[3]?'♛ ':'')+character
+          skin.setAttribute('aria-label','Рассмотреть портрет · '+character)
+        }
+      }
+      skin.title=label.textContent
+      skin.classList.toggle('rmLong',label.textContent.length>12)
     }
     const mine=mineSide(g), side=foe?1-mine:mine
     bar.classList.add(foe?'rmEnemy':'rmMe')

@@ -152,7 +152,7 @@
     header(banner,tabs)
     if(mode==='Дуэль')arena()
     const footer=ui.querySelector('footer')
-    if(footer)footer.textContent='Гримуар Мардиты · 6.0'
+    if(footer)footer.textContent='Гримуар Мардиты · '+releases[0][0]
     if(changed&&!motion.matches){
       for(const node of ui.querySelectorAll(':scope > :is(.rm-arena,.shop,.deckSlots,.quests,.honBook,#albumCards,.grid,.finder,#smithResults)')){
         node.animate([{opacity:.45,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'})
