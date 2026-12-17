@@ -11,9 +11,20 @@ function campaignDraft(deck){
  }
  return draft
 }
-if(!valid(data.deck))data.deck=campaignDraft(Array.isArray(data.deck)&&data.deck.length===20?data.deck:collection.deck)
+function completeCampaignDeck(deck){
+ // Prefer a player's active cards, then owned commons. Never touch the Grimoire deck.
+ return campaignDraft([...deck,...collection.deck,...ordinaryIds,...ids])
+}
+const suggestedCards=[]
+if(!valid(data.deck)){
+ const kept=campaignDraft(Array.isArray(data.deck)&&data.deck.length===20?data.deck:collection.deck)
+ data.deck=completeCampaignDeck(kept)
+ suggestedCards.push(...data.deck.slice(kept.length))
+}
 function deckNotice(deck){
- return deck.length<20?'<p class="notice">В Хрониках своя колода. Заклинания Гримуара здесь недоступны. Добавь карт до 20. Сейчас '+deck.length+'/20. Основная колода останется без изменений.</p>':''
+ if(deck.length<20)return '<p class="notice">В колоде '+deck.length+'/20. Для боя нужны 20 разных карт с учётом лимитов редкости. Заклинания Гримуара в Хрониках недоступны.</p>'
+ if(deck===data.deck&&suggestedCards.length)return '<p class="notice">Колода Хроник готова · 20/20. Для этого приключения добавлены карты из коллекции — '+suggestedCards.map(i=>i===0?'Знамя героя':cards[i][0]).join(', ')+'. Основная колода не изменилась.</p>'
+ return ''
 }
 function nextAct(){const i=data.cleared.indexOf(false);return i<0?3:i}
 let stage=nextAct(),view='',draft,step=0
@@ -30,7 +41,7 @@ const icons=[
 const icon=i=>'<svg width="32" height="32" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+icons[i]+'"/></svg>'
 function audioToggle(){music.toggle()}
 music.refresh()
-function save(){localStorage.setItem(key,JSON.stringify(data.deck))}
+function save(){suggestedCards.length=0;localStorage.setItem(key,JSON.stringify(data.deck))}
 function prize(a){return '<span class="coin">◉ '+a[3]+'</span> <span class="dust">✧ '+a[4]+'</span>'}
 function render(v,html){
  if(v!=='battle')native.hide()
@@ -79,7 +90,7 @@ function story(i){
  if(!Number.isInteger(i)||!missions[i])return
  if(view==='story')window.scrollTo(0,0)
  stage=i;const m=missions[i]
- scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
+ scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>Колода противника · ${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions"><button class="gold" onclick="begin()" ${valid(data.deck)?'':'disabled'}>В бой　→</button><button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
 }
 function rules(){popup(`<h2>Дуэль Гримуара</h2><p>При первом входе выбрана активная колода Гримуара. Для боя нужны 20 разных карт. Если сумма их базовой силы ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери карту в руке и нажми «Разыграть». Она займёт свой ряд. Связки меняют силу прямо на поле. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
 function art(i){
