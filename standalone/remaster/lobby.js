@@ -18,34 +18,76 @@
   const el = (tag, cls) => Object.assign(document.createElement(tag),{className:cls})
   let lastMode='', navOffset=0, deckOpen=false
   const motion=matchMedia('(prefers-reduced-motion: reduce)')
+  // Keep the host elements themselves, including the account callback and its auth subscription.
+  const hostFooter=document.querySelector('body > footer')
+  const menu=hostFooter.querySelector('a'), accountButton=hostFooter.querySelector('#account')
+  const tools=el('nav','rm-tools')
+  tools.setAttribute('aria-label','Меню и аккаунт')
+  const extras=el('details','rm-extras'), summary=el('summary','')
+  const sound=el('span','rm-sound')
+  sound.dataset.gmSound=''
+  tools.append(extras,sound)
+  menu.className='rm-menu-link'
+  extras.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){extras.open=false;summary.focus()}
+  })
+  document.addEventListener('pointerdown',e=>{
+    if(extras.open&&!e.composedPath().includes(extras))extras.open=false
+  })
+  extras.addEventListener('focusout',e=>{
+    if(e.relatedTarget&&!extras.contains(e.relatedTarget))extras.open=false
+  })
+  function toolbar(banner,status,release){
+    if(!status)return
+    const login=banner.querySelector('.packActions [data-a="login"]')
+    if(login)login.closest('.line').remove()
+    status.querySelector('[data-a="login"]')?.remove()
+    if(status.querySelector('.gmSound'))sound.append(status.querySelector('.gmSound'))
+    accountButton.classList.toggle('gold',!!s.guest)
+    if(release)status.append(release)
+    const identity=s.guest?'Гость':'Игрок №'+s.me
+    const label=el('span','')
+    label.textContent=s.guest?'Гость':'№'+s.me
+    summary.replaceChildren(label)
+    if(!s.guest)label.className='rm-player-id'
+    summary.classList.toggle('rm-new',!!release?.textContent.includes('●'))
+    summary.title='Правила, награды и обновления'
+    summary.setAttribute('aria-label',identity+' · Правила, награды и обновления')
+    extras.open=false
+    extras.replaceChildren(summary,status)
+    for(const entry of ui.querySelectorAll(':scope > details.rules')){
+      const recent=entry.querySelector('summary')?.textContent==='Последние награды'
+      if(!recent&&entry!==ui.querySelector(':scope > details.rules'))continue
+      entry.classList.add('rm-handbook')
+      const button=el('button',recent?'rm-rewards':'rm-rules')
+      button.textContent=recent?'Последние награды':'Правила'
+      button.onclick=()=>{
+        entry.open=true
+        entry.scrollIntoView({block:'start'})
+        entry.querySelector('summary').focus({preventScroll:true})
+      }
+      status.querySelector('button[data-a=read]')?.before(button)
+    }
+    status.onclick=event=>{
+      if(event.target.closest('.releaseButton'))summary.classList.remove('rm-new')
+      if(event.target.closest('button'))extras.open=false
+    }
+    tools.append(menu,accountButton)
+    hostFooter.style.display='none'
+    banner.append(tools)
+  }
   function header(banner, tabs){
     const title=banner.querySelector('h1'), meta=banner.querySelector(':scope > small')
     const status=ui.querySelector('.status'), release=banner.querySelector('.releaseButton')
-    const sound=el('span','rm-sound')
-    sound.dataset.gmSound=''
-    if(status?.querySelector('.gmSound'))sound.append(status.querySelector('.gmSound'))
     const home=el('a','rm-home')
     home.href='/'
     home.title='Главное меню'
     home.innerHTML='<img src="/book.svg" width="38" height="38" alt="">Гримуар Мардиты'
     title.replaceChildren(home)
     meta?.remove()
-    if(release&&status)status.append(release)
-    const rules=ui.querySelector(':scope > details.rules')
-    if(status&&rules){
-      ui.querySelector(':scope > footer')?.before(status)
-      const readRules=el('button','rm-rules')
-      readRules.textContent='Правила'
-      readRules.onclick=()=>{rules.open=!rules.open;if(rules.open)rules.scrollIntoView({block:'start'})}
-      status.prepend(readRules)
-      rules.classList.add('rm-handbook')
-    }
-    banner.append(sound)
-    const login=banner.querySelector('.packActions [data-a="login"]')
-    if(login){login.textContent='Войти';login.title='Вход и регистрация'}
-    if(status&&s.guest)status.querySelector('[data-a="login"]')?.remove()
     const counts=banner.querySelector('.line > span')
     if(counts){counts.title='Коллекция и золотые карты';title.append(counts)}
+    toolbar(banner,status,release)
     const campaign=ui.querySelector(':scope > [data-a="chronicles"]')
     if(campaign){
       campaign.removeAttribute('style')
@@ -151,8 +193,7 @@
     if(changed)deckOpen=false
     header(banner,tabs)
     if(mode==='Дуэль')arena()
-    const footer=ui.querySelector('footer')
-    if(footer)footer.textContent='Гримуар Мардиты · '+releases[0][0]
+    ui.querySelector(':scope > footer')?.remove()
     if(changed&&!motion.matches){
       for(const node of ui.querySelectorAll(':scope > :is(.rm-arena,.shop,.deckSlots,.quests,.honBook,#albumCards,.grid,.finder,#smithResults)')){
         node.animate([{opacity:.45,translate:'0 7px'},{opacity:1,translate:'0 0'}],{duration:270,easing:'ease-out'})

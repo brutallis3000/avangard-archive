@@ -28,7 +28,8 @@
 :host .rmTable .matchActions button:hover{border-color:#edc77f;background:#382b1f}
 .rmTable .matchActions [data-a=quit] svg,.rmTable .matchActions [data-a=stop] svg{color:#f6a890}
 /* Opponents flank a single field. Each crest contains the current power and two victory stones. */
-:host .rmTable .arena{grid-row:2;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:repeat(3,minmax(0,1fr)) 9px repeat(3,minmax(0,1fr));position:relative;
+:host .rmTable .arena{--divider:9px;--vacant:minmax(min(6dvh,54px),.46fr);
+  grid-row:2;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:var(--tracks);position:relative;
   border:0;background:none;border-radius:0;overflow:visible;min-height:0;padding:.65dvh 0 .25dvh}
 .rmTable .arena .score{position:relative;grid-row:1/-1;align-self:stretch;justify-items:center;align-content:center;
   display:flex;flex-direction:column;justify-content:center;gap:clamp(5px,1.3dvh,17px);padding:4px;
@@ -87,17 +88,23 @@
 .rmTable .rank .rmGlyph{width:clamp(16px,2.9dvh,34px);height:auto;color:#ecc78c}
 .rmTable .rank>b{justify-self:end;display:grid;place-items:center;min-width:1.7em;height:1.65em;background:#100e10cc;border:1px solid #b990567d;border-radius:50%;color:#ffe1a3;font:normal clamp(15px,2.55dvh,30px)/1 Georgia;box-shadow:inset 0 0 0 2px #100e12,0 2px 7px #0004}
 .rmTable .divide{grid-column:2;align-self:center;line-height:9px;font-size:13px;background:linear-gradient(90deg,transparent,#e3b772,transparent) center/100% 1px no-repeat;text-shadow:0 0 7px #f5a640}
-:host .rmTable .arena .units{container:rm-lane / size;height:100%;align-items:center;padding:0 2px;gap:clamp(3px,.54vw,11px);overflow:auto hidden;scrollbar-width:none;justify-content:safe center}
-/* Derive both axes from a single lane measurement. Width must never depend on the viewport. */
-:host .rmTable .arena .units>div{--unit-height:calc(100cqh - clamp(2px,4cqh,7px));height:var(--unit-height);flex:0 0 calc(var(--unit-height) * var(--rm-card-ratio));min-width:0}
+:host .rmTable .arena .units{--spacing:clamp(3px,.44vw,10px);--count:max(1,var(--occupants));
+  container:rm-lane / size;height:100%;align-items:center;padding:0 2px;gap:var(--spacing);overflow:auto hidden;scrollbar-width:none;justify-content:safe center}
+:host .rmTable .arena .units:has(.stagedUnit){--count:calc(var(--occupants) + 1)}
+/* Derive width and height from one measurement. Short lanes can scroll horizontally. */
+:host .rmTable .arena .units>div{
+  --available:calc((100cqw + var(--spacing)) / var(--count) - var(--spacing) - .1px);
+  --single:min(calc(100cqh - clamp(2px,5cqh,11px)),var(--available) / var(--rm-card-ratio));
+  --unit-height:max(min(52cqh,58px),var(--single));
+  height:var(--unit-height);flex:0 0 calc(var(--unit-height) * var(--rm-card-ratio));min-width:0}
 :host .rmTable .arena .units button.tile{width:100%;height:100%;aspect-ratio:var(--rm-card-ratio);border-radius:clamp(3px,7cqh,9px);display:block}
 :host .rmTable .arena .units .tile .art{position:absolute;inset:0;width:100%;height:100%;overflow:hidden}
 :host .rmTable .arena .units button.tile[data-rarity] .art img{object-fit:cover;object-position:center 25%}
 :host .rmTable .arena .units .tile .label{display:none}
-:host .rmTable .arena .units>div>b{inset:auto auto 0 0;min-width:1.3em;padding:1px 3px;font:700 clamp(12px,22cqh,21px)/1.1 Georgia;border-radius:0 6px 0 5px}
+:host .rmTable .arena .units>div>b{inset:auto auto 0 0;min-width:1.3em;padding:1px 3px;font:700 clamp(12px,min(22cqh,var(--unit-height) * .23),21px)/1.1 Georgia;border-radius:0 6px 0 5px}
 .rmTable .units .tile:hover{transform:none;filter:brightness(1.22)}
 /* Keep the power counter off the illustration in very short lanes. It is part of the tap target. */
-@container rm-lane (height < 48px){
+@container rm-lane (height < 40px){
  :host .rmTable .arena .units>div{margin-right:17px}
  :host .rmTable .arena .units>div>b{inset:auto -17px 0 auto;min-width:17px;font-size:11px;padding:1px 2px;border-radius:3px}
  :host .rmTable .arena .units button.tile{overflow:visible}
@@ -240,7 +247,7 @@
  .rmTable .rmIntro strong{font-size:clamp(21px,6.6vw,35px)}
  .rmTable .rmIntro{grid-area:2/1/-1}
  .rmTable .arena .rmIntro{padding-bottom:3dvh}
- :host .rmTable .arena{grid-template-columns:1fr 1fr;grid-template-rows:auto repeat(3,minmax(0,1fr)) 5px repeat(3,minmax(0,1fr));padding:0 4px}
+ :host .rmTable .arena{--divider:5px;--vacant:minmax(clamp(26px,5dvh,41px),.52fr);grid-template-columns:1fr 1fr;grid-template-rows:auto var(--tracks);padding:0 4px}
  :host .rmTable .arena .score{grid-row:1;display:grid;align-content:center;align-items:center;justify-content:start;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(26px,auto) 24px;gap:3px 6px;padding:3px 6px;font-size:12px;background:linear-gradient(90deg,#103451a8,transparent)}
  .rmTable .arena .rmMe{grid-column:1}
  :host .rmTable .arena .rmEnemy{grid-column:2;background:linear-gradient(270deg,#591d24bf,transparent)}
@@ -327,4 +334,50 @@
  .rmTable .score .rmFace{width:9dvh;height:9dvh}
  .rmTable .score strong{font-size:11px}
  .rmTable .score .matchBadge .regaliaRim:not(.plainRim),.rmTable .score .matchBadge .plainRim{width:9dvh}
+}
+
+/* Wide screens can place each front opposite its counterpart. Keep the two scores
+   by the central seam and the formation emblems beside the respective portraits. */
+:host .rmTable .matchActions button.rmLayout:not([hidden]){display:none}
+@media(min-width:761px) and (min-aspect-ratio:5/4), (max-height:520px) and (min-aspect-ratio:5/4){
+ :host .rmTable .matchActions button.rmLayout:not([hidden]){display:inline-flex}
+ :host .rmTable .arena.rmPaired{
+   --seam:clamp(12px,1.3vw,26px);
+   grid-template-columns:var(--side) minmax(0,1fr) var(--seam) minmax(0,1fr) var(--side);
+   grid-template-rows:repeat(3,minmax(0,1fr));row-gap:clamp(3px,.54dvh,7px)}
+ :host .rmTable .arena.rmPaired .rmEnemy{grid-column:5}
+ :host .rmTable .arena.rmPaired .divide{grid-area:1/3/-1/4;display:grid;align-self:stretch;place-items:center;
+   font-size:clamp(10px,1vw,17px);color:#eac383;background:linear-gradient(transparent,#c4995b,transparent) center/1px 100% no-repeat}
+ :host .rmTable .arena.rmPaired .rank{
+   --rail:clamp(58px,5.4vw,108px);--score:clamp(34px,3.3vw,72px);
+   grid-row:var(--lane);grid-column:2;grid-template-columns:var(--rail) minmax(0,1fr) var(--score);
+   border-radius:clamp(6px,.75vw,14px);border-bottom-color:#97704187;padding:0 .45vw}
+ :host .rmTable .arena.rmPaired .rank:not([data-drop-row]){
+   grid-column:4;grid-template-columns:var(--score) minmax(0,1fr) var(--rail)}
+ .rmTable .rmPaired .rank>small{flex-direction:column;gap:.45dvh;flex-wrap:nowrap;justify-content:center;text-align:center;font-size:clamp(12px,1.06vw,19px)}
+ .rmTable .rmPaired .rank>small .rmGlyph{width:clamp(21px,3.5dvh,42px)}
+ .rmTable .rmPaired .rank>:is(small,.units,b){grid-row:1}
+ .rmTable .rmPaired .rank>.units{grid-column:2}
+ .rmTable .rmPaired .rank:not([data-drop-row])>small{grid-column:3}
+ .rmTable .rmPaired .rank:not([data-drop-row])>b{grid-column:1;justify-self:start}
+ .rmTable .rmPaired .rank>b{font-size:clamp(15px,min(2.7dvh,1.8vw),30px)}
+ .rmTable .rmPaired .rank>small .rankGuard{font-size:clamp(10px,.87vw,14px)}
+}
+@media(max-height:520px) and (orientation:landscape){
+ :host .rmTable .arena.rmPaired .rank{--rail:clamp(44px,6.8vw,62px);--score:25px;padding:0 3px}
+ .rmTable .rmPaired .rank>b{font-size:12px}
+ .rmTable .rmPaired .rank>small{font-size:10px}
+ .rmTable .rmPaired .rank>small .rmGlyph{display:block;width:17px}
+}
+
+/* Use a second line only if that gives every unit more room than a single line.
+   Keep the last unit (including an aimed card) visible as formations grow. */
+@media(min-width:761px) and (min-height:570px) and (min-aspect-ratio:5/4){
+ :host .rmTable .arena.rmPaired .units{
+   flex-wrap:wrap;align-content:safe center;row-gap:3px;overflow:hidden auto}
+ :host .rmTable .arena.rmPaired .units>div{
+   --half-width:calc((100cqw + var(--spacing)) / var(--half-count) - var(--spacing) - .1px);
+   --double:min(calc(50cqh - 4px),var(--half-width) / var(--rm-card-ratio));
+   --unit-height:max(var(--single),var(--double),min(42cqh,42px))}
+ :host .rmTable .arena.rmPaired .units:has(.stagedUnit){--half-count:var(--half-next)}
 }

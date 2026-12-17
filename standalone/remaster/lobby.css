@@ -49,10 +49,51 @@
 .rm-lobby .tabs button[data-a].active,.rm-lobby .tabs button[data-a]:hover {color:#ffe8b7;background:linear-gradient(0deg,#ad673643,transparent)}
 .rm-lobby .tabs .active::after {content:"";position:absolute;inset:auto 0 0;height:2px;background:#f8ca76;box-shadow:0 -4px 14px #f1a94f88}
 .rm-lobby .tabs .active svg {color:#ffdc95;filter:drop-shadow(0 1px 5px #ffae5366)}
-.rm-lobby .status {margin:20px auto 0;gap:8px}
-.rm-lobby .status small {flex:1 1 270px;color:#c6bbb1}
-.rm-lobby .status button {margin:0;min-height:38px}
-.rm-lobby > footer {color:#af956f;font:12px system-ui;letter-spacing:.12em;text-transform:uppercase}
+.rm-lobby .rm-tools {position:relative;display:flex;align-items:center;justify-content:flex-end;gap:9px;margin-left:auto}
+.rm-lobby .rm-tools :is(#account,.rm-menu-link,summary) {
+  display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:38px;
+  white-space:nowrap;border-radius:9px;border:1px solid #806346;padding:7px 12px;
+  text-decoration:none;font:500 13px/1.2 system-ui;color:#f8dfaf
+}
+.rm-lobby .rm-tools :is(#account:not(.gold),.rm-menu-link) {background:linear-gradient(145deg,#292122,#110f17)}
+.rm-lobby .rm-tools :is(.rm-menu-link,summary):hover {color:#ffebbe;border-color:#ffc878}
+.rm-lobby .rm-tools :is(.rm-menu-link,summary):focus-visible {outline:2px solid #ffe6b1;outline-offset:2px}
+.rm-lobby .rm-tools .rm-extras {margin:0;padding:0;border:0;background:none;min-width:0}
+.rm-lobby .rm-extras summary {position:relative;list-style:none;max-width:100%}
+.rm-lobby .rm-extras summary span {overflow:hidden;text-overflow:ellipsis}
+.rm-lobby .rm-extras .rm-player-id::before {content:"Игрок "}
+.rm-lobby .rm-extras .rm-new::before {content:"";position:absolute;top:-2px;right:-2px;width:7px;height:7px;background:#ffbc5e;border-radius:50%;box-shadow:0 0 7px #fc8a47}
+.rm-lobby .rm-extras summary::-webkit-details-marker {display:none}
+.rm-lobby .rm-extras summary:after {content:"";width:6px;height:6px;border:solid currentColor;border-width:0 1px 1px 0;transform:rotate(45deg);margin:0 2px 3px}
+.rm-lobby .rm-extras[open] summary:after {transform:rotate(225deg);margin-top:5px}
+.rm-lobby .banner .rm-extras .status {
+  position:absolute;z-index:25;left:0;top:calc(100% + 6px);display:flex;flex-direction:column;
+  align-items:stretch;width:min(315px,100%);max-height:62dvh;overflow:auto;
+  margin:0;padding:13px;gap:6px;flex-wrap:nowrap;border:1px solid #997548;border-radius:13px;
+  background:linear-gradient(120deg,#241d20,#0e0e17);box-shadow:0 12px 26px #000b
+}
+.rm-lobby .rm-extras .status small {padding:4px 4px 7px;text-transform:none;font:13px/1.48 system-ui;letter-spacing:0;color:#d9c8b3}
+.rm-lobby .rm-extras .status button {text-align:left;margin:0;min-height:39px;font-size:13px;padding:8px 11px}
+.rm-lobby .banner:has(>.line .packActions) .rm-tools {order:1}
+.rm-lobby .banner > .line:has(.packActions) {order:2;margin-left:auto}
+.rm-lobby .banner .packActions {justify-content:flex-end}
+@media(max-width:1250px){
+  .rm-lobby .banner .vault {order:2;margin-right:auto}
+  .rm-lobby .banner > .line:has(.packActions) {order:3}
+}
+@media(max-width:720px){
+  .rm-lobby .rm-tools {gap:5px}
+  .rm-lobby .rm-tools :is(#account,.rm-menu-link,summary) {font-size:12px;padding:7px 8px;min-height:38px}
+}
+@media(max-width:540px){
+  .rm-lobby .rm-tools {width:100%;order:-1!important;gap:5px}
+  .rm-lobby .rm-tools .rm-extras {margin-right:auto}
+  .rm-lobby .rm-tools :is(#account,.rm-menu-link,summary) {font-size:11px;padding:6px}
+  .rm-lobby .rm-tools summary {padding-inline:1px;gap:4px}
+  .rm-lobby .banner h1 {display:flex;align-items:center;justify-content:space-between;width:100%;flex-wrap:wrap}
+  .rm-lobby .banner h1 span[title] {padding-left:0}
+}
+@media(max-width:360px){.rm-lobby .rm-extras .rm-player-id::before {content:none}}
 .rm-lobby > .line:has(h2),.rm-lobby > h2 {margin-top:22px}
 .rm-lobby > .line h2::before,.rm-lobby > h2::before {content:"";display:inline-block;background:#d3a05b;width:8px;height:8px;box-shadow:0 0 0 3px #1a1518,0 0 0 4px #a37a4d;transform:rotate(45deg);margin:0 16px 5px 6px}
 .rm-lobby .rm-title {float:left;padding-top:5px;margin:0!important}

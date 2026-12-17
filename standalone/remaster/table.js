@@ -1,6 +1,8 @@
 // Adapt the rendered board, never the deck, rules, RPCs or opponent state.
 const rmBoard = (() => {
   const path = {
+    columns:'M3 4h18v16H3zM12 4v16M3 9.5h18M3 14.5h18',
+    rows:'M3 3h18v18H3zM3 6h18M3 9h18M3 12h18M3 15h18M3 18h18',
     menu:'M3 5h18M3 12h18M3 19h18',
     swords:'M5 3l2 1 11 12-2 2L4 7 3 3zm9 16 5-5m-2 3 4 4M14 9l4-5 3-1-1 4-4 4M9 14l-3 3m-2-3 6 6m-4-3-4 5',
     bow:'M4 3c12 2 15 8 17 17L4 3Zm1 16L20 4m-5 0h5v5M4 16v4h4',
@@ -11,6 +13,29 @@ const rmBoard = (() => {
     leave:'M14 3H4v18h10M9 12h12l-4-4m4 4-4 4'
   }
   const glyph = key => '<svg viewBox="0 0 24 24" class="rmGlyph" aria-hidden="true"><path d="'+path[key]+'"/></svg>'
+  // Both arrangements use the same six drop targets and the same order in the DOM.
+  const layoutKey='mardita.board.layout'
+  let paired=true
+  try { paired=localStorage.getItem(layoutKey)!=='rows' } catch {}
+  function layout(board,tools){
+    const switcher=document.createElement('button')
+    switcher.type='button'
+    switcher.className='rmLayout'
+    function sync(){
+      board.classList.toggle('rmPaired',paired)
+      switcher.title=paired?'Показать ряды друг под другом':'Показать ряды рядом · крупные карты'
+      switcher.setAttribute('aria-label',switcher.title)
+      switcher.innerHTML=glyph(paired?'rows':'columns')
+    }
+    switcher.onclick=()=>{
+      dismiss()
+      paired=!paired
+      try { localStorage.setItem(layoutKey,paired?'columns':'rows') } catch {}
+      sync()
+    }
+    sync()
+    tools.prepend(switcher)
+  }
   // Keep the native fullscreen action separate from the always-on viewport layout.
   function syncScreen(){
     const b=ui.querySelector('[data-a=expand]')
@@ -90,6 +115,7 @@ const rmBoard = (() => {
       results.append(...notices)
     }
     const tools=ui.querySelector('.matchActions')
+    if(!g.preparing||g.done)layout(board,tools)
     for(const [action,icon] of Object.entries({turnLog:'log',during:'quests',expand:'expand',stop:'leave',quit:'leave'})){
       const button=tools.querySelector('[data-a="'+action+'"]')
       if(!button)continue
@@ -119,8 +145,17 @@ const rmBoard = (() => {
     ui.querySelector('.match>b').setAttribute('role','status')
     crest(board.querySelector('.score:first-child'),true,g)
     crest(board.querySelector('.score:last-child'),false,g)
+    const tracks=[]
     board.querySelectorAll('.rank').forEach((el,k)=>{
       const r=[2,1,0,0,1,2][k]
+      const count=el.querySelector('.units').childElementCount
+      el.style.setProperty('--lane',r+1)
+      el.style.setProperty('--occupants',count)
+      el.style.setProperty('--half-count',Math.max(1,Math.ceil(count/2)))
+      el.style.setProperty('--half-next',Math.ceil((count+1)/2))
+      // Reallocate space only on a game update, never on hover or while dragging.
+      tracks.push(count?'minmax(0,1fr)':'var(--vacant)')
+      if(k===2)tracks.push('var(--divider)')
       const title=el.querySelector('small')
       const original=title.firstChild
       const label=document.createElement('span')
@@ -129,6 +164,7 @@ const rmBoard = (() => {
       title.insertAdjacentHTML('afterbegin',glyph(['swords','bow','tower'][r]))
       el.setAttribute('aria-label',(k<3?'Соперник':'Ты')+' · '+marks[r].slice(2))
     })
+    board.style.setProperty('--tracks',tracks.join(' '))
     if(g.preparing&&!g.done){
       const intro=document.createElement('div')
       intro.className='rmIntro'
