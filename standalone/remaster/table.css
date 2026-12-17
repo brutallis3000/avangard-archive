@@ -390,3 +390,16 @@
  .rmTable .backs .rmFoeCount{top:auto;bottom:-4px;left:auto;right:4%;transform:none;padding:1px 5px;font-size:12px}
  .rmTable .rmFoeCount:before{content:none}
 }
+
+/* Give occupied horizontal lanes the spare height while keeping every drop target available. */
+@media(min-width:971px) and (min-height:640px) and (orientation:landscape) and (pointer:fine){
+ :host .rmTable:has(>.arena:not(.preparing,.rmPaired)){
+   --head:clamp(39px,4.6dvh,52px);--palm:clamp(18px,2.25dvh,28px);
+   --deck:clamp(108px,min(17dvh,12.7vw),225px);--control:clamp(42px,4.8dvh,58px)}
+ :host .rmTable .arena:not(.preparing,.rmPaired){
+   --divider:6px;--vacant:minmax(max(36px,4.7dvh),.26fr);padding-block:3px 1px}
+ :host .rmTable .arena:not(.preparing,.rmPaired) .units>div{
+   --single:min(calc(100cqh - 2px),27dvh,var(--available) / var(--rm-card-ratio))}
+ :host .rmTable:has(>.arena:not(.preparing,.rmPaired))>.forecast{padding-block:2px}
+ :host .rmTable:has(>.arena:not(.preparing,.rmPaired))>.forecast .gold{padding-block:6px}
+}
