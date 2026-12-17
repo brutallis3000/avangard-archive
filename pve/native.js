@@ -598,6 +598,30 @@ function drawBook(){
  }).join('')+'</div>'
  }).join('')
 }
+const sharedTable=document.createElement('link')
+sharedTable.rel='stylesheet'
+sharedTable.href='/standalone/remaster/table.css?v=612'
+root.append(sharedTable)
+const battleSkin=document.createElement('style')
+battleSkin.textContent=`
+:host(.rm-battle){position:fixed;inset:0;z-index:90}
+.rmTable .score>strong{font-size:clamp(12px,min(1.2vw,2.1dvh),22px);white-space:normal;overflow-wrap:anywhere;line-height:1.15;text-align:center}
+.rmTable>.match>b{gap:6px;max-width:none;letter-spacing:.04em}
+.rmTable>.match>b:before,.rmTable>.match>b:after{display:none}
+:host .rmTable>.match h2 .rmMenu{width:auto;display:inline-flex;align-items:center;gap:6px;color:#ffdd97;font-size:13px;padding:4px 8px}
+.rmTable .match .rmMenu small{white-space:nowrap}
+.rmTable .score .actBonus{color:#ffdc91;font-size:12px}
+@media(max-width:1050px){.rmTable .match .rmMenu small{display:none}}
+@media(max-width:700px){.rmTable .score>strong{font-size:10px}.rmTable .score .actBonus{display:none}.rmTable>.match>b{font-size:11px}}
+`
+root.append(battleSkin)
+function actInfo(){
+ const stat=$('.condition')
+ popup('<button onclick="modal.close()">К бою</button><div class="over">Акт '+roman[g.k]+' · '+missions[g.k][0]+'</div><h2>Осложнения и усиления</h2><h3>'+stat.querySelector('strong').textContent+'</h3><p>'+stat.querySelector('b').textContent.replace(' ›','')+'</p><p>'+missionRule(g.k,g.balance===2,!!g.magic?.supply1)+'</p>'+(g.balance===2?'<h3>'+weaknessNames[g.k]+'</h3><p>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.</p>':'')+(g.pressure?'<h3>Натиск Миллера · +'+pressureBonus(g)+'</h3><p>'+pressureText(g.k,!!g.magic?.supply1,g.pressureVersion??1)+'</p>':'')+'<p>'+supportText(g.k,data.deck,g.support)+'</p>')
+}
+const sharedBoard=createMarditaBoard({section,ui,dialog,dismiss,show:html=>popup(html),btn,marks,mineSide:()=>0,getFaces:()=>faces,getFace:()=>face,getBattle:()=>bot,s,campaign:{
+ conditions:actInfo,portrait:(foe,state)=>foe?(['/pve/archive.webp','/pve/experiment.webp'][state.k]??'/pve/cards/backup/67.jpg'):card(0)[2]||'/pve/ben.webp'
+}})
 function draw(){
  cancelHandDrag();dismiss()
  const offset=$('.hand')?.scrollLeft||0
@@ -607,6 +631,20 @@ function draw(){
  busy=!!(g.side||g.pause||g.choice)
  const state=s.battle=bot={...g,bot:true,id:serial,step:g.turn,a:1,b:-1,level:'doctor',turn:busy?-1:1,hand:g.hands[0],foe:g.hands[1],wa:g.wins[0],wb:g.wins[1],reserve:g.stocks[0].length,tactical:true,rounds:g.rounds.map(([a,b])=>({a,b,shared:a===b}))}
  ui.innerHTML=battlefield(state)
+ sharedBoard.render()
+ const condition=$('.condition')
+ const trigger=$('.rmMenu')
+ trigger.title=condition.getAttribute('aria-label').replace('. Открыть журнал','')
+ const caption=document.createElement('small')
+ caption.textContent=condition.querySelector('strong').textContent+' · Эффекты'
+ trigger.append(caption)
+ $('.rmMe>strong').textContent=collection.face?.name||'Ты'
+ const bonuses=score(state).bonus
+ for(const [i,bar] of [$('.rmMe'),$('.rmEnemy')].entries()){
+   const info=bar.querySelector(':scope>small')
+   info.textContent=state.pass[i]?'Пас':'В руке · '+state.hands[i].length
+   if(bonuses[i])bar.insertAdjacentHTML('beforeend','<small class="actBonus">Бонус +'+bonuses[i]+'</small>')
+ }
  const frame=fieldState(g)
  music.refresh()
  markField(ui,g,priorFrame,frame)
@@ -618,7 +656,7 @@ function draw(){
 function hide(){
  cancelHandDrag();dismiss()
  if(ui.classList.contains('fit'))setScreen(false)
- section.hidden=true;section.classList.remove('playing');ui.replaceChildren()
+ section.hidden=true;section.classList.remove('playing','rm-battle');ui.classList.remove('rmTable');ui.replaceChildren()
 }
 function launchDraft(){
  if(!valid(draft)||sending)return
@@ -663,7 +701,7 @@ root.addEventListener('click',e=>{
  case 'close':dialog.close();break
  case 'related':showCard(i,dialog.open?trail:[]);break
  case 'backCard':if(trail.length>1)showCard(trail.at(-2),trail.slice(0,-2));break
- case 'expand':toggleScreen();break
+ case 'expand':sharedBoard.expand();break
  case 'stop':home();break
  case 'music':audioToggle();break
  case 'during':journal();break

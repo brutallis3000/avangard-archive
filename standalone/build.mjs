@@ -23,7 +23,7 @@ const files = new Set([
   'assets/vendor/SUPABASE-LICENSE', 'assets/vendor/supabase-2.120.1.js',
   'cards/field.js', 'cards/grimoire.css', 'cards/honor.css',
   'cards/engine/rules.mjs', 'winter26/valley.webp', 'pve/combat.mjs',
-  'pve/index.html', 'pve/style.css'
+  'pve/index.html', 'pve/style.css', 'standalone/remaster/table.js', 'standalone/remaster/table.css'
 ])
 for (const pattern of ['cards/*.webp','cards/*.svg','cards/paintings/**/*.webp',
   'cards/regalia/*.webp','pve/*.js','pve/*.webp','pve/music/*.mp3',
@@ -45,7 +45,7 @@ game=replaceOnce(game, 'announceChronicles();announceLands()',
   "if(!urlParams.has('section')&&!invitation){announceChronicles();announceLands()}")
 // Only the separate site gets the view layer. Preserve the shared client's action handlers.
 const parts=['table','lobby','audio','cards','packs']
-const bundle=ext=>parts.map(file=>read('standalone/remaster/'+file+'.'+ext)).join('\n')
+const bundle=ext=>parts.map(file=>read('standalone/remaster/'+file+'.'+ext)+(file==='table'&&ext==='js'?'\nconst rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,mineSide,getFaces:()=>faces,getFace:()=>face,getBattle:()=>bot||s.battle,s});\n':'')).join('\n')
 game=replaceOnce(game, "if(a==='expand')return toggleScreen();", "if(a==='expand')return rmBoard.expand();")
 game=replaceOnce(game, "btn('read','Повторить'):'')+'</section>';return}", "btn('read','Повторить'):'')+'</section>';rmBoard.render();return}")
 game=replaceOnce(game, 'loading="lazy" decoding="async"', 'loading="${act===\'zoom\'||act===\'lotCard\'?\'lazy\':\'eager\'}" decoding="async"')

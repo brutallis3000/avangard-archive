@@ -27,7 +27,7 @@ for(const file of ['assets/vendor/supabase-2.120.1.js','assets/vendor/SUPABASE-L
 
 const csp='<meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'unsafe-inline\'; style-src \'self\' \'unsafe-inline\'; img-src \'self\' data: blob:; media-src \'self\' blob:; connect-src \'self\'; object-src \'none\'; frame-src \'none\'; form-action \'none\'; base-uri \'self\'">'
 const boot='<script src="/standalone/preview/boot.js"></script>'
-const localTitle='Тест 6.1.0-rc.2 · '
+const localTitle='Тест 6.1.2 · '
 function page(html){
  let content=sub(html,'<head>','<head>'+csp)
  content=sub(content,'<title>','<title>'+localTitle)
@@ -39,7 +39,7 @@ function page(html){
 let menu=read('index.html')
 menu=sub(menu,'Хроники Авангарда','Хроники Миллера')
 menu=sub(menu,'<footer>','<footer style="letter-spacing:.04em"><button type="button" id="account" style="border:0;color:inherit;background:none;cursor:pointer;font:inherit">↺ Сбросить тест</button>')
-menu=sub(menu,/<a href="\/grimoire\/">✧　Поручения<\/a><span>Версия [^<]+<\/span>/,'<span>Локальный тест · 6.1.0-rc.2</span>')
+menu=sub(menu,/<a href="\/grimoire\/">✧　Поручения<\/a><span>Версия [^<]+<\/span>/,'<span>Локальный тест · 6.1.2</span>')
 menu=sub(menu,'</footer>','</footer>'+boot)
 write('index.html',page(menu))
 
@@ -47,7 +47,7 @@ let game=read('cards/grimoire-6.js')
 // Reuse the two-column arena for local test instructions plus the bot selector.
 game=sub(game,/ '<h3>Против игрока · PvP<\/h3>'\+[\s\S]*?(?= '<h3>Против бота<\/h3>')/,
  ` '<h3>Засада в Дозоре</h3><div><p style="margin-bottom:14px">Эдель и Игмунд сдвигают врагов в Дозор. Затем Гарн бьёт по двум целям, Азалар добивает раненого, а Гарнизон обстреливает Авангард.</p>'+btn('chronicles','Против Миллера','','','gold')+'</div>'+\n`)
-game=sub(game,'Награда за весь матч. Сыграйте минимум два раунда и выложите хотя бы по три карты каждый. Завершите бой без сдачи до полуночи по Москве.','Локальный тест 6.1.0-rc.2 · Коллекция, награды и прогресс сохраняются только в этом браузере. Сетевые бои отключены.')
+game=sub(game,'Награда за весь матч. Сыграйте минимум два раунда и выложите хотя бы по три карты каждый. Завершите бой без сдачи до полуночи по Москве.','Локальный тест 6.1.2 · Коллекция, награды и прогресс сохраняются только в этом браузере. Сетевые бои отключены.')
 game=sub(game,"'Магазин','Аукцион','История',...HonorUI.pages","'Магазин','История',...HonorUI.pages.filter(t=>t!=='Доска розыска')")
 game=sub(game,/ btn\('leaders','<span>♛[^\n]+/," '</div>'")
 game=sub(game,"const identity=s.guest?'Гость':'Игрок №'+s.me", "const identity='Тест RC2'")
