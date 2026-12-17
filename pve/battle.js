@@ -250,11 +250,19 @@ function decide(g){
  const lead=margin(b)
  if(!h.length)return null
  // Once the player passes, Miller can chain spells to break the gate.
- if(g.k===3&&(g.gate<=2||passed&&g.gate<=2*h.filter(i=>suit(i)===2).length)){
+ const casts=Math.ceil(g.gate/2)
+ const untilChoice=6-g.turn%6
+ if(g.k===3&&(casts===1||passed&&casts<=untilChoice&&casts<=h.filter(i=>suit(i)===2).length)){
   const spell=h.find(i=>suit(i)===2)
   if(spell!=null)return spell
  }
  if(passed&&lead>0)return null
+ // At match point, a tie also wins 2–1. Save cards when the player has passed.
+ if(passed&&lead===0&&g.wins[1]>g.wins[0])return null
+ // Close a short final hand at the gate before another retreat can repair it.
+ // Only public hand size is used. A pass by the player cannot delay the breach.
+ if(g.k===3&&critical&&!passed&&casts>1&&casts*2-1<=untilChoice&&
+    casts<=h.filter(i=>suit(i)===2).length)return h.find(i=>suit(i)===2)
  // Bank cards for the decider instead of exhausting the hand while ahead 1–0.
  const gap=h.length-g.hands[0].length
  if(!critical&&g.wins[1]&&!passed&&(
@@ -271,7 +279,11 @@ function decide(g){
  const utility=next+synergy+bias+(g.k===3&&suit(i)===2?1.6:0)
  return {i,next,utility}
  })
- const winners=options.filter(x=>x.next>0)
+ // In a deciding round play the strongest reply when only one card can save it.
+ if(critical&&!passed&&g.hands[0].length<=1&&lead<=0){
+  return options.sort((x,y)=>y.next-x.next||y.utility-x.utility)[0].i
+ }
+ const winners=options.filter(x=>x.next>0||x.next===0&&g.wins[1]>g.wins[0])
  if(passed&&winners.length){
   winners.sort((x,y)=>x.next-y.next)
   return g.k===0?pick(winners.slice(0,2)).i:winners[0].i
