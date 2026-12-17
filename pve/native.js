@@ -109,46 +109,130 @@ function viewPile(draw){
    '<div class="pileGrid">'+ids.map(i=>tile(i,'info')).join('')+'</div>')
  dialog.showModal();dialog.scrollTop=0
 }
-let arrows=[]
-function target(i,options,continuing=false){
- dismiss()
- const z=campaign(g),friend=z.friend(i),side=friend?0:1
- if(!continuing)arrows=[]
- const count=options.length===1?2:3
- const values=score(g).values[side]
- const grid=options.map(v=>{
-  const n=arrows.filter(id=>id===v).length
-  const power=values[g.boards[side].indexOf(v)]
-  const status=g.magic.states[side][v]
-  const label=i===173?'Стрела · '+n+'/2':power==null?'Вернуть':'Выбрать · '+power
-  const r=fieldRow(g,side,v)
-  let where=power==null?(g.magic.dead[side].includes(v)?'Погиб в бою':'В сбросе'):marks[r]
-  const hints=[]
-  if(status?.d&&power!=null)hints.push('Раны · '+status.d)
-  if(status?.shield&&power!=null)hints.push('Щит · '+status.shield)
-  if(i!==173&&i!==183&&g.magic.supply1){
-   // Resolve on a view-only clone so movement, shields and deaths use the battle rules.
-   const copy=structuredClone(g)
-   previewCampaignMove(copy,i,v)
-   if(i===180)hints.push(nextBoard(copy)[side].includes(v)?'Может перейти в следующий раунд':'Только на этот раунд')
-   if(i===61&&copy.boards[0].includes(v))hints.push('Перейдёт на твою сторону')
-   else if(!copy.boards[side].includes(v))hints.push('Погибнет')
-   else{
-    const to=fieldRow(copy,side,v)
-    if(to!==r)where+=' → '+marks[to]
-   }
-  }
-  return '<div>'+tile(v,'aimAt',false,!friend)+'<span class="targetState">'+where+'<small>'+hints.join(' · ')+'</small></span>'+btn('aimAt',label,v,n>=2)+'</div>'
- }).join('')
- dialog.innerHTML=btn('close','Отмена')+'<h2>'+name(i)+'</h2><p>'+linked(desc[i],i)+'</p>'+
-  (combat.optional(i,g.magic)?btn('quiet','Выставить без эффекта выхода',i):'')+
-  (options.length?'<h3>'+(i===173?'Распредели стрелы · '+arrows.length+'/'+count:i===183?'Кого вернуть?':friend?'Выбери союзника':'Выбери цель')+'</h3><div class="pileGrid">'+grid+'</div>':
-    btn('strike','Применить эффект',i,false,'gold'))+
-  (i===173?btn('resetArrows','Сбросить выбор')+btn('fireArrows','Выпустить стрелы','',arrows.length!==count,'gold'):'')
- dialog.dataset.source=String(i)
- if(!dialog.open)dialog.showModal()
- if(!continuing)dialog.scrollTop=0
+let aiming=null,beam=null
+function markArrows(){
+ const list=aiming.arrows
+ const label=ui.querySelector('.arrowHint')
+ if(label)label.textContent=aiming.targets.length===1?'Одна цель · 2 стрелы сразу':'Осталось стрел · '+(3-list.length)+' из 3'
+ for(const el of ui.querySelectorAll('.units .tile[data-side=foe]')){
+  const id=+el.dataset.x
+  if(!aiming.targets.includes(id))continue
+  const n=list.filter(v=>v===id).length
+  el.classList.toggle('readyTarget',n<2)
+  el.parentElement.querySelector('.arrowCount')?.remove()
+  if(n)el.parentElement.insertAdjacentHTML('beforeend','<span class="arrowCount">➶ × '+n+'</span>')
+ }
 }
+function stopBeam(){
+ if(!beam)return
+ beam.svg.remove()
+ beam=null
+}
+function clearAim(){
+ stopBeam()
+ aiming=null
+ ui.querySelectorAll('.arrowCount').forEach(el=>el.remove())
+ ui.querySelectorAll('.readyTarget').forEach(el=>el.classList.remove('readyTarget'))
+ ui.querySelector('.stagedUnit')?.remove()
+ ui.querySelector('.inTransit')?.classList.remove('inTransit')
+ ui.querySelector('.arena')?.classList.remove('targetMode')
+}
+function resetChoice(){
+ clearAim();g.selected=null;fight()
+}
+function target(i,targets){
+ dismiss()
+ clearAim()
+ if(i===183){
+  dialog.innerHTML=btn('close','Отмена')+'<h2>Кого вернуть?</h2>'+
+   (g.swaps?btn('swap','Заменить заклинание · '+g.swaps,i):'')+
+   '<div class="pileGrid">'+targets.map(v=>tile(v,'returnUnit')).join('')+'</div>'
+  dialog.showModal();dialog.scrollTop=0;return
+ }
+ g.selected=i
+ fight()
+ const own=campaign(g).friend(i)
+ aiming={i,targets,arrows:[],step:g.turn,game:g}
+ const arena=ui.querySelector('.arena')
+ arena.classList.add('targetMode')
+
+ for(const el of arena.querySelectorAll('.units .tile[data-side="'+(own?'own':'foe')+'"]')){
+  if(targets.includes(+el.dataset.x))el.classList.add('readyTarget')
+ }
+ const hand=ui.querySelector('.hand')
+ for(const el of hand.querySelectorAll('.tile'))el.parentElement.classList.toggle('picked',+el.dataset.x===i)
+ for(const lane of arena.querySelectorAll('.aim'))lane.classList.remove('aim')
+ if(!isSpell(i)){
+  const units=arena.querySelector('[data-drop-row="'+row(i)+'"] .units')
+  units.insertAdjacentHTML('beforeend','<div class="stagedUnit">'+tile(i,'sourceUnit')+'</div>')
+  units.scrollLeft=units.scrollWidth
+  hand.querySelector('[data-x="'+i+'"]').parentElement.classList.add('inTransit')
+ }
+
+ const line=ui.querySelector('.forecast .line')
+ line.innerHTML='<strong class="arrowHint">'+(targets.length?(own?'Выбери союзника':'Выбери цель'):'Эффект выхода')+'</strong>'+
+  (g.swaps?btn('swap','Заменить · '+g.swaps,i):'')+
+  (combat.optional(i,g.magic)?btn('quiet','Без эффекта',i):'')+
+  (!targets.length?btn('strike','Применить',i,false,'gold'):'')+btn('cancelAim','Отмена')
+ if(i===173)markArrows()
+ const first=arena.querySelector('.readyTarget')
+ if(first&&!ui.classList.contains('fit'))first.scrollIntoView({block:'nearest',inline:'nearest'})
+}
+function resolveAim(v){
+ const a=aiming
+ if(!a||sending||busy||a.game!==g||g.turn!==a.step||!g.hands[0].includes(a.i)||!a.targets.includes(v))return
+ if(a.i===173){
+  if(a.arrows.filter(x=>x===v).length>=2)return
+  a.arrows.push(v)
+  if(a.targets.length===1)a.arrows.push(v)
+  else if(a.arrows.length<3){markArrows();return}
+  v=a.arrows.slice()
+ }
+
+ clearAim();g.selected=null
+ sendTurn('play',a.i,v)
+}
+ui.addEventListener('pointerdown',e=>{
+ const source=e.target.closest('.stagedUnit')
+ if(!source||!aiming||!e.isPrimary||e.button!==0)return
+ const r=source.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+ svg.style.cssText='position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:2147483646'
+ svg.innerHTML='<line stroke="#ffdf94" stroke-width="3" stroke-dasharray="7 4"/><circle r="12" stroke="#fff1ba" fill="#d4443544" stroke-width="2"/>'
+ root.append(svg);source.setPointerCapture(e.pointerId)
+ beam={svg,x,y,id:e.pointerId}
+})
+ui.addEventListener('pointermove',e=>{
+ if(!beam||beam.id!==e.pointerId)return
+ const {x,y,svg}=beam
+ for(const [k,v] of Object.entries({x1:x,y1:y,x2:e.clientX,y2:e.clientY}))svg.firstChild.setAttribute(k,v)
+ svg.lastChild.setAttribute('cx',e.clientX);svg.lastChild.setAttribute('cy',e.clientY)
+})
+ui.addEventListener('pointerup',e=>{
+ if(!beam||beam.id!==e.pointerId)return
+ const target=root.elementFromPoint(e.clientX,e.clientY)?.closest('.readyTarget')
+ stopBeam()
+ if(target){suppressHandClick=true;resolveAim(+target.dataset.x)}
+})
+for(const event of ['pointercancel','lostpointercapture'])ui.addEventListener(event,e=>{if(beam?.id===e.pointerId)stopBeam()})
+window.addEventListener('blur',stopBeam)
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!section.hidden&&!sending&&choice!=null&&!modal.open&&!dialog.open&&mode==='Дуэль'){
+  e.stopImmediatePropagation();resetChoice()
+ }
+},true)
+
+ui.addEventListener('click',e=>{
+ const rank=e.target.closest('.rank')
+ if(!rank||sending||suppressHandClick)return
+ if(aiming){
+  e.stopPropagation()
+  const t=e.target.closest('.readyTarget')
+  if(t)resolveAim(+t.dataset.x)
+ }else if(choice!=null&&!isSpell(choice)&&rank.dataset.dropRow===String(row(choice))&&canDragCard(s.battle,choice)){
+  e.stopPropagation();action(choice)
+ }
+})
 // Ask the same round transition as the server. It mutates piles, so use a copy.
 function nextBoard(game){
  if(!game.magic?.supply1||game.rounds.length>=2||
@@ -622,7 +706,7 @@ const sharedBoard=createMarditaBoard({section,ui,dialog,dismiss,show:html=>popup
  conditions:actInfo,portrait:(foe,state)=>foe?(['/pve/archive.webp','/pve/experiment.webp'][state.k]??'/pve/cards/backup/67.jpg'):card(0)[2]||'/pve/ben.webp'
 }})
 function draw(){
- cancelHandDrag();dismiss()
+ clearAim();cancelHandDrag();dismiss()
  const offset=$('.hand')?.scrollLeft||0
  if(previous!==g){priorFrame=null;previous=g;serial++;previousField.clear();previousHand=''}
  mode='Дуэль';section.hidden=false
@@ -653,7 +737,7 @@ function draw(){
  entrances()
 }
 function hide(){
- cancelHandDrag();dismiss()
+ clearAim();cancelHandDrag();dismiss()
  if(ui.classList.contains('fit'))setScreen(false)
  section.hidden=true;section.classList.remove('playing','rm-battle');ui.classList.remove('rmTable');ui.replaceChildren()
 }
@@ -684,19 +768,15 @@ root.addEventListener('click',e=>{
   dialog.innerHTML='<div class="close">'+btn('close','Закрыть ×')+'</div>'+GrimoireField.inspectBotBack('doctor')
   dialog.showModal();dialog.scrollTop=0;break
  case 'stock':case 'discard':viewPile(el.dataset.a==='stock');break
- case 'resetArrows':target(173,campaign(g).options(0,173));break
- case 'fireArrows':dialog.close();sendTurn('play',173,arrows.slice());break
- case 'aimAt':case 'quiet':case 'strike':{
-  const source=Number(dialog.dataset.source)
-  if(source===173){
-   const options=campaign(g).options(0,173)
-   if(arrows.length<(options.length===1?2:3)&&arrows.filter(v=>v===i).length<2)arrows.push(i)
-   target(173,options,true);break
-  }
-  dialog.close()
-  sendTurn('play',source,el.dataset.a==='quiet'?'skipDamage':el.dataset.a==='aimAt'?i:null)
+ case 'cancelAim':resetChoice();break
+ case 'quiet':case 'strike':
+  if(aiming?.i===i){clearAim();g.selected=null;sendTurn('play',i,el.dataset.a==='quiet'?'skipDamage':null)}
   break
- }
+ case 'returnUnit':
+  if(g.hands[0].includes(183)&&campaign(g).options(0,183).includes(i)){
+   dialog.close();g.selected=null;sendTurn('play',183,i)
+  }
+  break
  case 'close':dialog.close();break
  case 'related':showCard(i,dialog.open?trail:[]);break
  case 'backCard':if(trail.length>1)showCard(trail.at(-2),trail.slice(0,-2));break
@@ -706,7 +786,7 @@ root.addEventListener('click',e=>{
  case 'during':journal();break
  case 'pass':confirmPass();break
  case 'choose':select(i);break
- case 'swap':sendTurn('swap',i);break
+ case 'swap':dialog.close();sendTurn('swap',i);break
  case 'play':action(i);break
  case 'deck':book(true);break
  case 'goldPreview':showCard(i);break

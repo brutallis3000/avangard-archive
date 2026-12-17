@@ -172,7 +172,7 @@ function confirmPass(){
  popup('<h3>Спасовать до конца раунда?</h3><p>Миллер сможет продолжать выкладывать карты.</p><button onclick="modal.close()">Отмена</button> <button class="gold" onclick="modal.close();action(null)">Пас</button>')
 }
 function select(i){if(g.side||g.pause||g.choice)return
- if(g.selected===i&&isSpell(i))return action(i)
+ if(g.selected!==i&&isSpell(i)&&g.magic&&campaign(g).options(0,i).length)return action(i)
  g.selected=g.selected===i?null:i;fight()
 }
 function waitForModal(){if(view!=='battle')return;if(modal.open||native.inspecting())timer=setTimeout(waitForModal,300);else fight()}

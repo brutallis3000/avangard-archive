@@ -249,7 +249,8 @@ function decide(g){
  const margin=miller=>{let [x,y]=score(g,[a,miller]).totals;return y-x}
  const lead=margin(b)
  if(!h.length)return null
- if(g.k===3&&g.gate<=2){
+ // Once the player passes, Miller can chain spells to break the gate.
+ if(g.k===3&&(g.gate<=2||passed&&g.gate<=2*h.filter(i=>suit(i)===2).length)){
   const spell=h.find(i=>suit(i)===2)
   if(spell!=null)return spell
  }
@@ -274,6 +275,19 @@ function decide(g){
  if(passed&&winners.length){
   winners.sort((x,y)=>x.next-y.next)
   return g.k===0?pick(winners.slice(0,2)).i:winners[0].i
+ }
+ // After a pass, calculate real two-card finishes including row bonuses.
+ // Keep a decisive pair when it wins the match or prevents elimination.
+ if(passed&&h.length>=2&&(critical||g.wins[1]||gap>=1)){
+  let best=null
+  for(const {i} of options)for(const j of h){
+   if(i===j)continue
+   const end=margin([...b,i,j])
+   if(end<=0)continue
+   const cost=basePower[i]+basePower[j]
+   if(!best||cost<best.cost)best={i,cost}
+  }
+  if(best)return best.i
  }
  if(passed&&!critical&&lead<=0){
   const budget=Math.max(1,gap+(g.wins[1]?0:1))
