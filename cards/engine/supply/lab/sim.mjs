@@ -41,7 +41,8 @@ const rules=readFileSync(new URL('../../rules.mjs',import.meta.url),'utf8')
   .replace('for(;;){let gone=[],saved=false','for(;;){let gone=[],saved=false,totals=[initiative(0),initiative(1)]')
   .replace('for(let i of B(s))if(!power(s,i)){','for(let i of B(s)){const hp=power(s,i); totals[s]+=hp; if(!hp){')
   .replace('if(!gone.length&&!saved)return','}if(!gone.length&&!saved){duel.lastMargin=totals[1]-totals[0];return}')
-const url='data:text/javascript;base64,'+Buffer.from(rules).toString('base64')
+const shield=process.env.SHIELD_TRIAL==='1'?await import('./shield-hooks.mjs'):null
+const url='data:text/javascript;base64,'+Buffer.from(shield?shield.patchRules(rules):rules).toString('base64')
 const src=readFileSync(new URL('../../game.mjs',import.meta.url),'utf8')
   .replace(/const rand=n=>.*/, 'const rand=n=>Math.floor(Math.random()*n)')
   .replace("'./rules.mjs'",JSON.stringify(url))
@@ -72,7 +73,7 @@ const src=readFileSync(new URL('../../game.mjs',import.meta.url),'utf8')
   + '\nconst capError=globalThis.simCap; export {table,seat,startHands,magicBot,links,lockHand,reserveValue};'
 const loadBot=text=>import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'))
 const bot=await loadBot(src)
-const trial=process.env.MAGIC_TRIAL==='1'?await loadBot(instrument(src)):null
+const trial=shield?await loadBot(shield.patchGame(src)):process.env.MAGIC_TRIAL==='1'?await loadBot(instrument(src)):null
 export const links=bot.links
 function mirror(g){
  for(let key of ['boards','hands','stocks','stats','pass','drawn','swaps','spent','prep'])g[key]?.reverse()
