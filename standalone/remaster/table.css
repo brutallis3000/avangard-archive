@@ -28,7 +28,7 @@
 :host .rmTable .matchActions button:hover{border-color:#edc77f;background:#382b1f}
 .rmTable .matchActions [data-a=quit] svg,.rmTable .matchActions [data-a=stop] svg{color:#f6a890}
 /* Opponents flank a single field. Each crest contains the current power and two victory stones. */
-:host .rmTable .arena{--divider:9px;--vacant:minmax(min(6dvh,54px),.46fr);
+:host .rmTable .arena{--divider:9px;--tracks:repeat(3,minmax(0,1fr)) var(--divider) repeat(3,minmax(0,1fr));
   grid-row:2;display:grid;grid-template-columns:var(--side) minmax(0,1fr) var(--side);grid-template-rows:var(--tracks);position:relative;
   border:0;background:none;border-radius:0;overflow:visible;min-height:0;padding:.65dvh 0 .25dvh}
 .rmTable .arena .score{position:relative;grid-row:1/-1;align-self:stretch;justify-items:center;align-content:center;
@@ -247,7 +247,7 @@
  .rmTable .rmIntro strong{font-size:clamp(21px,6.6vw,35px)}
  .rmTable .rmIntro{grid-area:2/1/-1}
  .rmTable .arena .rmIntro{padding-bottom:3dvh}
- :host .rmTable .arena{--divider:5px;--vacant:minmax(clamp(26px,5dvh,41px),.52fr);grid-template-columns:1fr 1fr;grid-template-rows:auto var(--tracks);padding:0 4px}
+ :host .rmTable .arena{--divider:5px;grid-template-columns:1fr 1fr;grid-template-rows:auto var(--tracks);padding:0 4px}
  :host .rmTable .arena .score{grid-row:1;display:grid;align-content:center;align-items:center;justify-content:start;grid-template-columns:auto minmax(0,1fr) auto;grid-template-rows:minmax(26px,auto) 24px;gap:3px 6px;padding:3px 6px;font-size:12px;background:linear-gradient(90deg,#103451a8,transparent)}
  .rmTable .arena .rmMe{grid-column:1}
  :host .rmTable .arena .rmEnemy{grid-column:2;background:linear-gradient(270deg,#591d24bf,transparent)}
@@ -391,13 +391,13 @@
  .rmTable .rmFoeCount:before{content:none}
 }
 
-/* Give occupied horizontal lanes the spare height while keeping every drop target available. */
+/* Keep horizontal lanes equal regardless of their contents. */
 @media(min-width:971px) and (min-height:640px) and (orientation:landscape) and (pointer:fine){
  :host .rmTable:has(>.arena:not(.preparing,.rmPaired)){
    --head:clamp(39px,4.6dvh,52px);--palm:clamp(18px,2.25dvh,28px);
    --deck:clamp(108px,min(17dvh,12.7vw),225px);--control:clamp(42px,4.8dvh,58px)}
  :host .rmTable .arena:not(.preparing,.rmPaired){
-   --divider:6px;--vacant:minmax(max(36px,4.7dvh),.26fr);padding-block:3px 1px}
+   --divider:6px;padding-block:3px 1px}
  :host .rmTable .arena:not(.preparing,.rmPaired) .units>div{
    --single:min(calc(100cqh - 2px),27dvh,var(--available) / var(--rm-card-ratio))}
  :host .rmTable:has(>.arena:not(.preparing,.rmPaired))>.forecast{padding-block:2px}

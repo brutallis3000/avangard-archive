@@ -161,7 +161,6 @@ const rmBoard = (() => {
     ui.querySelector('.match>b').setAttribute('role','status')
     crest(board.querySelector('.score:first-child'),true,g)
     crest(board.querySelector('.score:last-child'),false,g)
-    const tracks=[]
     board.querySelectorAll('.rank').forEach((el,k)=>{
       const r=[2,1,0,0,1,2][k]
       const count=el.querySelector('.units').childElementCount
@@ -169,9 +168,6 @@ const rmBoard = (() => {
       el.style.setProperty('--occupants',count)
       el.style.setProperty('--half-count',Math.max(1,Math.ceil(count/2)))
       el.style.setProperty('--half-next',Math.ceil((count+1)/2))
-      // Reallocate space only on a game update, never on hover or while dragging.
-      tracks.push(count?'minmax(0,1fr)':'var(--vacant)')
-      if(k===2)tracks.push('var(--divider)')
       const title=el.querySelector('small')
       const original=title.firstChild
       const label=document.createElement('span')
@@ -180,7 +176,6 @@ const rmBoard = (() => {
       title.insertAdjacentHTML('afterbegin',glyph(['swords','bow','tower'][r]))
       el.setAttribute('aria-label',(k<3?'Соперник':'Ты')+' · '+marks[r].slice(2))
     })
-    board.style.setProperty('--tracks',tracks.join(' '))
     if(g.preparing&&!g.done){
       const intro=document.createElement('div')
       intro.className='rmIntro'
