@@ -1,8 +1,20 @@
 const key='hunter.deck.'+viewer
 let timer
-let data={deck:JSON.parse(localStorage.getItem(key)||'null')}
+let data={deck:null}
+try{data.deck=JSON.parse(localStorage.getItem(key)||'null')}catch{}
 syncRewards()
-if(!valid(data.deck))data.deck=collection.deck.slice()
+function campaignDraft(deck){
+ const draft=[]
+ for(const id of deck){
+  if(draft.length===20)break
+  if(ids.includes(id)&&!draft.includes(id)&&!capError([...draft,id]))draft.push(id)
+ }
+ return draft
+}
+if(!valid(data.deck))data.deck=campaignDraft(Array.isArray(data.deck)&&data.deck.length===20?data.deck:collection.deck)
+function deckNotice(deck){
+ return deck.length<20?'<p class="notice">В Хрониках своя колода. Заклинания Гримуара здесь недоступны. Добавь карт до 20. Сейчас '+deck.length+'/20. Основная колода останется без изменений.</p>':''
+}
 function nextAct(){const i=data.cleared.indexOf(false);return i<0?3:i}
 let stage=nextAct(),view='',draft,step=0
 const roman=['I','II','III','IV'],arts=['archive.webp','experiment.webp','duel.webp','ben.webp']
@@ -67,7 +79,7 @@ function story(i){
  if(!Number.isInteger(i)||!missions[i])return
  if(view==='story')window.scrollTo(0,0)
  stage=i;const m=missions[i]
- scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${supportText(stage,data.deck)}</p>${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
+ scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions">${valid(data.deck)?'<button class="gold" onclick="begin()">Начать бой　→</button>':''}<button class="${data.deck.length?'':'gold'}" onclick="editor(true)">${data.deck.length?'Изменить колоду':'Собрать колоду'}</button></div>`)
 }
 function rules(){popup(`<h2>Дуэль Гримуара</h2><p>При первом входе выбрана активная колода Гримуара. Для боя нужны 20 разных карт. Если сумма их базовой силы ниже 103, Авангард даёт от 1 до 4 очков поддержки за три карты на поле. Точный бонус указан перед боем. На старте получишь 10. Пока не сыграл первую карту, можно заменить две, во втором раунде — одну.</p><p>Выбери карту в руке и нажми «Разыграть». Она займёт свой ряд. Связки меняют силу прямо на поле. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами поле очищается. Добери до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
 function art(i){
@@ -86,7 +98,16 @@ async function sendTurn(act,x){
  sending=true
  document.body.classList.add('sending')
  try{
-  const out=await invoke('grimoire-pve',{act,x,stage,step:snapshot.step})
+  let out
+  try{
+   out=await invoke('grimoire-pve',{act,x,stage,step:snapshot.step})
+  }catch(e){
+   if(e.message==='rejected'||e.message==='session')throw e
+   // A lost response may follow a committed turn. Never replay a mutation.
+   out=await invoke('grimoire-pve',{act:'read'})
+   if(out.me!==snapshot.me||out.step<=snapshot.step)throw e
+   out.stale=true
+  }
   if(out.me!==snapshot.me)throw Error('session')
   snapshot=out
   syncRewards()
@@ -95,8 +116,14 @@ async function sendTurn(act,x){
   if(g&&act!=='start'&&!out.stale)Object.assign(g,out.state)
   else g=out.state
   fight()
- }catch{
-  popup('<h3>Бой сохранён на сервере</h3><p>Обнови страницу, чтобы сверить последний ход и награды.</p><button onclick="location.reload()">Обновить</button>')
+ }catch(e){
+  if(e.message==='rejected'&&act==='start'){
+   popup('<h3>Бой не начат</h3><p>Сервер отклонил старт. Проверь колоду и выбранный акт.</p><button onclick="modal.close();editor(true)">Изменить колоду</button> <button onclick="location.reload()">Обновить</button>')
+  }else if(e.message==='session'){
+   popup('<h3>Войди в Гримуар заново</h3><a href="/grimoire/">К Гримуару</a>')
+  }else{
+   popup('<h3>Не удалось открыть бой</h3><p>Обнови страницу, чтобы проверить на сервере последний ход и награды.</p><button onclick="location.reload()">Обновить</button>')
+  }
  }finally{
   sending=false
   document.body.classList.remove('sending')

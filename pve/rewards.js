@@ -12,7 +12,8 @@ function earnedCards(){
 function syncRewards(){
  data.cleared=missions.map((_,i)=>snapshot.wins.includes(i))
  data.won=snapshot.wins.length
- collection.bag=snapshot.bag
+ // Match hunter_step's engine. The Doctor uses the slots after the PvE catalogue.
+ collection.bag=snapshot.bag.filter(i=>i===0||allIds.includes(i))
  collection.gilt=snapshot.gilt
  ids.splice(0,ids.length,...new Set(collection.bag))
 }
