@@ -333,7 +333,11 @@ section.vault{display:block;width:100%;max-width:none;border-radius:16px;padding
 .lootList h3{margin:8px 0}
 .lootList p{color:#bdcada}
 .doctorPic{position:absolute;inset:0;display:block}
-.reserveBar{position:sticky;top:0;background:#0b111c;z-index:8;padding:10px 0}
+.deckSources{padding:10px 14px;margin:12px 0;background:#141e2c;border:1px solid #574c39;border-radius:12px}
+.deckSources h3,.deckSources p{margin:8px 0}
+.deckSources .line{display:flex;flex-wrap:wrap;gap:6px}
+.deckSources button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.reserveBar{display:flex;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:#0b111c;z-index:8;padding:10px 0}
 .grid article{display:flex;flex-direction:column;gap:6px;min-width:0}
 .grid article>button:last-child:not(.tile){width:100%;margin-top:auto}
 .grid article.chosen .tile{outline:2px solid #deb576}
@@ -418,12 +422,52 @@ function showCard(i,path=[]){
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
-let fromStory=false
+let fromStory=false,sourceSlot=null,original=[],replacement=null
+// Spell IDs share the Doctor's number range. Only show their Grimoire names here.
+const spellNames=["Волшебная стрела", "Огненный шар", "Молния", "Луч холода", "Рассеивание магии", "Удержание личности", "Волна грома", "Щит", "Лечение ран", "Защита от смерти", "Возрождение", "Прикосновение вампира"]
+function pickDeck(index){
+ const deck=index<0?data.deck:collection.slots[index]?.cards
+ if(!deck||mode!=='Колода')return
+ if(draft.join()!==original.join()&&!window.confirm('Заменить внесённые изменения выбранной колодой?'))return
+ sourceSlot=index
+ draft=index<0?deck.slice():completeCampaignDeck(deck)
+ original=draft.slice()
+ drawBook()
+}
+function savedDecks(){
+ let html='<div class="deckSources"><h3>Сохранённые колоды Гримуара</h3><div class="line">'+btn('pickDeck','Текущая PvE',-1,false,sourceSlot===-1?'gold':'')
+ collection.slots.forEach((slot,k)=>{
+  if(slot)html+=btn('pickDeck',esc(slot.name)+(k===collection.activeSlot?' · активная':''),k,false,k===sourceSlot?'gold':'')
+ })
+ html+='</div><p>Меняй карты в копии для Хроник. Колоды Гримуара останутся без изменений.</p>'
+ const base=collection.slots[sourceSlot]?.cards
+ if(base){
+  const missing=base.filter(id=>!draft.includes(id))
+  const added=draft.filter(id=>!base.includes(id))
+  if(missing.some(id=>!ids.includes(id)))html+='<p>Хроники пропускают заклинания и карты, которых нет в коллекции.</p>'
+  if(missing.length)html+='<p>Вне колоды · '+missing.map(id=>id>=first?esc(spellNames[id-first]||'Недоступная карта'):name(id)).join(', ')+'</p>'
+  if(added.length)html+='<p>Добавлены · '+added.map(name).join(', ')+'</p>'
+ }
+ return html+'</div>'
+}
+function alternatives(id){
+ if(!draft.includes(id))return
+ const pool=ids.filter(x=>!draft.includes(x)&&!capError(draft.map(v=>v===id?x:v)))
+ replacement=id
+ dialog.innerHTML=btn('close','Закрыть')+'<h2>Заменить · '+name(id)+'</h2>'+
+ (pool.length?'<p>Выбери карту взамен. Показаны доступные варианты с учётом лимитов.</p><div class="grid">'+
+ pool.map(x=>'<article>'+tile(x,'replaceWith')+'<p>'+esc(desc[x])+'</p>'+btn('replaceWith','Взять в колоду',x,false,'gold')+'</article>').join('')+'</div>':'<p>В коллекции пока нет подходящей замены.</p>')
+ dialog.showModal()
+ dialog.scrollTop=0
+}
 function book(edit,from=false){
  render('edit','')
  section.hidden=false
  mode=edit?'Колода':'Альбом';fromStory=from
- draft=data.deck.slice();drawBook()
+ draft=data.deck.slice()
+ original=draft.slice()
+ sourceSlot=-1
+ drawBook()
 }
 function rewards(){
  render('edit','')
@@ -445,15 +489,20 @@ function drawBook(){
  dismiss()
  const edit=mode==='Колода'
  const cap=capError(draft)
- let head=edit?'<h2>'+esc(collection.hero)+' · Моя коллекция</h2><p>'+s.bag.length+' экземпляра · '+ids.length+' разных карт · '+s.gilt.length+' золотая. Выбор для PvE сохраняется на этом устройстве.</p>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
- head+='<div class="line reserveBar">'+btn('return','← Назад')+(edit?'<b>Колода · '+draft.length+'/20</b>'+btn('restore','Вернуть «'+esc(collection.title)+'»')+btn('save','Сохранить для PvE','',!valid(draft),'gold'):'')+'</div>'
- if(edit)head+=deckNotice(draft)+(draft.length<20?btn('fill','Дополнить до 20'):'')+riskPanel(stage,draft)
- if(cap)head+='<p class="notice">'+esc(cap)+'</p>'
+ let head=edit?'<h2>Колода Хроник</h2>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
+ const ready=edit&&valid(draft)
+ const changed=edit&&JSON.stringify(data.deck)!==JSON.stringify(draft)
+ const issue=cap||(!ready&&draft.length===20?'Проверь состав. Нужны 20 разных карт из доступной коллекции.':'')
+ head+='<div class="line reserveBar">'+btn('return',changed?'Отменить изменения':'← Назад')+
+  (edit?'<b>Колода · '+draft.length+'/20</b>'+btn('launch',fromStory?'В бой · '+roman[stage]:'В бой · выбрать акт','',!ready,'gold')+btn('save','Сохранить для PvE','',!ready):'')+
+  (edit&&issue?'<p class="notice" role="status" style="flex-basis:100%;margin:0">'+esc(issue)+'</p>':'')+'</div>'
+ if(edit)head+=savedDecks()+deckNotice(draft)+(draft.length<20?btn('fill','Дополнить до 20'):'')+
+  '<p>В бой пойдут выбранные карты. Чтобы запомнить состав на этом устройстве, нажми «Сохранить для PvE».</p>'+riskPanel(stage,draft)
  ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
- const pool=edit?lane(ids,r):doctor.filter(i=>suit(i)===r)
+ const pool=edit?lane([...draft,...ids.filter(v=>!draft.includes(v))],r):doctor.filter(i=>suit(i)===r)
  return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
  const chosen=draft.includes(i)
- return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?btn('change',(chosen?'✓ Убрать':'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
+ return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?(chosen?btn('replaceCard','Заменить',i):'')+btn('change',(chosen?'✓ Убрать':'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
  }).join('')+'</div>'
  }).join('')
 }
@@ -479,6 +528,22 @@ function hide(){
  if(ui.classList.contains('fit'))setScreen(false)
  section.hidden=true;section.classList.remove('playing');ui.replaceChildren()
 }
+function launchDraft(){
+ if(!valid(draft)||sending)return
+ const selected=draft.slice()
+ function playAct(k){
+  if(sending||!valid(selected)||!missions[k])return
+  if(snapshot.state&&!snapshot.state.done&&!window.confirm('Новый бой заменит незавершённый. Начать заново?'))return
+  if(modal.open)modal.close()
+  stage=k
+  data.deck=selected
+  suggestedCards.length=0
+  begin()
+ }
+ if(fromStory)return playAct(stage)
+ popup('<h2>Выбери акт</h2><div class="actions">'+missions.map((m,k)=>'<button data-act="'+k+'">'+roman[k]+' · '+esc(m[0])+'</button>').join('')+'<button onclick="modal.close()">Назад</button></div>')
+ for(const b of modal.querySelectorAll('[data-act]'))b.onclick=()=>playAct(Number(b.dataset.act))
+}
 root.addEventListener('click',e=>{
  const el=e.target.closest('[data-a]')
  if(!el||el.disabled)return
@@ -499,10 +564,26 @@ root.addEventListener('click',e=>{
  case 'deck':book(true);break
  case 'goldPreview':showCard(i);break
  case 'return':fromStory?story(stage):map();break
- case 'fill':draft=campaignDraft([...draft,...collection.deck,...ordinaryIds,...ids]);drawBook();break
- case 'restore':draft=campaignDraft(collection.deck);drawBook();break
+ case 'fill':draft=completeCampaignDeck(draft);drawBook();break
+ case 'pickDeck':pickDeck(i);break
+ case 'replaceCard':alternatives(i);break
+ case 'replaceWith':{
+  if(!draft.includes(replacement)||!ids.includes(i)||draft.includes(i))break
+  const proposed=draft.map(x=>x===replacement?i:x)
+  if(capError(proposed))break
+  draft=proposed;replacement=null;dialog.close();drawBook();break
+ }
  case 'change':draft=draft.includes(i)?draft.filter(v=>i!==v):[...draft,i];drawBook();break
- case 'save':if(valid(draft)){data.deck=draft.slice();save();fromStory?story(stage):map()}break
+ case 'launch':launchDraft();break
+ case 'save':
+  if(valid(draft)){
+   data.deck=draft.slice()
+   let stored=true
+   try{save()}catch{stored=false}
+   fromStory?story(stage):map()
+   if(!stored)popup('<h3>Колода выбрана для этой вкладки</h3><p>Браузер не разрешил сохранить её на устройстве. До обновления страницы можно играть.</p><button onclick="modal.close()">Понятно</button>')
+  }
+  break
  default:showCard(i)
  }
 })
