@@ -447,7 +447,7 @@ function drawBook(){
  const cap=capError(draft)
  let head=edit?'<h2>'+esc(collection.hero)+' · Моя коллекция</h2><p>'+s.bag.length+' экземпляра · '+ids.length+' разных карт · '+s.gilt.length+' золотая. Выбор для PvE сохраняется на этом устройстве.</p>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
  head+='<div class="line reserveBar">'+btn('return','← Назад')+(edit?'<b>Колода · '+draft.length+'/20</b>'+btn('restore','Вернуть «'+esc(collection.title)+'»')+btn('save','Сохранить для PvE','',!valid(draft),'gold'):'')+'</div>'
- if(edit)head+=riskPanel(stage,draft)
+ if(edit)head+=deckNotice(draft)+(draft.length<20?btn('fill','Дополнить до 20'):'')+riskPanel(stage,draft)
  if(cap)head+='<p class="notice">'+esc(cap)+'</p>'
  ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
  const pool=edit?lane(ids,r):doctor.filter(i=>suit(i)===r)
@@ -499,7 +499,8 @@ root.addEventListener('click',e=>{
  case 'deck':book(true);break
  case 'goldPreview':showCard(i);break
  case 'return':fromStory?story(stage):map();break
- case 'restore':draft=collection.deck.slice();drawBook();break
+ case 'fill':draft=campaignDraft([...draft,...collection.deck,...ordinaryIds,...ids]);drawBook();break
+ case 'restore':draft=campaignDraft(collection.deck);drawBook();break
  case 'change':draft=draft.includes(i)?draft.filter(v=>i!==v):[...draft,i];drawBook();break
  case 'save':if(valid(draft)){data.deck=draft.slice();save();fromStory?story(stage):map()}break
  default:showCard(i)
