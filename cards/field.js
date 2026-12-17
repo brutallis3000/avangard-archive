@@ -206,10 +206,10 @@ function botHand(level,count){
 function inspectBotBack(level){
  return `<div class="artFocus"><h2>${designs[level][0]}</h2>${botBack(level,true)}</div>`
 }
-function render({g,header,line,m,foe,sizes,peek,tile,backs,advantage,delta,myTurn,btn,piles,chosen,name,marked=[]}){
+function render({g,header,line,m,foe,sizes,peek,tile,backs,advantage,delta,myTurn,btn,piles,chosen,marked=[]}){
  return `<div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${backs??botHand(g.level,sizes[foe]-peek.length)}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
  ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.preparing?'':btn('pass','Пас','',!myTurn)}</div>
- <div class="handLayout">${pileDocks(g,piles)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}${g.preparing?`<button class="handInspect" data-a="inspectHand" data-x="${v}" aria-label="Изучить карту ${name(v)}" title="Изучить карту">ⓘ</button>`:''}</div>`).join('')}</div></div>
+ <div class="handLayout">${pileDocks(g,piles)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}</div>`).join('')}</div></div>
  `}`
 }
 function cast(id,mine,tile,dialog,root){
@@ -241,7 +241,7 @@ function rulePreview(preview,el,text){
  preview.style.top=clamp(y,innerHeight-h)+'px'
 }
 
-const onTable='.hand .tile, .handInspect, .arena .tile'
+const onTable='.hand .tile, .arena .tile'
 function holdToRead(ui,open,dismiss){
  let press
  function end(){
