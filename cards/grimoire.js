@@ -2676,9 +2676,19 @@ async function leaders(all=false){
   if(panel.isConnected)panel.innerHTML='<p>Не удалось загрузить рейтинг.</p>'+btn('leaders','Повторить')
  }
 }
+function taskLabel(t){
+ return t.k==='heroes'?'Разыграй из руки '+t.need+' карт группы «Герои»':t.label
+}
+function heroTaskHint(){
+ const inDeck=s.deck.filter(i=>cards[i]?.[1]==='Герои').length
+ const owned=allIds.filter(i=>cards[i][1]==='Герои'&&count(i)).length
+ return '<div style="margin-bottom:14px"><small>'+(inDeck?'В активной колоде · '+inDeck:'В активной колоде нет героев')+
+  '. Переманивание не считается. Прогресс обновится после зачётного матча.</small><br>'+
+  btn('questHeroes',owned?'Мои герои · '+owned:'Герои в альбоме','',false,'reroll')+'</div>'
+}
 function task(t,i){
  const done=t.n>=t.need
- return '<article class="quest '+(done?'paid':'')+'"><div class="line"><small>'+(done?'✓ Получено':i===3?'Бонус дня':i<0?'За неделю':'Поручение '+(i+1))+'</small><strong>+'+t.reward+' '+money[t.unit]+'</strong></div><h3>'+esc(t.label)+'</h3><div class="gauge"><progress value="'+t.n+'" max="'+t.need+'"></progress><b>'+t.n+' / '+t.need+'</b></div>'+(i>=0&&i<3&&!done&&s.roll?btn('reroll','Заменить',i,false,'reroll'):'')+'</article>'
+ return '<article class="quest '+(done?'paid':'')+'"><div class="line"><small>'+(done?'✓ Получено':i===3?'Бонус дня':i<0?'За неделю':'Поручение '+(i+1))+'</small><strong>+'+t.reward+' '+money[t.unit]+'</strong></div><h3>'+esc(taskLabel(t))+'</h3>'+(t.k==='heroes'&&!done?heroTaskHint():'')+'<div class="gauge"><progress value="'+t.n+'" max="'+t.need+'"></progress><b>'+t.n+' / '+t.need+'</b></div>'+(i>=0&&i<3&&!done&&s.roll?btn('reroll','Заменить',i,false,'reroll'):'')+'</article>'
 }
 function pantheon(){
  const n=divines.filter(i=>count(i)).length,full=n===divines.length
@@ -2727,7 +2737,7 @@ function forge(){
 function pending(g){
  if(g.done)return '<p class="notice">'+(g.credited?'Матч засчитан. Награды за выполненные поручения уже в кошельке.':'Матч вне зачёта. Условия указаны в поручениях.')+'</p>'
  const t=g.progress||{}
- return '<div class="mini">'+s.dailies.slice(0,3).map(j=>'<span>'+esc(j.label)+' <b>'+Math.min(j.need,j.n+(t[j.k]||0))+'/'+j.need+'</b></span>').join('')+'</div>'
+ return '<div class="mini">'+s.dailies.slice(0,3).map(j=>'<span>'+esc(taskLabel(j))+' <b>'+Math.min(j.need,j.n+(t[j.k]||0))+'/'+j.need+'</b></span>').join('')+'</div>'
 }
 ui.addEventListener('input',e=>{if(e.target.id==='findSmith'){findSmith=e.target.value;$('#smithResults').innerHTML=forgeList()}})
 ui.addEventListener('change',e=>{if(e.target.id==='smithTier'){smithTier=e.target.value;$('#smithResults').innerHTML=forgeList()}})
@@ -2922,6 +2932,14 @@ if(a==='updates')return openReleases();
   b.setAttribute('aria-pressed',String(on))
   b.textContent=on?'Вернуть обычную версию':'✦ Примерить золото'
   dialog.querySelector('.sampleNote').hidden=!on
+  return
+ }
+ if(a==='questHeroes'){
+  resetAlbum()
+  albumState.group='Герои'
+  if(allIds.some(i=>cards[i][1]==='Герои'&&count(i)))albumState.owned='Собраны'
+  mode='Альбом';queries[mode]='';paint()
+  $('#albumControls')?.scrollIntoView({block:'start'})
   return
  }
  if(a==='clearQuery'){queries[mode]='';if(mode==='Колода')tier='';else resetAlbum();paint();return}
