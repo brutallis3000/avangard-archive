@@ -37,5 +37,5 @@ test('Новая версия обязательна для новых боёв 
  const body={act:'read',supply1:true,balance613:true,balance614:true,pressureVersion:2}
  assert.equal(needsRefresh(old,body),false);assert.equal(needsRefresh(fresh,body),true)
  assert.equal(needsRefresh(old,{...body,act:'start'}),true)
- assert.equal(needsRefresh(fresh,{...body,aura617:true}),false)
+ assert.equal(needsRefresh(fresh,{...body,aura617:true,knights019:true}),false)
 })

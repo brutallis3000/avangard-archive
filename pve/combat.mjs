@@ -1,6 +1,6 @@
 // Shared Grimoire catalogue and abilities. Campaign-only units follow the entire catalogue.
-export {reservePlan,reserveCommit,cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from '../cards/engine/rules.mjs?v=aura617'
-import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=aura617'
+export {knightProfile019,reservePlan,reserveCommit,cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from '../cards/engine/rules.mjs?v=knights019'
+import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=knights019'
 export const units=profiles
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
@@ -25,7 +25,7 @@ export function opening(stock){
  }
 }
 export function newMagic(){
- return {aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
+ return {knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
   held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}
 }
 function duel(game,boards,context){

@@ -242,7 +242,7 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -309,7 +309,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -548,7 +548,7 @@ function finish(w,g,now,conceded=0){
  }
  }
  const entry={moves:g.moves,victoryCoins,id,a,b,level,bot:!!level,wa,wb,rounds,result,conceded:!!conceded,credited:!!valid,prize:p.packs>packs,running:p.wins,updated:new Date(now).toISOString()}
- if(level==='raven'&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion=g.magic.aura617?'6.1.7':g.magic.reserve616?'6.1.6':g.magic.balance614?'6.1.4':'6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial).spent}
+ if(level==='raven'&&g.magic?.balance613&&Array.isArray(g.stats?.[1]?.initial)){entry.balanceVersion=g.magic.knights019?'0.1.9':g.magic.aura617?'6.1.7':g.magic.reserve616?'6.1.6':g.magic.balance614?'6.1.4':'6.1.3';entry.ravenSpells=g.stats[1].initial.filter(isSpell).length;entry.ravenOS=checkDeck(g.stats[1].initial).spent}
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  payHonors(p)
  if(level){g.wonPack=entry.prize;g.credited=entry.credited}

@@ -48,9 +48,10 @@ for(const [name,value,r,s,detail] of miller){
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true){
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
+  if(modern)p=combat.knightProfile019(i,p,patch019)
   profiles[i]=p
   talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616||(i===55||i===75)&&!patch617)?combat.legacyDescription(i,supply1):p[4]
  })
