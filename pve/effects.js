@@ -35,7 +35,7 @@ function markField(ui,game,before,after){
    const units=line.querySelectorAll('.units>div')
    lane(a,r).forEach((id,index)=>{
     const slot=units[index],value=after.values[side][a.indexOf(id)]
-    if(game.burn[id]&&!rowProtected(a,r))slot.classList.add('scorched')
+    if(game.burn[id]&&!(game.magic&&id===137)&&!rowProtected(a,r))slot.classList.add('scorched')
     if(game.k===1&&side&&suit(id)===1&&gain>0)flash(slot,'pair')
     if(!changed)return
     const old=before.boards[side].indexOf(id)

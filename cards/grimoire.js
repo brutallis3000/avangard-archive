@@ -6,101 +6,7 @@ const rarityFrameStyle=document.createElement('style');
 rarityFrameStyle.textContent="\n/* Card frames communicate rarity; row insignia alone communicates the combat line. */\nbutton.tile[data-rarity]{\n --tone:#a6adb7;--edge-dark:#4e5660;--halo:transparent;--row-tone:#ebbc75;\n border:2px solid var(--tone);box-shadow:0 5px 15px #0009,0 0 0 1px var(--edge-dark),0 0 12px var(--halo);\n}\nbutton.tile[data-rarity=\"blue\"]{--tone:#64b2ee;--edge-dark:#244d76;--halo:#368fdb35}\nbutton.tile[data-rarity=\"epic\"]{--tone:#bd83ed;--edge-dark:#593576;--halo:#995de54d}\nbutton.tile[data-rarity=\"legend\"]{--tone:#e9c16e;--edge-dark:#89632e;--halo:#e6ac454a}\nbutton.tile[data-rarity=\"god\"]{--tone:#ffb94e;--edge-dark:#92531c;--halo:#ff9a4f77}\nbutton.tile[data-rarity=\"personalCard\"]{--tone:#8dd3c2;--edge-dark:#356d65;--halo:#5ac8b13d}\nbutton.tile[data-rarity].suit1{--row-tone:#c3a4f5}\nbutton.tile[data-rarity].suit2{--row-tone:#80d5d9}\nbutton.tile[data-rarity] .mark{color:var(--row-tone);border-color:var(--row-tone)}\nbutton.tile[data-rarity] .power{color:#f3e5cd;border-color:#93816b}\nbutton.tile[data-rarity] .tag{color:#dce1ea;border-color:#737d8b}\nbutton.tile[data-rarity]:after{border-color:color-mix(in srgb,var(--tone) 60%,transparent)}\nbutton.tile[data-rarity=\"god\"]:after{border:3px double #ffd68e;border-radius:35% 35% 8px 8px}\nbutton.tile[data-rarity=\"god\"] .label{background:linear-gradient(transparent,#422617 32%,#170e16)}\nbutton.tile[data-rarity=\"blue\"] .label{background:linear-gradient(transparent,#101925 30%,#0c111b)}\nbutton.tile[data-rarity=\"epic\"] .label{background:linear-gradient(transparent,#21182e 30%,#101019)}\nbutton.tile[data-rarity] .label small{color:var(--tone)}\nbutton.tile[data-rarity]:is(:hover,:focus-visible){border-color:var(--tone);box-shadow:0 6px 24px #000b,0 0 0 2px var(--edge-dark),0 0 18px var(--halo)}\nbutton.tile[data-rarity]:focus-visible{outline:2px solid #fff4dc;outline-offset:3px}\n.picked button.tile[data-rarity]{outline:2px solid #fff4dc;outline-offset:2px}\n.rarity.god{--ink:#ffd18b;--bg:#713d14}\n.rarity.common{--ink:#cbd0d7;--bg:#30343b}\nbutton.tile[data-rarity].locked{--halo:transparent}\nbutton.tile[data-rarity].locked .art{opacity:.55}\n@media(max-width:680px){.arena button.tile[data-rarity],.backs button.tile[data-rarity]{border-width:1px}}\n@media(prefers-reduced-motion:reduce){button.tile[data-rarity].foil:before{animation:none;background-position:46% 0}}\n";
 rarityFrameStyle.textContent+="\n@media(min-width:1120px){.shop{grid-template-columns:repeat(5,minmax(0,1fr))}}\n@media(min-width:761px) and (max-width:1119px){.shop{grid-template-columns:repeat(3,minmax(0,1fr))}}\n.shop article{padding:clamp(10px,1.15vw,18px);background:radial-gradient(ellipse at 50% 25%,color-mix(in srgb,var(--metal) 22%,#09111f),#0b111c 75%);box-shadow:inset 0 1px 0 #ffffff12,0 8px 18px #0004}\n.shop h3{font-size:clamp(18px,1.5vw,23px);line-height:1.16;text-wrap:balance;margin:13px 0 0}\n.shop p{margin:10px 0 18px;text-wrap:balance}\n.shop .purchase{margin-top:auto}\n.shop .purchase:disabled{opacity:.76}\n.shop .ravenCover,.sealpack .ravenCover{position:relative;display:block;isolation:isolate;width:min(85%,190px);aspect-ratio:.63;margin:10px auto 12px;border:2px solid var(--metal);border-radius:11px;outline:none;overflow:hidden;background:#0b0c13;box-shadow:0 12px 19px #000a,0 0 16px color-mix(in srgb,var(--metal) 28%,transparent),0 0 0 2px #070914}\n.sealpack .ravenCover{width:100%;margin:0}\n.ravenCover:before{content:\"\";position:absolute;inset:0;background:linear-gradient(transparent 66%,#02061244 79%,#05070eee 99%),url(\"./cards/raven-packs.webp\") var(--panel) center/510% 100% no-repeat;box-shadow:inset 0 0 15px #000b}\n.ravenCover svg{position:absolute;inset:0;width:100%;height:100%;color:var(--metal);filter:drop-shadow(0 1px 2px #000)}\n.ravenCover small{position:absolute;bottom:7.6%;left:0;width:100%;color:#fff2d6;font:600 clamp(9px,.8vw,12px) Georgia;letter-spacing:.18em;text-shadow:0 1px 4px #000}\n.ravenCover.gilt:after{content:\"\";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffd55025 44%,#fffbd97a 50%,#bceaff40 53%,transparent 62%) 100% 0/320% 100%;animation:ravenGlint 6s ease infinite;mix-blend-mode:screen}\n@keyframes ravenGlint{0%,55%{background-position:100% 0}90%,100%{background-position:0 0}}\n@media(max-width:560px){.shop .ravenCover{width:92%}.shop h3{min-height:2.32em;display:grid;align-items:center}.shop p{font-size:13px}}\n@media(prefers-reduced-motion:reduce){.ravenCover.gilt:after{animation:none;background-position:55% 0}.shop article:hover .packet{transform:none}}\n";
 rarityFrameStyle.textContent+="\n.tile.bannerHero .heroCrest,.ravenCover .avSun{background:#050403 url(\"./cards/avangard-sun.svg\") center/contain no-repeat;pointer-events:none;border-radius:50%;box-shadow:0 0 0 1px #b79558,0 2px 6px #000b}\n.ravenCover .avSun{display:block;position:absolute;z-index:3;aspect-ratio:1;width:19%;top:36%;left:5%}\n:host button.tile[data-x=\"142\"][data-rarity] .art.painting img{object-fit:cover;object-position:68% 0}\n.ravenCover.field:before{background:linear-gradient(transparent 46%,#07152355 65%,#030714f5 100%),url(\"./cards/citadel-snow.webp\") 68% top/cover no-repeat}\n.ravenCover.field .avSun{width:33%;top:auto;bottom:15%;left:33.5%}\n\n.tile.bannerHero:has(.art img) .heroCrest{display:none}\n";
-rarityFrameStyle.textContent+=`\n/* Equal gutters keep each formation on the arena centreline. */
-.arena .rank,.fit .arena .rank{--rail:clamp(74px,8vw,125px);grid-template-columns:var(--rail) minmax(0,1fr) var(--rail)}
-@media(max-width:680px){.arena .rank,.fit .arena .rank{--rail:clamp(52px,12vw,70px)}}
-.arena .rank .units{justify-content:safe center}
-.arena .units .label,.forecast>div:first-child,.hand+p,.detail.battleDetail>div{text-align:center}
-.fit .forecast>div:first-child{flex:1 1 auto}
-@media(min-width:760px){
- .fit:has(>.arena)>.forecast{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:var(--side) minmax(0,1fr) var(--side);--side:clamp(245px,27%,425px);gap:0}
- .fit:has(>.arena)>.forecast>div:first-child{grid-column:2;max-height:100%;overflow:auto}
- .fit:has(>.arena)>.forecast>div:first-child button{float:none}
- @media(min-height:651px){.fit:has(>.arena)>.forecast>div:first-child{white-space:normal}}
- .fit:has(>.arena)>.forecast strong span{display:none}
- @media(min-width:1500px){.fit:has(>.arena)>.forecast strong span{display:inline}}
- .fit:has(>.arena)>.forecast>.line{grid-column:3;justify-self:end;max-width:100%;flex-wrap:nowrap;justify-content:flex-end}
-}`;
-rarityFrameStyle.textContent+=`
-.tile[data-rarity="arcane"]{border:2px solid #45dad2!important;box-shadow:0 0 10px #19e7cf44!important}
-.tile[data-rarity="arcane"] .art{background-image:url('/cards/spells.webp');background-size:400% 300%}
-.rarity.arcane,.magicStatus{color:#86fff3;background:#102e36;border-radius:6px;padding:2px 6px}
-.magicGift{padding:10px 14px;background:#102f34;border:1px solid #357f80;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.magicPick{display:grid;gap:8px;max-height:62vh;overflow:auto}.magicPick button{text-align:left;padding:12px}
-.units>div{position:relative}.units .magicStatus{position:absolute;top:1px;left:1px;z-index:5;font-size:10px;pointer-events:none}
-`;
-rarityFrameStyle.textContent+=`
-:host .arena{--card:clamp(94px,8vw,118px)}
-@media(max-width:680px){:host .arena{--card:74px}}
-:host .fit .arena .units>div{width:69cqh}
-:host .fit .arena .units .tile{aspect-ratio:1/1.39}
-:host .arena .units .magicStatus{left:auto;top:auto;bottom:2px;right:2px}
-:host .arena.targetMode .units .tile{cursor:not-allowed;opacity:.63}
-:host .arena.targetMode .units button.tile.readyTarget{cursor:crosshair;outline:2px solid #ffdc8a;outline-offset:-2px;box-shadow:0 0 11px #ffb53bca;opacity:1}
-:host .arena.targetMode .units button.tile.readyTarget:hover{outline:3px solid #fff4d7;filter:brightness(1.25)}
-:host .arena .stagedUnit button.tile{cursor:grab;outline:2px dashed #88efea;outline-offset:-3px;touch-action:none;opacity:1}
-.stagedUnit{touch-action:none;user-select:none}
-.hand .inTransit{display:none}
-.arrowCount{position:absolute;right:2px;top:24%;background:#351a53;color:#f5dcff;border:1px solid #d5a5ff;border-radius:8px;padding:2px 4px;pointer-events:none;z-index:6;font:bold 12px system-ui}
-:host .forecast .arrowHint{color:#ebcfff;font-size:13px}
-:host .fit.phone .forecast .arrowHint{font-size:10px}
-.arena [data-drop-row].aim{cursor:pointer;box-shadow:inset 0 0 0 2px #dbbd78}
-.pileGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
-.line.palm .pileBar{display:flex;gap:4px;flex-shrink:0}
-:host .palm .pileBar button{white-space:nowrap;padding:5px 8px;border-color:#96774c;color:#ffe1a4;font-size:12px}
-@media(max-width:720px){
- .palm{flex-wrap:wrap}
- .palm .pileBar{order:4}
- .fit .palm .pileBar{order:0}
- .fit .palm>small,.fit .palm>b{display:none}
- :host .fit .palm .pileBar button{padding:3px 4px;font-size:10px}
-}
-`;
-rarityFrameStyle.textContent+=`
-:host .arena .units>div>b{z-index:8;background:#080e18;color:#ffe4a9}
-.wardGlass,.effectRail{position:absolute;pointer-events:none;z-index:6}
-.wardGlass{inset:0;border-radius:9px;border:2px solid #86eaff;background:linear-gradient(125deg,#bffaff3b,transparent 42%,#2183f22b);box-shadow:0 0 7px #449eff99,inset 0 0 9px #26beffbd}
-.wardGlass>span{display:grid;place-items:center;position:absolute;top:2%;right:2%;width:21px;height:24px;padding-bottom:3px;box-sizing:border-box;clip-path:polygon(50% 0,100% 14%,92% 70%,50% 100%,8% 70%,0 14%);background:linear-gradient(150deg,#97faff,#3cb2f3);color:#06162a;font:900 14px system-ui}
-.effectRail{right:1px;bottom:2px;display:flex;gap:1px;justify-content:center;max-width:100%;border-radius:5px;background:#0b1528f5;color:#b9f4ff;font:bold 12px/16px system-ui}
-.effectRail span{width:15px;text-align:center}
-:host .arena .units>div:has(.wardGlass) .rarity{display:none}
-:host .fit .arena .units>div{container-type:inline-size}
-.fit .wardGlass>span{width:min(38cqw,20px);height:min(43cqw,23px);font-size:min(30cqw,13px);padding-bottom:1px}
-.fit .effectRail{gap:0;font-size:min(21cqw,12px);line-height:1.15}
-.fit .effectRail span{width:min(23cqw,14px)}
-:host .fit .arena .units>div:has(.wardGlass)>b{min-width:0;padding:0 1px;font-size:min(24cqw,16px);max-width:49%;box-sizing:border-box}
-:host .palm .pileBar{display:flex;gap:6px;order:0}
-:host .palm .pileBar button{background:linear-gradient(#19374a,#102336);border:1px solid #5f9fbd;border-radius:9px;color:#dcf7ff;font-weight:650;padding:7px 10px}
-:host .palm .pileBar button+button{background:linear-gradient(#342b36,#1c1822);color:#edd9cb;border-color:#967764}
-.pileBar strong{display:inline-block;color:white;font-variant-numeric:tabular-nums}
-:host .palm .pileBar button:hover{border-color:#ffe8b0}
-:host .palm .pileBar button:before{content:'▤';margin-right:5px}
-:host .palm .pileBar button+button:before{content:'♧'}
-:host .palm{align-items:center}
-:host .fit .palm .pileBar button{padding:3px 6px}
-:host .fit .palm>small{display:none}
-:host .fit:has(>.arena)>.forecast.prepPanel,.prepPanel{display:flex;justify-content:center;align-items:center;gap:10px;color:#ffe1a3;background:#132335;border:1px solid #8e774d;border-radius:10px}
-.hand>div.exchange{position:relative}
-.hand>div.exchange .tile{outline:2px solid #ffcf77;outline-offset:-3px;filter:brightness(.7)}
-.hand>div.exchange:after{content:'↻';position:absolute;left:50%;top:40%;translate:-50% -50%;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%;background:#221706ed;color:#ffdb8d;font:bold clamp(14px,2vw,24px) system-ui;pointer-events:none}
-@media(max-width:740px){
- :host :not(.fit)>.palm{display:grid;grid-template-columns:1fr auto;gap:6px}
- :host :not(.fit)>.palm>span[role=status]{grid-column:1/-1;grid-row:1}
- :host :not(.fit)>.palm>b{display:none}
- :host :not(.fit)>.palm>small{grid-column:1/-1;grid-row:3}
- :host :not(.fit)>.palm .pileBar button{min-height:36px;padding:5px 8px}
- :host .fit .palm .pileBar button:before{display:none}
- :host .fit .palm .pileBar button{padding:2px 4px}
- :host .fit .palm>b{display:none}
-}
-`;
-rarityFrameStyle.textContent+=`
-:host div:not(.fit)>.arena.preparing .rank,:host div:not(.fit)>.arena.preparing .divide{display:none}
-.arena.preparing .backs{opacity:.7}
-:host .prepPanel{padding:7px;flex-wrap:wrap}
-:host .fit .prepPanel{padding:0 4px;flex-wrap:nowrap}
-:host .fit .palm .pileBar{align-items:center}
-`;
+GrimoireField.style(rarityFrameStyle)
 root.append(rarityFrameStyle);
 const patchNoticeStyle=document.createElement('style');patchNoticeStyle.textContent=".landsNotice{overflow:hidden;border:1px solid #876c47;border-radius:16px;background:linear-gradient(180deg,#0e152250,#111923 58%),url('/static/av/1707f5bb53824666c035.webp') center top/cover;text-align:center;padding:clamp(18px,5vw,36px);max-width:570px;margin:auto}.landsNotice small{color:#f3cd8b;letter-spacing:2px;text-transform:uppercase;font-size:11px;font-weight:700}.landsNotice h2{color:#fff3dc;margin:64px 0 12px;font-size:clamp(28px,6vw,48px);text-shadow:0 2px 10px #000}.landsNotice p{max-width:400px;margin:12px auto;color:#e6e3db}.landsNotice .line{justify-content:center;gap:8px}.landsNotice .gold{background:#7d3c32;border-color:#d6ad70;color:#fff4d7;padding:12px 20px}.landsNotice .giftSummary{color:#f4d293;font-weight:700}.landsNotice .later{background:#151c27;border-color:#5a6270}.landsNotice .fine{font-size:12px;color:#b5bbbf}@media(max-width:500px){.landsNotice h2{margin-top:42px}.landsNotice .line button{width:100%}}";root.append(patchNoticeStyle);
 const ui=root.querySelector('div'),dialog=root.querySelector('dialog'),$=s=>root.querySelector(s),esc=s=>String(s??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -748,12 +654,7 @@ function nextCast(){
  if(!entry)return
  const [game,mine,id]=entry
  if(mode!=='Дуэль'||(s.battle||bot||s.recent?.[0])?.id!==game){castQueue=[];return}
- const el=document.createElement('div')
- el.className='spellCast'
- el.setAttribute('role','status')
- el.innerHTML='<b>'+(mine?'Твоё заклинание':'Заклинание соперника')+'</b>'+tile(id,'cast',false,!mine)
- el.querySelector('button').inert=true
- ;(dialog.open?dialog:root).append(el)
+ const el=GrimoireField.cast(id,mine,tile,dialog,root)
  castTimer=setTimeout(()=>{el.remove();nextCast()},1000)
 }
 function history(g){
@@ -1061,20 +962,7 @@ function markCard(g,i){
  }
  ui.querySelector('.prepPanel').outerHTML=prepPanel(g)
 }
-function pileDocks(g){
- if(!g.tactical||g.done)return ''
- const discard=piles(g).flat().length,stock=g.reserve||0
- return `<button class="pileDock discardDock" data-a="discard" aria-label="Открыть сброс, карт: ${discard}">
-  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Сброс</b><strong>${discard}</strong><small>Рассмотреть</small>
- </button><button class="pileDock stockDock" data-a="stock" aria-label="Открыть добор, карт: ${stock}">
-  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
- </button>`
-}
-function unitEffects(o){
- const fx=[[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
- const shield=o.shield?'<span class="wardGlass" aria-label="Щит '+o.shield+'"><span>'+o.shield+'</span></span>':''
- return shield+(fx.length?'<span class="effectRail" aria-label="'+fx.map(e=>e[2]).join(', ')+'">'+fx.map(e=>'<span>'+e[1]+'</span>').join('')+'</span>':'')
-}
+const {unitEffects}=GrimoireField
 function battlefield(g){
  const m=g.bot||s.me===g.a?0:1,foe=1-m,mine=g.boards[m],enemy=g.boards[foe],myTurn=!g.done&&g.turn===(m?g.b:g.a);
  const z=g.magic?arc(g):null;const scores=[g.wa,g.wb],sizes=g.bot?[g.hand.length,g.foeSize??g.foe.length]:g.sizes,chosen=g.hand.includes(choice)?choice:null;
@@ -1097,10 +985,8 @@ function battlefield(g){
  };
  const controls=prepPanel(g)||forecastHtml(g,chosen);
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
- <div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
- ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.preparing?'':btn('pass','Пас','',!myTurn)}</div>
- <div class="handLayout">${pileDocks(g)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}${g.preparing?`<button class="handInspect" data-a="inspectHand" data-x="${v}" aria-label="Изучить карту ${name(v)}" title="Изучить карту">ⓘ</button>`:''}</div>`).join('')}</div></div>
- ${controls}`}
+ ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,name,marked,backs:g.opponent?HonorUI.handBack(g.opponent.skin?.[0],sizes[foe]-peek.length):null})}
+ ${g.done?"":controls}
  <div class="results">${g.done?advantage:""}${g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 const count=i=>s.bag.filter(v=>v===i).length;

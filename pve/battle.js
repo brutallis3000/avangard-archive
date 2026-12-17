@@ -45,6 +45,20 @@ for(const [name,value,r,s,detail] of miller){
  talents.push(suits[s]);desc.push(detail)
  profiles.push([suits[s],value,'',r,detail]);basePower.push(value)
 }
+
+// Select rules synchronously for each request. Old saves keep their original powers.
+
+function useCampaignRules(modern){
+ const catalogue=modern?combat.units:oldUnits
+ catalogue.forEach((p,i)=>{
+  profiles[i]=p
+  talents[i]=p[0];basePower[i]=p[1];desc[i]=p[4]
+ })
+}
+function campaign(game,boards=game.boards){
+ return combat.campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,doctor,penaltyTargets,penalty,rowProtected,first,suit,miller})
+}
+useCampaignRules(true)
 // Doctor cards follow the same rank-based modifiers as ordinary units.
 function power(i,a,b,game=g){
  if(i<first)return strength(i,a,b)
@@ -82,14 +96,15 @@ function pressureBonus(g,[a,b]=g.boards){
  return formation+Math.min(g.k===0?2:3,heavy)
 }
 function score(g,boards=g.boards){
+ const z=g.magic?campaign(g,boards):null
  const [a,b]=boards
  const conspiracy=b.some(i=>suit(i)===3)
  const targets=penaltyTargets(g,boards)
  const values=boards.map((side,j)=>side.map(i=>{
   const loss=(g.burn[i]||0)+(j===0&&targets.includes(i)?penalty(g.k,i):0)
-  return Math.max(0,power(i,side,boards[1-j],g)-(rowProtected(side,row(i))?0:loss))
+  return Math.max(0,(z?z.power(j,i):power(i,side,boards[1-j],g))-(rowProtected(side,row(i))||(g.magic&&i===137)?0:loss))
  }))
- const ranks=boards.map((side,j)=>marks.map((_,r)=>side.reduce((s,i,k)=>s+(row(i)===r?values[j][k]:0),0)))
+ const ranks=boards.map((side,j)=>marks.slice(0,3).map((_,r)=>side.reduce((s,i,k)=>s+((z?z.pos(j,i):row(i))===r?values[j][k]:0),0)))
  let bonus=[0,0]
  if(!g.k)bonus=[new Set(a.map(row)).size,0]
  if(g.k===1)bonus=[5*(lane(a,2).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
@@ -103,14 +118,15 @@ function score(g,boards=g.boards){
 }
 let g
 function supportFor(k,deck){
- const base=deck.reduce((sum,i)=>sum+basePower[i],0)
+ const base=deck.reduce((sum,i)=>sum+(isSpell(i)?5:basePower[i]),0)
  return Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
 }
 function start(k,deck){
  if(!valid(deck))throw Error('Нужны 20 разных карт')
  const stocks=[shuffle(deck),enemyDeck(k)]
+ combat.opening(stocks[0])
  const support=supportFor(k,deck)
- g={k,balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
  redraw(g,2)
@@ -146,6 +162,10 @@ function advance(g){
  g.done=g.wins[0]===g.wins[1]?'draw':g.wins[0]>g.wins[1]?'win':'loss'
  return
  }
+ if(g.magic){
+  for(const side of [0,1])g.magic.discard[side].push(...g.boards[side])
+  g.magic.casts52=[0,0]
+ }
  g.starter=a===b?1-g.starter:Number(b>a)
  g.hands.forEach((h,j)=>{
  g.stocks[j]=shuffle(g.stocks[j])
@@ -155,7 +175,7 @@ function advance(g){
  if(g.rounds.length===1)redraw(g,1)
  g.pause=true
 }
-function move(g,i){
+function move(g,i,target){
  if(g.done||g.choice||g.pause)return
  const j=g.side,h=g.hands[j],who=j?missions[g.k][1]:'Ты'
  if(g.pass[j]||(i!==null&&!h.includes(i)))throw Error('Недоступный ход')
@@ -164,13 +184,20 @@ function move(g,i){
  else{
  g.turn++;g.fire=null;g.played=i
  if(j)g.boards[j].push(i)
- else g.boards=deploy(i,...g.boards,g.archive,'left')
+ else if(g.magic){
+  campaign(g).play(i,target)
+  if(isSpell(i))(g.spent??=[]).push(i)
+  const fx=g.magic.fx
+  for(const [id] of fx.hits)g.log.unshift('Урон · '+names[id])
+  for(const [,id] of fx.deaths)g.log.unshift('Погибает · '+names[id])
+  if(fx.v!=null&&!fx.hits.length)g.log.unshift('Цель · '+names[fx.v])
+ }else g.boards=deploy(i,...g.boards,g.archive,'left')
  h.splice(h.indexOf(i),1)
  if(!h.length)g.pass[j]=true
  if(j)g.last=i
  g.log.unshift(who+' · '+names[i]+' · '+marks[row(i)])
  const n=g.boards[0].length+g.boards[1].length
- if(!g.k&&g.turn%2===0){
+ if(!g.k&&g.turn%2===0&&g.boards.some(a=>a.length)){
  const all=g.boards.flat(),r=pick([...new Set(all.map(row))])
  g.fire=r
  for(const id of lane(all,r))g.burn[id]=(g.burn[id]||0)+1

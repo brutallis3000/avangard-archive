@@ -1,0 +1,131 @@
+// Shared arena, score rails, opponent hand, player hand and piles for all modes.
+const GrimoireField=(()=>{
+function style(rarityFrameStyle){
+rarityFrameStyle.textContent+=`\n/* Equal gutters keep each formation on the arena centreline. */
+.arena .rank,.fit .arena .rank{--rail:clamp(74px,8vw,125px);grid-template-columns:var(--rail) minmax(0,1fr) var(--rail)}
+@media(max-width:680px){.arena .rank,.fit .arena .rank{--rail:clamp(52px,12vw,70px)}}
+.arena .rank .units{justify-content:safe center}
+.arena .units .label,.forecast>div:first-child,.hand+p,.detail.battleDetail>div{text-align:center}
+.fit .forecast>div:first-child{flex:1 1 auto}
+@media(min-width:760px){
+ .fit:has(>.arena)>.forecast{display:grid;grid-template-rows:minmax(0,1fr);grid-template-columns:var(--side) minmax(0,1fr) var(--side);--side:clamp(245px,27%,425px);gap:0}
+ .fit:has(>.arena)>.forecast>div:first-child{grid-column:2;max-height:100%;overflow:auto}
+ .fit:has(>.arena)>.forecast>div:first-child button{float:none}
+ @media(min-height:651px){.fit:has(>.arena)>.forecast>div:first-child{white-space:normal}}
+ .fit:has(>.arena)>.forecast strong span{display:none}
+ @media(min-width:1500px){.fit:has(>.arena)>.forecast strong span{display:inline}}
+ .fit:has(>.arena)>.forecast>.line{grid-column:3;justify-self:end;max-width:100%;flex-wrap:nowrap;justify-content:flex-end}
+}`;
+rarityFrameStyle.textContent+=`
+.tile[data-rarity="arcane"]{border:2px solid #45dad2!important;box-shadow:0 0 10px #19e7cf44!important}
+.tile[data-rarity="arcane"] .art{background-image:url('/cards/spells.webp');background-size:400% 300%}
+.rarity.arcane,.magicStatus{color:#86fff3;background:#102e36;border-radius:6px;padding:2px 6px}
+.magicGift{padding:10px 14px;background:#102f34;border:1px solid #357f80;border-radius:14px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.magicPick{display:grid;gap:8px;max-height:62vh;overflow:auto}.magicPick button{text-align:left;padding:12px}
+.units>div{position:relative}.units .magicStatus{position:absolute;top:1px;left:1px;z-index:5;font-size:10px;pointer-events:none}
+`;
+rarityFrameStyle.textContent+=`
+:host .arena{--card:clamp(94px,8vw,118px)}
+@media(max-width:680px){:host .arena{--card:74px}}
+:host .fit .arena .units>div{width:69cqh}
+:host .fit .arena .units .tile{aspect-ratio:1/1.39}
+:host .arena .units .magicStatus{left:auto;top:auto;bottom:2px;right:2px}
+:host .arena.targetMode .units .tile{cursor:not-allowed;opacity:.63}
+:host .arena.targetMode .units button.tile.readyTarget{cursor:crosshair;outline:2px solid #ffdc8a;outline-offset:-2px;box-shadow:0 0 11px #ffb53bca;opacity:1}
+:host .arena.targetMode .units button.tile.readyTarget:hover{outline:3px solid #fff4d7;filter:brightness(1.25)}
+:host .arena .stagedUnit button.tile{cursor:grab;outline:2px dashed #88efea;outline-offset:-3px;touch-action:none;opacity:1}
+.stagedUnit{touch-action:none;user-select:none}
+.hand .inTransit{display:none}
+.arrowCount{position:absolute;right:2px;top:24%;background:#351a53;color:#f5dcff;border:1px solid #d5a5ff;border-radius:8px;padding:2px 4px;pointer-events:none;z-index:6;font:bold 12px system-ui}
+:host .forecast .arrowHint{color:#ebcfff;font-size:13px}
+:host .fit.phone .forecast .arrowHint{font-size:10px}
+.arena [data-drop-row].aim{cursor:pointer;box-shadow:inset 0 0 0 2px #dbbd78}
+.pileGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px}
+.line.palm .pileBar{display:flex;gap:4px;flex-shrink:0}
+:host .palm .pileBar button{white-space:nowrap;padding:5px 8px;border-color:#96774c;color:#ffe1a4;font-size:12px}
+@media(max-width:720px){
+ .palm{flex-wrap:wrap}
+ .palm .pileBar{order:4}
+ .fit .palm .pileBar{order:0}
+ .fit .palm>small,.fit .palm>b{display:none}
+ :host .fit .palm .pileBar button{padding:3px 4px;font-size:10px}
+}
+`;
+rarityFrameStyle.textContent+=`
+:host .arena .units>div>b{z-index:8;background:#080e18;color:#ffe4a9}
+.wardGlass,.effectRail{position:absolute;pointer-events:none;z-index:6}
+.wardGlass{inset:0;border-radius:9px;border:2px solid #86eaff;background:linear-gradient(125deg,#bffaff3b,transparent 42%,#2183f22b);box-shadow:0 0 7px #449eff99,inset 0 0 9px #26beffbd}
+.wardGlass>span{display:grid;place-items:center;position:absolute;top:2%;right:2%;width:21px;height:24px;padding-bottom:3px;box-sizing:border-box;clip-path:polygon(50% 0,100% 14%,92% 70%,50% 100%,8% 70%,0 14%);background:linear-gradient(150deg,#97faff,#3cb2f3);color:#06162a;font:900 14px system-ui}
+.effectRail{right:1px;bottom:2px;display:flex;gap:1px;justify-content:center;max-width:100%;border-radius:5px;background:#0b1528f5;color:#b9f4ff;font:bold 12px/16px system-ui}
+.effectRail span{width:15px;text-align:center}
+:host .arena .units>div:has(.wardGlass) .rarity{display:none}
+:host .fit .arena .units>div{container-type:inline-size}
+.fit .wardGlass>span{width:min(38cqw,20px);height:min(43cqw,23px);font-size:min(30cqw,13px);padding-bottom:1px}
+.fit .effectRail{gap:0;font-size:min(21cqw,12px);line-height:1.15}
+.fit .effectRail span{width:min(23cqw,14px)}
+:host .fit .arena .units>div:has(.wardGlass)>b{min-width:0;padding:0 1px;font-size:min(24cqw,16px);max-width:49%;box-sizing:border-box}
+:host .palm .pileBar{display:flex;gap:6px;order:0}
+:host .palm .pileBar button{background:linear-gradient(#19374a,#102336);border:1px solid #5f9fbd;border-radius:9px;color:#dcf7ff;font-weight:650;padding:7px 10px}
+:host .palm .pileBar button+button{background:linear-gradient(#342b36,#1c1822);color:#edd9cb;border-color:#967764}
+.pileBar strong{display:inline-block;color:white;font-variant-numeric:tabular-nums}
+:host .palm .pileBar button:hover{border-color:#ffe8b0}
+:host .palm .pileBar button:before{content:'▤';margin-right:5px}
+:host .palm .pileBar button+button:before{content:'♧'}
+:host .palm{align-items:center}
+:host .fit .palm .pileBar button{padding:3px 6px}
+:host .fit .palm>small{display:none}
+:host .fit:has(>.arena)>.forecast.prepPanel,.prepPanel{display:flex;justify-content:center;align-items:center;gap:10px;color:#ffe1a3;background:#132335;border:1px solid #8e774d;border-radius:10px}
+.hand>div.exchange{position:relative}
+.hand>div.exchange .tile{outline:2px solid #ffcf77;outline-offset:-3px;filter:brightness(.7)}
+.hand>div.exchange:after{content:'↻';position:absolute;left:50%;top:40%;translate:-50% -50%;width:1.5em;height:1.5em;display:grid;place-items:center;border-radius:50%;background:#221706ed;color:#ffdb8d;font:bold clamp(14px,2vw,24px) system-ui;pointer-events:none}
+@media(max-width:740px){
+ :host :not(.fit)>.palm{display:grid;grid-template-columns:1fr auto;gap:6px}
+ :host :not(.fit)>.palm>span[role=status]{grid-column:1/-1;grid-row:1}
+ :host :not(.fit)>.palm>b{display:none}
+ :host :not(.fit)>.palm>small{grid-column:1/-1;grid-row:3}
+ :host :not(.fit)>.palm .pileBar button{min-height:36px;padding:5px 8px}
+ :host .fit .palm .pileBar button:before{display:none}
+ :host .fit .palm .pileBar button{padding:2px 4px}
+ :host .fit .palm>b{display:none}
+}
+`;
+rarityFrameStyle.textContent+=`
+:host div:not(.fit)>.arena.preparing .rank,:host div:not(.fit)>.arena.preparing .divide{display:none}
+.arena.preparing .backs{opacity:.7}
+:host .prepPanel{padding:7px;flex-wrap:wrap}
+:host .fit .prepPanel{padding:0 4px;flex-wrap:nowrap}
+:host .fit .palm .pileBar{align-items:center}
+`;
+}
+function pileDocks(g,piles){
+ if(!g.tactical||g.done)return ''
+ const discard=piles(g).flat().length,stock=g.reserve||0
+ return `<button class="pileDock discardDock" data-a="discard" aria-label="Открыть сброс, карт: ${discard}">
+  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Сброс</b><strong>${discard}</strong><small>Рассмотреть</small>
+ </button><button class="pileDock stockDock" data-a="stock" aria-label="Открыть добор, карт: ${stock}">
+  <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
+ </button>`
+}
+function unitEffects(o){
+ const fx=[[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
+ const shield=o.shield?'<span class="wardGlass" aria-label="Щит '+o.shield+'"><span>'+o.shield+'</span></span>':''
+ return shield+(fx.length?'<span class="effectRail" aria-label="'+fx.map(e=>e[2]).join(', ')+'">'+fx.map(e=>'<span>'+e[1]+'</span>').join('')+'</span>':'')
+}
+
+function render({g,header,line,m,foe,sizes,peek,tile,backs,advantage,delta,myTurn,btn,piles,chosen,name,marked=[]}){
+ return `<div class="arena ${g.preparing?'preparing':''}">${header(foe)}<div class="backs" role="group" aria-label="Карт в руке соперника · ${sizes[foe]}">${peek.map(i=>tile(i,i===0?'neutral':'rival',false,true)).join('')}${backs??'<span aria-hidden="true">✧</span>'.repeat(Math.max(0,sizes[foe]-peek.length))}</div>${[2,1,0].map(r=>line(foe,r)).join('')}<div class="divide">◆</div>${[0,1,2].map(r=>line(m,r)).join('')}${header(m)}</div>
+ ${g.done?'':`<div class="line palm"><b>Рука · ${g.hand.length}</b>${advantage}<small>${delta===0?'Поровну':delta>0?'У тебя +'+delta:'У соперника +'+(-delta)}${g.tactical?'':' · Правила прежней партии'}${g.pass[m]?' · Пас':g.swaps?' · Замен · '+g.swaps:''}</small>${g.preparing?'':btn('pass','Пас','',!myTurn)}</div>
+ <div class="handLayout">${pileDocks(g,piles)}<div class="hand">${g.hand.map(v=>`<div class="${g.preparing&&marked.includes(v)?'exchange':v===chosen?'picked':''}">${tile(v,'choose')}${g.preparing?`<button class="handInspect" data-a="inspectHand" data-x="${v}" aria-label="Изучить карту ${name(v)}" title="Изучить карту">ⓘ</button>`:''}</div>`).join('')}</div></div>
+ `}`
+}
+function cast(id,mine,tile,dialog,root){
+ const el=document.createElement('div')
+ el.className='spellCast'
+ el.setAttribute('role','status')
+ el.innerHTML='<b>'+(mine?'Твоё заклинание':'Заклинание соперника')+'</b>'+tile(id,'cast',false,!mine)
+ el.querySelector('button').inert=true
+ ;(dialog.open?dialog:root).append(el)
+ return el
+}
+return {render,style,unitEffects,cast}
+})()
