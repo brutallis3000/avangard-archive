@@ -1,0 +1,96 @@
+/* Raven's shop — reveal only the server's draw, in its original order. */
+.packDemo{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;padding:12px 0 24px}
+.packDemo button,.packTheatre .packChoices button{font:normal 17px/1.2 Georgia,serif;min-height:44px;background:linear-gradient(#25252b,#141419);border:1px solid #82623e;color:#ffe9be;border-radius:9px;padding:10px 22px}
+.packDemo button:hover,.packTheatre .packChoices button:hover{filter:brightness(1.24);border-color:#f8ce81}
+:host dialog[open]:has(>.packTheatre){
+  --bronze:#e8bc78;
+  width:min(1220px,97vw);max-width:97vw;max-height:96dvh;padding:0;
+  background:radial-gradient(ellipse at center,#24160570,#080911f2 79%),linear-gradient(#080810b3,#080810ba),url('/pve/archive.webp') center 53%/cover;
+  box-shadow:0 12px 80px #000e,inset 0 0 0 4px #0e0b0c,inset 0 0 0 5px #ad81445e;
+  color:#ebddc1;border:1px solid #9d7747;border-radius:19px;
+  overflow-x:hidden;overscroll-behavior:contain
+}
+dialog:has(>.packTheatre)::backdrop{background:#020308d9;backdrop-filter:blur(6px)}
+dialog:has(>.packTheatre)>.close{position:absolute;z-index:5;right:16px;top:15px;margin:0}
+dialog:has(>.packTheatre)>.close button{background:#110f13d9;color:#d9c6a9;border-color:#887052;border-radius:20px;padding:7px 14px}
+.packTheatre{position:relative;text-align:center;padding:clamp(24px,4vh,58px) clamp(14px,3vw,40px);isolation:isolate}
+.packTheatre [hidden]{display:none!important}
+.packTheatre .packOverline{font:600 clamp(10px,1vw,12px)/1.4 system-ui;letter-spacing:.24em;text-transform:uppercase;color:var(--bronze);display:flex;align-items:center;justify-content:center;gap:16px}
+.packOverline:before,.packOverline:after{content:'';height:1px;width:min(95px,8vw);background:linear-gradient(90deg,transparent,#c19359)}
+.packOverline:after{transform:scaleX(-1)}
+.packTheatre h2{color:#ffebbe;font:400 clamp(27px,3vw,42px)/1.1 Georgia,serif;text-shadow:0 1px 5px #070506;margin:10px 0 7px}
+.packLive{font:14px/1.35 system-ui;color:#ded6c9}
+.packStage{position:relative;display:grid;min-height:clamp(290px,49dvh,475px);place-items:center;perspective:1000px;padding-block:25px}
+.packTheatre .packCase{position:relative;isolation:isolate;grid-area:1/1;border:0;padding:0;background:none;width:clamp(145px,25dvh,230px);aspect-ratio:.63;overflow:visible;cursor:pointer;transition:transform .35s ease}
+.packCase:enabled:is(:hover,:focus-visible){transform:translateY(-5px) rotateY(-7deg);outline-offset:10px}
+.packTheatre .packCase:disabled{opacity:1;pointer-events:none}
+.packLeft,.packRight{position:absolute;display:block;inset:0;filter:drop-shadow(0 5px 16px #000a)}
+.packLeft{clip-path:polygon(0 0,48% 0,55% 18%,47% 25%,55% 43%,45% 51%,56% 67%,48% 74%,58% 100%,0 100%)}
+.packRight{clip-path:polygon(47% 0,100% 0,100% 100%,57% 100%,47% 74%,55% 67%,44% 51%,54% 43%,46% 25%,54% 18%)}
+.packCase .packet.ravenCover{position:relative;display:block;isolation:isolate;width:100%;height:100%;max-width:none;aspect-ratio:.63;margin:0;border:2px solid var(--metal);border-radius:11px;overflow:hidden;padding:0}
+.packCase .packet.ravenCover small{font-size:clamp(10px,1.35vw,15px)}
+.packCase .packHalo,.packCase .packHalo:after{position:absolute;inset:50% auto auto 50%;width:195%;aspect-ratio:1;border:1px solid #f4bd685e;border-radius:50%;box-shadow:0 0 60px #ef9c1918;transform:translate(-50%,-50%);pointer-events:none}
+.packHalo{background:radial-gradient(closest-side,#ffc65b99,#c2771a38 54%,transparent 99%),repeating-conic-gradient(#fac68130 0deg,transparent 1deg 8deg);mask-image:radial-gradient(closest-side,#000 38%,#0007 92%,transparent);animation:packOrbit 65s linear infinite}
+.packCase .packHalo:after{content:'';width:86%;border:1px dashed #ffd899;outline:1px solid #eeb457;outline-offset:9px}
+.packWax{position:absolute;display:grid;place-items:center;left:50%;top:67%;width:28%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:46% 51% 45% 53%;font:clamp(19px,4vh,38px) Georgia;line-height:1;color:#ffdd9e;background:radial-gradient(#9b2920,#650f14 53%,#bc4031 60%,#400809 72%);box-shadow:inset 1px 2px 2px #ffc37890,0 6px 6px #0009,0 0 28px #d9672b80;text-shadow:0 2px 1px #411108;animation:packPulse 2.2s ease-in-out infinite}
+.packTheatre :is(.packChoices,.packDone){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:11px}
+.packTheatre .packChoices button.gold{background:linear-gradient(130deg,#923a28,#52131c);border-color:#cc9952;box-shadow:inset 0 0 0 3px #370c0fab,inset 0 0 0 4px #dcaa5d57,0 4px 18px #09050588}
+.packTheatre.dealt .packCase{position:absolute;animation:packExit .72s both}
+.packTheatre.dealt .packLeft{animation:packTear .68s both;--dir:-1}
+.packTheatre.dealt .packRight{animation:packTear .68s both;--dir:1}
+.packTheatre.dealt .packWax,.packTheatre.dealt .packHalo{animation:packFlash .52s both}
+.packTheatre .packSpread{grid-area:1/1;display:grid;width:100%;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(9px,1.5vw,25px);align-items:start}
+.packSlot{--beam:#c2beb6;position:relative;perspective:740px;min-width:0;padding-bottom:29px;animation:packDeal .54s cubic-bezier(.12,.77,.23,1) calc(.28s + var(--deal)) backwards}
+.packSlot[data-tone=gold],.packSlot[data-tone=legend]{--beam:#ffbe50}
+.packSlot[data-tone=god]{--beam:#ffe096}
+.packSlot[data-tone=blue]{--beam:#6fc3ff}
+.packSlot[data-tone=epic]{--beam:#ce9dff}
+.packSlot[data-tone=arcane]{--beam:#8af1dd}
+.packSlot .packBack{position:relative;width:100%;display:block;aspect-ratio:.688;border-radius:12px;padding:0;border:1px solid var(--beam);background:#100e16 url('/cards/raven-back.svg') center/cover;box-shadow:0 4px 20px #000a,0 0 14px color-mix(in srgb,var(--beam) 42%,transparent);transition:transform .3s ease}
+.packSlot .packBack:is(:hover,:focus-visible){transform:translateY(-6px) rotateY(-7deg);box-shadow:0 0 21px var(--beam)}
+.packSlot .packBack span{position:absolute;bottom:-6px;left:50%;width:12px;height:12px;transform:translateX(-50%) rotate(45deg);background:var(--beam);border:2px solid #251f17;box-shadow:0 0 12px var(--beam)}
+.packTheatre .packFront{position:relative;animation:packFlip .5s ease-out both}
+.packTier{position:absolute;top:calc(100% + 9px);left:-3%;width:106%;color:var(--beam);font:500 clamp(10px,1.1vw,14px)/1.15 system-ui;text-shadow:0 1px 3px #111}
+.packSlot.revealed:before{content:'';position:absolute;pointer-events:none;inset:-25%;background:repeating-conic-gradient(var(--beam) 0deg,transparent 2deg 15deg);mask-image:radial-gradient(closest-side,black,transparent);animation:packBurst .7s both}
+.packFast .packCase{display:none}
+.packFast .packSlot{animation:none}
+.packFast .packFront,.packFast .packSlot.revealed:before{animation-delay:var(--deal)}
+@keyframes packPulse{50%{filter:brightness(1.38);scale:1.04}}
+@keyframes packOrbit{to{transform:translate(-50%,-50%) rotate(360deg)}}
+@keyframes packExit{to{visibility:hidden}}
+@keyframes packTear{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*120%)) rotate(calc(var(--dir)*36deg)) rotateY(calc(var(--dir)*80deg));opacity:0}}
+@keyframes packFlash{to{transform:translate(-50%,-50%) scale(2.2);filter:brightness(2);opacity:0}}
+@keyframes packDeal{from{transform:translateX(calc(var(--pos)*-90%)) translateY(28px) rotate(calc(var(--pos)*-9deg)) scale(.75);opacity:0}}
+@keyframes packFlip{from{transform:rotateY(-87deg) scale(.9);filter:brightness(2)}62%{transform:rotateY(7deg) scale(1.055)}to{transform:none;filter:none}}
+@keyframes packBurst{from{transform:scale(.4);opacity:1}to{transform:scale(1.23) rotate(25deg);opacity:0}}
+@media(max-width:750px){
+  .packTheatre{padding:50px 12px 18px}
+  .packTheatre .packSpread{grid-template-columns:repeat(6,minmax(0,1fr));row-gap:20px}
+  .packSlot{grid-column:span 2}
+  .packSlot:nth-child(4){grid-column:2/span 2}
+  dialog:has(>.packTheatre)>.close{top:7px;right:8px}
+  .packTheatre .packChoices button{font-size:15px;padding:10px 14px}
+  .packStage{padding-block:16px;min-height:clamp(245px,44dvh,420px)}
+  .packLive{font-size:12px}
+}
+@media(max-width:750px), (max-height:520px) and (orientation:landscape){
+  .packTheatre .tile .label em{display:none}
+  .packTheatre .tile .label{justify-content:center;gap:4px;padding:4px 3px}
+  .packTheatre .tile .label strong{font-size:clamp(11px,3vw,14px)}
+  .packTheatre .tile :is(.power,.mark){font-size:13px;padding:3px 6px}
+}
+@media(max-height:520px) and (orientation:landscape){
+  .packTheatre{padding:15px 20px}
+  .packTheatre h2{font-size:23px;margin:4px 0}
+  .packTheatre .packSpread{grid-template-columns:repeat(5,minmax(0,1fr));max-width:165dvh}
+  .packTheatre .packSlot:nth-child(n){grid-column:span 1}
+  .packTheatre .packTier{font-size:10px}
+  .packStage{padding-block:12px;min-height:0}
+  .packTheatre .packCase{width:32dvh}
+  .packTheatre .packChoices button{font-size:14px;padding:8px 14px;min-height:38px}
+  .packTheatre .packOverline{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .packTheatre *,.packTheatre *:before{animation:none!important;transition:none!important}
+  .packTheatre.dealt .packCase{display:none}
+}

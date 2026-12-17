@@ -181,8 +181,8 @@ function pileDocks(g,piles){
   <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
  </button>`
 }
-function unitEffects(o){
- const fx=[[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
+function unitEffects(o,carry=false){
+ const fx=[[carry,'↻','Останется в следующем раунде, если сохранит щит'],[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
  const shield=o.shield?'<span class="wardGlass" aria-label="Щит '+o.shield+'"><span>'+o.shield+'</span></span>':''
  return shield+(fx.length?'<span class="effectRail" aria-label="'+fx.map(e=>e[2]).join(', ')+'">'+fx.map(e=>'<span>'+e[1]+'</span>').join('')+'</span>':'')
 }

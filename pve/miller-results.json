@@ -1,0 +1,400 @@
+{
+  "decks": 216,
+  "duelsEach": 1728,
+  "starterOS": [
+    71,
+    81
+  ],
+  "bySpellCount": [
+    72,
+    36,
+    36,
+    36,
+    36
+  ],
+  "before": {
+    "sha256": "c8c833e9cee46f99550bcb060a6e1eaed1a682a42ae548c8ba71106cd43de071",
+    "all": [
+      {
+        "games": 432,
+        "wins": 243,
+        "draws": 22,
+        "losses": 167,
+        "winPct": 56.25
+      },
+      {
+        "games": 432,
+        "wins": 191,
+        "draws": 18,
+        "losses": 223,
+        "winPct": 44.21
+      },
+      {
+        "games": 432,
+        "wins": 91,
+        "draws": 16,
+        "losses": 325,
+        "winPct": 21.06
+      },
+      {
+        "games": 432,
+        "wins": 55,
+        "draws": 15,
+        "losses": 362,
+        "winPct": 12.73
+      }
+    ],
+    "casual": [
+      {
+        "games": 216,
+        "wins": 109,
+        "draws": 13,
+        "losses": 94,
+        "winPct": 50.46
+      },
+      {
+        "games": 216,
+        "wins": 84,
+        "draws": 11,
+        "losses": 121,
+        "winPct": 38.89
+      },
+      {
+        "games": 216,
+        "wins": 47,
+        "draws": 10,
+        "losses": 159,
+        "winPct": 21.76
+      },
+      {
+        "games": 216,
+        "wins": 26,
+        "draws": 7,
+        "losses": 183,
+        "winPct": 12.04
+      }
+    ],
+    "planner": [
+      {
+        "games": 216,
+        "wins": 134,
+        "draws": 9,
+        "losses": 73,
+        "winPct": 62.04
+      },
+      {
+        "games": 216,
+        "wins": 107,
+        "draws": 7,
+        "losses": 102,
+        "winPct": 49.54
+      },
+      {
+        "games": 216,
+        "wins": 44,
+        "draws": 6,
+        "losses": 166,
+        "winPct": 20.37
+      },
+      {
+        "games": 216,
+        "wins": 29,
+        "draws": 8,
+        "losses": 179,
+        "winPct": 13.43
+      }
+    ],
+    "spells": [
+      {
+        "games": 288,
+        "wins": 164,
+        "draws": 16,
+        "losses": 108,
+        "winPct": 56.94
+      },
+      {
+        "games": 288,
+        "wins": 112,
+        "draws": 12,
+        "losses": 164,
+        "winPct": 38.89
+      },
+      {
+        "games": 288,
+        "wins": 50,
+        "draws": 9,
+        "losses": 229,
+        "winPct": 17.36
+      },
+      {
+        "games": 288,
+        "wins": 26,
+        "draws": 11,
+        "losses": 251,
+        "winPct": 9.03
+      }
+    ],
+    "units": [
+      {
+        "games": 72,
+        "wins": 50,
+        "draws": 4,
+        "losses": 18,
+        "winPct": 69.44
+      },
+      {
+        "games": 72,
+        "wins": 50,
+        "draws": 1,
+        "losses": 21,
+        "winPct": 69.44
+      },
+      {
+        "games": 72,
+        "wins": 22,
+        "draws": 5,
+        "losses": 45,
+        "winPct": 30.56
+      },
+      {
+        "games": 72,
+        "wins": 14,
+        "draws": 1,
+        "losses": 57,
+        "winPct": 19.44
+      }
+    ],
+    "starter": [
+      {
+        "games": 72,
+        "wins": 29,
+        "draws": 2,
+        "losses": 41,
+        "winPct": 40.28
+      },
+      {
+        "games": 72,
+        "wins": 29,
+        "draws": 5,
+        "losses": 38,
+        "winPct": 40.28
+      },
+      {
+        "games": 72,
+        "wins": 19,
+        "draws": 2,
+        "losses": 51,
+        "winPct": 26.39
+      },
+      {
+        "games": 72,
+        "wins": 15,
+        "draws": 3,
+        "losses": 54,
+        "winPct": 20.83
+      }
+    ]
+  },
+  "after": {
+    "sha256": "8582d892067745a09916b7011adfdce9f15dee9239f26b3bdd7cc7bb08676f82",
+    "all": [
+      {
+        "games": 432,
+        "wins": 317,
+        "draws": 14,
+        "losses": 101,
+        "winPct": 73.38
+      },
+      {
+        "games": 432,
+        "wins": 283,
+        "draws": 20,
+        "losses": 129,
+        "winPct": 65.51
+      },
+      {
+        "games": 432,
+        "wins": 192,
+        "draws": 17,
+        "losses": 223,
+        "winPct": 44.44
+      },
+      {
+        "games": 432,
+        "wins": 108,
+        "draws": 17,
+        "losses": 307,
+        "winPct": 25
+      }
+    ],
+    "casual": [
+      {
+        "games": 216,
+        "wins": 159,
+        "draws": 8,
+        "losses": 49,
+        "winPct": 73.61
+      },
+      {
+        "games": 216,
+        "wins": 136,
+        "draws": 13,
+        "losses": 67,
+        "winPct": 62.96
+      },
+      {
+        "games": 216,
+        "wins": 100,
+        "draws": 9,
+        "losses": 107,
+        "winPct": 46.3
+      },
+      {
+        "games": 216,
+        "wins": 43,
+        "draws": 5,
+        "losses": 168,
+        "winPct": 19.91
+      }
+    ],
+    "planner": [
+      {
+        "games": 216,
+        "wins": 158,
+        "draws": 6,
+        "losses": 52,
+        "winPct": 73.15
+      },
+      {
+        "games": 216,
+        "wins": 147,
+        "draws": 7,
+        "losses": 62,
+        "winPct": 68.06
+      },
+      {
+        "games": 216,
+        "wins": 92,
+        "draws": 8,
+        "losses": 116,
+        "winPct": 42.59
+      },
+      {
+        "games": 216,
+        "wins": 65,
+        "draws": 12,
+        "losses": 139,
+        "winPct": 30.09
+      }
+    ],
+    "spells": [
+      {
+        "games": 288,
+        "wins": 220,
+        "draws": 10,
+        "losses": 58,
+        "winPct": 76.39
+      },
+      {
+        "games": 288,
+        "wins": 193,
+        "draws": 15,
+        "losses": 80,
+        "winPct": 67.01
+      },
+      {
+        "games": 288,
+        "wins": 135,
+        "draws": 11,
+        "losses": 142,
+        "winPct": 46.88
+      },
+      {
+        "games": 288,
+        "wins": 63,
+        "draws": 12,
+        "losses": 213,
+        "winPct": 21.88
+      }
+    ],
+    "units": [
+      {
+        "games": 72,
+        "wins": 57,
+        "draws": 2,
+        "losses": 13,
+        "winPct": 79.17
+      },
+      {
+        "games": 72,
+        "wins": 57,
+        "draws": 1,
+        "losses": 14,
+        "winPct": 79.17
+      },
+      {
+        "games": 72,
+        "wins": 33,
+        "draws": 5,
+        "losses": 34,
+        "winPct": 45.83
+      },
+      {
+        "games": 72,
+        "wins": 26,
+        "draws": 4,
+        "losses": 42,
+        "winPct": 36.11
+      }
+    ],
+    "starter": [
+      {
+        "games": 72,
+        "wins": 40,
+        "draws": 2,
+        "losses": 30,
+        "winPct": 55.56
+      },
+      {
+        "games": 72,
+        "wins": 33,
+        "draws": 4,
+        "losses": 35,
+        "winPct": 45.83
+      },
+      {
+        "games": 72,
+        "wins": 24,
+        "draws": 1,
+        "losses": 47,
+        "winPct": 33.33
+      },
+      {
+        "games": 72,
+        "wins": 19,
+        "draws": 1,
+        "losses": 52,
+        "winPct": 26.39
+      }
+    ]
+  },
+  "checkActII": {
+    "decks": 36,
+    "before": {
+      "sha256": "c0808ac99b829882b94c4e1371530aa4bea8de5112503fa8b72fc438a055ef4f",
+      "games": 72,
+      "wins": 26,
+      "draws": 3,
+      "losses": 43,
+      "winPct": 36.11
+    },
+    "after": {
+      "sha256": "dcc59eb687ba4cef70394d372e3ecfaa50d0b0a25daa4fde237020f3e7e53b0c",
+      "games": 72,
+      "wins": 29,
+      "draws": 2,
+      "losses": 41,
+      "winPct": 40.28
+    }
+  }
+}

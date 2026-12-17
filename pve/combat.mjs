@@ -1,6 +1,6 @@
 // Shared Grimoire catalogue and abilities. Campaign-only units follow the entire catalogue.
-export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell} from '../cards/engine/rules.mjs?v=551'
-import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=551'
+export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from '../cards/engine/rules.mjs?v=supply610rc1'
+import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=supply610rc1'
 export const units=profiles
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
@@ -25,7 +25,7 @@ export function opening(stock){
  }
 }
 export function newMagic(){
- return {pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
+ return {supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
   held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}
 }
 function duel(game,boards,context){
@@ -34,9 +34,17 @@ function duel(game,boards,context){
  return {...z,play(i,target,preview=false){
   if(!Number.isInteger(i)||i<0||i>=units.length)throw Error('Недоступная карта')
   z.apply(0,i,target,preview)
+  if(game.magic.supply1&&i===61&&state.magic.fx?.v!=null){
+   // A recruit joins our side at its printed position, free of enemy displacement.
+   const old=state.magic.states[1][state.magic.fx.v]
+   if(old)delete old.lane
+  }
   game.boards=state.boards
  }}
 }
+// Only new campaigns use fixed thresholds. No second penalty for playing powerful cards.
+export const formations=[[2,4,6],[2,4,6],[4],[4]]
+export function pressure(k,count){return formations[k].filter(n=>count>=n).length}
 export function optional(i){return [4,6,22,27,47,74,108,134].includes(i)}
 
 export function campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,doctor,penaltyTargets,penalty,rowProtected,first,suit,miller}){

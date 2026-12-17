@@ -637,3 +637,35 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 @media(orientation:portrait){.fit.phone~.spellCast{transform:translate(-50%,-50%) rotate(90deg)}}
 @media(prefers-reduced-motion:no-preference){.spellCast{animation:castReveal 1s both}@keyframes castReveal{0%{opacity:0;scale:.94}12%,87%{opacity:1;scale:1}100%{opacity:0}}}
 .turns button.cardLink{padding:3px 0;line-height:1.45;overflow-wrap:anywhere;touch-action:manipulation}
+
+/* Supply is a deck cost. Never cover the lane, power or rarity of a unit. */
+:host button.tile[data-rarity] .supplyPrice {
+ position:absolute; top:21%; right:5cqw; z-index:6; border:1px solid #6faeaa;
+ border-radius:5px; background:linear-gradient(#173332,#0e181f); color:#a0f1df;
+ padding:2px 5px; font:700 clamp(10px,6.6cqw,14px)/1.2 system-ui,sans-serif;
+ font-variant-numeric:tabular-nums; box-shadow:0 2px 5px #000b; pointer-events:none;
+}
+:host .supplyBar {
+ position:sticky; top:4px; z-index:8; display:flex; flex-wrap:wrap;
+ justify-content:space-between; align-items:center; gap:9px 16px; padding:11px 15px;
+ background:linear-gradient(115deg,#182729,#11151efa 75%); border:1px solid #637771;
+ box-shadow:0 6px 16px #0007,inset 0 0 0 3px #0e11175e; border-radius:10px;
+}
+:host .supplyStats, :host .supplyActions {display:flex; align-items:center; flex-wrap:wrap; gap:5px 16px}
+:host .supplyStats {font:14px/1.35 system-ui,sans-serif; font-variant-numeric:tabular-nums; color:#e7dbc8}
+:host .supplyStats strong {font-size:17px}
+:host :is(.supplyStats strong,.deckSlots .slotCost) {color:#9fe8d6}
+:host .supplyStats small {flex-basis:100%; font-size:13px; color:#c7d6d3}
+:host :is(.supplyStats,.deckItem,.deckSlots) .supplyIssue {color:#ffb6a0; line-height:1.35}
+:host .supplyActions button {padding:8px 13px}
+@media(max-width:620px){
+ :host .supplyBar {top:0;gap:7px; padding:8px 10px}
+ :host .supplyStats {font-size:12px;gap:4px 10px}
+ :host .supplyStats strong {font-size:14px}
+ :host .supplyStats small {font-size:12px}
+ :host .supplyActions {width:100%;gap:6px}
+ :host .supplyActions button {flex:1; padding:7px 4px; font-size:12px}
+}
+@media(max-height:500px){
+ :host .supplyBar {position:static}
+}

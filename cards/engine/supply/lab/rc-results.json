@@ -1,0 +1,566 @@
+{
+  "version": "6.1.0-rc.1",
+  "pairs": 50000,
+  "distinctPairs": 50000,
+  "distinctDecks": 100000,
+  "full": 97794,
+  "under": 2206,
+  "allFive": 0,
+  "meanOS": 99.965,
+  "coverage": 172,
+  "three": 78154,
+  "first": {
+    "games": 100000,
+    "wins": 51942,
+    "losses": 43585,
+    "draws": 4473,
+    "rounds": 278154,
+    "winPct": 51.942,
+    "scorePct": 54.178
+  },
+  "deep": {
+    "games": 2000,
+    "wins": 1045,
+    "losses": 871,
+    "draws": 84,
+    "rounds": 5677,
+    "winPct": 52.25,
+    "scorePct": 54.35
+  },
+  "fast": {
+    "games": 98000,
+    "wins": 50897,
+    "losses": 42714,
+    "draws": 4389,
+    "rounds": 272477,
+    "winPct": 51.936,
+    "scorePct": 54.175
+  },
+  "left": {
+    "games": 100000,
+    "wins": 47762,
+    "losses": 47765,
+    "draws": 4473,
+    "rounds": 278154,
+    "winPct": 47.762,
+    "scorePct": 49.998
+  },
+  "styles": [
+    {
+      "name": "Защита Калгора",
+      "games": 10000,
+      "wins": 5029,
+      "losses": 4510,
+      "draws": 461,
+      "rounds": 27871,
+      "winPct": 50.29,
+      "scorePct": 52.595
+    },
+    {
+      "name": "Постройки Дургарна",
+      "games": 10000,
+      "wins": 4835,
+      "losses": 4692,
+      "draws": 473,
+      "rounds": 27871,
+      "winPct": 48.35,
+      "scorePct": 50.715
+    },
+    {
+      "name": "Слабые союзники",
+      "games": 10000,
+      "wins": 4073,
+      "losses": 5462,
+      "draws": 465,
+      "rounds": 27881,
+      "winPct": 40.73,
+      "scorePct": 43.055
+    },
+    {
+      "name": "Пары Ютара",
+      "games": 10000,
+      "wins": 5097,
+      "losses": 4444,
+      "draws": 459,
+      "rounds": 28076,
+      "winPct": 50.97,
+      "scorePct": 53.265
+    },
+    {
+      "name": "Одиночки Вольмина",
+      "games": 10000,
+      "wins": 4935,
+      "losses": 4645,
+      "draws": 420,
+      "rounds": 27984,
+      "winPct": 49.35,
+      "scorePct": 51.45
+    },
+    {
+      "name": "Маги Стрегонара",
+      "games": 10000,
+      "wins": 4670,
+      "losses": 4882,
+      "draws": 448,
+      "rounds": 27827,
+      "winPct": 46.7,
+      "scorePct": 48.94
+    },
+    {
+      "name": "Урон Геррала",
+      "games": 10000,
+      "wins": 3440,
+      "losses": 6080,
+      "draws": 480,
+      "rounds": 27628,
+      "winPct": 34.4,
+      "scorePct": 36.8
+    },
+    {
+      "name": "Павшие Эрулата",
+      "games": 10000,
+      "wins": 5055,
+      "losses": 4488,
+      "draws": 457,
+      "rounds": 27966,
+      "winPct": 50.55,
+      "scorePct": 52.835
+    },
+    {
+      "name": "Лечение Ихтис",
+      "games": 10000,
+      "wins": 5392,
+      "losses": 4147,
+      "draws": 461,
+      "rounds": 27619,
+      "winPct": 53.92,
+      "scorePct": 56.225
+    },
+    {
+      "name": "Дозор Мьеграза",
+      "games": 10000,
+      "wins": 5252,
+      "losses": 4298,
+      "draws": 450,
+      "rounds": 27732,
+      "winPct": 52.52,
+      "scorePct": 54.77
+    },
+    {
+      "name": "Мор Шибайлы",
+      "games": 10000,
+      "wins": 4835,
+      "losses": 4755,
+      "draws": 410,
+      "rounds": 27749,
+      "winPct": 48.35,
+      "scorePct": 50.4
+    },
+    {
+      "name": "Оплот Кригели",
+      "games": 10000,
+      "wins": 5502,
+      "losses": 4051,
+      "draws": 447,
+      "rounds": 28031,
+      "winPct": 55.02,
+      "scorePct": 57.255
+    },
+    {
+      "name": "Возвращение Джейры",
+      "games": 10000,
+      "wins": 4110,
+      "losses": 5483,
+      "draws": 407,
+      "rounds": 27778,
+      "winPct": 41.1,
+      "scorePct": 43.135
+    },
+    {
+      "name": "Три ряда Кегадора",
+      "games": 10000,
+      "wins": 5919,
+      "losses": 3639,
+      "draws": 442,
+      "rounds": 27741,
+      "winPct": 59.19,
+      "scorePct": 61.4
+    },
+    {
+      "name": "Ясный Взор",
+      "games": 10000,
+      "wins": 4399,
+      "losses": 5120,
+      "draws": 481,
+      "rounds": 27723,
+      "winPct": 43.99,
+      "scorePct": 46.395
+    },
+    {
+      "name": "Контроль без бога",
+      "games": 10000,
+      "wins": 4488,
+      "losses": 5087,
+      "draws": 425,
+      "rounds": 27628,
+      "winPct": 44.88,
+      "scorePct": 47.005
+    },
+    {
+      "name": "Смешанные с богом",
+      "games": 10000,
+      "wins": 4290,
+      "losses": 5269,
+      "draws": 441,
+      "rounds": 27764,
+      "winPct": 42.9,
+      "scorePct": 45.105
+    },
+    {
+      "name": "Смешанные без бога",
+      "games": 10000,
+      "wins": 4472,
+      "losses": 5099,
+      "draws": 429,
+      "rounds": 27761,
+      "winPct": 44.72,
+      "scorePct": 46.865
+    },
+    {
+      "name": "Связки с богом",
+      "games": 10000,
+      "wins": 4802,
+      "losses": 4746,
+      "draws": 452,
+      "rounds": 27845,
+      "winPct": 48.02,
+      "scorePct": 50.28
+    },
+    {
+      "name": "Связки без бога",
+      "games": 10000,
+      "wins": 4932,
+      "losses": 4630,
+      "draws": 438,
+      "rounds": 27833,
+      "winPct": 49.32,
+      "scorePct": 51.51
+    }
+  ],
+  "spells": [
+    {
+      "games": 33526,
+      "wins": 17280,
+      "losses": 14724,
+      "draws": 1522,
+      "rounds": 93354,
+      "winPct": 51.542,
+      "scorePct": 53.812
+    },
+    {
+      "games": 40116,
+      "wins": 19788,
+      "losses": 18557,
+      "draws": 1771,
+      "rounds": 111537,
+      "winPct": 49.327,
+      "scorePct": 51.534
+    },
+    {
+      "games": 40072,
+      "wins": 19105,
+      "losses": 19150,
+      "draws": 1817,
+      "rounds": 111471,
+      "winPct": 47.677,
+      "scorePct": 49.944
+    },
+    {
+      "games": 38446,
+      "wins": 17918,
+      "losses": 18809,
+      "draws": 1719,
+      "rounds": 106900,
+      "winPct": 46.606,
+      "scorePct": 48.841
+    },
+    {
+      "games": 47840,
+      "wins": 21436,
+      "losses": 24287,
+      "draws": 2117,
+      "rounds": 133046,
+      "winPct": 44.808,
+      "scorePct": 47.02
+    }
+  ],
+  "units": [
+    {
+      "id": 68,
+      "name": "Эдель",
+      "talent": "Скрытая тропа",
+      "cost": 3,
+      "power": 4,
+      "current": "При выходе выманивает первого врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, пока одна в своём ряду. Пропускает богов и боссов Хроник.",
+      "former": "Получает +3 к силе, если в своём ряду нет других карт.",
+      "included": {
+        "games": 19214,
+        "wins": 9339,
+        "losses": 9018,
+        "draws": 857,
+        "rounds": 53514,
+        "winPct": 48.605,
+        "scorePct": 50.835
+      },
+      "played": 9528,
+      "triggered": 6733,
+      "shifted": 6733,
+      "hits": 6733,
+      "blocked": 43,
+      "deaths": 66,
+      "drains": 0,
+      "comparison": {
+        "pairs": 800,
+        "delta": 1.781,
+        "ci95": [
+          0.582,
+          2.981
+        ]
+      },
+      "old": {
+        "games": 1600,
+        "wins": 750,
+        "losses": 793,
+        "draws": 57,
+        "rounds": 4425,
+        "winPct": 46.875,
+        "scorePct": 48.656
+      },
+      "now": {
+        "games": 1600,
+        "wins": 774,
+        "losses": 760,
+        "draws": 66,
+        "rounds": 4432,
+        "winPct": 48.375,
+        "scorePct": 50.438
+      },
+      "triggerPct": 70.665
+    },
+    {
+      "id": 71,
+      "name": "Азалар Штайн",
+      "talent": "Зов пропасти",
+      "cost": 4,
+      "power": 6,
+      "current": "При выходе наносит 2 урона первому раненому врагу. Если урон прошёл сквозь защиту, получает +1 к силе до конца раунда. Пропускает богов и боссов Хроник.",
+      "former": "Если в противоположном ряду больше карт, чем в своём, получает +1 к силе за каждую карту разницы, максимум +2.",
+      "included": {
+        "games": 6510,
+        "wins": 3185,
+        "losses": 3035,
+        "draws": 290,
+        "rounds": 18039,
+        "winPct": 48.925,
+        "scorePct": 51.152
+      },
+      "played": 5453,
+      "triggered": 1082,
+      "shifted": 0,
+      "hits": 1082,
+      "blocked": 0,
+      "deaths": 102,
+      "drains": 1082,
+      "comparison": {
+        "pairs": 800,
+        "delta": 1.875,
+        "ci95": [
+          0.783,
+          2.967
+        ]
+      },
+      "old": {
+        "games": 1600,
+        "wins": 774,
+        "losses": 758,
+        "draws": 68,
+        "rounds": 4396,
+        "winPct": 48.375,
+        "scorePct": 50.5
+      },
+      "now": {
+        "games": 1600,
+        "wins": 802,
+        "losses": 726,
+        "draws": 72,
+        "rounds": 4398,
+        "winPct": 50.125,
+        "scorePct": 52.375
+      },
+      "triggerPct": 19.842
+    },
+    {
+      "id": 81,
+      "name": "Лейтенант Гарн Огурн",
+      "talent": "Дозор Трёх Сосен",
+      "cost": 3,
+      "power": 5,
+      "current": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 карты. Пропускает богов и боссов Хроник.",
+      "former": "Получает +3 к силе, если в своём ряду ровно 3 карты.",
+      "included": {
+        "games": 13908,
+        "wins": 7436,
+        "losses": 5852,
+        "draws": 620,
+        "rounds": 38601,
+        "winPct": 53.466,
+        "scorePct": 55.695
+      },
+      "played": 11551,
+      "triggered": 9090,
+      "shifted": 0,
+      "hits": 13150,
+      "blocked": 27,
+      "deaths": 36,
+      "drains": 0,
+      "comparison": {
+        "pairs": 800,
+        "delta": 1.969,
+        "ci95": [
+          0.68,
+          3.257
+        ]
+      },
+      "old": {
+        "games": 1600,
+        "wins": 840,
+        "losses": 682,
+        "draws": 78,
+        "rounds": 4448,
+        "winPct": 52.5,
+        "scorePct": 54.938
+      },
+      "now": {
+        "games": 1600,
+        "wins": 872,
+        "losses": 651,
+        "draws": 77,
+        "rounds": 4441,
+        "winPct": 54.5,
+        "scorePct": 56.906
+      },
+      "triggerPct": 78.694
+    },
+    {
+      "id": 93,
+      "name": "Игмунд (Пал героем)",
+      "talent": "Страж моста",
+      "cost": 3,
+      "power": 5,
+      "current": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, пока один в своём ряду. Пропускает богов и боссов Хроник.",
+      "former": "Получает +3 к силе, если в своём ряду нет других карт.",
+      "included": {
+        "games": 18618,
+        "wins": 9090,
+        "losses": 8761,
+        "draws": 767,
+        "rounds": 51925,
+        "winPct": 48.824,
+        "scorePct": 50.884
+      },
+      "played": 15311,
+      "triggered": 9999,
+      "shifted": 9999,
+      "hits": 0,
+      "blocked": 0,
+      "deaths": 15,
+      "drains": 0,
+      "comparison": {
+        "pairs": 800,
+        "delta": -1.625,
+        "ci95": [
+          -2.903,
+          -0.347
+        ]
+      },
+      "old": {
+        "games": 1600,
+        "wins": 836,
+        "losses": 705,
+        "draws": 59,
+        "rounds": 4471,
+        "winPct": 52.25,
+        "scorePct": 54.094
+      },
+      "now": {
+        "games": 1600,
+        "wins": 814,
+        "losses": 735,
+        "draws": 51,
+        "rounds": 4464,
+        "winPct": 50.875,
+        "scorePct": 52.469
+      },
+      "triggerPct": 65.306
+    },
+    {
+      "id": 102,
+      "name": "Гарнизон",
+      "talent": "Крепостная стража",
+      "cost": 3,
+      "power": 4,
+      "current": "При выходе обстреливает первого врага в Авангарде. Наносит 2 урона, если в своём Оплоте есть другая карта, иначе 1. Пропускает богов и боссов Хроник.",
+      "former": "Получает +2 к силе, если в своём ряду есть другая карта.",
+      "included": {
+        "games": 16504,
+        "wins": 8310,
+        "losses": 7431,
+        "draws": 763,
+        "rounds": 45995,
+        "winPct": 50.351,
+        "scorePct": 52.663
+      },
+      "played": 7908,
+      "triggered": 6198,
+      "shifted": 0,
+      "hits": 6198,
+      "blocked": 67,
+      "deaths": 54,
+      "drains": 0,
+      "comparison": {
+        "pairs": 800,
+        "delta": -0.313,
+        "ci95": [
+          -1.179,
+          0.554
+        ]
+      },
+      "old": {
+        "games": 1600,
+        "wins": 811,
+        "losses": 723,
+        "draws": 66,
+        "rounds": 4438,
+        "winPct": 50.688,
+        "scorePct": 52.75
+      },
+      "now": {
+        "games": 1600,
+        "wins": 807,
+        "losses": 729,
+        "draws": 64,
+        "rounds": 4430,
+        "winPct": 50.438,
+        "scorePct": 52.438
+      },
+      "triggerPct": 78.376
+    }
+  ],
+  "controlGames": 8000,
+  "auditGames": 160,
+  "sha256": {
+    "primary": "9220847e643dd97924675e1c90a654ad3f9b10af49641194d6db6e0c59b0bab9",
+    "control": "5a749d0a29782bc8edc26c0fc50851802502dafc32a7cf5f52788bdab35db9f4",
+    "audit": "9d7450d52164d14b179dfd45e32cb360eabc1307390c179307ad65f2ace50654"
+  }
+}

@@ -1,4 +1,4 @@
-import {step,visible} from './engine.mjs'
+import {step,visible,needsRefresh} from './engine.mjs'
 const url=Deno.env.get('SUPABASE_URL')!
 const key=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
 const headers={'Access-Control-Allow-Origin':'*','Access-Control-Allow-Headers':'authorization, apikey, x-client-info, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version','Cache-Control':'no-store'}
@@ -23,6 +23,7 @@ Deno.serve(async req=>{
    return response.json()
   }
   const snap=await rpc()
+  if(needsRefresh(snap,b))return reply({error:'Обнови страницу Хроник, чтобы играть по новым правилам.',refresh:true})
   if(b.act==='read')return reply(visible(snap))
   if(b.step!==snap.step)return reply({...visible(snap),stale:true})
   let battle

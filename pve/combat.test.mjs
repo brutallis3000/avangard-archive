@@ -13,7 +13,7 @@ for(let i=0;i<185;i++){
  assert.deepEqual(Array.from(run('profiles['+i+']')),profiles[i])
 }
 function begin(cards,stage=0){
- const x=[...new Set([...cards,...ordinaryIds])].slice(0,20)
+ const x=[...new Set([...cards,...ordinaryIds.slice().sort((i,j)=>combat.cost(i)-combat.cost(j))])].slice(0,20)
  return step({bag},{act:'start',x,stage})
 }
 function play(i,enemies,target,legacy=false){
@@ -123,3 +123,82 @@ for(let stage=0;stage<4;stage++){
  }
 }
 console.log('Full spell decks, catalogue parity, old saves and targeting passed')
+
+// New PVE effects use the same validated server path as normal actions.
+function cast(i,left,right,target,supply=true,extra={}){
+ const state=begin([i],2)
+ if(!supply)delete state.magic.supply1
+ state.boards=[left,right]
+ state.hands[0]=[i,1]
+ state.magic.states[1]=extra
+ return step({bag,state},{act:'play',x:i,target})
+}
+for(const ally of [72,78]){
+ const state=cast(178,[ally],[192],192)
+ assert.equal(state.magic.held[1][192],true)
+ assert.equal(state.magic.states[1][192].d,4)
+ assert.throws(()=>cast(178,[ally],[192],192,false))
+ assert.throws(()=>cast(178,[ally],[204],204))
+}
+assert.throws(()=>cast(178,[],[192],192))
+for(const id of [68,71,81,93,102])for(const boss of [204,205]){
+ const lane=id===68?2:id===81?1:0
+ const state=cast(id,[],[boss],null,true,{[boss]:{d:1,plus:0,lane}})
+ assert.equal(state.magic.fx.hits.length,0)
+ assert.equal(state.magic.fx.shift,undefined)
+}
+for(const [id,moved,from] of [[68,186,2],[93,187,0]]){
+ const state=cast(id,[],[204,moved,192],null)
+ assert.deepEqual(state.magic.fx.shift,[moved,from,1])
+ assert.equal(state.magic.states[1][moved].lane,1)
+ assert(state.log.some(x=>x.startsWith('Перемещение')))
+ assert.equal(cast(id,[],[moved],null,false).magic.states[1][moved]?.lane,undefined)
+ ctx.shown=structuredClone(visible({state}).state)
+ assert.deepEqual(Array.from(run('g=shown;score(g).totals')),ctx.shown.totals)
+}
+assert.deepEqual(cast(81,[],[185,190,193]).magic.fx.hits.map(x=>x[0]),[185,190])
+assert.equal(cast(102,[2],[192]).magic.states[1][192].d,2)
+assert.equal(cast(71,[],[192],null,true,{192:{d:1,plus:0}}).magic.states[1][192].d,3)
+
+for(const supply of [true,false])for(const shielded of [1,185]){
+ const state=cast(180,[shielded,2],[204],shielded,supply)
+ state.side=0;state.pass=[false,true]
+ const next=step({bag,state},{act:'play',x:null})
+ assert.deepEqual(next.boards,[supply?[shielded]:[],[]])
+ assert.equal(next.magic.discard[0].includes(shielded),!supply)
+ assert(next.magic.discard[0].includes(2))
+ assert(next.magic.discard[1].includes(204))
+ assert.deepEqual(next.magic.casts52,[0,0])
+ if(supply)assert.equal(next.magic.states[0][shielded].shield,undefined)
+}
+const expensive=bag.filter(i=>!combat.divine(i)&&!combat.isSpell(i)).sort((a,b)=>combat.cost(b)-combat.cost(a)).slice(0,20)
+assert(combat.checkDeck(expensive).spent>100)
+assert.throws(()=>step({bag},{act:'start',x:expensive,stage:2}))
+console.log('Boss targeting, Miller objects, fixed pressure, carryover and supply limits OK')
+{
+ const state=begin([93],2)
+ state.boards=[[],[187,185]]
+ state.hands[0]=[93,1]
+ ctx.shown=structuredClone(visible({state}).state)
+ const predicted=Array.from(run('g=shown;previewCampaignMove(structuredClone(g),93,null)'))
+ assert.equal(run('g===shown&&g.boards[0].length===0'),true)
+ const next=step({bag,state},{act:'play',x:93})
+ assert.deepEqual(predicted,visible({state:next}).state.totals)
+}
+for(const budget of [85,86]){
+ const roster=[...ordinaryIds].sort((a,b)=>combat.cost(a)-combat.cost(b)).slice(0,20)
+ let bill=combat.checkDeck(roster).spent
+ while(bill<budget){
+  const k=roster.findIndex(id=>ordinaryIds.some(x=>!roster.includes(x)&&combat.cost(x)===combat.cost(id)+1))
+  assert(k>=0)
+  roster[k]=ordinaryIds.find(x=>!roster.includes(x)&&combat.cost(x)===combat.cost(roster[k])+1)
+  bill=combat.checkDeck(roster).spent
+ }
+ ctx.roster=roster
+ const base=roster.reduce((s,i)=>s+profiles[i][1],0)
+ const normal=Number(base<100)+Math.min(2,Math.max(0,Math.ceil((103-base)*.5)))
+ const state=step({bag},{act:'start',x:roster,stage:1})
+ assert.equal(state.support,normal+Number(budget<=85))
+ assert.equal(run('supportFor(1,roster)'),state.support)
+}
+console.log('Campaign forecast and 85/86 OS threshold OK')

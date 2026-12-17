@@ -1,7 +1,7 @@
 import fs from 'node:fs'
 import assert from 'node:assert/strict'
 import {arc,capError} from './rules.mjs'
-let src=fs.readFileSync('game.mjs','utf8').replace("'./rules.mjs'",JSON.stringify(new URL('./rules.mjs',import.meta.url).href))
+let src=fs.readFileSync(new URL('./game.mjs',import.meta.url),'utf8').replace("'./rules.mjs'",JSON.stringify(new URL('./rules.mjs',import.meta.url).href))
 const {magicBot,stats,table,buildRaven,lockHand,robot}=await import('data:text/javascript;base64,'+Buffer.from(src+'\nexport {magicBot,stats,table,buildRaven,lockHand,robot}').toString('base64'))
 function position(hand,left=[],right=[],enemy=[1,2,3],wa=1,wb=1){
  return {a:1,b:-1,turn:-1,opener:1,step:2,tactical:true,level:'raven',wa,wb,rounds:wa||wb?[{left:[],right:[]}]:[],pass:[false,false],stats:[stats(enemy),stats(hand)],boards:[left,right],hands:[enemy,hand],swaps:[0,0],magic:{held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}

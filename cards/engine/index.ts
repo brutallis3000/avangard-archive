@@ -14,7 +14,7 @@ function duelEvent(w,me,act,b,before,modern){
  if(!g||g.level||!(g.b>0))return null
  const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
- return {gameId:g.id,balanceVersion:g.magic?.pantheon55?'5.5':g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+ return {gameId:g.id,balanceVersion:g.magic?.supply1?'6.1':g.magic?.pantheon55?'5.5':g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
 }
@@ -35,6 +35,9 @@ Deno.serve(async req=>{
  const modern=b.catalogVersion===159
  if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&!['4.6.2','5.0'].includes(b.balanceVersion)))return reply({error:'Вышел Гримуар 5.0. Перезагрузи страницу для продолжения.'})
   if(b.balanceVersion!=='5.0'&&act!=='read')return reply({error:'Вышел Гримуар 5.0. Обнови страницу.'})
+ const needsSupply=b.supply1!==true
+ const reloadSupply=()=>reply({error:'Вышли правила снабжения. Обнови страницу для продолжения.'})
+ if(needsSupply&&['deck','selectDeck','train','host','challenge','accept','queue','pulse','ready'].includes(act))return reloadSupply()
  async function sync(cmd,args){
   const res=await fetch(url+'/rest/v1/rpc/av41_sync',{method:'POST',headers:{'content-type':'application/json',apikey:key,authorization:'Bearer '+key},body:JSON.stringify({actor,cmd,args})})
   const data=await res.json()
@@ -64,10 +67,14 @@ Deno.serve(async req=>{
   const current=w.players.find(p=>p.me===meta.me)
   if(campaign&&current&&(current.campaignStep??-1)<=campaign.campaignStep)Object.assign(current,campaign)
   const priorGame=w.games.find(g=>[g.a,g.b].includes(meta.me))
+  // Check before the action as the final play/pass removes the game from w.games.
+  // Legacy duels can still be completed with their original client.
+  if(needsSupply&&(priorGame?.magic?.supply1||act==='join'&&w.games.some(g=>g.id===b.x&&g.magic?.supply1)))return reloadSupply()
   const prior=priorGame?JSON.parse(JSON.stringify(priorGame)):null
   let out
   try{out=(modern?run:legacyRun)(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
   catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
+  if(needsSupply&&out.battle?.magic?.supply1)return reloadSupply()
   if(out.battle?.magic?.casts52&&b.knights52!==true)return reply({error:'Вышел Гримуар 5.2. Обнови страницу для продолжения дуэли.'})
   if(out.battle?.magic?.balance53&&b.balance53!==true)return reply({error:'Вышел Гримуар 5.3. Обнови страницу для продолжения дуэли.'})
   if(out.battle?.magic?.diplomacy54&&b.diplomacy54!==true)return reply({error:'Вышел Гримуар 5.4. Обнови страницу для продолжения дуэли.'})

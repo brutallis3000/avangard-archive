@@ -45,13 +45,15 @@ const missionArt=i=>cards[i]?.[2]?.startsWith?.('./cards/paintings/missions/')
 const fullArt=i=>missionArt(i)||order.includes(i)||typeof cards[i]?.[2]==='number'||cards[i]?.[1]==='Локации'
 function tile(i,act='zoom',locked=false,foreign=false,previewGold=false){
  const [title,type,img]=card(i,foreign);
+ const price=available.has(i)&&(mode==='Колода'||act==='close'&&g?.magic?.supply1)?cost(i)+' ОС':''
+ const mark=mode==='Дуэль'&&g?.boards?.[Number(foreign)].includes(i)?fieldRow(g,Number(foreign),i):profiles[i][3]
  const gilded=previewGold||act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
  const illustrated=fullArt(i),src=i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
- return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}">
+ return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${mark} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}${price?' · '+price:''}">
  <span ${isSpell(i)?'style="background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${i>=first?'<span class="doctorPic" style="'+art(i)+'"></span>':!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
- ${type==="Маршалы"&&['info','rival'].includes(act)?'<span class="commandSeal" aria-hidden="true"></span>':''}
- <b class="power">${isSpell(i)?'✧':basePower[kind(i)]}</b><span class="mark" title="${marks[row(i)]}" aria-label="${marks[row(i)]}">${marks[row(i)].split(' ')[0]}</span>
+ ${price?'<span class="campaignCost">'+price+'</span>':''}
+ <b class="power">${isSpell(i)?'✧':basePower[kind(i)]}</b><span class="mark" title="${marks[mark]}" aria-label="${marks[mark]}">${marks[mark].split(' ')[0]}</span>
  ${act==='close'?badge(rarity(i)):''}
  <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
  <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${gilded?'★ ':''}${isBoss(i)?'Фулько Миллер':divine(i)?'Пантеон':type}</small><strong>${isBoss(i)?title.split(' — ')[1]:esc(title)}</strong><em>${isBoss(i)?'Босс':talents[kind(i)]}</em></span>
@@ -68,24 +70,33 @@ function forecastHtml(g,chosen){
  const m=g.bot||s.me===g.a?0:1,mine=g.boards[m],enemy=g.boards[1-m],myTurn=!g.done&&g.turn===(m?g.b:g.a);
  let controls='';
  if(chosen!=null){
- let projected,random=false
+ let projected,random=false,resolution=''
  if(g.magic){
-  const copy=structuredClone(g),z=campaign(copy)
+  const copy=structuredClone(g);copy.turn=g.step
+  const z=campaign(copy)
   random=chosen===61&&z.diplomacyTargets(0).length>0
   if(!isSpell(chosen)&&!z.options(0,chosen).length&&!random){
-   z.play(chosen,null,true)
-   projected=score(copy).totals
+   projected=previewCampaignMove(copy,chosen,null)
+   if(g.magic.supply1){
+    const fx=copy.magic.fx
+    if(fx?.shift){
+     const [unit,from,to]=fx.shift
+     resolution=name(unit)+' · '+marks[from]+' → '+marks[to]
+    }else if(fx?.hits?.length){
+     resolution='Под ударом · '+[...new Set(fx.hits.map(([unit])=>unit))].map(name).join(', ')
+    }else if([68,71,81,93,102].includes(chosen))resolution='Сейчас нет подходящей цели для эффекта выхода.'
+   }
   }
  }else{
   const [t,future]=deploy(chosen,mine,enemy,g.archive,'left',true)
   random=chosen===61&&enemy.some(v=>(ordinaryIds.includes(v)||doctor.includes(v))&&basePower[v]<=4&&!mine.includes(v))
   projected=score(g,[t,future]).totals
  }
- controls=`<div class="forecast"><div><b>${name(chosen)} · ${marks[row(chosen)]}</b> ${btn('info','Рассмотреть',chosen)}<br>${linked(desc[chosen],chosen)}</div>
- ${myTurn?`<div class="line"><strong>${random?'Случайный переход':!projected?(isSpell(chosen)&&!campaign(g).options(0,chosen).length?'Нет цели':'Выбери цель'):'<span>Счёт после хода　</span>'+projected[0]+' : '+projected[1]}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
+ controls=`<div class="forecast"><div><b>${name(chosen)} · ${marks[row(chosen)]}</b> ${btn('info','Рассмотреть',chosen)}<br>${linked(desc[chosen],chosen)}${resolution?'<br><strong>'+resolution+'</strong>':''}</div>
+ ${myTurn?`<div class="line"><strong>${random?'Случайный переход':!projected?(isSpell(chosen)&&!campaign(g).options(0,chosen).length?'Нет цели':'Выбери цель'):'<span>До событий акта　</span>'+projected[0]+' : '+projected[1]}</strong>${g.swaps?btn('swap','Заменить · '+g.swaps,chosen):''}${btn('play','Разыграть',chosen,false,'gold')}</div>`:''}</div>`
  }
 
- return controls||'<p>'+(g.magic?'':'Сохранённый бой · прежние правила. ')+'Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
+ return controls||'<p>'+(g.magic?.supply1?'':'Сохранённый бой · прежние правила. ')+'Перетащи карту в подсвеченный ряд или нажми на неё для прогноза. Пас действует до конца раунда.</p>';
 }
 function piles(game){
  return game.magic?[game.magic.dead[0],game.magic.discard[0],game.spent||[]]:[[],game.archive.flatMap(r=>r.left)]
@@ -108,11 +119,28 @@ function target(i,options,continuing=false){
  const grid=options.map(v=>{
   const n=arrows.filter(id=>id===v).length
   const power=values[g.boards[side].indexOf(v)]
+  const status=g.magic.states[side][v]
   const label=i===173?'Стрела · '+n+'/2':power==null?'Вернуть':'Выбрать · '+power
-  return '<div>'+tile(v,'aimAt',false,!friend)+btn('aimAt',label,v,n>=2)+'</div>'
+  const r=fieldRow(g,side,v)
+  let where=power==null?(g.magic.dead[side].includes(v)?'Погиб в бою':'В сбросе'):marks[r]
+  const hints=[]
+  if(status?.d&&power!=null)hints.push('Раны · '+status.d)
+  if(status?.shield&&power!=null)hints.push('Щит · '+status.shield)
+  if(i!==173&&i!==183&&g.magic.supply1){
+   // Resolve on a view-only clone so movement, shields and deaths use the battle rules.
+   const copy=structuredClone(g)
+   previewCampaignMove(copy,i,v)
+   if(i===180)hints.push(nextBoard(copy)[side].includes(v)?'Может перейти в следующий раунд':'Только на этот раунд')
+   if(!copy.boards[side].includes(v))hints.push('Погибнет')
+   else{
+    const to=fieldRow(copy,side,v)
+    if(to!==r)where+=' → '+marks[to]
+   }
+  }
+  return '<div>'+tile(v,'aimAt',false,!friend)+'<span class="targetState">'+where+'<small>'+hints.join(' · ')+'</small></span>'+btn('aimAt',label,v,n>=2)+'</div>'
  }).join('')
  dialog.innerHTML=btn('close','Отмена')+'<h2>'+name(i)+'</h2><p>'+esc(desc[i])+'</p>'+
-  (combat.optional(i)?btn('quiet','Выставить без урона',i):'')+
+  (combat.optional(i,g.magic)?btn('quiet','Выставить без эффекта выхода',i):'')+
   (options.length?'<h3>'+(i===173?'Распредели стрелы · '+arrows.length+'/'+count:i===183?'Кого вернуть?':friend?'Выбери союзника':'Выбери цель')+'</h3><div class="pileGrid">'+grid+'</div>':
     btn('strike','Применить эффект',i,false,'gold'))+
   (i===173?btn('resetArrows','Сбросить выбор')+btn('fireArrows','Выпустить стрелы','',arrows.length!==count,'gold'):'')
@@ -120,7 +148,14 @@ function target(i,options,continuing=false){
  if(!dialog.open)dialog.showModal()
  if(!continuing)dialog.scrollTop=0
 }
+// Ask the same round transition as the server. It mutates piles, so use a copy.
+function nextBoard(game){
+ if(!game.magic?.supply1||game.rounds.length>=2||
+    !game.boards.some((side,j)=>side.some(i=>game.magic.states[j][i]?.shield)))return [[],[]]
+ return combat.carryOver({boards:game.boards,magic:structuredClone(game.magic),rounds:[...game.rounds,null]},basePower)
+}
 function battlefield(g){
+ const staying=nextBoard(g)
  const {values,totals:projected,ranks,bonus}=score(g)
  const totals=g.totals??projected
  const strength=(v,a)=>values[g.boards.indexOf(a)][a.indexOf(v)]
@@ -134,8 +169,8 @@ function battlefield(g){
  const peek=mine.includes(60)?(g.peek||g.foe?.slice(0,2)||[]):[];
  const header=i=>`<div class="score"><strong>${i===m?'Ты':g.bot?missions[g.k][1]:'Игрок №'+(i?g.b:g.a)}</strong><small>${bonus[i]?'+'+bonus[i]+' бонус　':''}${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${sum(g.boards[i],g.boards[1-i])}</b></div>`;
  const line=(i,r)=>{
- const a=g.boards[i],b=g.boards[1-i],units=lane(a,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
- return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${rowProtected(a,r)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{})}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
+ const a=g.boards[i],b=g.boards[1-i],units=fieldLane(g,i,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
+ return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${rowProtected(a,r)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{},staying[i].includes(v))}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
  };
  const controls=forecastHtml(g,chosen);
  return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" aria-label="Журнал боя" title="Журнал боя">Ходы</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
@@ -154,7 +189,7 @@ function entrances(){
  ui.querySelectorAll('.rank').forEach((line,j)=>line.querySelectorAll('.units>div').forEach(slot=>{
  const key=match+'-'+j+'-'+slot.querySelector('button').dataset.x;
  visible.add(key);
- if(!previousField.has(key)){
+ if(!previousField.has(key)&&!slot.classList.contains('fx-shift')){
  slot.style.setProperty('--wait',delay+'ms');slot.style.setProperty('--from',j<3?'-':'');
  if(slot.querySelector('[data-rarity=boss]'))slot.classList.add('bossArrival');
  slot.classList.add('landing');delay+=420;
@@ -395,6 +430,18 @@ section.vault{display:block;width:100%;max-width:none;border-radius:16px;padding
 .doctorPic{position:absolute;inset:0;display:block}
 .deckSources{padding:10px 14px;margin:12px 0;background:#141e2c;border:1px solid #574c39;border-radius:12px}
 .deckSources h3,.deckSources p{margin:8px 0}
+.tile .campaignCost{position:absolute;right:4%;top:38%;z-index:5;pointer-events:none;white-space:nowrap;color:#76d8d1;background:#081822f5;border:1px solid #347976;border-radius:6px;padding:3px 6px;font:700 clamp(11px,1vw,14px)/1.15 system-ui;box-shadow:0 2px 6px #0008}
+.reserveBar .deckBudget{color:#76d8d1;font-variant-numeric:tabular-nums}
+.reserveBar .deckBudget.invalid{color:#ffb6a7}
+.pileGrid .targetState{display:block;color:#ffde9e;text-align:center;padding:5px 0;font-size:13px}
+.pileGrid .targetState small{color:#c3dfec;display:block;font-size:12px}
+.arena .pveShiftNote{position:absolute;z-index:15;top:3%;left:50%;transform:translateX(-50%);pointer-events:none;border:1px solid #599796;border-radius:6px;padding:3px 8px;max-width:90%;font:600 clamp(11px,1vw,14px)/1.2 system-ui;background:#091622ed;color:#b8f5e6;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.arena .units>div.fx-shift{outline:2px solid #75e3ef;outline-offset:-2px;border-radius:6px;box-shadow:0 0 14px #4bd4eb85}
+@media(prefers-reduced-motion:no-preference){
+ .arena .units>div.fx-shift{animation:pveShift .58s cubic-bezier(.15,.64,.24,1) both}
+ @keyframes pveShift{0%{opacity:.27;transform:translateY(var(--shift-origin))}75%{opacity:1;transform:translateY(0)}}
+}
+
 .deckSources .line{display:flex;flex-wrap:wrap;gap:6px}
 .deckSources button{max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .reserveBar{display:flex;flex-wrap:wrap;align-items:center;position:sticky;top:0;background:#0b111c;z-index:8;padding:10px 0}
@@ -433,10 +480,17 @@ function combatInfo(i){
  if(g.magic)campaign(g).power(side,i,losses)
  else strength(i,a,g.boards[1-side],losses)
  const value=score(g).values[side][a.indexOf(i)]
- const protectedCard=rowProtected(a,row(i))||!!g.magic&&i===137
+ const protectedCard=rowProtected(a,fieldRow(g,side,i))||!!g.magic&&i===137
  const burn=protectedCard?0:g.burn[i]||0
  const hit=side===0&&penaltyTargets(g).includes(i)
+ const status=g.magic?.states[side][i]
+ const live=fieldRow(g,side,i)
+ const carry=nextBoard(g)[side].includes(i)
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+
+  (live!==profiles[i][3]?'<br>Перемещение · '+marks[profiles[i][3]]+' → '+marks[live]:'')+
+  (status?.shield?'<br>Щит · '+status.shield+(carry?' · может перейти в следующий раунд':''):'')+
+  (status?.ward?'<br>Защита от гибели':'')+(status?.mute?'<br>Способность отключена':'')+
+  (status?.fragile?'<br>Хрупкость':'')+(status?.strip?'<br>Рассеивание':'')+
   (g.magic?.states[side][i]?.d?'<br>Урон · '+g.magic.states[side][i].d:'')+
   losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+
   (hit?'<br>'+weaknessNames[g.k]+(protectedCard?' · защита':' −'+penalty(g.k,i)):'')+(burn?'<br>Пожар −'+burn:'')+'</p>'
@@ -451,7 +505,7 @@ function showCard(i,path=[]){
  const stock=sample?(earnedCards().includes(i)?'★ Золотая награда получена':'Предпросмотр золотой награды'):foe?'Колода Миллера':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'
  dialog.innerHTML='<div class="close">'+btn('close','Закрыть ×')+'</div>'+back+
   '<div class="detail">'+tile(i,'close',false,foe,sample)+'<div><small>'+
-  (gold?'★ Золотая версия · ':'')+rarity(i)+' · '+marks[row(i)]+'</small><h2>'+esc(h[0])+
+  (gold?'★ Золотая версия · ':'')+rarity(i)+' · '+marks[profiles[i][3]]+'</small><h2>'+esc(h[0])+
   '</h2><p>'+linked(h[3],i)+'</p><b>'+esc(talents[i])+'</b><p>'+linked(desc[i],i)+'</p>'+
   (!foe&&(mode==='Колода'||mode==='Дуэль'&&g.balance===2)&&penalty(mode==='Колода'?stage:g.k,i)?'<p class="notice">'+weaknessRules[mode==='Колода'?stage:g.k]+' Защита ряда отменяет штраф.</p>':'')+(path.length?'':combatInfo(i))+'<p>'+stock+'</p></div></div>'
  if(!dialog.open)dialog.showModal()
@@ -463,7 +517,7 @@ function pickDeck(index){
  if(!deck||mode!=='Колода')return
  if(draft.join()!==original.join()&&!window.confirm('Заменить внесённые изменения выбранной колодой?'))return
  sourceSlot=index
- draft=deck.slice()
+ draft=deck.filter(id=>available.has(id))
  original=draft.slice()
  drawBook()
 }
@@ -478,18 +532,18 @@ function savedDecks(){
   const missing=base.filter(id=>!draft.includes(id))
   const added=draft.filter(id=>!base.includes(id))
   if(missing.some(id=>!ids.includes(id)))html+='<p>Некоторых карт уже нет в коллекции. Замени их перед боем.</p>'
-  if(missing.length)html+='<p>Вне колоды · '+missing.map(id=>id>=first?'Недоступная карта':name(id)).join(', ')+'</p>'
+  if(missing.length)html+='<p>Вне колоды · '+missing.map(id=>!available.has(id)?'Недоступная карта':name(id)).join(', ')+'</p>'
   if(added.length)html+='<p>Добавлены · '+added.map(name).join(', ')+'</p>'
  }
  return html+'</div>'
 }
 function alternatives(id){
  if(!draft.includes(id))return
- const pool=ids.filter(x=>!draft.includes(x)&&!capError(draft.map(v=>v===id?x:v)))
+ const pool=ids.filter(x=>!draft.includes(x)&&!capError(draft.map(v=>v===id?x:v))).sort((a,b)=>cost(a)-cost(b))
  replacement=id
- dialog.innerHTML=btn('close','Закрыть')+'<h2>Заменить · '+name(id)+'</h2>'+
- (pool.length?'<p>Выбери карту взамен. Показаны доступные варианты с учётом лимитов.</p><div class="grid">'+
- pool.map(x=>'<article>'+tile(x,'replaceWith')+'<p>'+linked(desc[x],x)+'</p>'+btn('replaceWith','Взять в колоду',x,false,'gold')+'</article>').join('')+'</div>':'<p>В коллекции пока нет подходящей замены.</p>')
+ dialog.innerHTML=btn('close','Закрыть')+'<h2>Заменить · '+name(id)+' · '+cost(id)+' ОС</h2>'+
+ (pool.length?'<p>Сначала самые дешёвые карты. Варианты учитывают бюджет и лимиты твоей колоды.</p><div class="grid">'+
+ pool.map(x=>'<article>'+tile(x,'replaceWith')+'<p>'+linked(desc[x],x)+'</p>'+btn('replaceWith','Взять в колоду',x,false,'gold')+'</article>').join('')+'</div>':'<p>Одной заменой уложиться в лимиты не получится. Убери несколько карт и дополни колоду заново.</p>')
  dialog.showModal()
  dialog.scrollTop=0
 }
@@ -497,7 +551,7 @@ function book(edit,from=false){
  render('edit','')
  section.hidden=false
  mode=edit?'Колода':'Альбом';fromStory=from
- draft=data.deck.slice()
+ draft=data.deck.filter(id=>available.has(id))
  original=draft.slice()
  sourceSlot=-1
  drawBook()
@@ -521,21 +575,26 @@ function rewards(){
 function drawBook(){
  dismiss()
  const edit=mode==='Колода'
- const cap=capError(draft)
+ const cap=edit&&capError(draft)
  let head=edit?'<h2>Колода Гримуара</h2>':'<h2>Гримуар доктора</h2><p>22 карты в альбоме, 20 в каждом бою. Акты I и II — Подложный приказ, III — Доктор, IV — Некроматон. Нажми на карту, чтобы рассмотреть её.</p>'
  const ready=edit&&valid(draft)
  const changed=edit&&JSON.stringify(data.deck)!==JSON.stringify(draft)
  const issue=cap||(!ready&&draft.length===20?'Проверь состав. Нужны 20 разных карт из доступной коллекции.':'')
  head+='<div class="line reserveBar">'+btn('return',changed?'Отменить изменения':'← Назад')+
-  (edit?'<b>Колода · '+draft.length+'/20</b>'+btn('launch',fromStory?'В бой · '+roman[stage]:'В бой · выбрать акт','',!ready,'gold')+btn('save','Выбрать для боя','',!ready):'')+
+  (edit?'<b class="deckBudget'+(cap?' invalid':'')+'" role="status">'+deckSummary(draft)+'</b>'+btn('launch',fromStory?'В бой · '+roman[stage]:'В бой · выбрать акт','',!ready,'gold')+btn('save','Выбрать для боя','',!ready):'')+
   (edit&&issue?'<p class="notice" role="status" style="flex-basis:100%;margin:0">'+esc(issue)+'</p>':'')+'</div>'
- if(edit)head+=savedDecks()+deckNotice(draft)+(draft.length<20?btn('fill','Дополнить до 20'):'')+
-  '<p>Замены действуют до обновления страницы. Чтобы изменить сохранённую колоду, открой редактор Гримуара.</p>'+riskPanel(stage,draft)
+ if(edit){
+  head+=savedDecks()+'<p>20 разных карт · до 100 очков снабжения (ОС) · богов '+draft.filter(divine).length+'/1 · заклинаний '+draft.filter(isSpell).length+'/4. Редкость не ограничена.</p>'
+  if((cap||draft.length<20)&&!capError([]))head+=btn('fill',cap?'Подобрать состав до 100 ОС':'Дополнить до 20')
+  if(draft.includes(178))head+='<p class="notice">«'+name(178)+'» действует на Предметы Миллера, пока на твоём поле есть Хуберт или Вердиктор с активной способностью.'+([72,78].some(i=>draft.includes(i))?'':' Возьми одного из них или замени заклинание.')+'</p>'
+  head+='<p>Замены действуют до обновления страницы. Чтобы изменить сохранённую колоду, открой редактор Гримуара.</p>'+riskPanel(stage,draft)
+ }
  ui.innerHTML=head+(edit?marks:['Горящий архив','Ожившие предметы','Заклинания','Заговор']).map((label,r)=>{
  const pool=edit?lane([...draft,...ids.filter(v=>!draft.includes(v))],r):doctor.filter(i=>suit(i)===r)
  return '<h3>'+label+(edit?' · '+lane(draft,r).length:'')+'</h3><div class="grid">'+pool.map(i=>{
  const chosen=draft.includes(i)
- return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?(chosen?btn('replaceCard','Заменить',i):'')+btn('change',(chosen?'✓ Убрать':'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!chosen&&draft.length>=20,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
+ const blocked=edit&&!chosen&&(draft.length>=20?'Колода заполнена':capError([...draft,i]))
+ return '<article class="'+(chosen?'chosen':'')+'">'+tile(i,edit?'study':'rival',false,!edit)+(edit?(chosen?btn('replaceCard','Заменить',i):'')+btn('change',(chosen?'✓ Убрать':blocked&&draft.length<20?esc(blocked):'+ В колоду')+(penalty(stage,i)?' · ↓'+penalty(stage,i):''),i,!!blocked,chosen?'gold':''):'<p>'+esc(desc[i])+'</p>')+'</article>'
  }).join('')+'</div>'
  }).join('')
 }
@@ -615,7 +674,13 @@ root.addEventListener('click',e=>{
  case 'deck':book(true);break
  case 'goldPreview':showCard(i);break
  case 'return':fromStory?story(stage):map();break
- case 'fill':draft=completeCampaignDeck(draft);drawBook();break
+ case 'fill':{
+  const fit=completeCampaignDeck(draft)
+  if(!valid(fit))break
+  const dropped=draft.filter(x=>!fit.includes(x))
+  if(dropped.length&&!window.confirm('Заменить карты в составе на этот бой?\n'+dropped.map(x=>card(x)[0]).join(', ')))break
+  draft=fit;drawBook();break
+ }
  case 'pickDeck':pickDeck(i);break
  case 'replaceCard':alternatives(i);break
  case 'replaceWith':{
@@ -624,7 +689,10 @@ root.addEventListener('click',e=>{
   if(capError(proposed))break
   draft=proposed;replacement=null;dialog.close();drawBook();break
  }
- case 'change':draft=draft.includes(i)?draft.filter(v=>i!==v):[...draft,i];drawBook();break
+ case 'change':
+  if(draft.includes(i))draft=draft.filter(v=>i!==v)
+  else if(ids.includes(i)&&!capError([...draft,i]))draft.push(i)
+  drawBook();break
  case 'launch':launchDraft();break
  case 'save':
   if(valid(draft)){

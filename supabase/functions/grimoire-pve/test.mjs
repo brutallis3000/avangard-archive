@@ -1,6 +1,6 @@
-import {step,visible,recordPaths} from './engine.mjs'
+import {step,visible,recordPaths,needsRefresh} from './engine.mjs'
 import assert from 'node:assert/strict'
-const deck=[0,12,14,21,36,31,80,103,96,78,74,68,27,39,53,77,61,144,43,42]
+const deck=[0,12,14,21,36,31,80,103,96,78,1,68,27,39,53,77,61,144,43,42]
 assert.throws(()=>step({bag:[]},{act:'start',stage:0,x:deck}))
 for(let k=0;k<4;k++){
  let s={bag:deck}
@@ -24,11 +24,11 @@ for(let k=0;k<4;k++){
  const enemy=[...state.hands[1],...state.stocks[1]]
  assert.equal(new Set(enemy).size,20)
  assert.equal(state.hands[1].length,10)
- if(k>=2)assert(state.hands[1].includes(192+k-2))
+ if(k>=2)assert(state.hands[1].includes(204+k-2))
 }
 // After taking round one, avoid spending the last cards on a losing second round.
 const battle=step({bag:deck},{act:'start',x:deck,stage:3})
-Object.assign(battle,{side:1,wins:[0,1],hands:[[12,14,21],[182,183]],boards:[[0],[]]})
+Object.assign(battle,{side:1,wins:[0,1],hands:[[12,14,21],[194,195]],boards:[[0],[]]})
 assert.equal(step({state:battle},{act:'bot'}).pass[1],true)
 // A lethal spell takes precedence over banking cards or accepting a pass.
 Object.assign(battle,{side:1,pass:[true,false],gate:2})
@@ -36,8 +36,9 @@ assert.equal(step({state:battle},{act:'bot'}).done,'loss')
 assert.equal(battle.gate,0)
 
 // Compare scores against the legacy campaign for identical boards.
-function totals(k,left,right,balance=2,pressure=false){
+function totals(k,left,right,balance=2,pressure=false,supply=false){
  const state=step({bag:deck},{act:'start',x:deck,stage:k})
+ if(!supply)delete state.magic.supply1
  Object.assign(state,{balance,pressure,boards:[left,right],pass:[false,true],support:0})
  return step({state},{act:'play',x:null}).rounds[0]
 }
@@ -46,20 +47,20 @@ function change(k,a,b=[]){
 }
 assert.equal(change(0,[28]),-3)
 assert.equal(change(0,[28,29]),0)
-assert.equal(change(1,[21,39],[177]),0)
-assert.equal(change(1,[21,39],[177,178]),-3)
+assert.equal(change(1,[21,39],[189]),0)
+assert.equal(change(1,[21,39],[189,190]),-3)
 assert.equal(change(2,[125,143]),-6)
-assert.equal(change(3,[0,15,39],[182]),0)
-assert.equal(change(3,[0,15,39],[193]),-8)
-assert.equal(change(3,[0,15,39,85],[193]),0)
-assert.equal(change(3,[28,29],[193]),3)
-assert.equal(totals(3,[0,15,39],[193])[1],totals(3,[0,15,39],[193],1)[1]-3)
+assert.equal(change(3,[0,15,39],[194]),0)
+assert.equal(change(3,[0,15,39],[205]),-8)
+assert.equal(change(3,[0,15,39,85],[205]),0)
+assert.equal(change(3,[28,29],[205]),3)
+assert.equal(totals(3,[0,15,39],[205])[1],totals(3,[0,15,39],[205],1)[1]-3)
 
 // Compare new and previously saved encounters on the same board.
-function pressure(k,left,n){
- const right=[173,174,175,176,177,178].slice(0,n)
- const old=totals(k,left,right)
- const current=totals(k,left,right,2,true)
+function pressure(k,left,n,supply=false){
+ const right=[185,186,187,188,189,190].slice(0,n)
+ const old=totals(k,left,right,2,false,supply)
+ const current=totals(k,left,right,2,true,supply)
  assert.equal(current[0],old[0])
  return current[1]-old[1]
 }
@@ -70,6 +71,11 @@ for(const k of [0,1,2,3]){
  assert.equal(pressure(k,[28],n),k===0?2:1)
  assert.equal(pressure(k,[0,15,39,85],n),4)
  assert.equal(pressure(k,[15],2),k===0?3:1)
+ for(let count=1;count<=6;count++){
+  const points=k<2?Math.floor(count/2):Number(count>=4)
+  assert.equal(pressure(k,[0,15,39,85],count,true),points)
+  assert.equal(pressure(k,[28],count,true),points)
+ }
 }
 
 {
@@ -105,3 +111,10 @@ for(const key of ['ashNoSwap','doctorHuman','marshalSpare','perfectGate'])assert
 assert.equal(honors.plainActs,4);assert.equal(honors.pureActs,4)
 assert.equal(adventureSource.includes('case 129:total+=3*(lanes===3)'),true)
 console.log('Campaign challenges and Catacombs OK')
+
+for(const act of ['read','start','play','swap','bot','next','retreat']){
+ const current={state:{magic:{supply1:true}}}
+ assert.equal(needsRefresh(current,{act}),true)
+ assert.equal(needsRefresh(current,{act,supply1:true}),false)
+ for(const state of [null,{},{magic:{}}])assert.equal(needsRefresh({state},{act}),act==='start')
+}
