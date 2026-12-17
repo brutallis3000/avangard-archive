@@ -493,28 +493,38 @@ function reserveChoice(dialog,hand,stock,name,submit){
  dialog.replaceChildren()
  const title=document.createElement('h2');title.textContent='Тактический резерв'
  const intro=document.createElement('p');intro.textContent='Можешь обменять одну карту в руке на любую карту из своего резерва. Количество карт не изменится.'
- const box=document.createElement('div');box.style.cssText='display:grid;gap:12px;min-width:0'
- function select(text,items){
-  const label=document.createElement('label');label.textContent=text;label.style.cssText='display:grid;gap:5px;color:#f0d7a8'
-  const input=document.createElement('select');input.style.cssText='width:100%;min-width:0;max-width:100%;padding:10px;background:#17171d;color:#fff0d0;border:1px solid #98764e;border-radius:8px;font-size:16px'
-  const blank=new Option('Выбери карту…','');input.add(blank)
-  for(const id of items)input.add(new Option(name(id),String(id)))
-  label.append(input);box.append(label);return input
+ const box=document.createElement('div');box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;min-width:0'
+ let from=null,to=null,swap
+ const ready=()=>{if(swap)swap.disabled=from==null||to==null}
+ function list(text,items,choose){
+  const block=document.createElement('section'),heading=document.createElement('h3')
+  heading.textContent=text;heading.style.cssText='font-size:15px;margin:0 0 6px;color:#f0d7a8'
+  const entries=document.createElement('div');entries.style.cssText='display:grid;gap:4px;max-height:min(34dvh,300px);overflow:auto;padding:2px'
+  for(const id of items){
+   const el=document.createElement('button');el.type='button';el.textContent=name(id);el.setAttribute('aria-pressed','false')
+   el.style.cssText='min-height:40px;padding:7px 8px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:#17171d;color:#fff0d0;border:1px solid #6f5941;border-radius:8px;font-size:14px'
+   el.onclick=()=>{
+    for(const button of entries.children){button.setAttribute('aria-pressed','false');button.style.borderColor='#6f5941';button.style.background='#17171d'}
+    el.setAttribute('aria-pressed','true');el.style.borderColor='#ffd890';el.style.background='#4a3420'
+    choose(id);ready()
+   }
+   entries.append(el)
+  }
+  block.append(heading,entries);box.append(block)
  }
- const from=select('Вернуть из руки в резерв',offered),to=select('Взять из резерва в руку',available)
+ list('Из руки в резерв',offered,id=>from=id)
+ list('Из резерва в руку',available,id=>to=id)
  const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:16px'
  const button=(text,action,style='')=>{const el=document.createElement('button');el.type='button';el.textContent=text;el.className=style;el.onclick=action;actions.append(el);return el}
  const done=plan=>{dialog.close();submit(plan)}
- const swap=button('Обменять и сыграть',()=>{if(from.value!==''&&to.value!=='')done([+from.value,+to.value])},'gold')
- swap.disabled=true
- from.onchange=to.onchange=()=>{swap.disabled=from.value===''||to.value===''}
+ swap=button('Обменять и сыграть',()=>{if(from!=null&&to!=null)done([from,to])},'gold')
+ ready()
  button('Сыграть без замены',()=>done(null))
  button('Отмена',()=>dialog.close())
  dialog.append(title,intro,box,actions)
  if(!dialog.open)dialog.showModal()
  dialog.scrollTop=0
 }
-
 function passed(before,after,mine){
  return !!after.moves?.some(([step,,side,id])=>step>before.step&&side===1-mine&&id===null)
 }
