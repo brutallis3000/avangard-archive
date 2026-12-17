@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Гримуар Мардиты</title>
+<meta name="theme-color" content="#100e11">
+<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/book.svg">
+<script>
+if(new URLSearchParams(location.search).has('table') || new URLSearchParams(location.search).has('section') || location.hash.includes('access_token='))location.replace('/grimoire/' + location.search + location.hash)
+</script>
+<style>
+*{box-sizing:border-box}
+body{position:relative;margin:0;background:#0b0b0f;color:#eee0c7;font-family:Georgia,'Times New Roman',serif;min-height:100svh;display:grid;align-items:center;isolation:isolate}
+.art,canvas,.shade{position:fixed;inset:0;pointer-events:none;z-index:-1}
+.art{left:auto;width:max(73vw,90vh);background:url('/pve/archive.webp') center 53%/cover;mask-image:linear-gradient(90deg,transparent,#000 37%);overflow:hidden}
+.art:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse at 60% 68%,#ff6c1855,transparent 36%),radial-gradient(circle at 32% 48%,#ff82294a,transparent 22%);mix-blend-mode:screen;animation:fire 3s ease-in-out infinite alternate}
+@keyframes fire{0%,45%,64%,100%{opacity:.33}20%,55%,77%{opacity:.85}}
+.shade{background:linear-gradient(90deg,#09090de8,transparent 62%),linear-gradient(0deg,#07070bea,transparent 20%,transparent 80%,#07070b99),radial-gradient(ellipse at 63% 46%,transparent 40%,#08060999)}
+canvas{width:100%;height:100%}
+main{text-align:center;width:min(45vw,690px);margin:80px 0 80px 5vw}
+svg{fill:none;stroke:currentColor;stroke-width:1.45;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.seal{width:min(28vw,370px);color:#eab972;filter:drop-shadow(0 1px 9px #f49c3470)}
+h1{font-size:min(7vw,10.4vh,110px);line-height:1;margin:1.4vh 0 0;text-transform:uppercase;letter-spacing:.045em;font-weight:400;background:linear-gradient(#fff8dd 10%,#efc68b 52%,#b4763f 75%,#ffe4b2);background-clip:text;color:transparent;filter:drop-shadow(0 3px 4px #000)}
+h1 span{display:block;font-size:.57em;letter-spacing:.32em;padding-left:.32em;margin-top:.17em}
+nav{display:grid;gap:clamp(5px,1.3vh,17px);width:min(78%,390px);margin:6vh auto 0}
+a,button{color:inherit;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+nav a{font-size:clamp(17px,2.6vh,27px);position:relative;display:flex;align-items:center;justify-content:center;letter-spacing:.06em;min-height:clamp(43px,6.1vh,70px);transition:.25s;text-shadow:0 2px 6px black}
+nav a:not(.play):hover,nav a:focus-visible{color:#ffd69a;text-shadow:0 0 14px #e58b39;letter-spacing:.1em;background:linear-gradient(90deg,transparent,#e9af5321,transparent)}
+.play{background:linear-gradient(90deg,#40100f,#982b20,#451310);border:1px solid #d5a25e;border-radius:7px;box-shadow:inset 0 0 18px #210605,0 0 30px #b4421c35;margin-bottom:1vh;min-height:clamp(54px,8vh,80px);text-transform:uppercase;color:#fff0c8}
+.play:before{content:'';position:absolute;inset:4px;border:1px solid #dca35b88;border-radius:4px}
+.play:hover{filter:brightness(1.3)}
+.play svg{width:1.25em;margin-right:.65em}
+.play i,.line:before{width:11px;height:11px;transform:rotate(45deg);background:#d3a05b;box-shadow:0 0 0 3px #371614,0 0 0 4px #b18349;position:absolute;left:-6px}
+.play i:last-child{left:auto;right:-6px}
+.line{width:65%;height:1px;background:linear-gradient(90deg,transparent,#936b43,transparent);margin:2.6vh auto 0;position:relative}
+.line:before{content:'';left:calc(50% - 3px);width:6px;height:6px;top:-3px;box-shadow:0 0 0 3px #100f10,0 0 0 4px #a47d4d}
+aside,footer{position:absolute;right:3.3vw;display:flex;gap:12px;align-items:center}
+aside{top:max(22px,env(safe-area-inset-top))}
+button{display:flex;align-items:center;justify-content:center;border:1px solid #aa8555aa;background:#0a090dc9;border-radius:50px;height:44px;min-width:44px;font:15px Georgia;color:#efd5ad}
+button:hover,button[aria-pressed=true]{border-color:#f8cb89;color:#fff3ce}
+button svg{width:21px;height:21px}
+#music{gap:9px;padding:0 17px}
+#music[aria-pressed=true] .mute,#music[aria-pressed=false] .waves{display:none}
+footer{bottom:22px;left:3.3vw;justify-content:space-between;font:12px system-ui;letter-spacing:.14em;text-transform:uppercase;color:#cbb799}
+footer a{padding:10px 0}
+footer a:hover{color:white}
+@media(max-aspect-ratio:1/1){
+.art{width:100%;height:68svh;mask-image:linear-gradient(black 55%,transparent);background-position:50% 68%}
+.shade{background:linear-gradient(transparent 20%,#08070b99 43%,#09090e 70%)}
+main{width:100%;margin:30svh auto 70px}
+.seal{width:56vw}
+h1{font-size:14vw}
+nav{margin-top:4svh}
+footer{font-size:10px;bottom:10px;left:6vw;right:6vw}
+}
+@media(max-height:570px) and (orientation:landscape){main{margin:18px 0 50px 5vw}.seal{width:19vw}nav{margin-top:3vh;gap:0}nav a{min-height:36px;font-size:16px}.play{min-height:44px}footer{bottom:4px}}
+@media(prefers-reduced-motion:reduce){.art:after{animation:none}}
+</style></head>
+<body>
+<div class="art"></div><div class="shade"></div><canvas aria-hidden="true"></canvas>
+<aside>
+<button id="music" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="mute" d="m17 10 5 5m0-5-5 5"/><path class="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg><span>Музыка</span></button>
+<button id="full" aria-label="На весь экран" title="На весь экран"><svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6"/></svg></button>
+</aside>
+<main>
+<svg class="seal" viewBox="0 0 360 68" aria-hidden="true">
+<defs><linearGradient id="gold"><stop stop-color="#b07936" stop-opacity="0"/><stop offset=".37" stop-color="#efc688"/><stop offset=".63" stop-color="#efc688"/><stop offset="1" stop-color="#b07936" stop-opacity="0"/></linearGradient></defs>
+<path stroke="url(#gold)" d="M0 39h131l10-6 10 6-10 6-10-6m229 0H229l-10-6-10 6 10 6 10-6M65 34h59l8-5m163 5h-59l-8-5"/>
+<path d="M180 63 154 48V24l26 10 26-10v24zM180 34v29m-26-16-5-2V30m57 17 5-2V30M160 32l14 6m-14 0 14 6m-14 0 14 6m26-18-14 6m14 0-14 6m14 0-14 6"/>
+<path fill="currentColor" d="m180 2 3 12 9 2-9 2-3 10-3-10-9-2 9-2z"/>
+</svg>
+<h1>Гримуар<span>Мардиты</span></h1>
+<nav>
+<a class="play" href="/grimoire/?section=duel"><i></i><svg viewBox="0 0 32 32"><path d="m23 22-18-19H2l1 5 17 17m3-5-5 6m4-3 6 6m-19-7L27 3h3l-1 5-9 9M9 20l5 6m-4-3-6 6"/></svg>Играть<i></i></a>
+<a href="/pve/">Хроники Авангарда</a>
+<a href="/grimoire/?section=deck">Моя колода</a>
+<a href="/grimoire/?section=album">Коллекция</a>
+<a href="/grimoire/?section=shop">Магазин</a>
+</nav><div class="line"></div>
+</main>
+<footer><a href="/grimoire/">✧　Поручения</a><span>Версия 5.5.1</span></footer>
+<script src="/menu.js"></script>
+</body></html>

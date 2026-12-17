@@ -14,8 +14,14 @@ test('Сборка Гримуара для отдельного домена', a
   build()
   const read = path => readFileSync(join(dir,path),'utf8')
   const manifest = JSON.parse(read('manifest.webmanifest'))
-  assert.equal(manifest.start_url,'/grimoire/')
+  assert.equal(manifest.start_url,'/')
   assert.ok(existsSync(join(dir,manifest.icons[0].src)))
+  const menu = read("index.html")
+  for(const name of ["duel","album","deck","shop"]){
+    assert.ok(menu.includes("/grimoire/?section="+name))
+    assert.ok(read("cards/grimoire.js").includes(name+":"))
+  }
+  for(const asset of ["menu.js","pve/archive.webp","pve/index.html"])assert.ok(existsSync(join(dir,asset)))
   const page = read('grimoire/index.html')
   assert.match(page, /<base href="\/"/)
   const host = readFileSync(new URL('../CNAME',import.meta.url),'utf8').trim()

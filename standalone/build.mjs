@@ -19,8 +19,9 @@ function replaceOnce(html, from, to) {
 }
 
 const files = new Set([
+  'cards/grimoire.js',
   'assets/vendor/SUPABASE-LICENSE', 'assets/vendor/supabase-2.120.1.js',
-  'cards/grimoire.js', 'cards/field.js', 'cards/grimoire.css', 'cards/honor.css',
+  'cards/field.js', 'cards/grimoire.css', 'cards/honor.css',
   'cards/engine/rules.mjs', 'winter26/valley.webp', 'pve/combat.mjs',
   'pve/index.html', 'pve/style.css'
 ])
@@ -36,22 +37,23 @@ for (const path of [...files]) {
 }
 for (const path of files) {
   mkdirSync(dirname(join(out,path)), {recursive:true})
-  copyFileSync(join(root,path), join(out,path))
+  if(path !== 'cards/grimoire.js') copyFileSync(join(root,path), join(out,path))
 }
 
+const game = replaceOnce(read('cards/grimoire.js'), "{'honor':", "{duel:'Дуэль',deck:'Колода',album:'Альбом',shop:'Магазин','honor':")
+write('cards/grimoire.js',replaceOnce(game, 'announceChronicles();announceLands()',
+  "if(!urlParams.has('section')&&!invitation){announceChronicles();announceLands()}"))
 let html = replaceOnce(read('grimoire/index.html'), ' · Вторая экспедиция</title>', '</title>')
-html = replaceOnce(html, '<a href="/"', '<a href="' + archive.href + '"')
+html = replaceOnce(html, '← Архив Авангарда', '← Главное меню')
 html = replaceOnce(html, 'href="/?cabinet=1"', 'href="' + archive.href + '?cabinet=1"')
 html = replaceOnce(html, '</head>', '<link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/book.svg"></head>')
 write('grimoire/index.html', html)
-write('index.html', `<!doctype html><html lang="ru"><meta charset="utf-8">
-<title>Гримуар Мардиты</title><style>body{background:#0b1019}a{color:#ffe4a0}</style>
-<script>location.replace('/grimoire/' + location.search + location.hash)</script>
-<a href="/grimoire/">Открыть Гримуар</a></html>`)
+write('index.html', read('standalone/menu.html'))
+write('menu.js', read('standalone/menu.js'))
 write('book.svg', read('standalone/book.svg'))
 write('manifest.webmanifest', JSON.stringify({
   id:'/', name:'Гримуар Мардиты', short_name:'Гримуар', lang:'ru',
-  start_url:'/grimoire/', scope:'/', display:'standalone',
+  start_url:'/', scope:'/', display:'standalone',
   background_color:'#0b1019', theme_color:'#0b1019',
   icons:[{src:'/book.svg', sizes:'any', type:'image/svg+xml'}]
 }, null, 2))
