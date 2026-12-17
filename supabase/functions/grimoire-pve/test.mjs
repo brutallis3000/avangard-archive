@@ -144,7 +144,7 @@ for(const act of ['read','start','play','swap','bot','next','retreat']){
   for(const state of [null,{},{magic:{}}])assert.equal(needsRefresh({state},body),act==='start')
  }
  for(const snapshot of [current,previous,{state:null},{state:{}}]){
-  assert.equal(needsRefresh(snapshot,{act,supply1:true,balance613:true,balance614:true,pressureVersion:2}),false)
+  assert.equal(needsRefresh(snapshot,{act,supply1:true,balance613:true,balance614:true,aura617:true,pressureVersion:2}),false)
  }
 }
 console.log('Campaign pressure v2, previous scores and cached clients OK')
