@@ -1,5 +1,5 @@
 import {build} from './decks.mjs'
-import {revised} from './proposed.mjs'
+import {revised} from './current.mjs'
 import {duel} from './rc-sim.mjs'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'

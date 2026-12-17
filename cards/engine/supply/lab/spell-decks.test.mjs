@@ -1,7 +1,7 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
 import {scenario,peer,support} from './spell-decks.mjs'
-import {checkDeck,revised} from './index.mjs'
+import {checkDeck,revised} from './current.mjs'
 import {spellIds,divine,isSpell} from './baseline/rules.mjs'
 test('fixed-price spell pairs, balanced across 2,400 cases, with independent opponents',()=>{
  const counts=Array.from({length:4},()=>spellIds.map(()=>0))

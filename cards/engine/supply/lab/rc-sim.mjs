@@ -102,7 +102,7 @@ function candidates(g,z,i){
  return first===other?[first]:[first,other]
 }
 `
-  + '\nexport {table,seat,startHands,magicBot,links,lockHand,reserveValue};'
+  + '\nexport {table,seat,startHands,magicBot,links,lockHand,reserveValue,buildRaven};'
 const loadBot=text=>import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'))
 const bot=await loadBot(src)
 function mirror(g){
@@ -121,7 +121,7 @@ export function duel(a,b,seed,opener,fast){
  g.played=[[],[]];g.fast=fast
  let opening
  g.events=[]
- assert(g.magic.supply1===true)
+ assert(g.magic.supply1===true&&g.magic.balance613===true)
  for(let k=0;!g.done;k++){
   assert(k<64)
   if(g.prep){
@@ -142,3 +142,4 @@ export function duel(a,b,seed,opener,fast){
  assert(g.played.every((h,s)=>new Set(h).size===h.length&&h.length===g.stats[s].cards))
  return {win:Math.sign(g.wa-g.wb),rounds:g.rounds.length,played:g.played,opening,events:g.events}
 }
+export const ravenDeck=()=>bot.buildRaven()

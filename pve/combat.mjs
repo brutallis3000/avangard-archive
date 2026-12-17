@@ -1,6 +1,6 @@
 // Shared Grimoire catalogue and abilities. Campaign-only units follow the entire catalogue.
-export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from '../cards/engine/rules.mjs?v=release611'
-import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=release611'
+export {cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from '../cards/engine/rules.mjs?v=balance613'
+import {arc,profiles,divine} from '../cards/engine/rules.mjs?v=balance613'
 export const units=profiles
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
@@ -25,7 +25,7 @@ export function opening(stock){
  }
 }
 export function newMagic(){
- return {supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
+ return {balance613:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
   held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}
 }
 function duel(game,boards,context){
@@ -51,6 +51,15 @@ export function pressure(k,count,version=2){
 }
 export function optional(i){return [4,6,22,27,47,74,108,134].includes(i)}
 
+export function protectedRow(game,side,board,r,row,fallback){
+ if(!game.magic?.balance613)return fallback(board,r)
+ return board.some(i=>{
+  const st=game.magic.states[side][i]
+  if(st?.mute)return false
+  if(i===85)return true
+  return (st?.lane??row(i))===r&&(i===137?r===2:[7,10,29,51,58,101,127].includes(i))
+ })
+}
 export function campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,doctor,penaltyTargets,penalty,rowProtected,first,suit,miller}){
  // Planning a move must not persist states for hidden cards in the bot hand.
  if(boards!==game.boards)game={...game,magic:{...game.magic,states:game.magic.states.map(side=>({...side}))}}
@@ -59,7 +68,7 @@ export function campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,d
   profiles,basePower,row,cards,ordinaryIds:ordinaryIds.concat(doctor),
   current(side,i,value){
    const loss=(game.burn[i]||0)+(!side&&weak.includes(i)?penalty(game.k,i):0)
-   return Math.max(0,value-(rowProtected(boards[side],row(i))?0:loss))
+   return Math.max(0,value-(protectedRow(game,side,boards[side],game.magic.states[side][i]?.lane??row(i),row,rowProtected)?0:loss))
   },
   bonus(i,a,b,status){
    if(i<first)return 0

@@ -48,11 +48,11 @@ for(const [name,value,r,s,detail] of miller){
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true){
+function useCampaignRules(modern,supply1=true,patch613=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
   profiles[i]=p
-  talents[i]=p[0];basePower[i]=p[1];desc[i]=modern&&!supply1?combat.legacyDescription(i):p[4]
+  talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613)?combat.legacyDescription(i,supply1):p[4]
  })
 }
 function campaign(game,boards=game.boards){
@@ -103,7 +103,7 @@ function score(g,boards=g.boards){
  const targets=penaltyTargets(g,boards)
  const values=boards.map((side,j)=>side.map(i=>{
   const loss=(g.burn[i]||0)+(j===0&&targets.includes(i)?penalty(g.k,i):0)
-  return Math.max(0,(z?z.power(j,i):power(i,side,boards[1-j],g))-(rowProtected(side,row(i))||(g.magic&&i===137)?0:loss))
+  return Math.max(0,(z?z.power(j,i):power(i,side,boards[1-j],g))-(combat.protectedRow(g,j,side,g.magic?.balance613?z.pos(j,i):row(i),row,rowProtected)||(g.magic&&!g.magic.balance613&&i===137)?0:loss))
  }))
  const ranks=boards.map((side,j)=>marks.slice(0,3).map((_,r)=>side.reduce((s,i,k)=>s+((z?z.pos(j,i):row(i))===r?values[j][k]:0),0)))
  let bonus=[0,0]

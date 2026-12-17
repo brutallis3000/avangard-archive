@@ -135,15 +135,16 @@ assert.equal(adventureSource.includes('case 129:total+=3*(lanes===3)'),true)
 console.log('Campaign challenges and Catacombs OK')
 
 for(const act of ['read','start','play','swap','bot','next','retreat']){
- const current={state:{magic:{supply1:true},pressureVersion:2}}
+ const current={state:{magic:{supply1:true,balance613:true},pressureVersion:2}}
  const previous={state:{magic:{supply1:true}}}
+ assert.equal(needsRefresh(current,{act,supply1:true,pressureVersion:2}),true)
  for(const body of [{act},{act,supply1:true},{act,supply1:true,pressureVersion:1},{act,supply1:true,pressureVersion:'2'},{act,pressureVersion:2}]){
   assert.equal(needsRefresh(current,body),true)
   assert.equal(needsRefresh(previous,body),act==='start'||!body.supply1)
   for(const state of [null,{},{magic:{}}])assert.equal(needsRefresh({state},body),act==='start')
  }
  for(const snapshot of [current,previous,{state:null},{state:{}}]){
-  assert.equal(needsRefresh(snapshot,{act,supply1:true,pressureVersion:2}),false)
+  assert.equal(needsRefresh(snapshot,{act,supply1:true,balance613:true,pressureVersion:2}),false)
  }
 }
 console.log('Campaign pressure v2, previous scores and cached clients OK')

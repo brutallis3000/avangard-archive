@@ -1,7 +1,7 @@
 // Preselect before observing any match results. One reworked unit in the two
 // rosters combined. Equal sample size per card. All other rules stay fixed.
 import {build,split} from './decks.mjs'
-import {revised} from './proposed.mjs'
+import {revised} from './current.mjs'
 import {fieldIds} from './rc-sim.mjs'
 import assert from 'node:assert/strict'
 const groups=Object.fromEntries(fieldIds.map(i=>[i,[]]))

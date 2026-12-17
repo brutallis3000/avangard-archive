@@ -1,6 +1,6 @@
 import {build,split} from './decks.mjs'
 import {duel} from './rc-sim.mjs'
-import {revised} from './proposed.mjs'
+import {revised} from './current.mjs'
 import {checkDeck,cost} from '../../rules.mjs'
 import {readFileSync,appendFileSync,writeFileSync} from 'node:fs'
 import assert from 'node:assert/strict'

@@ -170,7 +170,7 @@ function battlefield(g){
  const header=i=>`<div class="score"><strong>${i===m?'Ты':g.bot?missions[g.k][1]:'Игрок №'+(i?g.b:g.a)}</strong><small>${bonus[i]?'+'+bonus[i]+' бонус　':''}${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${sum(g.boards[i],g.boards[1-i])}</b></div>`;
  const line=(i,r)=>{
  const a=g.boards[i],b=g.boards[1-i],units=fieldLane(g,i,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
- return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${rowProtected(a,r)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{},staying[i].includes(v))}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
+ return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${combat.protectedRow(g,i,a,r,row,rowProtected)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{},staying[i].includes(v))}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
  };
  const controls=forecastHtml(g,chosen);
  return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" aria-label="Журнал боя" title="Журнал боя">Ходы</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
@@ -480,7 +480,7 @@ function combatInfo(i){
  if(g.magic)campaign(g).power(side,i,losses)
  else strength(i,a,g.boards[1-side],losses)
  const value=score(g).values[side][a.indexOf(i)]
- const protectedCard=rowProtected(a,fieldRow(g,side,i))||!!g.magic&&i===137
+ const protectedCard=combat.protectedRow(g,side,a,fieldRow(g,side,i),row,rowProtected)||!!g.magic&&!g.magic.balance613&&i===137
  const burn=protectedCard?0:g.burn[i]||0
  const hit=side===0&&penaltyTargets(g).includes(i)
  const status=g.magic?.states[side][i]

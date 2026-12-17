@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict'
 import {allIds,divines,divine,isSpell,spellIds} from './baseline/rules.mjs'
 import {random,styles} from './decks.mjs'
-import {checkDeck,revised} from './index.mjs'
+import {checkDeck,revised} from './current.mjs'
 
 export const support={
  173:[4,16,36,80],174:[13,160],175:[74,136],176:[138,159],
