@@ -708,7 +708,7 @@ if(act!=='read'&&act!=='pulse'){
  case 'buy':{
  check(Number.isInteger(x)&&x>=0&&x<5);const price=[200,400,1200,2000,800][x]
  check(Number.isInteger(x)&&price&&p.coins>=price,'Не хватает монет')
- p.coins-=price;extraData=pack(p,x);break}
+ p.coins-=price;extraData=pack(p,x);extraData.packDust=30;p.dust+=extraData.packDust;break}
  case 'loginPack':
  check(p.loginPacks>0&&p.packs>0,'Сегодняшний набор уже открыт')
  p.loginPacks--;p.packs--;extraData=pack(p,'login');break

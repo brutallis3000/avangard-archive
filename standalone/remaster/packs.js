@@ -28,7 +28,7 @@
         </div></div>`
     }).join('')
     show(`<section class="packTheatre" aria-label="Открытие набора">
-      <div class="packOverline">${demo?'Пример · Без наград':'Гримуар Мардиты'}</div>
+      <div class="packOverline">${demo?'Пример · Без наград':act==='buy'&&s.packDust?'+30 пыли Мардиты':'Гримуар Мардиты'}</div>
       <h2>${esc(title)}</h2>
       <div class="packLive" aria-live="polite">${demo?'Карт в наборе':'Карты уже в альбоме'} · ${ids.length}</div>
       <div class="packStage">

@@ -1,6 +1,26 @@
 // Shared arena, score rails, opponent hand, player hand and piles for all modes.
 const GrimoireField=(()=>{
 function style(rarityFrameStyle){
+rarityFrameStyle.textContent+=`:host button.tile[data-side]:is([data-rarity=legend],[data-rarity=god]):not(.readyTarget,.floatingCard,.locked){
+ border:2px solid #ffdc84;box-shadow:0 0 0 1px #ffefbd,0 0 9px 2px #ffa822ab
+}
+:host button.tile[data-side][data-rarity=god]:not(.readyTarget,.floatingCard,.locked){
+ --tone:#ff980a;--rm-metal:#ffad09;--rm-shadow:#9a3700;--rm-spark:#fff4af;
+ border-color:#ffac14;box-shadow:0 0 0 1px #fff3ac,0 0 5px 2px #ff9200,0 0 16px 3px #ff6200ad
+}
+:host .tile .divineTrim{
+ position:absolute;inset:0;pointer-events:none;z-index:4;border-radius:inherit;
+ box-shadow:inset 0 0 8px #ffe387aa;background:linear-gradient(115deg,transparent 39%,#ffea9c55 49%,transparent 59%) 110% 0/320% 100% no-repeat
+}
+:host .tile[data-rarity=god] .divineTrim{
+ border:3px double #ffce52;box-shadow:inset 0 0 10px 2px #ff7400bd;
+ background-image:linear-gradient(115deg,transparent 39%,#ffad1144 45%,#fff5ad80 49%,transparent 59%)
+}
+@keyframes pantheonLight{0%,30%{background-position:110% 0}80%,100%{background-position:-10% 0}}
+@media(prefers-reduced-motion:no-preference){
+ :host :is(.units,.hand,.detail,.packFront) .divineTrim{animation:pantheonLight 4s ease-in-out infinite}
+}
+`
 rarityFrameStyle.textContent+=`
 :host :is(.arena,.hand) .tile,:host :is(.arena,.hand) .tile *,:host .ruleBack{ -webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important }
 :host :is(.arena,.hand) .tile img{pointer-events:none!important;-webkit-user-drag:none!important}
@@ -392,6 +412,68 @@ function cardLinks(cards,btn,esc,resolve=(id)=>id){
  }).join('')
 }
 const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+// One bounded transparent canvas per manifestation. No input capture or game timers.
+const pantheon={
+ 24:['#ff96bc','bloom'],104:['#ffb11b','sun'],105:['#fff4bf','prism'],
+ 106:['#ff772b','forge'],107:['#5cffe4','compass'],108:['#ff3049','slashes'],
+ 113:['#cb94ff','void'],114:['#83a0ff','runes'],115:['#ffd989','chains'],
+ 116:['#6edcff','wings'],117:['#8cc6ff','storm'],118:['#ffb230','bulwark'],
+ 119:['#aff944','acid'],120:['#e47358','swarm']
+}
+function manifestation(root,slot,id,wait){
+ const [ink,form]=pantheon[id], board=slot.closest('.arena')
+ if(!board)return
+ const c=document.createElement('canvas'),ctx=c.getContext('2d')
+ if(!ctx)return
+ const size=Math.min(680,innerWidth*1.35,innerHeight*.86)
+ c.width=c.height=Math.round(size*Math.min(1.5,devicePixelRatio||1))
+ c.setAttribute('aria-hidden','true')
+ c.style.cssText='position:fixed;pointer-events:none;z-index:10000;width:'+size+'px;height:'+size+'px;transform:translate(-50%,-50%);mix-blend-mode:screen'
+ root.append(c)
+ const tau=2*Math.PI,start=performance.now()+wait-310
+ const line=(...p)=>{ctx.beginPath();for(let i=0;i<p.length;i+=2)ctx.lineTo(p[i],p[i+1]);ctx.stroke()}
+ function radial(n,spin,fn){
+  for(let i=0;i<n;i++){ctx.save();ctx.rotate(spin+i*tau/n);fn(i);ctx.restore()}
+ }
+ function oval(x,y,a,b=a){ctx.beginPath();ctx.ellipse(x,y,a,b,0,0,tau);ctx.stroke()}
+ const glow=ctx.createRadialGradient(0,0,0,0,0,228)
+ glow.addColorStop(0,'#fff5cd');glow.addColorStop(.33,ink+'aa');glow.addColorStop(1,ink+'00')
+ function frame(now){
+  const t=(now-start)/1630
+  if(t>=1||!board.isConnected&&!slot.isConnected&&!root.querySelector('.arena')){c.remove();return}
+  if(t<0){requestAnimationFrame(frame);return}
+  const target=slot.isConnected?slot:root.querySelector('.arena .units button[data-x="'+id+'"][data-side="'+slot.querySelector('button').dataset.side+'"]')
+  if(!target){c.remove();return}
+  const b=target.getBoundingClientRect()
+  c.style.left=b.left+b.width/2+'px';c.style.top=b.top+b.height/2+'px'
+  const k=c.width/600,h=Math.max(0,(t-.19)/.81),e=1-(1-h)**3,r=64+96*e
+  ctx.setTransform(k,0,0,k,c.width/2,c.height/2);ctx.clearRect(-300,-300,600,600)
+  ctx.globalAlpha=Math.min(1,t*7,(1-t)*2.3)
+  ctx.fillStyle=glow;ctx.save();ctx.globalAlpha*=.2+.8*Math.exp(-h*7);ctx.fillRect(-240,-240,480,480);ctx.restore()
+  ctx.strokeStyle=ctx.shadowColor=ink;ctx.shadowBlur=7;ctx.lineWidth=2
+  switch(form){
+   case 'bloom':radial(12,t,i=>{ctx.rotate(.2);oval(r*.7,0,r*.59,17+i%2*6)});break
+   case 'sun':oval(0,0,r*.71);radial(36,-t*.5,i=>line(r*.75,0,r*(i%3?1:1.55),0));break
+   case 'prism':radial(8,t*.3,()=>line(40,0,r,-22,r+92,0,r,22,40,0));break
+   case 'forge':ctx.lineWidth=6;line(0,-295,0,-240*(1-Math.min(1,t*5)));oval(0,0,r*1.5,r*.31);radial(26,0,i=>{ctx.rotate(-i*tau/26);const x=(i-13)*17*e,y=210*h*h-(i%6+3)*30*e;line(x,y,x*.94,y+9)});break
+   case 'compass':oval(0,0,r);radial(8,3*e,i=>line(52,0,r*.8,-13,r+(i%2?0:56),0,r*.8,13,52,0));break
+   case 'slashes':ctx.rotate(-.8);ctx.lineWidth=6;for(let j=-1;j<=1;j++)line(-230*e,j*40,0,j*32,240*e,j*40);break
+   case 'void':radial(7,-t*4,()=>{ctx.beginPath();ctx.moveTo(20,0);ctx.bezierCurveTo(240,-30,180,180,60,220);ctx.stroke()});oval(0,0,58*(1-h));break
+   case 'runes':oval(0,0,r);oval(0,0,r+38);radial(16,t,i=>{ctx.translate(r+19,0);line(-11,-7,11,0,-11,7);if(i%2)line(0,-9,0,9);else oval(3,0,5)});break
+   case 'chains':radial(4,.78,()=>{for(let j=0;j<7;j++)oval(55+j*31+22*(1-e),0,20,j%2?4:11)});break
+   case 'wings':for(const s of [-1,1]){ctx.save();ctx.scale(s,1);for(let j=0;j<10;j++){ctx.beginPath();ctx.moveTo(35,50);ctx.quadraticCurveTo(70,-85,90+e*(155-j*11),-180*e+j*27);ctx.quadraticCurveTo(120,j*8,35,50);ctx.stroke()}ctx.restore()}break
+   case 'storm':radial(5,.36,i=>{ctx.beginPath();for(let j=0;j<13;j++)ctx.lineTo(32+j*18,Math.sin(j*72+i+Math.floor(t*13))*26);ctx.stroke()});break
+   case 'bulwark':radial(6,0,()=>line(r,0,r*.5,r*.866));line(-70,-70,0,-94,70,-70,62,32,0,96,-62,32,-70,-70);break
+   case 'acid':for(let i=0;i<32;i++)oval(Math.sin(i*42)*r,155-((i*71+t*340)%350),4+i%13);break
+   case 'swarm':radial(21,t,i=>{ctx.translate(245-(i*17+e*180)%205,0);ctx.lineWidth=4;line(-5,-7,-1,-4);line(-5,7,-1,4);ctx.lineWidth=1;line(9,0,21,6,36,-4)});break
+  }
+  ctx.shadowBlur=0;ctx.strokeStyle='#fff4c4';ctx.lineWidth=1.4
+  radial(66,.3,i=>{const x=(i*37%160+80)*(t<.19?1.18-t*4:.42+e*.72);line(x,0,x+2+10*(1-e),0)})
+  requestAnimationFrame(frame)
+ }
+ requestAnimationFrame(frame)
+}
+
 function arrive(slot,enemy,delay){
  if(reduced())return
  if(!slot.animate){slot.classList.add('landing');return}
@@ -415,6 +497,7 @@ function arrive(slot,enemy,delay){
  ghost.style.boxShadow='0 0 16px rgba('+tint+',.65)'
  root.append(ghost)
  const travel=enemy?520:390
+ if(art.dataset.rarity==="god"&&pantheon[art.dataset.x]&&!art.closest(".fx-shift"))manifestation(root,slot,art.dataset.x,delay+travel)
  const flight=ghost.animate([
   {opacity:0,transform:'translate('+dx+'px,'+dy+'px) perspective(600px) rotateY('+ (enemy?105:-36)+'deg) rotateZ('+(enemy?9:-6)+'deg) scale(.64)'},
   {opacity:1,transform:'translate('+(dx*.25)+'px,'+(dy*.36)+'px) perspective(600px) rotateY(16deg) scale(1.19)',offset:.62},

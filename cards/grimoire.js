@@ -1289,7 +1289,7 @@ function tile(i,act='zoom',locked=false,foreign=false){
  return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}${price?' · '+price:''}">
  <span ${isSpell(i)?'style="background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
- ${type==="Маршалы"&&['info','rival'].includes(act)?'<span class="commandSeal" aria-hidden="true"></span>':''}
+ ${legendary.includes(i)||divine(i)?'<span class="divineTrim" aria-hidden="true"></span>':''}
  <b class="power">${isSpell(i)?'✧':duelPowers(mode==='Дуэль'?(bot||s.battle):null)[kind(i)]}</b><span class="mark" title="${marks[row(i)]}" aria-label="${marks[row(i)]}">${marks[row(i)].split(' ')[0]}</span>
  ${price?'<span class="supplyPrice" title="Очки снабжения">'+price+'</span>':''}
  ${act==='close'?badge(rarity(i)):''}
@@ -1749,7 +1749,8 @@ function news610(){
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${btn('updates','Изменения карт')}${btn('close610','Понятно')}</div></aside>`
 }
 const releases=[
- ['6.1.7','Альдрик и Людвиг','Ауры Альдрика Грейма и Людвига Фолькмара дают +2 к силе первым двум другим союзным картам своего ряда, кроме богов. Базовая сила 6 и стоимость 7 ОС сохранены. Начатые бои используют прежнюю ауру.'],
+ ['0.1.8','Явление богов','Каждый из 14 богов выходит на поле со своим эффектом. У богов янтарные рамки, у всех легендарных карт — золотые рамки маршалов. Каждая покупка набора в Лавке даёт 30 пыли Мардиты.'],
+ ['0.1.7','Альдрик и Людвиг','Ауры Альдрика Грейма и Людвига Фолькмара дают +2 к силе первым двум другим союзным картам своего ряда, кроме богов. Базовая сила 6 и стоимость 7 ОС сохранены. Начатые бои используют прежнюю ауру.'],
  ['6.1.6','Маршалы Авангарда','Маршал разведки Хольтер Хэйди при выходе может один раз обменять карту из руки на карту из резерва. Просмотр двух карт врага сохранён. Казнь Маршала охоты получила отдельную анимацию. Начатые бои сохраняют прежние правила.'],
  ['6.1.5','Ритм дуэли','Защищённые ряды отмечены щитом. Нажми на эффект в описании карты, чтобы узнать подробности. Ворон отвечает после твоего хода. Пас соперника виден в центре стола. В разделе дуэлей видно, сколько игроков сейчас в каждом режиме.'],
  ['6.1.4','Выбор Шарля и первый ход','Шарль де Морис-Тал позволяет выбрать, кого переманить. В первом раунде дуэли начинающий получает +1 только после розыгрыша карты. Два паса на пустом столе дают 0:0 и по победе обоим. Обновлены описания и ссылки на связанные карты. Начатые бои сохраняют прежние правила.'],
@@ -1819,7 +1820,7 @@ function currencyInfo(unit){
  const jump=page=>btn('walletPage',page,page);
  show('<section class="funds"><h2>'+(coins?'Монеты Ворона':'Пыль Мардиты')+' · '+Number(s[unit]||0).toLocaleString('ru-RU')+'</h2>'+
  (coins?'<h3>Как получить</h3><p>За каждое достижение начисляется от 5 до 100 монет один раз. Победа над игроком даёт 30 монет, над Вороном — 10, над Ветераном — 5. Для зачёта нужны минимум два раунда, по три сыгранные карты с каждой стороны и завершение без сдачи в тот же день по Москве. Выполняй поручения с наградой в монетах и продавай повторы на аукционе. Комиссия с продажи — 10%. За первые три места в недельном рейтинге PvP дают 200, 100 и 50 монет.</p><h3>На что потратить</h3><p>В магазине можно купить набор из пяти карт, на аукционе — конкретную карту.</p>':
- '<h3>Как получить</h3><p>Распылить повторы можно в Кузнице. Последняя копия защищена. Золотой повтор даёт втрое больше пыли. Пыль также встречается в наградах за поручения.</p><h3>На что потратить</h3><p>Открой «Создание» в Кузнице и выбери недостающую карту. Богов и личные карты создать нельзя.</p>')+
+ '<h3>Как получить</h3><p>За покупку любого набора в Лавке начисляется 30 пыли. Распылить повторы можно в Кузнице. Последняя копия защищена. Золотой повтор даёт втрое больше пыли. Пыль также встречается в наградах за поручения.</p><h3>На что потратить</h3><p>Открой «Создание» в Кузнице и выбери недостающую карту. Богов и личные карты создать нельзя.</p>')+
  '<div class="line">'+jump('Поручения')+(coins?jump('Магазин')+jump('Аукцион'):jump('Кузница'))+'</div></section>')
 }
 
@@ -2996,7 +2997,7 @@ function paint(){
 }
 function reveal(ids,act,packId){
  const gold=s.shine?.length||0,legend=ids.some(divine);
- show('<div class="opening"><div class="sealpack" aria-hidden="true">'+(act==='buy'&&catalog[packId]?ravenCover(packId):'<div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span>')+'</div><small>'+(act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт</small><h2>Новый набор</h2>'+grid(ids,'unseal')+ids.filter(divine).map(x=>btn('patronPreview','Собрать колоду · '+name(x),x,false,'gold')).join('')+
+ show('<div class="opening"><div class="sealpack" aria-hidden="true">'+(act==='buy'&&catalog[packId]?ravenCover(packId):'<div>✦<br>ГРИМУАР<br>МАРДИТЫ</div><span>✧</span>')+'</div><small>'+(act==='landsPack'?'Земли Мардиты':act==='loginPack'?'За вход':act==='pack'?'Награда':'Лавка Ворона')+' · 5 карт'+(act==='buy'&&s.packDust?' · +30 пыли Мардиты':'')+'</small><h2>Новый набор</h2>'+grid(ids,'unseal')+ids.filter(divine).map(x=>btn('patronPreview','Собрать колоду · '+name(x),x,false,'gold')).join('')+
  '<div class="line haul"><b>'+(legend?'Бог Пантеона　':'')+(gold?'★ Золотых карт · '+gold:'Карты добавлены в альбом')+'</b>'+btn('close','Готово','','','gold')+'</div>'+btn('skip','Пропустить','','','skip')+'</div>');
  dialog.querySelectorAll('.tile').forEach((el,i)=>{el.style.setProperty('--delay',1.2+i*.42+'s');el.style.setProperty('--angle',(i-2)*7+'deg')});
 }
@@ -3095,7 +3096,7 @@ function ravenCover(i){
  return '<div class="packet ravenCover'+(i===3?' gilt':i===0?' field':'')+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg><small>МАРДИТА</small></div>'
 }
 function shop(){
- return title('Лавка Ворона',btn('currency','◉ '+s.coins+' монет ›','coins'))+'<p>В каждом наборе 5 разных карт. Во всех пяти наборах могут выпасть заклинания. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color])=>
+ return title('Лавка Ворона',btn('currency','◉ '+s.coins+' монет ›','coins'))+'<p>За каждый купленный набор — <b>30 пыли Мардиты</b> и 5 разных карт. Во всех пяти наборах могут выпасть заклинания. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3].map(i=>(([title,desc,price,color])=>
  '<article style="--metal:'+color+'">'+ravenCover(i)+'<h3>'+title+'</h3><p>'+desc+'</p>'+btn('buyAsk','Купить · ◉ '+price,i,s.guest||price>s.coins,'purchase')+'</article>')(catalog[i])).join('')+'</div><p>В «Знаке Ясного Взора» всегда одна эпическая карта. В остальных наборах шанс получить эпическую карту — 5% за набор. Бог выпадает в 3% наборов. Каждая карта с вероятностью 1% становится золотой. Набор «Золотая печать» гарантирует хотя бы одну такую карту. Все наборы в лавке содержат минимум одну редкую карту или выше. У бесплатного набора за вход такой гарантии нет.</p>'
 }
 function forgeList(){
@@ -4122,7 +4123,7 @@ function run(w,id,act,b={},now=Date.now()){
  case 'buy':{
  check(Number.isInteger(x)&&x>=0&&x<5);const price=[200,400,1200,2000,800][x]
  check(Number.isInteger(x)&&price&&p.coins>=price,'Не хватает монет')
- p.coins-=price;extraData=pack(p,x);break}
+ p.coins-=price;extraData=pack(p,x);extraData.packDust=30;p.dust+=extraData.packDust;break}
  case 'loginPack':
  check(p.loginPacks>0&&p.packs>0,'Сегодняшний набор уже открыт')
  p.loginPacks--;p.packs--;extraData=pack(p,'login');break
