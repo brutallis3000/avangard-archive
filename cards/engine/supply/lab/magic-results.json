@@ -1,0 +1,1090 @@
+{
+  "all": {
+    "zero": {
+      "n": 2000,
+      "points": 48.275,
+      "wins": 926,
+      "draws": 79,
+      "relativeTo": "zero",
+      "diff95": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cards": 15.104,
+      "casts": 0.0,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": null,
+      "unitGain": 7.025,
+      "zeroSpellGain": 0,
+      "spellPlays": 0,
+      "leftoverSpell": 0,
+      "forcedSpellPass": 0
+    },
+    "one": {
+      "n": 2000,
+      "points": 44.1,
+      "wins": 839,
+      "draws": 86,
+      "relativeTo": "zero",
+      "diff95": [
+        -4.17,
+        -5.85,
+        -2.5
+      ],
+      "cards": 15.106,
+      "casts": 0.792,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 5.542,
+      "unitGain": 7.061,
+      "zeroSpellGain": 17,
+      "spellPlays": 1584,
+      "leftoverSpell": 67,
+      "forcedSpellPass": 5
+    },
+    "normal": {
+      "n": 2000,
+      "points": 21.7,
+      "wins": 408,
+      "draws": 52,
+      "relativeTo": "zero",
+      "diff95": [
+        -26.57,
+        -29.03,
+        -24.12
+      ],
+      "cards": 14.575,
+      "casts": 2.76,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.778,
+      "unitGain": 7.28,
+      "zeroSpellGain": 450,
+      "spellPlays": 5521,
+      "leftoverSpell": 821,
+      "forcedSpellPass": 311
+    },
+    "tempo": {
+      "n": 2000,
+      "points": 15.65,
+      "wins": 287,
+      "draws": 52,
+      "relativeTo": "normal",
+      "diff95": [
+        -6.05,
+        -7.58,
+        -4.52
+      ],
+      "cards": 14.471,
+      "casts": 2.811,
+      "draw": 0,
+      "keptTurn": 1.401,
+      "spellGain": 4.666,
+      "unitGain": 7.315,
+      "zeroSpellGain": 541,
+      "spellPlays": 5622,
+      "leftoverSpell": 710,
+      "forcedSpellPass": 273
+    },
+    "once": {
+      "n": 2000,
+      "points": 50.175,
+      "wins": 961,
+      "draws": 85,
+      "relativeTo": "normal",
+      "diff95": [
+        28.48,
+        26.21,
+        30.74
+      ],
+      "cards": 15.496,
+      "casts": 2.82,
+      "draw": 0.989,
+      "keptTurn": 0,
+      "spellGain": 4.904,
+      "unitGain": 7.289,
+      "zeroSpellGain": 443,
+      "spellPlays": 5639,
+      "leftoverSpell": 1010,
+      "forcedSpellPass": 230
+    },
+    "round": {
+      "n": 2000,
+      "points": 70.55,
+      "wins": 1378,
+      "draws": 66,
+      "relativeTo": "normal",
+      "diff95": [
+        48.85,
+        46.56,
+        51.14
+      ],
+      "cards": 15.573,
+      "casts": 2.724,
+      "draw": 1.617,
+      "keptTurn": 0,
+      "spellGain": 5.033,
+      "unitGain": 7.287,
+      "zeroSpellGain": 394,
+      "spellPlays": 5449,
+      "leftoverSpell": 1193,
+      "forcedSpellPass": 179
+    },
+    "always": {
+      "n": 2000,
+      "points": 91.25,
+      "wins": 1809,
+      "draws": 32,
+      "relativeTo": "normal",
+      "diff95": [
+        69.55,
+        67.42,
+        71.68
+      ],
+      "cards": 15.438,
+      "casts": 2.581,
+      "draw": 2.581,
+      "keptTurn": 0,
+      "spellGain": 5.257,
+      "unitGain": 7.376,
+      "zeroSpellGain": 306,
+      "spellPlays": 5162,
+      "leftoverSpell": 1505,
+      "forcedSpellPass": 94
+    },
+    "mulligan": {
+      "n": 2000,
+      "points": 25.775,
+      "wins": 486,
+      "draws": 59,
+      "relativeTo": "normal",
+      "diff95": [
+        4.08,
+        2.67,
+        5.48
+      ],
+      "cards": 14.69,
+      "casts": 2.597,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.926,
+      "unitGain": 7.297,
+      "zeroSpellGain": 353,
+      "spellPlays": 5194,
+      "leftoverSpell": 792,
+      "forcedSpellPass": 268
+    },
+    "oneDraw": {
+      "n": 2000,
+      "points": 69.775,
+      "wins": 1359,
+      "draws": 73,
+      "relativeTo": "one",
+      "diff95": [
+        25.67,
+        23.71,
+        27.64
+      ],
+      "cards": 15.447,
+      "casts": 0.792,
+      "draw": 0.792,
+      "keptTurn": 0,
+      "spellGain": 5.542,
+      "unitGain": 7.103,
+      "zeroSpellGain": 17,
+      "spellPlays": 1584,
+      "leftoverSpell": 67,
+      "forcedSpellPass": 5
+    },
+    "second": {
+      "n": 2000,
+      "points": 49.05,
+      "wins": 939,
+      "draws": 84,
+      "relativeTo": "normal",
+      "diff95": [
+        27.35,
+        25.29,
+        29.41
+      ],
+      "cards": 15.414,
+      "casts": 2.778,
+      "draw": 0.91,
+      "keptTurn": 0,
+      "spellGain": 4.888,
+      "unitGain": 7.263,
+      "zeroSpellGain": 432,
+      "spellPlays": 5556,
+      "leftoverSpell": 1039,
+      "forcedSpellPass": 246
+    }
+  },
+  "full": {
+    "zero": {
+      "n": 200,
+      "points": 45.75,
+      "wins": 87,
+      "draws": 9,
+      "relativeTo": "zero",
+      "diff95": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cards": 15.42,
+      "casts": 0.0,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": null,
+      "unitGain": 6.838,
+      "zeroSpellGain": 0,
+      "spellPlays": 0,
+      "leftoverSpell": 0,
+      "forcedSpellPass": 0
+    },
+    "one": {
+      "n": 200,
+      "points": 39.0,
+      "wins": 70,
+      "draws": 16,
+      "relativeTo": "zero",
+      "diff95": [
+        -6.75,
+        -12.27,
+        -1.23
+      ],
+      "cards": 15.415,
+      "casts": 0.81,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 5.241,
+      "unitGain": 6.864,
+      "zeroSpellGain": 3,
+      "spellPlays": 162,
+      "leftoverSpell": 5,
+      "forcedSpellPass": 0
+    },
+    "normal": {
+      "n": 200,
+      "points": 20.5,
+      "wins": 39,
+      "draws": 4,
+      "relativeTo": "zero",
+      "diff95": [
+        -25.25,
+        -33.11,
+        -17.39
+      ],
+      "cards": 14.78,
+      "casts": 2.82,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.495,
+      "unitGain": 7.027,
+      "zeroSpellGain": 54,
+      "spellPlays": 564,
+      "leftoverSpell": 76,
+      "forcedSpellPass": 40
+    },
+    "tempo": {
+      "n": 200,
+      "points": 15.75,
+      "wins": 30,
+      "draws": 3,
+      "relativeTo": "normal",
+      "diff95": [
+        -4.75,
+        -10.13,
+        0.63
+      ],
+      "cards": 14.24,
+      "casts": 2.79,
+      "draw": 0,
+      "keptTurn": 1.475,
+      "spellGain": 4.516,
+      "unitGain": 7.082,
+      "zeroSpellGain": 50,
+      "spellPlays": 558,
+      "leftoverSpell": 66,
+      "forcedSpellPass": 31
+    },
+    "once": {
+      "n": 200,
+      "points": 47.75,
+      "wins": 92,
+      "draws": 7,
+      "relativeTo": "normal",
+      "diff95": [
+        27.25,
+        20.21,
+        34.29
+      ],
+      "cards": 15.8,
+      "casts": 3.03,
+      "draw": 0.995,
+      "keptTurn": 0,
+      "spellGain": 4.495,
+      "unitGain": 7.07,
+      "zeroSpellGain": 57,
+      "spellPlays": 606,
+      "leftoverSpell": 75,
+      "forcedSpellPass": 25
+    },
+    "round": {
+      "n": 200,
+      "points": 70.25,
+      "wins": 138,
+      "draws": 5,
+      "relativeTo": "normal",
+      "diff95": [
+        49.75,
+        42.7,
+        56.8
+      ],
+      "cards": 15.9,
+      "casts": 2.92,
+      "draw": 1.775,
+      "keptTurn": 0,
+      "spellGain": 4.567,
+      "unitGain": 7.07,
+      "zeroSpellGain": 53,
+      "spellPlays": 584,
+      "leftoverSpell": 101,
+      "forcedSpellPass": 24
+    },
+    "always": {
+      "n": 200,
+      "points": 92.25,
+      "wins": 183,
+      "draws": 3,
+      "relativeTo": "normal",
+      "diff95": [
+        71.75,
+        65.23,
+        78.27
+      ],
+      "cards": 15.645,
+      "casts": 2.75,
+      "draw": 2.75,
+      "keptTurn": 0,
+      "spellGain": 4.767,
+      "unitGain": 7.161,
+      "zeroSpellGain": 43,
+      "spellPlays": 550,
+      "leftoverSpell": 145,
+      "forcedSpellPass": 14
+    },
+    "mulligan": {
+      "n": 200,
+      "points": 25.0,
+      "wins": 48,
+      "draws": 4,
+      "relativeTo": "normal",
+      "diff95": [
+        4.5,
+        0.72,
+        8.28
+      ],
+      "cards": 14.895,
+      "casts": 2.6,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.663,
+      "unitGain": 7.055,
+      "zeroSpellGain": 40,
+      "spellPlays": 520,
+      "leftoverSpell": 78,
+      "forcedSpellPass": 35
+    },
+    "oneDraw": {
+      "n": 200,
+      "points": 66.75,
+      "wins": 128,
+      "draws": 11,
+      "relativeTo": "one",
+      "diff95": [
+        27.75,
+        21.37,
+        34.13
+      ],
+      "cards": 15.73,
+      "casts": 0.81,
+      "draw": 0.81,
+      "keptTurn": 0,
+      "spellGain": 5.241,
+      "unitGain": 6.897,
+      "zeroSpellGain": 3,
+      "spellPlays": 162,
+      "leftoverSpell": 5,
+      "forcedSpellPass": 0
+    },
+    "second": {
+      "n": 200,
+      "points": 46.0,
+      "wins": 89,
+      "draws": 6,
+      "relativeTo": "normal",
+      "diff95": [
+        25.5,
+        19.39,
+        31.61
+      ],
+      "cards": 15.655,
+      "casts": 2.915,
+      "draw": 0.9,
+      "keptTurn": 0,
+      "spellGain": 4.516,
+      "unitGain": 7.059,
+      "zeroSpellGain": 60,
+      "spellPlays": 583,
+      "leftoverSpell": 85,
+      "forcedSpellPass": 34
+    }
+  },
+  "fast": {
+    "zero": {
+      "n": 1800,
+      "points": 48.556,
+      "wins": 839,
+      "draws": 70,
+      "relativeTo": "zero",
+      "diff95": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "cards": 15.069,
+      "casts": 0.0,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": null,
+      "unitGain": 7.047,
+      "zeroSpellGain": 0,
+      "spellPlays": 0,
+      "leftoverSpell": 0,
+      "forcedSpellPass": 0
+    },
+    "one": {
+      "n": 1800,
+      "points": 44.667,
+      "wins": 769,
+      "draws": 70,
+      "relativeTo": "zero",
+      "diff95": [
+        -3.89,
+        -5.65,
+        -2.13
+      ],
+      "cards": 15.072,
+      "casts": 0.79,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 5.576,
+      "unitGain": 7.084,
+      "zeroSpellGain": 14,
+      "spellPlays": 1422,
+      "leftoverSpell": 62,
+      "forcedSpellPass": 5
+    },
+    "normal": {
+      "n": 1800,
+      "points": 21.833,
+      "wins": 369,
+      "draws": 48,
+      "relativeTo": "zero",
+      "diff95": [
+        -26.72,
+        -29.31,
+        -24.13
+      ],
+      "cards": 14.553,
+      "casts": 2.754,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.81,
+      "unitGain": 7.309,
+      "zeroSpellGain": 396,
+      "spellPlays": 4957,
+      "leftoverSpell": 745,
+      "forcedSpellPass": 271
+    },
+    "tempo": {
+      "n": 1800,
+      "points": 15.639,
+      "wins": 257,
+      "draws": 49,
+      "relativeTo": "normal",
+      "diff95": [
+        -6.19,
+        -7.79,
+        -4.6
+      ],
+      "cards": 14.497,
+      "casts": 2.813,
+      "draw": 0,
+      "keptTurn": 1.393,
+      "spellGain": 4.683,
+      "unitGain": 7.34,
+      "zeroSpellGain": 491,
+      "spellPlays": 5064,
+      "leftoverSpell": 644,
+      "forcedSpellPass": 242
+    },
+    "once": {
+      "n": 1800,
+      "points": 50.444,
+      "wins": 869,
+      "draws": 78,
+      "relativeTo": "normal",
+      "diff95": [
+        28.61,
+        26.22,
+        31.0
+      ],
+      "cards": 15.462,
+      "casts": 2.796,
+      "draw": 0.988,
+      "keptTurn": 0,
+      "spellGain": 4.954,
+      "unitGain": 7.314,
+      "zeroSpellGain": 386,
+      "spellPlays": 5033,
+      "leftoverSpell": 935,
+      "forcedSpellPass": 205
+    },
+    "round": {
+      "n": 1800,
+      "points": 70.583,
+      "wins": 1240,
+      "draws": 61,
+      "relativeTo": "normal",
+      "diff95": [
+        48.75,
+        46.33,
+        51.17
+      ],
+      "cards": 15.537,
+      "casts": 2.703,
+      "draw": 1.599,
+      "keptTurn": 0,
+      "spellGain": 5.089,
+      "unitGain": 7.312,
+      "zeroSpellGain": 341,
+      "spellPlays": 4865,
+      "leftoverSpell": 1092,
+      "forcedSpellPass": 155
+    },
+    "always": {
+      "n": 1800,
+      "points": 91.139,
+      "wins": 1626,
+      "draws": 29,
+      "relativeTo": "normal",
+      "diff95": [
+        69.31,
+        67.05,
+        71.56
+      ],
+      "cards": 15.416,
+      "casts": 2.562,
+      "draw": 2.562,
+      "keptTurn": 0,
+      "spellGain": 5.316,
+      "unitGain": 7.4,
+      "zeroSpellGain": 263,
+      "spellPlays": 4612,
+      "leftoverSpell": 1360,
+      "forcedSpellPass": 80
+    },
+    "mulligan": {
+      "n": 1800,
+      "points": 25.861,
+      "wins": 438,
+      "draws": 55,
+      "relativeTo": "normal",
+      "diff95": [
+        4.03,
+        2.52,
+        5.54
+      ],
+      "cards": 14.667,
+      "casts": 2.597,
+      "draw": 0,
+      "keptTurn": 0,
+      "spellGain": 4.955,
+      "unitGain": 7.325,
+      "zeroSpellGain": 313,
+      "spellPlays": 4674,
+      "leftoverSpell": 714,
+      "forcedSpellPass": 233
+    },
+    "oneDraw": {
+      "n": 1800,
+      "points": 70.111,
+      "wins": 1231,
+      "draws": 62,
+      "relativeTo": "one",
+      "diff95": [
+        25.44,
+        23.38,
+        27.51
+      ],
+      "cards": 15.416,
+      "casts": 0.79,
+      "draw": 0.79,
+      "keptTurn": 0,
+      "spellGain": 5.576,
+      "unitGain": 7.126,
+      "zeroSpellGain": 14,
+      "spellPlays": 1422,
+      "leftoverSpell": 62,
+      "forcedSpellPass": 5
+    },
+    "second": {
+      "n": 1800,
+      "points": 49.389,
+      "wins": 850,
+      "draws": 78,
+      "relativeTo": "normal",
+      "diff95": [
+        27.56,
+        25.37,
+        29.74
+      ],
+      "cards": 15.387,
+      "casts": 2.763,
+      "draw": 0.912,
+      "keptTurn": 0,
+      "spellGain": 4.931,
+      "unitGain": 7.286,
+      "zeroSpellGain": 372,
+      "spellPlays": 4973,
+      "leftoverSpell": 954,
+      "forcedSpellPass": 212
+    }
+  },
+  "spell": {
+    "173": {
+      "slots": 802,
+      "plays": 653,
+      "gain": 6.72,
+      "noImmediateChange": 0,
+      "singleN": 262,
+      "diff95": [
+        1.53,
+        -2.26,
+        5.31
+      ]
+    },
+    "174": {
+      "slots": 1050,
+      "plays": 858,
+      "gain": 5.629,
+      "noImmediateChange": 0,
+      "singleN": 388,
+      "diff95": [
+        0.0,
+        -3.28,
+        3.28
+      ]
+    },
+    "175": {
+      "slots": 840,
+      "plays": 682,
+      "gain": 6.169,
+      "noImmediateChange": 0,
+      "singleN": 290,
+      "diff95": [
+        -3.1,
+        -7.23,
+        1.02
+      ]
+    },
+    "176": {
+      "slots": 700,
+      "plays": 574,
+      "gain": 2.629,
+      "noImmediateChange": 0,
+      "singleN": 0,
+      "diff95": null
+    },
+    "177": {
+      "slots": 582,
+      "plays": 471,
+      "gain": 3.384,
+      "noImmediateChange": 41,
+      "singleN": 282,
+      "diff95": [
+        -10.64,
+        -15.89,
+        -5.39
+      ]
+    },
+    "178": {
+      "slots": 468,
+      "plays": 295,
+      "gain": 1.705,
+      "noImmediateChange": 102,
+      "singleN": 0,
+      "diff95": null
+    },
+    "179": {
+      "slots": 564,
+      "plays": 449,
+      "gain": 5.296,
+      "noImmediateChange": 0,
+      "singleN": 260,
+      "diff95": [
+        -9.81,
+        -14.98,
+        -4.63
+      ]
+    },
+    "180": {
+      "slots": 474,
+      "plays": 235,
+      "gain": 0.081,
+      "noImmediateChange": 228,
+      "singleN": 0,
+      "diff95": null
+    },
+    "181": {
+      "slots": 522,
+      "plays": 105,
+      "gain": 3.133,
+      "noImmediateChange": 0,
+      "singleN": 0,
+      "diff95": null
+    },
+    "182": {
+      "slots": 476,
+      "plays": 85,
+      "gain": 0.212,
+      "noImmediateChange": 79,
+      "singleN": 0,
+      "diff95": null
+    },
+    "183": {
+      "slots": 778,
+      "plays": 491,
+      "gain": 6.489,
+      "noImmediateChange": 0,
+      "singleN": 258,
+      "diff95": [
+        -7.17,
+        -12.32,
+        -2.02
+      ]
+    },
+    "184": {
+      "slots": 744,
+      "plays": 623,
+      "gain": 5.485,
+      "noImmediateChange": 0,
+      "singleN": 260,
+      "diff95": [
+        -1.73,
+        -5.92,
+        2.46
+      ]
+    }
+  },
+  "styles": {
+    "6": 54,
+    "9": 51,
+    "5": 237,
+    "10": 47,
+    "16": 37,
+    "11": 43,
+    "4": 40,
+    "13": 30,
+    "2": 38,
+    "7": 48,
+    "8": 34,
+    "0": 47,
+    "17": 26,
+    "19": 30,
+    "12": 51,
+    "14": 36,
+    "15": 28,
+    "3": 49,
+    "18": 30,
+    "1": 44
+  },
+  "total": 26548,
+  "dose": {
+    "zero": {
+      "n": 2000,
+      "points": 48.275,
+      "vsZero95": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "one": {
+      "n": 2000,
+      "points": 44.1,
+      "vsZero95": [
+        -4.175,
+        -5.85,
+        -2.5
+      ]
+    },
+    "two": {
+      "n": 1274,
+      "points": 34.929,
+      "vsZero95": [
+        -14.207,
+        -16.793,
+        -11.621
+      ]
+    },
+    "three": {
+      "n": 2000,
+      "points": 24.25,
+      "vsZero95": [
+        -24.025,
+        -26.376,
+        -21.674
+      ]
+    },
+    "four": {
+      "n": 2000,
+      "points": 21.7,
+      "vsZero95": [
+        -26.575,
+        -29.032,
+        -24.118
+      ]
+    },
+    "twoDraw2": {
+      "n": 1274,
+      "points": 53.1,
+      "vsZero95": [
+        3.964,
+        0.966,
+        6.962
+      ],
+      "vsSame95": [
+        18.171,
+        16.059,
+        20.283
+      ],
+      "trigger": 0.5024
+    },
+    "threeDraw2": {
+      "n": 2000,
+      "points": 47.575,
+      "vsZero95": [
+        -0.7,
+        -3.272,
+        1.872
+      ],
+      "vsSame95": [
+        23.325,
+        21.412,
+        25.238
+      ],
+      "trigger": 0.721
+    },
+    "fourDraw2": {
+      "n": 2000,
+      "points": 49.05,
+      "vsZero95": [
+        0.775,
+        -1.873,
+        3.423
+      ],
+      "vsSame95": [
+        27.35,
+        25.291,
+        29.409
+      ]
+    }
+  },
+  "doseFull": {
+    "zero": {
+      "n": 200,
+      "points": 45.75,
+      "vsZero95": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "one": {
+      "n": 200,
+      "points": 39.0,
+      "vsZero95": [
+        -6.75,
+        -12.272,
+        -1.228
+      ]
+    },
+    "two": {
+      "n": 122,
+      "points": 30.328,
+      "vsZero95": [
+        -12.295,
+        -20.525,
+        -4.065
+      ]
+    },
+    "three": {
+      "n": 200,
+      "points": 19.0,
+      "vsZero95": [
+        -26.75,
+        -34.451,
+        -19.049
+      ]
+    },
+    "four": {
+      "n": 200,
+      "points": 20.5,
+      "vsZero95": [
+        -25.25,
+        -33.114,
+        -17.386
+      ]
+    },
+    "twoDraw2": {
+      "n": 122,
+      "points": 52.459,
+      "vsZero95": [
+        9.836,
+        -0.036,
+        19.708
+      ],
+      "vsSame95": [
+        22.131,
+        14.525,
+        29.738
+      ],
+      "trigger": 0.5902
+    },
+    "threeDraw2": {
+      "n": 200,
+      "points": 45.0,
+      "vsZero95": [
+        -0.75,
+        -9.708,
+        8.208
+      ],
+      "vsSame95": [
+        26.0,
+        19.813,
+        32.187
+      ],
+      "trigger": 0.75
+    },
+    "fourDraw2": {
+      "n": 200,
+      "points": 46.0,
+      "vsZero95": [
+        0.25,
+        -8.682,
+        9.182
+      ],
+      "vsSame95": [
+        25.5,
+        19.389,
+        31.611
+      ]
+    }
+  },
+  "matchedDose": {
+    "zero": {
+      "n": 1274,
+      "points": 49.137,
+      "vsZero95": [
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    "one": {
+      "n": 1274,
+      "points": 45.212,
+      "vsZero95": [
+        -3.925,
+        -6.042,
+        -1.808
+      ]
+    },
+    "two": {
+      "n": 1274,
+      "points": 34.929,
+      "vsZero95": [
+        -14.207,
+        -16.793,
+        -11.621
+      ]
+    },
+    "three": {
+      "n": 1274,
+      "points": 27.394,
+      "vsZero95": [
+        -21.743,
+        -24.768,
+        -18.717
+      ]
+    },
+    "four": {
+      "n": 1274,
+      "points": 25.039,
+      "vsZero95": [
+        -24.097,
+        -27.2,
+        -20.995
+      ]
+    },
+    "twoDraw2": {
+      "n": 1274,
+      "points": 53.1,
+      "vsZero95": [
+        3.964,
+        0.966,
+        6.962
+      ],
+      "vsSame95": [
+        18.171,
+        16.059,
+        20.283
+      ],
+      "trigger": 0.5024
+    },
+    "threeDraw2": {
+      "n": 1274,
+      "points": 52.512,
+      "vsZero95": [
+        3.375,
+        0.193,
+        6.557
+      ],
+      "vsSame95": [
+        25.118,
+        22.675,
+        27.561
+      ],
+      "trigger": 0.7684
+    },
+    "fourDraw2": {
+      "n": 1274,
+      "points": 54.16,
+      "vsZero95": [
+        5.024,
+        1.734,
+        8.313
+      ],
+      "vsSame95": [
+        29.121,
+        26.499,
+        31.742
+      ]
+    }
+  }
+}

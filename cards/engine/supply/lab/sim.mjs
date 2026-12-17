@@ -4,6 +4,7 @@ import {readFileSync} from 'node:fs'
 import {divine,isSpell} from '../../rules.mjs'
 import {costs as base} from '../prices.mjs'
 import assert from 'node:assert/strict'
+import {instrument} from './magic-hooks.mjs'
 let state
 function reset(n){state=n>>>0}
 function rng(){
@@ -69,7 +70,9 @@ const src=readFileSync(new URL('../../game.mjs',import.meta.url),'utf8')
   }
   let cheapest=Infinity,winning`)
   + '\nconst capError=globalThis.simCap; export {table,seat,startHands,magicBot,links,lockHand,reserveValue};'
-const bot=await import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'))
+const loadBot=text=>import('data:text/javascript;base64,'+Buffer.from(text).toString('base64'))
+const bot=await loadBot(src)
+const trial=process.env.MAGIC_TRIAL==='1'?await loadBot(instrument(src)):null
 export const links=bot.links
 function mirror(g){
  for(let key of ['boards','hands','stocks','stats','pass','drawn','swaps','spent','prep'])g[key]?.reverse()
@@ -77,30 +80,38 @@ function mirror(g){
  ;[g.a,g.b,g.wa,g.wb]=[g.b,g.a,g.wb,g.wa]
  for(let r of g.rounds)[r.left,r.right,r.a,r.b]=[r.right,r.left,r.b,r.a]
 }
-export function duel(a,b,seed,opener,fast){
+export function duel(a,b,seed,opener,fast,method=null){
+ const engine=method?trial:bot
  reset(seed)
- const g=bot.table({seq:0,games:[]},{me:1,deck:a},null)
- bot.seat(g,{me:-1,deck:b})
+ const g=engine.table({seq:0,games:[]},{me:1,deck:a},null)
+ engine.seat(g,{me:-1,deck:b})
  g.b=-1;g.level='raven';g.opener=g.starter=g.turn=opener;g.prep=[false,false]
  g.played=[[],[]];g.fast=fast
  let opening
+ if(method){
+  let x=seed^0xad1d643b
+  g.bonusRnd=n=>{x^=x<<13;x^=x>>>17;x^=x<<5;return Math.floor((x>>>0)/4294967296*n)}
+  g.audit={events:[],draws:[],extra:[],passes:[],swaps:[]};g.method=method
+ }
  for(let k=0;!g.done;k++){
   assert(k<64)
   if(g.prep){
-   bot.startHands(g)
+   engine.startHands(g)
    if(g.prep){
     const hand=g.hands[0]
-    const value=i=>i===183&&!g.magic.discard[0].length?2:bot.reserveValue(i,hand)
+    const value=i=>method==='mulligan'&&g.rounds.length===0&&[177,178,180,181,182].includes(i)?1:i===183&&!g.magic.discard[0].length?2:engine.reserveValue(i,hand)
     const weak=hand.filter(i=>value(i)<=4).sort((a,b)=>value(a)-value(b))
-    bot.lockHand(g,0,weak.slice(0,g.swaps[0]))
+    if(method)g.audit.swaps.push(weak.slice(0,g.swaps[0]))
+    engine.lockHand(g,0,weak.slice(0,g.swaps[0]))
    }
    if(!opening)opening=g.hands.map(h=>h.join('.')).join('/')
   }
-  if(g.turn===1){mirror(g);bot.magicBot(g);mirror(g)}
-  else bot.magicBot(g)
+  if(g.turn===1){mirror(g);engine.magicBot(g);mirror(g)}
+  else engine.magicBot(g)
  }
  assert(g.rounds.length>=2&&g.rounds.length<=3)
  assert(g.rounds.every(r=>Number.isFinite(r.a+r.b)))
  assert(g.played.every((h,s)=>new Set(h).size===h.length&&h.length===g.stats[s].cards))
+ if(method) return {win:Math.sign(g.wa-g.wb),rounds:g.rounds.length,...g.audit,left:g.hands[0].slice(),opening}
  return {win:Math.sign(g.wa-g.wb),rounds:g.rounds.length,played:g.played,opening}
 }
