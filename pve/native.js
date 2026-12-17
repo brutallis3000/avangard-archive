@@ -499,7 +499,7 @@ root.addEventListener('click',e=>{
  case 'deck':book(true);break
  case 'goldPreview':showCard(i);break
  case 'return':fromStory?story(stage):map();break
- case 'fill':draft=campaignDraft([...draft,...collection.deck,...ordinaryIds,...ids]);drawBook();break
+ case 'fill':draft=completeCampaignDeck(draft);drawBook();break
  case 'restore':draft=campaignDraft(collection.deck);drawBook();break
  case 'change':draft=draft.includes(i)?draft.filter(v=>i!==v):[...draft,i];drawBook();break
  case 'save':if(valid(draft)){data.deck=draft.slice();save();fromStory?story(stage):map()}break
