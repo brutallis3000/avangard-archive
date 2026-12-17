@@ -171,7 +171,8 @@ function battlefield(g){
  const header=i=>`<div class="score"><strong>${i===m?'Ты':g.bot?missions[g.k][1]:'Игрок №'+(i?g.b:g.a)}</strong><small>${bonus[i]?'+'+bonus[i]+' бонус　':''}${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${sum(g.boards[i],g.boards[1-i])}</b></div>`;
  const line=(i,r)=>{
  const a=g.boards[i],b=g.boards[1-i],units=fieldLane(g,i,r),cold=units.some(z=>strength(z,a,b)<basePower[z]);
- return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${combat.protectedRow(g,i,a,r,row,rowProtected)?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{},staying[i].includes(v))}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
+ const guard=combat.protectedRow(g,i,a,r,row,rowProtected)
+ return `<div ${i===m?'data-drop-row="'+r+'"':''} class="rank ${guard?'guarded':''} ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${guard?'<span class="rankGuard">Защита</span>':''}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${GrimoireField.unitEffects(g.magic?.states[i][v]||{},staying[i].includes(v))}<b>${strength(v,a,b)}</b></div>`).join('')}</div><b>${sum(a,b,r)}</b></div>`
  };
  const controls=forecastHtml(g,chosen);
  return `${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}${g.k===3?' · <span class="gateMeter">Врата '+g.gate+'/20</span>':''}</b><div class="matchActions"><button class="musicButton" data-a="music" aria-label="Музыка"></button>${'<button data-a="during" aria-label="Журнал боя" title="Журнал боя">Ходы</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
@@ -185,7 +186,8 @@ function entrances(){
  const active=mode==='Дуэль'&&g?.b;
  section.classList.toggle('playing',!!active);
  if(!active){previousField.clear();previousHand='';return}
- const match=(g.bot?'practice':g.id)+'-'+g.rounds.length,visible=new Set();
+ const match=g.id+'-'+g.rounds.length,visible=new Set();
+ GrimoireField.guardWaves(ui,match,previousField,visible)
  let delay=0;
  ui.querySelectorAll('.rank').forEach((line,j)=>line.querySelectorAll('.units>div').forEach(slot=>{
  const key=match+'-'+j+'-'+slot.querySelector('button').dataset.x;
@@ -304,7 +306,7 @@ function readRule(el){
  if(!text)return false
  dismiss()
  source=el
- GrimoireField.rulePreview(preview,el,text)
+ GrimoireField.rulePreview(preview,el,el.closest('.units')?GrimoireField.hint(text,combatInfo(+el.dataset.x)):text)
  return true
 }
 GrimoireField.holdToRead(ui,el=>{
@@ -487,14 +489,10 @@ function combatInfo(i){
  const status=g.magic?.states[side][i]
  const live=fieldRow(g,side,i)
  const carry=nextBoard(g)[side].includes(i)
- return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+
-  (live!==profiles[i][3]?'<br>Перемещение · '+marks[profiles[i][3]]+' → '+marks[live]:'')+
-  (status?.shield?'<br>Щит · '+status.shield+(carry?' · может перейти в следующий раунд':''):'')+
-  (status?.ward?'<br>Защита от гибели':'')+(status?.mute?'<br>Способность отключена':'')+
-  (status?.fragile?'<br>Хрупкость':'')+(status?.strip?'<br>Рассеивание':'')+
-  (g.magic?.states[side][i]?.d?'<br>Урон · '+g.magic.states[side][i].d:'')+
-  losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+
-  (hit?'<br>'+weaknessNames[g.k]+(protectedCard?' · защита':' −'+penalty(g.k,i)):'')+(burn?'<br>Пожар −'+burn:'')+'</p>'
+ const guard=a.find(v=>combat.protectedRow(g,side,[v],live,row,rowProtected))
+ return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+' · '+marks[live]+'</p>'+
+  GrimoireField.effects(status,{guard,carry,round:g.rounds.length+1,from:marks[profiles[i][3]],to:marks[live],
+   losses,name,pve:true,fire:burn,penalty:hit&&!protectedCard?penalty(g.k,i):0,weakness:weaknessNames[g.k]})
 }
 function showCard(i,path=[]){
  trail=[...path.slice(-20),i]

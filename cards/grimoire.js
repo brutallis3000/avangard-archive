@@ -1238,7 +1238,7 @@ function battlefield(g){
  const guard=z?.protector(a,r)
  const protection=guard==null?'':'<span class="rankGuard" title="'+name(guard)+' защищает ряд от снижения силы">Защита</span>'
  const state=x=>z?unitEffects(z.st(i,x),transfers[i]===x):''
- return `<div data-team="${i}" data-lane="${r}" ${i===m?'data-drop-row="'+r+'"':''} class="rank ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${protection}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${state(v)}<b>${val(v)}</b></div>`).join('')}</div><b>${units.reduce((n,x)=>n+val(x),0)}</b></div>`
+ return `<div data-team="${i}" data-lane="${r}" ${i===m?'data-drop-row="'+r+'"':''} class="rank ${guard!=null?'guarded':''} ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${protection}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${state(v)}<b>${val(v)}</b></div>`).join('')}</div><b>${units.reduce((n,x)=>n+val(x),0)}</b></div>`
  };
  const controls=prepPanel(g)||forecastHtml(g,chosen);
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
@@ -1746,7 +1746,7 @@ function news610(){
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${btn('updates','Изменения карт')}${btn('close610','Понятно')}</div></aside>`
 }
 const releases=[
- ['6.1.5','Ритм дуэли','Ворон отвечает после твоего хода. Пас соперника виден в центре стола. В разделе дуэлей видно, сколько игроков сейчас в каждом режиме.'],
+ ['6.1.5','Ритм дуэли','Защищённые ряды отмечены щитом. Нажми на эффект в описании карты, чтобы узнать подробности. Ворон отвечает после твоего хода. Пас соперника виден в центре стола. В разделе дуэлей видно, сколько игроков сейчас в каждом режиме.'],
  ['6.1.4','Выбор Шарля и первый ход','Шарль де Морис-Тал позволяет выбрать, кого переманить. В первом раунде дуэли начинающий получает +1 только после розыгрыша карты. Два паса на пустом столе дают 0:0 и по победе обоим. Обновлены описания и ссылки на связанные карты. Начатые бои сохраняют прежние правила.'],
  ['6.1.3','Снабжение и тактика Ворона','Сложный Ворон выбирает от нуля до четырёх заклинаний под свою колоду. Зоран стоит 5 ОС, Феодорикс остаётся за 7 ОС. Северин начинает с 5 силы. Карган защищает весь Оплот, пока находится в этом ряду.'],
  ['6.1.2','Общий стол дуэлей и Хроник','В боях Миллера теперь такой же стол, как в дуэлях. Нажми на щит у номера раунда, чтобы увидеть осложнения акта, Натиск и поддержку.'],
@@ -1860,7 +1860,11 @@ function combatInfo(i,foreign){
  if(!g?.boards)return '';
  const side=(g.bot||s.me===g.a?0:1)^Number(foreign),a=g.boards[side],b=g.boards[1-side];
  if(!a.includes(i))return '';
- if(g.magic){const z=arc(g),o=z.st(side,i);return '<p>База '+duelPowers(g)[i]+' · На поле '+z.power(side,i)+' · '+marks[z.pos(side,i)]+'</p><p>'+[o.shield?'Щит '+o.shield:'',shieldCarry(g,side)===i?'Если щит уцелеет, карта останется на следующий раунд':'',o.shieldBoost&&o.boostRound===g.rounds.length+1?'Бонус щита +'+o.shieldBoost:'',o.spellBoost&&o.spellRound===g.rounds.length+1?'Бонус магии +'+o.spellBoost:'',o.ward?'Защита от смерти':'',o.fragile?'Хрупкость':'',o.mute?'Способность подавлена':'',o.strip?'Усиления сняты':''].filter(Boolean).join(' · ')+'</p>'}
+ if(g.magic){
+  const z=arc(g),o=z.st(side,i),losses=[],value=z.power(side,i,losses),r=z.pos(side,i)
+  return '<p>База '+duelPowers(g)[i]+' · На поле '+value+' · '+marks[r]+'</p>'+
+   GrimoireField.effects(o,{guard:z.protector(a,r),carry:shieldCarry(g,side)===i,round:g.rounds.length+1,from:marks[row(i)],to:marks[r],losses,name})
+ }
  const losses=[],value=strength(i,a,b,losses);
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+'</p>'
 }
@@ -2189,7 +2193,8 @@ function entrances(){
  const active=mode==='Дуэль'&&g?.b;
  section.classList.toggle('playing',!!active);
  if(!active){previousField.clear();previousHand='';return}
- const match=(g.bot?'practice':g.id)+'-'+g.rounds.length,visible=new Set();
+ const match=g.id+'-'+g.rounds.length,visible=new Set();
+ GrimoireField.guardWaves(ui,match,previousField,visible)
  let delay=0;
  ui.querySelectorAll('.rank').forEach((line,j)=>line.querySelectorAll('.units>div').forEach(slot=>{
  const key=match+'-'+j+'-'+slot.querySelector('button').dataset.x;
@@ -2433,7 +2438,7 @@ function readRule(el){
  if(!text)return false
  dismiss()
  source=el
- GrimoireField.rulePreview(preview,el,text)
+ GrimoireField.rulePreview(preview,el,el.closest('.units')?GrimoireField.hint(text,combatInfo(+el.dataset.x,el.dataset.side==='foe')):text)
  return true
 }
 GrimoireField.holdToRead(ui,el=>{

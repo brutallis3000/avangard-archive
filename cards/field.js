@@ -4,6 +4,37 @@ function style(rarityFrameStyle){
 rarityFrameStyle.textContent+=`
 :host :is(.arena,.hand) .tile,:host :is(.arena,.hand) .tile *,:host .ruleBack{ -webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important }
 :host :is(.arena,.hand) .tile img{pointer-events:none!important;-webkit-user-drag:none!important}
+:host .arena .rank.guarded{
+ outline:1px solid #78e6e5a8;outline-offset:-2px;
+ box-shadow:inset 0 0 16px #27b4c638,inset 0 2px #a9fbfb88,inset 0 -2px #67d7ed88
+}
+:host .arena .rank.guarded>small .rankGuard{
+ display:inline-flex;align-items:center;gap:3px;color:#b8f9ff;text-shadow:0 1px 3px #001821;
+ font-weight:bold;white-space:nowrap;line-height:1.15
+}
+.rankGuard:before{content:'';display:inline-block;width:.92em;height:1.08em;
+ background:linear-gradient(100deg,#e1ffff 45%,#60d5de 50%,#23889d);
+ clip-path:polygon(50% 0,98% 17%,89% 68%,50% 100%,11% 68%,2% 17%)}
+@media(prefers-reduced-motion:no-preference){
+ .rank.guardRise{position:relative}
+ .rank.guardRise:after{content:'';position:absolute;inset:0;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(105deg,transparent 36%,#95ffff55 47%,#d1ffffaa 50%,#95ffff55 53%,transparent 64%) 120% 0/300% 100% no-repeat;
+ animation:guardSweep .86s ease-out .33s both}
+ @keyframes guardSweep{from{background-position:120% 0;opacity:0}25%{opacity:.9}to{background-position:-20% 0;opacity:0}}
+ .guarded .rankGuard:before{animation:breathGuard 2.6s ease-in-out infinite alternate}
+ @keyframes breathGuard{from{opacity:.64}to{opacity:1}}
+}
+.liveEffects{margin:12px 0;text-align:left;min-width:0}
+.liveEffects>small{display:block;color:#e3c696;font:600 12px system-ui;margin-bottom:6px}
+.liveEffects details.liveEffect{margin:5px 0;padding:0;overflow:hidden;border:1px solid #79dbd76b;
+ border-radius:8px;color:#b7f4ed;background:#0d252bc9;font:14px/1.4 system-ui}
+.liveEffects details.harm{color:#ffc7a6;background:#301c22d9;border-color:#eb956066}
+.liveEffects details summary{display:flex;align-items:center;justify-content:space-between;cursor:pointer;
+ list-style:none;padding:9px 12px;min-height:40px;line-height:1.3;font-weight:600;color:inherit}
+.liveEffects summary::-webkit-details-marker{display:none}
+.liveEffects summary:after{content:'＋';margin-left:8px}
+.liveEffects details[open] summary:after{content:'−'}
+.liveEffects details>div{padding:0 12px 12px;color:#f5ebd8;overflow-wrap:anywhere}
 :host .enlarge:has(>.ruleBack){
  display:block;width:min(254px,calc(100vw - 20px));pointer-events:none
 }
@@ -182,6 +213,45 @@ function pileDocks(g,piles){
  </button><button class="pileDock stockDock" data-a="stock" aria-label="Открыть добор, карт: ${stock}">
   <span class="pileStack" aria-hidden="true"><i></i><i></i><i></i></span><b>Добор</b><strong>${stock}</strong><small>Рассмотреть</small>
  </button>`
+}
+// Inputs are the current board projection. Card labels supplied by the UI are escaped.
+function guardWaves(ui,match,previous,visible){
+ ui.querySelectorAll('.rank').forEach((line,j)=>{
+  if(!line.classList.contains('guarded'))return
+  const key=match+'-guard-'+j
+  visible.add(key)
+  if(previous.has(key)||reduced())return
+  line.classList.add('guardRise')
+ })
+}
+function effects(o={},ctx={}){
+ const {guard,carry,round,from,to,losses=[],name,pve,fire,penalty,weakness}=ctx
+ const rows=[]
+ function add(label,text,bad=false){
+  rows.push('<details class="liveEffect'+(bad?' harm':'')+'"><summary>'+label+'</summary><div>'+text+'</div></details>')
+ }
+ if(guard!=null)add('Защита ряда','Источник · '+name(guard)+'. Враги не могут снизить силу карт этого ряда своими постоянными эффектами.'+(pve?' Защита также отменяет штраф акта и потери от пожара.':'')+' Прямой урон, в том числе от «Огненного шара», проходит. Его поглощает личный щит.')
+ if(o.shield>0)add('Щит · '+o.shield,'Поглощает урон по этой карте. Каждое заблокированное очко урона расходует одно очко щита. Остаток урона снижает силу.')
+ if(carry)add('Переход в следующий раунд','Сейчас эта карта перейдёт в следующий раунд, если останется на столе и сохранит щит. Переходит только одна карта на сторону. При переходе щит исчезает, полученный урон сохраняется.')
+ if(o.ward)add('Защита от гибели','Когда сила упадёт до нуля, карта один раз останется на поле с 1 силой. После этого защита исчезнет.')
+ if(o.fragile)add('Хрупкость','Следующее попадание, которое пробьёт щит, нанесёт ещё 2 урона и снимет хрупкость. Полностью поглощённый удар её не расходует.',true)
+ if(o.mute)add('Подавление','Собственная способность карты отключена. Если она защищала ряд, эта защита больше не действует.',true)
+ if(o.strip)add('Рассеивание','Усиления сняты. Сила от способностей больше не может превысить базовую. Уже полученный урон остаётся.',true)
+ if(o.d>0)add('Урон · −'+o.d,'Уже полученный урон снижает силу карты. Новый щит не лечит этот урон.',true)
+ if(o.plus)add((o.plus>0?'Усиление · +':'Изменение силы · ')+o.plus,'Суммарная прямая поправка к силе карты после применения эффектов.',o.plus<0)
+ if(o.shieldBoost&&o.boostRound===round&&!o.strip)add('Бонус щита · +'+o.shieldBoost,'Карта получила дополнительную силу до конца раунда благодаря наложению щита.')
+ if(o.spellBoost&&o.spellRound===round&&!o.strip)add('Бонус магии · +'+o.spellBoost,'Магический эффект усилил карту до конца раунда.')
+ if(from&&to&&from!==to)add('Перемещение',from+' → '+to+'. Эффекты ряда теперь зависят от нового положения карты.')
+ for(const [id,n] of losses)add('Ослабление · −'+n,'Источник · '+name(id)+'. Пока действует способность этой карты, сила снижена на '+n+'.',true)
+ if(fire)add('Пожар · −'+fire,'Огонь снижает силу на '+fire+'. Защита ряда отменяет этот штраф.',true)
+ if(penalty)add(weakness+' · −'+penalty,'Осложнение акта снижает силу этой карты на '+penalty+'. Защита ряда отменяет штраф.',true)
+ return rows.length?'<section class="liveEffects"><small>Эффекты на карте</small>'+rows.join('')+'</section>':''
+}
+function hint(text,html){
+ const box=document.createElement('template')
+ box.innerHTML=html
+ const labels=Array.from(box.content.querySelectorAll('.liveEffect summary'),e=>e.textContent)
+ return labels.length?text+'\n\n'+labels.join(' · ')+'\nКоснись карты, чтобы узнать об эффектах.':text
 }
 function unitEffects(o,carry=false){
  const fx=[[carry,'↻','Останется в следующем раунде, если сохранит щит'],[o.ward,'✦','Защита от смерти'],[o.fragile,'❄','Хрупкость'],[o.mute,'×','Без способности'],[o.strip,'↓','Рассеивание']].filter(v=>v[0])
@@ -401,5 +471,5 @@ function presence(sb,ui,activity){
  if(!timer){timer=setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh)}
  if(changed)refresh()
 }
-return {presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
+return {guardWaves,effects,hint,presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()
