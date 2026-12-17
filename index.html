@@ -17441,7 +17441,8 @@ function renderGrandWeb() {
       const onNodeMoveFull = (mEv) => {
         const dx = (mEv.clientX - startX) / gwebScale;
         const dy = (mEv.clientY - startY) / gwebScale;
-        if (Math.hypot(dx, dy) > 4) movedNode = true;
+        if (!movedNode && Math.hypot(mEv.clientX - startX, mEv.clientY - startY) < 4) return;
+        movedNode = true;
         p.x = Math.round(origX + dx);
         p.y = Math.round(origY + dy);
         positionGrandWebNode(node);
@@ -17467,8 +17468,9 @@ function renderGrandWeb() {
         if (movedNode) {
           savedMap[ent.id] = { x: p.x, y: p.y };
           if (typeof isGmMode !== 'undefined' && isGmMode) saveDB();
-          node.dataset.justDragged = '1';
-          setTimeout(() => { delete node.dataset.justDragged; }, 60);
+          // Mouseup can target the background when the pointer outruns a node.
+          gwebDragMoved = true;
+          setTimeout(() => { gwebDragMoved = false; }, 0);
         }
       };
 
@@ -17478,7 +17480,7 @@ function renderGrandWeb() {
 
     node.addEventListener('click', (ev) => {
       ev.stopPropagation();
-      if (node.dataset.justDragged || gwebDragMoved) { gwebDragMoved = false; return; }
+      if (gwebDragMoved) { gwebDragMoved = false; return; }
       if (gwebLinkMode) {
         if (!gwebLinkSourceId) {
           startThreadFromSelected(ent.id);
