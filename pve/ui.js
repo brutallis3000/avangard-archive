@@ -154,6 +154,13 @@ function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
 function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+complication(g).split('<b>')[1].split('</b>')[0].replace(' ›','')+'</p><p>'+missionRule(g.k,g.balance===2,!!g.magic?.supply1)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k,!!g.magic?.supply1,g.pressureVersion??1):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
 function action(i){
  if(g.side||g.pause||g.choice||g.done)return
+ if(i===60&&g.magic?.reserve616){
+  const step=snapshot.step
+  return GrimoireField.reserveChoice(modal,g.hands[0],g.stock||[],i=>names[i],plan=>{
+   if(snapshot.step!==step||g.side||g.pause||g.done)return
+   g.selected=null;sendTurn('play',60,plan)
+  })
+ }
  if(i!=null&&g.magic){
   const options=campaign(g).options(0,i)
   if(isSpell(i)&&!options.length){
@@ -180,7 +187,7 @@ function fight(){
  clearTimeout(timer)
  if(g.done)return result()
  if(view!=='battle')render('battle','')
- useCampaignRules(!!g.magic,!!g.magic?.supply1,!!g.magic?.balance613,!!g.magic?.balance614)
+ useCampaignRules(!!g.magic,!!g.magic?.supply1,!!g.magic?.balance613,!!g.magic?.balance614,!!g.magic?.reserve616)
  native.draw()
  if(g.choice)return popup('<div class="over">Ложное отступление</div><h2>Врата · '+g.gate+'/20</h2><p>Преследование даёт +2 силы до конца раунда и отнимает 6 прочности. При нуле врата падут.</p><button onclick="modal.close();sendTurn(&quot;retreat&quot;,true)">Преследовать</button> <button onclick="modal.close();sendTurn(&quot;retreat&quot;,false)">Удерживать · +2</button>')
  if(g.pause){

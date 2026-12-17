@@ -1,4 +1,4 @@
-import {arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane,checkDeck,cost as supplyCost,carryOver,carryRating} from './rules.mjs'
+import {reservePlan,reserveCommit,arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane,checkDeck,cost as supplyCost,carryOver,carryRating} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -211,11 +211,22 @@ function buildRaven(){
 function reserveValue(i,hand){
  return (divine(i)?13:[59,61].includes(i)?11:isSpell(i)?5:profiles[i][1])+Math.min(6,bond(i,hand)*3)
 }
+function reserveBot(g,i,target){
+ if(i!==60||!g.magic?.reserve616)return target
+ const hand=g.hands[1].filter(x=>x!==60),stock=g.stocks[1]
+ let best=null,delta=0
+ for(const out of hand)for(const incoming of stock){
+  const rest=hand.filter(x=>x!==out)
+  const gain=reserveValue(incoming,rest)-reserveValue(out,rest)
+  if(gain>delta){delta=gain;best=[out,incoming]}
+ }
+ return best
+}
 function ravenTurn(g){
  const board=arc(g),lead=board.score(1)-board.score(0),hand=g.hands[1]
  const passed=g.pass[0],enemyCount=g.hands[0].length,spare=hand.length-enemyCount
  const danger=g.wa>=1,finish=g.wb>=1,first=!g.rounds.length
- const pass=()=>move(g,'pass'),play=m=>move(g,'play',m.i,m.v)
+ const pass=()=>move(g,'pass'),play=m=>move(g,'play',m.i,reserveBot(g,m.i,m.v))
  if(passed&&(lead>0||lead===0&&finish&&!danger))return pass()
  function choices(state,ids,side=1){
   const z=arc(state),before=z.score(1)-z.score(0),out=[]
@@ -298,7 +309,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(level==='raven'){
  const deck=buildRaven()
@@ -382,9 +393,11 @@ function move(g,k,i,target){
  g.step++;return
  }
  check(k==='play')
+ const plan=reservePlan(g,side,i,target)
+ if(i===60&&g.magic?.reserve616)target=null
  if(g.magic){arc(g).apply(side,i,target);if(isSpell(i))(g.spent??=[[],[]])[side].push(i)}
  else [g.boards[side],g.boards[opp]]=deploy(i,g.boards[side],g.boards[opp],g.rounds,side?'right':'left')
- h.splice(h.indexOf(i),1);v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
+ h.splice(h.indexOf(i),1);if(reserveCommit(g,side,plan))v.changed=true;v.cards++;if(group(i,'Герои'))v.heroes++;if(group(i,'Локации'))v.lands++;if(support.includes(i))v.support++
  track(g);if(!h.length)g.pass[side]=true
  }
  recordMove(g,side,k,i,target,before)
@@ -463,7 +476,7 @@ function magicBot(g){
   return out.sort((a,b)=>b.score-a.score||a.cost-b.cost)
  }
  const moves=choices(g,hand,true)
- const play=m=>move(g,'play',m.i,m.v)
+ const play=m=>move(g,'play',m.i,reserveBot(g,m.i,m.v))
  if(!moves.length)return pass()
  if(passed){
   const wins=moves.filter(m=>m.margin>0).sort((a,b)=>a.cost-b.cost||a.margin-b.margin)
@@ -1130,3 +1143,6 @@ function tacticRounds(p,g,side){
   if(a.length>=1&&a.length<=2&&b.length>=3)x.tiny=1
  }
 }
+
+// Export the same authoritative turn handler to the local regression suite.
+export {move as applyDuelTurn, reserveBot}

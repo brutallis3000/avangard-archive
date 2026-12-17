@@ -48,11 +48,11 @@ for(const [name,value,r,s,detail] of miller){
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true){
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
   profiles[i]=p
-  talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614)?combat.legacyDescription(i,supply1):p[4]
+  talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616)?combat.legacyDescription(i,supply1):p[4]
  })
 }
 function campaign(game,boards=game.boards){
@@ -194,6 +194,8 @@ function move(g,i,target){
  if(g.done||g.choice||g.pause)return
  const j=g.side,h=g.hands[j],who=j?missions[g.k][1]:'Ты'
  if(g.pass[j]||(i!==null&&!h.includes(i)))throw Error('Недоступный ход')
+ const plan=j?null:combat.reservePlan(g,j,i,target)
+ if(i===60&&g.magic?.reserve616)target=null
  if(!j){g.swaps=0;g.selected=null}
  if(i===null){g.pass[j]=true;g.log.unshift(who+' · пас')}
  else{
@@ -212,6 +214,7 @@ function move(g,i,target){
   if(fx.v!=null&&!fx.hits.length&&!fx.shift)g.log.unshift('Цель · '+names[fx.v])
  }else g.boards=deploy(i,...g.boards,g.archive,'left')
  h.splice(h.indexOf(i),1)
+ if(combat.reserveCommit(g,j,plan)){g.changes=(g.changes||0)+1;g.log.unshift('Тактический резерв · замена одной карты')}
  if(!h.length)g.pass[j]=true
  if(j)g.last=i
  g.log.unshift(who+' · '+names[i]+' · '+marks[row(i)])

@@ -424,6 +424,107 @@ function arrive(slot,enemy,delay){
  slot.animate([{opacity:0},{opacity:0}],{duration:delay+travel})
  slot.animate([{boxShadow:'0 0 25px 6px rgba('+tint+',.9)',transform:'scale(.94)'},{transform:'scale(1.04)',offset:.33},{boxShadow:'0 0 0 transparent',transform:'none'}],{delay:delay+travel,duration:340,easing:'ease-out'})
 }
+// Execution is a presentation-only effect: the authoritative board has already changed.
+// Remember the last painted board, not the current hand or an inferred hidden card.
+const huntFrames=new WeakMap()
+function huntBefore(ui){
+ const old=huntFrames.get(ui)
+ if(!old||!ui.querySelector('.arena'))return null
+ const cards=new Map()
+ for(const tile of ui.querySelectorAll('.arena .units button.tile[data-x][data-side]')){
+  const slot=tile.parentElement,rect=slot.getBoundingClientRect()
+  if(!rect.width||!rect.height)continue
+  const side=tile.dataset.side==='own'?old.mine:1-old.mine
+  const art=tile.querySelector('.doctorPic,.art'),img=art?.querySelector('img')
+  cards.set(side+':'+tile.dataset.x,{rect,src:img?.currentSrc||img?.src||'',position:img?getComputedStyle(img).objectPosition:'center',background:art?getComputedStyle(art).backgroundImage:'none',color:getComputedStyle(tile).borderTopColor,label:tile.getAttribute('aria-label')?.split(' · ')[0]||''})
+ }
+ return {...old,cards}
+}
+function huntVictim(before,g,campaign=false){
+ if(!before||!g||before.id!==g.id||before.round!==g.rounds.length||g.step<=before.step)return null
+ const candidates=campaign
+  ? (g.step===before.step+1&&g.played===59&&g.magic?.fx?.i===59?[g.magic.fx]:[])
+  : (g.magic?.recent||[]).filter(f=>f.i===59&&f.step>before.step&&f.step<=g.step)
+ for(const f of candidates){
+  const side=1-f.s
+  // Older engine versions omit the victim from fx. Only reconstruct an
+  // unambiguous single removal; never animate an unrelated death.
+  const lost=before.boards[side].filter(i=>!g.boards[side].includes(i)&&(g.magic?.dead?.[side]||[]).includes(i)&&!before.dead[side].includes(i))
+  const id=f.execution??(lost.length===1&&(!campaign?f.step===before.step+1:true)?lost[0]:null)
+  if(id!=null&&lost.includes(id)&&before.cards.has(side+':'+id))return {side,id,hunter:f.s}
+ }
+ return null
+}
+function huntAfter(ui,before,g,mine,campaign=false){
+ if(!g?.boards||!ui.querySelector('.arena')){huntFrames.delete(ui);return}
+ huntFrames.set(ui,{id:g.id,step:g.step,round:g.rounds.length,mine,boards:g.boards.map(b=>b.slice()),dead:(g.magic?.dead||[[],[]]).map(b=>b.slice())})
+ const victim=huntVictim(before,g,campaign)
+ if(!victim||document.hidden)return
+ const {rect,src,position,background,color,label}=before.cards.get(victim.side+':'+victim.id)
+ const host=ui.getRootNode(),root=host===document?(document.fullscreenElement||document.body):host,ghost=document.createElement('div')
+ ghost.className='huntExecution'
+ ghost.inert=true
+ ghost.setAttribute('aria-hidden','true')
+ ghost.style.cssText='position:fixed;pointer-events:none;z-index:2147483645;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;overflow:hidden;border-radius:7px;box-sizing:border-box;border:2px solid '+color+';background:#1b1217;box-shadow:0 0 15px #8f191b'
+ const art=document.createElement(src?'img':'div')
+ art.style.cssText='position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:'+position+';background-size:cover;background-position:center'
+ if(src)art.src=src;else art.style.backgroundImage=background
+ ghost.append(art)
+ const slash=document.createElement('i')
+ slash.style.cssText='position:absolute;left:-32%;top:48%;width:164%;height:5px;transform:rotate(-43deg) scaleX(0);background:#fff1cf;box-shadow:0 0 5px #fff,0 0 15px 4px #fc341d,0 0 30px 8px #f08a32'
+ ghost.append(slash)
+ const note=document.createElement('div')
+ note.setAttribute('role','status')
+ note.textContent='КАЗНЬ'+(label?' · '+label:'')
+ note.style.cssText='position:absolute;left:2px;right:2px;bottom:5%;padding:5px 2px;color:#ffe1a4;background:#230c0ce8;font:bold clamp(9px,1vw,15px) Georgia;overflow-wrap:anywhere;text-align:center;text-shadow:0 1px 3px #000'
+ ghost.append(note)
+ root.append(ghost)
+ if(reduced()||!ghost.animate){slash.style.transform='rotate(-43deg)';setTimeout(()=>ghost.remove(),850);return}
+ // Allow the marshal's existing entrance to land before the strike.
+ const delay=370,duration=720
+ ghost.animate([{opacity:1,filter:'brightness(.8)'},{opacity:1,filter:'brightness(.8)',offset:.28},{opacity:1,filter:'brightness(1.7) sepia(.7)',transform:'translateX(3px)',offset:.41},{opacity:.8,filter:'grayscale(1) brightness(.6)',transform:'translateX(-2px)',offset:.58},{opacity:0,filter:'grayscale(1) brightness(.3)',transform:'translateY(12px) scale(.85) rotate(-5deg)'}],{delay,duration,fill:'both',easing:'ease-out'}).onfinish=()=>ghost.remove()
+ slash.animate([{transform:'rotate(-43deg) scaleX(0)',opacity:0},{transform:'rotate(-43deg) scaleX(1)',opacity:1,offset:.3},{transform:'rotate(-43deg) scaleX(1)',opacity:0}],{delay:delay+190,duration:350,fill:'both'})
+ setTimeout(()=>ghost.remove(),delay+duration+100)
+}
+
+function reserveChoice(dialog,hand,stock,name,submit){
+ const offered=hand.filter(i=>i!==60),available=stock.filter(Number.isInteger)
+ if(!offered.length||!available.length){submit(null);return}
+ dialog.replaceChildren()
+ const title=document.createElement('h2');title.textContent='Тактический резерв'
+ const intro=document.createElement('p');intro.textContent='Можешь обменять одну карту в руке на любую карту из своего резерва. Количество карт не изменится.'
+ const box=document.createElement('div');box.style.cssText='display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px;min-width:0'
+ let from=null,to=null,swap
+ const ready=()=>{if(swap)swap.disabled=from==null||to==null}
+ function list(text,items,choose){
+  const block=document.createElement('section'),heading=document.createElement('h3')
+  heading.textContent=text;heading.style.cssText='font-size:15px;margin:0 0 6px;color:#f0d7a8'
+  const entries=document.createElement('div');entries.style.cssText='display:grid;gap:4px;max-height:min(34dvh,300px);overflow:auto;padding:2px'
+  for(const id of items){
+   const el=document.createElement('button');el.type='button';el.textContent=name(id);el.setAttribute('aria-pressed','false')
+   el.style.cssText='min-height:40px;padding:7px 8px;white-space:normal;overflow-wrap:anywhere;text-align:left;background:#17171d;color:#fff0d0;border:1px solid #6f5941;border-radius:8px;font-size:14px'
+   el.onclick=()=>{
+    for(const button of entries.children){button.setAttribute('aria-pressed','false');button.style.borderColor='#6f5941';button.style.background='#17171d'}
+    el.setAttribute('aria-pressed','true');el.style.borderColor='#ffd890';el.style.background='#4a3420'
+    choose(id);ready()
+   }
+   entries.append(el)
+  }
+  block.append(heading,entries);box.append(block)
+ }
+ list('Из руки в резерв',offered,id=>from=id)
+ list('Из резерва в руку',available,id=>to=id)
+ const actions=document.createElement('div');actions.style.cssText='display:flex;flex-wrap:wrap;gap:8px;margin-top:16px'
+ const button=(text,action,style='')=>{const el=document.createElement('button');el.type='button';el.textContent=text;el.className=style;el.onclick=action;actions.append(el);return el}
+ const done=plan=>{dialog.close();submit(plan)}
+ swap=button('Обменять и сыграть',()=>{if(from!=null&&to!=null)done([from,to])},'gold')
+ ready()
+ button('Сыграть без замены',()=>done(null))
+ button('Отмена',()=>dialog.close())
+ dialog.append(title,intro,box,actions)
+ if(!dialog.open)dialog.showModal()
+ dialog.scrollTop=0
+}
 function passed(before,after,mine){
  return !!after.moves?.some(([step,,side,id])=>step>before.step&&side===1-mine&&id===null)
 }
@@ -471,5 +572,5 @@ function presence(sb,ui,activity){
  if(!timer){timer=setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh)}
  if(changed)refresh()
 }
-return {guardWaves,effects,hint,presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
+return {reserveChoice,huntBefore,huntAfter,huntVictim,guardWaves,effects,hint,presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()

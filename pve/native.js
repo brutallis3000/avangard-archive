@@ -706,6 +706,7 @@ const sharedBoard=createMarditaBoard({section,ui,dialog,dismiss,show:html=>popup
  conditions:actInfo,portrait:(foe,state)=>foe?(['/pve/archive.webp','/pve/experiment.webp'][state.k]??'/pve/cards/backup/67.jpg'):card(0)[2]||'/pve/ben.webp'
 }})
 function draw(){
+ const hunt=GrimoireField.huntBefore(ui)
  clearAim();cancelHandDrag();dismiss()
  const offset=$('.hand')?.scrollLeft||0
  if(previous!==g){priorFrame=null;previous=g;serial++;previousField.clear();previousHand=''}
@@ -735,6 +736,7 @@ function draw(){
  if(ui.classList.contains('fit'))setScreen(true)
  $('.hand').scrollLeft=offset
  entrances()
+ GrimoireField.huntAfter(ui,hunt,state,0,true)
 }
 function hide(){
  clearAim();cancelHandDrag();dismiss()
