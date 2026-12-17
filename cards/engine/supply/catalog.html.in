@@ -1,0 +1,125 @@
+<!doctype html><html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Гримуар Мардиты · Снабжение</title>
+<style>
+*{box-sizing:border-box}html{background:#0b0e14;color:#e8e4de;color-scheme:dark;--gold:#eac48b;--steel:#909eb0;--line:#39393e;font:15px/1.45 system-ui,sans-serif}
+body{margin:0 auto;max-width:1450px;padding:24px 4% 72px}
+button,input,select{font:inherit;border:1px solid #47474f;background:#171c26;border-radius:8px;color:inherit;padding:9px 13px;min-width:0}button,select,summary{cursor:pointer}button:hover,select:hover,button[aria-pressed=true]{border-color:#d6ad6f;color:#ffdc9e;background-color:#27262a}button:disabled{opacity:.42;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid #ecc890;outline-offset:2px}
+header{background:linear-gradient(90deg,#0e1219 3%,#101622ed 31%,#11162422),url(@@BANNER@@) center 44%/cover;border-radius:16px;border:1px solid #63533e;padding:26px 30px}
+svg{width:37px;height:37px;vertical-align:middle;margin-right:10px}.brand{font:18px Georgia;color:var(--gold)}.eyebrow{font:600 11px system-ui;letter-spacing:1.6px;color:#dabd8f;text-transform:uppercase}h1,h2,h3{font:normal 27px/1.14 Georgia,serif;margin:0;color:#ffe8c4}h1{font-size:clamp(34px,4.2vw,56px);margin:22px 0 8px}header p{max-width:640px;margin:0;font-size:15px;color:#ede8e0;text-shadow:0 1px 3px #000}h2{font-size:24px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:12px}.pre{margin:22px 0 12px}.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.preset{text-align:left;min-height:98px;padding:14px;background:linear-gradient(90deg,#141b27 15%,#131825e0 50%,#11141e32),var(--art) 100% 26%/48% auto no-repeat;display:flex;flex-direction:column;justify-content:center;align-items:start;gap:8px;color:#f5ddbb}.preset strong{font:20px/1.1 Georgia;max-width:78%;text-shadow:0 1px 3px black}.preset span{font-size:12px;color:#d4d7dd}.preset[aria-pressed=true]{box-shadow:inset 0 0 0 1px #e3b976}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(312px,32%);gap:22px;margin-top:24px}
+aside{grid-column:2;grid-row:1;align-self:start;position:sticky;top:10px;border:1px solid #65553d;background:#131821;border-radius:14px;padding:18px}#deckTitle{font-size:21px}#status{font-size:14px;margin-top:9px;color:#99d5ba}.warn{color:#ffaaa2!important}#count{font-size:22px;font-family:Georgia;color:var(--gold);white-space:nowrap}progress{width:100%;height:8px;border:0;border-radius:5px;display:block;margin:12px 0;background:#303743}progress::-webkit-progress-bar{background:#303743;border-radius:5px}progress::-webkit-progress-value{background:var(--fill,#d6ad6f);border-radius:5px}progress::-moz-progress-bar{background:var(--fill,#d6ad6f)}.minor{font-size:13px;color:#b4bfce}
+#list{margin:9px -4px 0;max-height:calc(100dvh - 322px);overflow:auto;min-height:50px;scrollbar-color:#55505a #151924}.entry{display:flex;align-items:center;gap:8px;width:100%;padding:7px 4px;background:none;border:0;text-align:left;font-size:13px}.entry span{flex:1}.entry b{font-weight:500;color:var(--gold)}.entry i{font-style:normal;color:var(--steel);font-size:17px}
+.dia{display:inline-block;width:8px;height:8px;flex-shrink:0;transform:rotate(45deg);background:var(--color);margin:0 4px 0 2px}
+details{margin-top:12px}summary{color:#d7bd93;font-size:14px}#deckbox{padding-top:10px;border-top:1px solid var(--line)}
+#controls{display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:8px;margin:14px 0 10px}#controls input,#controls select{width:100%;font-size:14px}input::placeholder{color:#a7afbb}option{color:#faf4e9;background:#171c26}
+#catalog{margin-top:10px;display:grid;gap:9px}article{padding:16px 18px;background:linear-gradient(95deg,color-mix(in srgb,var(--color) 6%,#151921),#141821 60%);border:1px solid #333744;border-left:3px solid var(--color);border-radius:10px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 24px}article h3{margin:6px 0 4px;font-size:20px;color:#f7ecdb}article .meta{font-size:12px;color:#a6b0bf}.rarity{color:var(--color)}article p{margin:0;font-size:14px;color:#cad0d9}article summary{font-size:13px}article details p{padding:8px 0;color:#f3e7d2}.side{display:flex;flex-direction:column;align-items:stretch;gap:8px;justify-content:center}.price{display:flex;align-items:center;justify-content:space-between;gap:6px}.price button{width:32px;height:34px;padding:0;font-size:18px}.price strong{min-width:58px;text-align:center;color:#ffdca5;font:19px Georgia}.add{font-size:13px}.small{padding:6px 11px;font-size:13px}.actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:13px}.actions button{flex:1}#empty{padding:25px;border:1px dashed #464956;border-radius:10px}
+@media(max-width:950px){body{padding:16px}.presets{grid-template-columns:repeat(2,1fr)}main{grid-template-columns:minmax(0,1fr);gap:18px}aside{grid-column:1;top:0;z-index:2;padding:12px 15px;box-shadow:0 7px 14px #0008}#list{max-height:32dvh}#status{margin-top:4px}progress{margin:7px 0}#deckbox{margin-top:7px;padding-top:6px}#deckTitle{font-size:19px}#count{font-size:19px}#deckbox[open]{max-height:48dvh;overflow:auto}}
+@media(max-width:590px){body{padding:10px}header{padding:16px;background-position:55% 40%}.brand{font-size:16px}header p{font-size:13px}h1{margin-top:14px}.eyebrow{font-size:10px;letter-spacing:1px}.pre{margin:16px 0 10px}.preset{min-height:84px;padding:9px;background-size:auto,auto 120%;gap:5px}.preset strong{font-size:16px}.preset span{font-size:11px}.presets{gap:7px}main{margin-top:12px}#controls{grid-template-columns:1fr 1fr}#controls input{grid-column:1/-1}#controls input,#controls select{font-size:16px;padding:9px}article{display:block;padding:13px}.side{flex-direction:row;align-items:center;margin-top:12px;justify-content:space-between}.price button{width:38px;height:38px}#deckTitle{font-size:17px}#count{font-size:17px}.minor{font-size:12px}h2{font-size:21px}.line{gap:6px}.small{font-size:12px}#status{font-size:13px}.entry{min-height:38px}}
+#trial[open]{background:#141921;padding:16px;border-radius:12px}#trial .minor{margin-top:12px;max-width:900px}table{width:100%;max-width:870px;border-collapse:collapse;font-size:14px;margin:12px 0}th,td{text-align:right;border-bottom:1px solid #3c414c;padding:7px}th{font-weight:500;color:var(--gold)}th:first-child,td:first-child{text-align:left}tr:nth-child(n+5){color:#9bc6d8}@media(max-width:570px){#trial[open]{padding:10px}th,td{font-size:11px;padding:5px 2px}th:last-child{overflow-wrap:anywhere}}
+</style></head>
+<body><header><div class="brand">@@CREST@@Гримуар Мардиты</div>
+<h1>Снабжение экспедиции</h1>
+<p>20 разных карт на 100 ОС. Максимум один бог и четыре заклинания. Редкость не ограничивает состав. Золото не меняет цену.</p></header>
+<div class="line pre"><div class="eyebrow">Пробные колоды · проект 7.0</div><button id="clear" class="small">Начать с нуля</button></div>
+<div class="presets" id="samples"></div>
+<details id="trial"><summary>Как сыграли эти колоды · 480 тестовых дуэлей</summary>
+<div class="minor">Ворон играл за обе стороны. Сначала каждая пара колод сыграла по 40 партий с чередованием первого хода. Ещё по 120 партий сыграли две изменённые колоды против тех же трёх соперников каждая. Все сборки стоили ровно 100 ОС. Эти результаты относятся к исходным ценам и не предсказывают победы в PvP.</div>
+<table><thead><tr><th>Колода</th><th>Победы</th><th>Ничьи</th><th>Поражения</th></tr></thead><tbody><tr><td>Камень основания</td><td>61</td><td>4</td><td>55</td></tr><tr><td>Рыцари Ясного Взора</td><td>20</td><td>5</td><td>95</td></tr><tr><td>Мастерские</td><td>102</td><td>1</td><td>17</td></tr><tr><td>Тайные письмена</td><td>50</td><td>4</td><td>66</td></tr><tr><td>Рыцари с богом</td><td>38</td><td>5</td><td>77</td></tr><tr><td>Мастерские с Шарлем</td><td>100</td><td>2</td><td>18</td></tr></tbody></table>
+<div class="minor">Для проверки рыцарей заменили Альдора и Дорбана на Нерождённого Бога и Короля Крыс. Во втором тесте вместо Мастерских за 11 ОС взяли Шарля де Морис-Тала за те же 11 ОС.</div></details>
+<main><aside>
+<div class="line"><h2 id="deckTitle"></h2><span id="count"></span></div>
+<progress max="100" value="0" aria-label="Занято очков снабжения"></progress>
+<div id="marks" class="minor"></div><div id="status" role="status"></div>
+<details id="deckbox"><summary>Состав колоды</summary><div id="list"></div>
+<div class="actions"><button id="undo" class="small" disabled>Отменить</button><button id="save" class="small">Скачать JSON</button></div>
+</details></aside>
+<section><div class="line"><h2>Карты <span class="minor" id="total"></span></h2><button class="small" id="reset">Сбросить цены</button></div>
+<div id="controls"><input type="search" id="q" placeholder="Карта или эффект" aria-label="Поиск по названию или эффекту"><select aria-label="Редкость" id="filter"><option value="-1">Все категории</option></select><select id="sort" aria-label="Сортировка"><option value="key">Сначала в колоде</option><option value="asc">Сначала дешевле</option><option value="desc">Сначала дороже</option><option value="name">По алфавиту</option><option value="edit">Изменённые</option></select></div>
+<div class="minor">Меняй цены кнопками − и +. Расчёт обновится во всех четырёх колодах. Это пробная оценка для полной коллекции. Изменения действуют до перезагрузки и не затрагивают игру. Чтобы сохранить их, скачай JSON из состава колоды.</div>
+<div id="catalog"></div></section></main>
+<script>
+const {rows,examples}=@@DATA@@, art=@@ART@@
+const labels=['Обычная','Редкая','Эпическая','Легендарная','Бог','Заклинание','Личная']
+const ink=['#c2c7d2','#7ec5ff','#ce9eff','#f8be62','#ff9186','#73ded5','#ffe6ab']
+const $=s=>document.querySelector(s), names=Object.keys(examples), copy=o=>JSON.parse(JSON.stringify(o))
+const byId=Object.fromEntries(rows.map(c=>[c.i,c])),base=Object.fromEntries(rows.map(c=>[c.i,c.price]))
+let prices=copy(base),deck=examples[names[0]].slice(),hist=[],active=0
+const total=a=>a.reduce((s,i)=>s+prices[i],0)
+const number=(a,g)=>a.filter(i=>byId[i].group===g).length
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;')
+const normalize=s=>s.toLowerCase().replaceAll('ё','е')
+labels.forEach((v,i)=>$('#filter').add(new Option(v,i)))
+$('#samples').innerHTML=names.map((n,k)=>'<button class="preset" data-k="'+k+'"><strong>'+n+'</strong><span></span></button>').join('')
+document.querySelectorAll('.preset').forEach((el,k)=>el.style.setProperty('--art','url('+art[k]+')'))
+$('#deckbox').open=innerWidth>950
+function remember(){hist.push([deck.slice(),copy(prices),active]);if(hist.length>60)hist.shift()}
+function draw(){
+ const spent=total(deck),left=100-spent, gods=number(deck,4),spells=number(deck,5)
+ $('#deckTitle').textContent=names[active]||'Моя колода'
+ $('#count').textContent=spent+' / 100 ОС'
+ $('#count').classList.toggle('warn',left<0)
+ $('progress').value=spent
+ $('progress').style.setProperty('--fill',left<0?'#d15a58':'#d6ad6f')
+ $('#marks').textContent='Карт '+deck.length+'/20　Бог '+gods+'/1　Заклинания '+spells+'/4'
+ const pool=rows.filter(c=>!deck.includes(c.i)).sort((a,b)=>prices[a.i]-prices[b.i])
+ let needed=20-deck.length, reserve=0,g=gods,s=spells
+ for(const c of pool){
+   if(!needed)break
+   if(c.group===4&&g>=1||c.group===5&&s>=4)continue
+   if(c.group===4)g++;if(c.group===5)s++
+   needed--;reserve+=prices[c.i]
+ }
+ $('#status').textContent=left<0?'Перерасход '+(-left)+' ОС. Замени дорогую карту.':deck.length===20?'Колода готова · остаток '+left+' ОС':left<reserve?'На полную колоду не хватает '+(reserve-left)+' ОС':'Осталось '+left+' ОС · на оставшиеся карты нужно от '+reserve+' ОС'
+ $('#status').classList.toggle('warn',left<reserve)
+ document.querySelectorAll('.preset').forEach((el,k)=>{
+  el.setAttribute('aria-pressed',active===k)
+  const t=total(examples[names[k]])
+  el.querySelector('span').textContent=t+' ОС · '+['Защита','10 эпиков','4 легенды','4 заклинания'][k]
+  el.querySelector('span').classList.toggle('warn',t>100)
+ })
+ $('#list').innerHTML=deck.map(i=>'<button class="entry" style="--color:'+ink[byId[i].group]+'" data-take="'+i+'" aria-label="Убрать '+esc(byId[i].name)+'"><i class="dia"></i><span>'+esc(byId[i].name)+'</span><b>'+prices[i]+'</b><i>×</i></button>').join('')||'<p class="minor">Добавь карты из каталога.</p>'
+ $('#undo').disabled=!hist.length
+ $('#reset').disabled=rows.every(c=>prices[c.i]===c.price)
+ render()
+}
+function render(){
+ const q=normalize($('#q').value.trim()),f=+$('#filter').value,sort=$('#sort').value
+ let shown=rows.filter(c=>(f===-1||c.group===f)&&(!q||normalize([c.name,c.skill,c.text,c.type].join(' ')).includes(q))&&(sort!=='edit'||c.price!==prices[c.i]))
+ const key=i=>deck.includes(i)?deck.indexOf(i):200
+ shown.sort((a,b)=>(sort==='key'?key(a.i)-key(b.i):sort==='asc'?prices[a.i]-prices[b.i]:sort==='desc'?prices[b.i]-prices[a.i]:0)||a.name.localeCompare(b.name,'ru'))
+ $('#total').textContent=shown.length+' / '+rows.length
+ const opened=[...document.querySelectorAll('article details[open]')].map(e=>e.parentNode.parentNode.id)
+ $('#catalog').innerHTML=shown.map(c=>{
+  const i=c.i, chosen=deck.includes(i), price=prices[i], block=chosen?'':deck.length===20?'Колода полна':c.group===4&&number(deck,4)?'Бог уже выбран':c.group===5&&number(deck,5)>=4?'Уже 4 заклинания':''
+  return '<article id="card'+i+'" style="--color:'+ink[c.group]+'"><div><div class="meta"><span class="rarity"><span class="dia"></span>'+labels[c.group]+'</span> · '+(c.power?['Авангард','Дозор','Оплот'][c.lane]+' · Сила '+c.power:'Магия')+(price!==c.price?' · Было '+c.price+' ОС':'')+'</div><h3>'+esc(c.name)+'</h3><p>'+esc(c.why)+'</p><details '+(opened.includes('card'+i)?'open':'')+'><summary>'+esc(c.skill)+'</summary><p>'+esc(c.text)+'</p></details></div><div class="side"><div class="price"><button data-d="-1" aria-label="Снизить цену" '+(price===1?'disabled':'')+'>−</button><strong>'+price+' ОС</strong><button data-d="1" aria-label="Повысить цену" '+(price===100?'disabled':'')+'>+</button></div><button class="add" data-take="'+i+'" '+(block?'disabled':'')+' aria-pressed="'+chosen+'">'+(chosen?'✓ Убрать':block||'В колоду')+'</button></div></article>'
+ }).join('')||'<div id="empty">Нет подходящих карт. Измени поиск или фильтр.</div>'
+}
+document.addEventListener('click',ev=>{
+ const el=ev.target.closest('button');if(!el||el.disabled)return
+ const {d,take,k}=el.dataset
+ const article=el.closest('article'),before=article?.getBoundingClientRect().top
+ if(el.id==='undo'){if(!hist.length)return;[deck,prices,active]=hist.pop()}
+ else if(el.id==='save'){
+  const url=URL.createObjectURL(new Blob([JSON.stringify({budget:100,costs:prices,deck,spent:total(deck)},null,2)],{type:'application/json'}))
+  const a=document.createElement('a');a.href=url;a.download='Mardita-OS.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);return
+ }else{
+  remember()
+  if(el.id==='clear'){active=-1;deck=[]}
+  else if(el.id==='reset') prices=copy(base)
+  else if(k!=null){active=+k;deck=examples[names[active]].slice()}
+  else if(take!=null){active=-1;deck=deck.includes(+take)?deck.filter(i=>i!==+take):[...deck,+take]}
+  else if(d!=null) prices[+article.id.slice(4)]+=+d
+ }
+ draw()
+ if(d!=null&&$('#'+article.id)){
+   const current=$('#'+article.id)
+   window.scrollBy(0,current.getBoundingClientRect().top-before)
+   current.querySelector('[data-d="'+d+'"]').focus({preventScroll:true})
+ }
+})
+for(const el of document.querySelectorAll('#controls>*'))el.oninput=render
+draw()
+</script></body></html>
