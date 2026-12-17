@@ -403,3 +403,8 @@
  :host .rmTable:has(>.arena:not(.preparing,.rmPaired))>.forecast{padding-block:2px}
  :host .rmTable:has(>.arena:not(.preparing,.rmPaired))>.forecast .gold{padding-block:6px}
 }
+.rmTable .arena .score.rmEnemy>small.rmPassed{
+ display:block!important;color:#ffe8b5;background:linear-gradient(#822c26,#42141a);
+ border:1px solid #d59857;border-radius:6px;padding:3px 7px;font-weight:bold;
+ box-shadow:0 0 12px #fb634733;white-space:nowrap
+}

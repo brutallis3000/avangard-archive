@@ -193,7 +193,7 @@ function entrances(){
  if(!previousField.has(key)&&!slot.classList.contains('fx-shift')){
  slot.style.setProperty('--wait',delay+'ms');slot.style.setProperty('--from',j<3?'-':'');
  if(slot.querySelector('[data-rarity=boss]'))slot.classList.add('bossArrival');
- slot.classList.add('landing');delay+=420;
+ GrimoireField.arrive(slot,j<3,delay);delay+=260;
  if(slot.parentElement.scrollWidth>slot.parentElement.clientWidth)slot.parentElement.scrollLeft=slot.parentElement.scrollWidth;
  }
  }));

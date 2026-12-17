@@ -75,7 +75,10 @@ html=replaceOnce(html,'</style>',`html:has(#tab-cards.rm-battle),body:has(#tab-c
 body:has(#tab-cards.rm-battle)>footer{display:none}</style>`)
 write('grimoire/index.html', html)
 const music=read('standalone/menu.js')+'\n'+read('standalone/remaster/audio-menu.js')
-write('index.html',replaceOnce(read('standalone/menu.html'),'/menu.js','/menu-6.js?v='+version(music)))
+const endpoint=html.match(/const AVANGARD_SB_URL = '(https:\/\/[a-z]+\.supabase\.co)'/)[1]
+const publicKey=html.match(/const AVANGARD_SB_KEY = '(sb_publishable_[a-zA-Z0-9_-]+)'/)[1]
+const menu=replaceOnce(read('standalone/menu.html'),'<main>',`<main data-counter="${endpoint}" data-publishable="${publicKey}">`)
+write('index.html',replaceOnce(menu,'/menu.js','/menu-6.js?v='+version(music)))
 write('menu-6.js',music)
 write('book.svg', read('standalone/book.svg'))
 write('manifest.webmanifest', JSON.stringify({

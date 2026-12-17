@@ -119,3 +119,33 @@ async function syncAudio(){
 }
 music.onclick=()=>{enabled=!enabled;syncAudio()}
 document.addEventListener('visibilitychange',()=>{animate();syncAudio()})
+
+// On the title screen only read aggregate counts. No session or player IDs.
+;(()=>{
+ const main=document.querySelector('main[data-counter]')
+ if(!main)return
+ const bar=document.createElement('div')
+ bar.style.cssText='font:500 clamp(12px,1.3vw,15px) system-ui;color:#e8c88e;margin:12px auto 0;line-height:1.55'
+ bar.title='Уникальные игроки за минуту, без гостей и тренировок'
+ bar.setAttribute('role','status')
+ main.append(bar)
+ let pending=false
+ async function readCounts(){
+  if(document.hidden||pending)return
+  pending=true
+  try{
+   const res=await fetch(main.dataset.counter+'/rest/v1/rpc/mardita_activity',{
+    method:'POST',headers:{apikey:main.dataset.publishable,'Content-Type':'application/json'},
+    body:JSON.stringify({activity:'read'}),signal:AbortSignal.timeout(8000)
+   })
+   if(!res.ok)throw Error()
+   const {pve,raven,pvp}=await res.json()
+   if(![pve,raven,pvp].every(v=>Number.isSafeInteger(v)&&v>=0))throw Error()
+   bar.textContent='В боях · '+(pve+raven+pvp)+'　 PvE · '+pve+'　 Ворон · '+raven+'　 PvP · '+pvp
+  }catch{bar.textContent='Онлайн временно недоступен'}
+  finally{pending=false}
+ }
+ readCounts()
+ setInterval(readCounts,20000)
+ document.addEventListener('visibilitychange',readCounts)
+})()

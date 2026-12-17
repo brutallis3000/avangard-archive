@@ -1746,6 +1746,7 @@ function news610(){
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${btn('updates','Изменения карт')}${btn('close610','Понятно')}</div></aside>`
 }
 const releases=[
+ ['6.1.5','Ритм дуэли','Ворон отвечает после твоего хода. Пас соперника виден в центре стола. В разделе дуэлей видно, сколько игроков сейчас в каждом режиме.'],
  ['6.1.4','Выбор Шарля и первый ход','Шарль де Морис-Тал позволяет выбрать, кого переманить. В первом раунде дуэли начинающий получает +1 только после розыгрыша карты. Два паса на пустом столе дают 0:0 и по победе обоим. Обновлены описания и ссылки на связанные карты. Начатые бои сохраняют прежние правила.'],
  ['6.1.3','Снабжение и тактика Ворона','Сложный Ворон выбирает от нуля до четырёх заклинаний под свою колоду. Зоран стоит 5 ОС, Феодорикс остаётся за 7 ОС. Северин начинает с 5 силы. Карган защищает весь Оплот, пока находится в этом ряду.'],
  ['6.1.2','Общий стол дуэлей и Хроник','В боях Миллера теперь такой же стол, как в дуэлях. Нажми на щит у номера раунда, чтобы увидеть осложнения акта, Натиск и поддержку.'],
@@ -2172,8 +2173,8 @@ function duel(){
  return (invitation&&invitation!==g.id&&!g.done?'<p class="notice">У тебя уже идёт партия за столом №'+g.id+'. Чтобы принять приглашение за стол №'+invitation+', сначала заверши текущую партию.</p>':'')+battlefield(g)
  }
  const available=checkDeck(s.deck,s.bag)
- if(!available.valid)return title('Проверь колоду')+deckSlots(false)+'<p>'+esc(available.error||'Нужно 20 разных карт')+'. Выбери готовую колоду или исправь состав в редакторе.</p>'+btn('page','Изменить колоду','Колода')+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')
- return title('Дуэль',btn('read','Обновить'))+deckSlots(false)+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')+
+ if(!available.valid)return GrimoireField.online+title('Проверь колоду')+deckSlots(false)+'<p>'+esc(available.error||'Нужно 20 разных карт')+'. Выбери готовую колоду или исправь состав в редакторе.</p>'+btn('page','Изменить колоду','Колода')+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')
+ return title('Дуэль',btn('read','Обновить'))+GrimoireField.online+deckSlots(false)+(s.canResume?btn('resume','Продолжить прежнюю партию с Вороном'):'')+
  (invitation?'<p class="notice">Стол №'+invitation+' · '+(s.guest?'Войди, чтобы принять приглашение.':s.lobby?.some(r=>r.id===invitation)?'Приглашение открыто. Нажми «Присоединиться».':'Стол уже занят или закрыт.')+'</p>':'')+
  '<h3>Против игрока · PvP</h3>'+
  (!s.guest?'<div class="line" style="justify-content:flex-start;flex-wrap:wrap">'+btn('queue',pvpLabel('Найти соперника'),'','','gold')+btn('host',pvpLabel('Открыть стол'))+'</div><p>'+progressText()+'</p>':btn('login','Войти для PvP · +30 монет за победу'))+
@@ -2195,7 +2196,7 @@ function entrances(){
  visible.add(key);
  if(!previousField.has(key)){
  slot.style.setProperty('--wait',delay+'ms');slot.style.setProperty('--from',j<3?'-':'');
- slot.classList.add('landing');delay+=420;
+ GrimoireField.arrive(slot,j<3,delay);delay+=260;
  if(slot.parentElement.scrollWidth>slot.parentElement.clientWidth)slot.parentElement.scrollLeft=slot.parentElement.scrollWidth;
  }
  }));
@@ -2963,6 +2964,7 @@ function paint(){
  if($('.hand'))$('.hand').scrollLeft=scroll;
  if(ui.classList.contains('fit'))setScreen(!!$('[data-a=expand]'));
  entrances();
+ GrimoireField.presence(client,ui,!s.guest&&mode==='Дуэль'&&s.battle?.b&&!s.battle.done?(s.battle.bot?(s.battle.level==='raven'?'raven':null):'pvp'):null);
  if(restore&&choice===restore.i&&mode==='Дуэль'&&s.battle&&$('.hand')){
   if(restore.i===183&&dialog.open)aiming=restore
   else {
@@ -3126,7 +3128,7 @@ async function rpc(act='read',payload={},silent=false){
  busy=true
  readingLobby=act==='read'
  if(!silent)err=''
- const last=s,prior=s.battle
+ const last=s;let prior=s.battle
  try{
  client=window.getNightClient?.()||await waitForRootSupabase()
  if(!client)throw Error('Кабинет временно недоступен. Нажми «Повторить».')
@@ -3137,7 +3139,7 @@ async function rpc(act='read',payload={},silent=false){
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={catalogVersion:159,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
+ const body={playback:!GrimoireField.reduced(),catalogVersion:159,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
  let data
  if(!registeredSession){
   if(['pack','loginPack','buy','landsPack','spellPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
@@ -3151,6 +3153,24 @@ async function rpc(act='read',payload={},silent=false){
   data=result.data
  }
  if(data.error)throw Error(data.error)
+ const frames=data.frames||[]
+ delete data.frames
+ if(prior?.bot&&prior.id===data.battle?.id&&frames.length){
+  const wasInert=ui.inert
+  try{
+   ui.inert=true
+   for(const frame of frames){
+    if(mode!=='Дуэль'||document.hidden||GrimoireField.reduced()||frame.id!==prior.id)break
+    s={...last,battle:frame}
+    paint()
+    showCasts(prior,frame)
+    battleEffects(prior,frame)
+    prior=frame
+    await new Promise(resolve=>setTimeout(resolve,frame.magic?.fx?.step===frame.step&&isSpell(frame.magic.fx.i)?1250:900))
+   }
+  }catch(e){console.warn('Пропущена анимация хода',e)}
+  finally{ui.inert=wasInert}
+ }
  if(body.faces==='yes')faces=data.heroes||[]
  face=Math.max(0,faces.findIndex(h=>h.id===data.faceId))
  if(data.gm&&!data.roster)data.roster=s.roster
@@ -3192,6 +3212,7 @@ async function rpc(act='read',payload={},silent=false){
  finally{busy=false;loading=false;const joinId=finishLobbyRead();if(joinId)return rpc("join",{x:joinId});if(!silent||last!==s||err){paint()
  if(last!==s){
   const current=s.battle||bot||(prior&&s.recent?.find(v=>v.id===prior.id))
+  if(prior&&prior.id===current?.id&&mode==='Дуэль'&&GrimoireField.passed(prior,current,mineSide(prior)))GrimoireField.passNotice(dialog.open?dialog:section)
   showCasts(prior,current)
   battleEffects(prior,s.battle||bot)
   const g=s.battle
@@ -3959,9 +3980,10 @@ function magicBot(g){
  if(easy&&!passed)return play(draw(moves.filter(m=>m.score>=moves[0].score-2)))
  return play(moves[0])
 }
-function robot(g){
+function robot(g,capture){
  for(let k=0;!g.done&&!g.prep&&g.turn===-1;k++){
  check(k<32)
+ if(capture)capture()
  if(g.magic){magicBot(g);continue}
  const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1]
  let x,stop=g.pass[0]&&lead>0
@@ -4110,7 +4132,15 @@ function run(w,id,act,b={},now=Date.now()){
  case 'play':case 'swap':case 'pass':{
  check(!g?.prep,'Заверши замены. Если кнопки нет, обнови Гримуар.')
  check(g&&g.id===y&&g.step===b.step&&g.turn===id)
- move(g,act,x,b.target);if(g.level)robot(g);else player(g.a===id?g.b:g.a).rev++
+ move(g,act,x,b.target)
+ if(g.level){
+  // Capture projected, public positions only. Never persist playback in the game.
+  const capture=b.playback===true&&act!=='swap'?()=>{
+   const frames=extraData.frames??=[]
+   if(frames.length<12)frames.push(structuredClone(project(g,p,w)))
+  }:null
+  robot(g,capture)
+ }else player(g.a===id?g.b:g.a).rev++
  if(g.done){finish(w,g,now);if(!g.level)g=null}
  break}
  default:check(false)

@@ -147,7 +147,7 @@
     const botTitle=choices.previousElementSibling, pvpTitle=ui.querySelector(':scope > h3')
     if(!pvpTitle||botTitle===pvpTitle)return
     const pick=el('details','rm-pick'), summary=el('summary','')
-    const title=slots.previousElementSibling
+    const title=slots.previousElementSibling?.matches("[data-online]")?slots.previousElementSibling.previousElementSibling:slots.previousElementSibling
     summary.innerHTML=icon('Колода')+'<span>Колода</span><strong></strong>'
     summary.querySelector('strong').textContent=slots.querySelector('.equipped strong')?.textContent||'Выбрать'
     pick.append(summary)

@@ -2,6 +2,8 @@
 const GrimoireField=(()=>{
 function style(rarityFrameStyle){
 rarityFrameStyle.textContent+=`
+:host :is(.arena,.hand) .tile,:host :is(.arena,.hand) .tile *,:host .ruleBack{ -webkit-touch-callout:none!important;-webkit-user-select:none!important;user-select:none!important }
+:host :is(.arena,.hand) .tile img{pointer-events:none!important;-webkit-user-drag:none!important}
 :host .enlarge:has(>.ruleBack){
  display:block;width:min(254px,calc(100vw - 20px));pointer-events:none
 }
@@ -243,6 +245,7 @@ function rulePreview(preview,el,text){
 
 const onTable='.hand .tile, .arena .tile'
 function holdToRead(ui,open,dismiss){
+ ui.addEventListener("dragstart",e=>{if(e.target.closest(onTable))e.preventDefault()})
  let press
  function end(){
   clearTimeout(press?.timer)
@@ -263,7 +266,7 @@ function holdToRead(ui,open,dismiss){
  for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{
   if(press?.id===e.pointerId)end()
  },true)
- ui.addEventListener('contextmenu',e=>{if(press&&e.target.closest(onTable))e.preventDefault()})
+ ui.addEventListener('contextmenu',e=>{if(e.target.closest(onTable)&&(press||e.pointerType==='touch'||matchMedia('(pointer:coarse)').matches))e.preventDefault()})
  window.addEventListener('blur',end)
 }
 // Alternate forms in narrative, abilities and deck plans. Prefer the longest match.
@@ -318,5 +321,85 @@ function cardLinks(cards,btn,esc,resolve=(id)=>id){
   return id===source?esc(part):btn(action,esc(part),id,false,'cardLink')
  }).join('')
 }
-return {cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
+const reduced=()=>matchMedia('(prefers-reduced-motion: reduce)').matches
+function arrive(slot,enemy,delay){
+ if(reduced())return
+ if(!slot.animate){slot.classList.add('landing');return}
+ const art=slot.querySelector('button')
+ const tint=enemy?'244,113,80':'101,198,255'
+ const origin=enemy?slot.closest('.arena')?.querySelector('.backs'):null
+ const a=origin?.getBoundingClientRect(),b=slot.getBoundingClientRect()
+ const dx=a?.width?a.left+a.width/2-b.left-b.width/2:0
+ const dy=a?.width?a.top+a.height/2-b.top-b.height/2:(enemy?-1:1)*Math.min(155,innerHeight*.19)
+ // Keep the flight above clipped, scrolling rows without disturbing layout.
+ const root=slot.getRootNode()
+ const image=art.querySelector('img')
+ const ghost=(image||art).cloneNode(true)
+ ghost.removeAttribute('loading')
+ ghost.inert=true
+ ghost.setAttribute('aria-hidden','true')
+ ghost.style.cssText='position:fixed!important;pointer-events:none!important;z-index:9999!important;margin:0!important;left:'+b.left+'px!important;top:'+b.top+'px!important;width:'+b.width+'px!important;height:'+b.height+'px!important;min-width:0!important;min-height:0!important'
+ ghost.style.objectFit='cover'
+ ghost.style.objectPosition='center 25%'
+ ghost.style.borderRadius='6px'
+ ghost.style.boxShadow='0 0 16px rgba('+tint+',.65)'
+ root.append(ghost)
+ const travel=enemy?520:390
+ const flight=ghost.animate([
+  {opacity:0,transform:'translate('+dx+'px,'+dy+'px) perspective(600px) rotateY('+ (enemy?105:-36)+'deg) rotateZ('+(enemy?9:-6)+'deg) scale(.64)'},
+  {opacity:1,transform:'translate('+(dx*.25)+'px,'+(dy*.36)+'px) perspective(600px) rotateY(16deg) scale(1.19)',offset:.62},
+  {opacity:1,transform:'none'}
+ ],{delay,duration:travel,fill:'backwards',easing:'cubic-bezier(.22,.6,.35,1)'})
+ flight.onfinish=flight.oncancel=()=>ghost.remove()
+ slot.animate([{opacity:0},{opacity:0}],{duration:delay+travel})
+ slot.animate([{boxShadow:'0 0 25px 6px rgba('+tint+',.9)',transform:'scale(.94)'},{transform:'scale(1.04)',offset:.33},{boxShadow:'0 0 0 transparent',transform:'none'}],{delay:delay+travel,duration:340,easing:'ease-out'})
+}
+function passed(before,after,mine){
+ return !!after.moves?.some(([step,,side,id])=>step>before.step&&side===1-mine&&id===null)
+}
+function passNotice(host){
+ const parent=host.open?host:document.fullscreenElement||host
+ const target=parent.shadowRoot||parent
+ target.querySelector('.passNotice')?.remove()
+ const tag=document.createElement('div')
+ tag.className='passNotice'
+ tag.setAttribute('role','status')
+ tag.innerHTML='<small style="display:block;font:600 12px system-ui;letter-spacing:.18em;color:#ffddaa">СОПЕРНИК</small>ПАС'
+ tag.style.cssText='position:fixed;inset:50% auto auto 50%;translate:-50% -50%;pointer-events:none;z-index:2147483646;width:min(92vw,540px);text-align:center;padding:12px 0;color:#ffe4a8;font:bold clamp(28px,5vw,46px) Georgia;letter-spacing:.12em;text-shadow:0 2px 6px #000;background:linear-gradient(90deg,transparent,#390f12f5 26%,#390f12f5 74%,transparent);border-block:1px solid;border-image:linear-gradient(90deg,transparent,#ffd288,transparent) 1'
+ target.append(tag)
+ if(!reduced())tag.animate?.([{opacity:0,scale:'.86'},{opacity:1,scale:'1',offset:.15},{opacity:1,offset:.77},{opacity:0}],1350)
+ setTimeout(()=>tag.remove(),1350)
+}
+const online='<div data-online role="status" style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 20px;margin:12px auto;padding:10px 12px;color:#edcf98;border-block:1px solid #bc995144;background:#0d101acc;font:14px system-ui"><strong>Сейчас в боях · —</strong><span>PvE · —</span><span>Ворон · —</span><span>PvP · —</span></div>'
+let mode=null,client=null,container=null,previous,stats,pending=false,timer,showing=false
+function displayCounts(){
+ const bar=container?.querySelector('[data-online]')
+ if(!bar)return
+ const n=['pve','raven','pvp'].map(k=>stats?.[k])
+ const ok=n.every(x=>Number.isSafeInteger(x)&&x>=0)
+ const values=[ok?n.reduce((a,b)=>a+b):null,...n]
+ ;['Сейчас в боях','PvE','Ворон','PvP'].forEach((label,i)=>bar.children[i].textContent=label+' · '+(ok?values[i]:'—'))
+ bar.title='Уникальные игроки за последнюю минуту. Без гостей и тренировок. В PvP считаются оба игрока.'
+}
+async function refresh(){
+ if(pending||!client?.rpc||document.hidden||(!mode&&!container?.querySelector('[data-online]')&&!previous))return
+ const current=mode
+ pending=true
+ try{
+  const {data,error}=await client.rpc('mardita_activity',{activity:current||(previous?'leave':'read')})
+  stats=error?null:data
+  previous=current
+ }catch{stats=null}
+ finally{pending=false;displayCounts();if(current!==mode)refresh()}
+}
+function presence(sb,ui,activity){
+ const visible=!!ui.querySelector('[data-online]')
+ const changed=client!==sb||mode!==activity||container!==ui||visible!==showing
+ showing=visible
+ client=sb;container=ui;mode=activity
+ displayCounts()
+ if(!timer){timer=setInterval(refresh,20000);document.addEventListener('visibilitychange',refresh)}
+ if(changed)refresh()
+}
+return {presence,online,passNotice,passed,arrive,reduced,cardLinks,render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()

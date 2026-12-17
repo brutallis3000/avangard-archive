@@ -49,7 +49,8 @@ function render(v,html){
  const {coins,dust}=funds()
  wallet.innerHTML=prize([0,0,0,coins,dust])
  wallet.title='Монеты Ворона и пыль Мардиты · заработано за главу'
- app.innerHTML=html
+ app.innerHTML=(v==='map'?GrimoireField.online:'')+html
+ GrimoireField.presence(sb,app,v==='battle'?'pve':null)
 }
 function popup(html){
  modal.innerHTML=html;modal.showModal()
@@ -119,9 +120,14 @@ async function sendTurn(act,x,target){
    out.stale=true
   }
   if(out.me!==snapshot.me)throw Error('session')
+  const passed=act==='bot'&&!out.stale&&!g?.pass?.[1]&&(out.state?.pass?.[1]||out.state?.log?.[out.state?.pause||out.state?.done?1:0]?.endsWith(' · пас'))
   snapshot=out
   syncRewards()
   if(!out.state){map();return}
+  if(passed){
+   GrimoireField.passNotice(document.fullscreenElement||document.body)
+   if(out.state.pause||out.state.done)await new Promise(resolve=>setTimeout(resolve,1100))
+  }
   stage=out.state.k
   if(g&&act!=='start'&&!out.stale)Object.assign(g,out.state)
   else g=out.state
@@ -181,7 +187,7 @@ function fight(){
  const [x,y]=g.rounds.at(-1)
  return popup('<div class="over">Раунд '+g.rounds.length+' · '+x+' — '+y+'</div><h2>'+(x===y?'Общее очко':x>y?'Раунд за тобой':'Раунд за Миллером')+'</h2><p>Счёт дуэли · '+g.wins.join(' — ')+'</p>'+(g.magic?.supply1&&g.boards[0].length?'<p>Щит сохранил отряд · '+g.boards[0].map(i=>String(names[i]).replaceAll('&','&amp;').replaceAll('<','&lt;')).join(', ')+'</p>':'')+'<button class="gold" onclick="modal.close();sendTurn(&quot;next&quot;)">Следующий раунд →</button>')
  }
- if(g.side)timer=setTimeout(()=>{if(view==='battle'){if(modal.open||native.inspecting()){timer=setTimeout(waitForModal,300);return}sendTurn('bot')}},700)
+ if(g.side)timer=setTimeout(()=>{if(view==='battle'){if(modal.open||native.inspecting()){timer=setTimeout(waitForModal,300);return}sendTurn('bot')}},GrimoireField.reduced()?700:1050)
 }
 modal.oncancel=e=>{if(view==='battle'&&(g.choice||g.pause))e.preventDefault()}
 function result(){
