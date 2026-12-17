@@ -287,7 +287,7 @@ function penaltyTargets(g,[a,b]=g.boards){
 const pressureAt=[2,3,6,5]
 function pressureBonus(g,[a,b]=g.boards){
  if(!g.pressure||b.length<2)return 0
- if(g.magic?.supply1)return combat.pressure(g.k,b.length)
+ if(g.magic?.supply1)return combat.pressure(g.k,b.length,g.pressureVersion??1)
  const heavy=a.filter(i=>basePower[i]>=6).length
  const formation=b.length>=pressureAt[g.k]?(g.k===0?2:1):0
  return formation+Math.min(g.k===0?2:3,heavy)
@@ -316,8 +316,8 @@ function score(g,boards=g.boards){
 let g
 function supportFor(k,deck){
  const base=deck.reduce((sum,i)=>sum+(isSpell(i)?5:basePower[i]),0)
- // At the lab, the Vanguard lends one extra point to a modest collection.
- const escort=k===1&&deck.length===20&&combat.checkDeck(deck).spent<=85
+ // In the archive and the lab, the Vanguard lends one point to a modest collection.
+ const escort=(k===0||k===1)&&deck.length===20&&combat.checkDeck(deck).spent<=85
  return Number(escort)+Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
 }
 function start(k,deck){
@@ -325,7 +325,7 @@ function start(k,deck){
  const stocks=[shuffle(deck),enemyDeck(k)]
  combat.opening(stocks[0])
  const support=supportFor(k,deck)
- g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,pressureVersion:2,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
  redraw(g,2)
@@ -470,10 +470,13 @@ function decide(g){
  const temp=[1.6,1.05,.72,.56][g.k]
  return options.map(x=>[x.i,x.utility-temp*Math.log(-Math.log(Math.random()))]).sort((a,b)=>b[1]-a[1])[0][0]
 }
-// Cached pre-supply pages calculate the old score locally. Allow those clients
-// to finish their existing matches, but never silently switch their ruleset.
+// A cached client may finish an encounter it understands. Starting a new
+// encounter or viewing a version 2 board requires the matching score rules.
 export function needsRefresh(snapshot,body){
- return body.supply1!==true&&(body.act==='start'||snapshot.state?.magic?.supply1===true)
+ const state=snapshot.state,start=body.act==='start'
+ if(!start&&!state?.magic?.supply1)return false
+ if(body.supply1!==true)return true
+ return (start||state?.pressureVersion===2)&&body.pressureVersion!==2
 }
 // Each request binds its own state synchronously. No shared state across awaits.
 export function step(snapshot,b){

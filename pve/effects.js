@@ -90,7 +90,7 @@ function complication(g){
   if(g.k===3)live[1]='Заклинание наносит 2 урона вратам. Заговор даёт Миллеру +2.'
   live[1]+=' '+weaknessRules[g.k]
  }
- if(g.pressure)live[2]+=' · Натиск +'+pressureBonus(g)
+ if(g.pressure&&(!g.magic?.supply1||pressureLevels(g.k,g.pressureVersion).length))live[2]+=' · Натиск +'+pressureBonus(g)
  const support=g.support?' · Поддержка +'+g.support+(n<3?' с 3 карт':' активна'):''
  return '<button class="condition" data-a="during" aria-label="Осложнение. '+live.join(' ')+support+'. Открыть журнал"><strong>'+live[0]+'</strong><span>'+live[1]+'</span><b>'+live[2]+support+' ›</b></button>'
 }

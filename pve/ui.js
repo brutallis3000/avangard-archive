@@ -89,7 +89,7 @@ function story(i){
  if(!Number.isInteger(i)||!missions[i])return
  if(view==='story')window.scrollTo(0,0)
  stage=i;const m=missions[i]
- scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>Колода противника · ${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${i===1?' Для колод до 85 ОС включительно поддержка Авангарда даёт ещё +1 к счёту, пока на твоей стороне три карты или больше.':''}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions"><button class="gold" onclick="begin()" ${valid(data.deck)?'':'disabled'}>В бой　→</button><button class="${data.deck.length?'':'gold'}" onclick="editor(true)">Выбрать колоду</button></div>`)
+ scene('story',arts[i],actNav(i)+`<div class="over">Бой ${roman[i]} · ${m[5]}</div><h2>${m[0]}</h2><p>${m[6]}</p><h3>Колода противника · ${m[1]} · 20 карт</h3>${i>=2?'<p class="bossHint">✦ Босс · '+names[bossForms[i-2]]+' · Сила 6<br>'+desc[bossForms[i-2]]+'</p>':''}<p>${missionRule(i)}${i<2?' Для колод до 85 ОС включительно поддержка Авангарда даёт ещё +1 к счёту, пока на твоей стороне три карты или больше.':''}${valid(data.deck)?supportText(stage,data.deck):""}</p>${deckNotice(data.deck)}${riskPanel(i,data.deck)}<p>${data.cleared[i]?'Награда уже получена':'Первая победа'}　${rewardLine(i)}</p><div class="actions"><button class="gold" onclick="begin()" ${valid(data.deck)?'':'disabled'}>В бой　→</button><button class="${data.deck.length?'':'gold'}" onclick="editor(true)">Выбрать колоду</button></div>`)
 }
 function rules(){popup(`<h2>Дуэль Гримуара</h2><p><b>Как читать карты</b> · «Получает» относится к самой карте, «даёт» — к другим картам. Отдельные бонусы складываются, если не указано иное. Условие с «или» даёт бонус один раз. В своём ряду учитывается сама карта. Противоположный ряд — ряд противника напротив неё. Первые карты определяются по порядку на поле среди подходящих карт.</p><p>Хроники используют активную колоду Гримуара. Можно выбрать другую сохранённую колоду и сделать временные замены перед боем. Собери 20 разных карт за 100 очков снабжения (ОС) или меньше. Можно взять до 4 заклинаний и одного бога. Ограничений по редкости нет. Золотое оформление не меняет цену. Бог из колоды всегда попадает в стартовую десятку. Поддержка Авангарда действует, пока на твоём поле есть хотя бы три карты. Размер бонуса указан перед боем. На старте получишь 10 карт. До своего первого хода можно заменить две карты. Во втором раунде доступна одна замена.</p><p>Выбери отряд в руке и нажми «Разыграть». Он займёт свой ряд. Связки меняют силу прямо на поле. Для заклинаний и отрядов с прицельным эффектом выбери цель после нажатия «Разыграть». Перемещённая карта влияет на новый ряд сразу. Нажми на любую выложенную карту, чтобы прочитать её эффект.</p><p>После паса ты не ходишь до конца раунда. Когда оба спасовали, больший счёт приносит победу в раунде. При равенстве очко получают оба. Для победы нужны два очка. При общей ничьей можно переиграть.</p><p>Между раундами карты отправляются в сброс. Исключение действует для союзника с базовой силой не выше 5, если он выжил под щитом от заклинания «Щит» и сохранил хотя бы 1 очко щита. Он перейдёт в следующий раунд с ранами, без щита и повторного эффекта выхода. Добор составляет до трёх карт, максимум десять в руке. Победитель начинает следующий раунд, при ничьей первый ход переходит сопернику.</p><button class="gold" onclick="modal.close()">К игре</button>`)}
 function art(i){
@@ -110,11 +110,11 @@ async function sendTurn(act,x,target){
  try{
   let out
   try{
-   out=await invoke('grimoire-pve',{act,x,target,stage,step:snapshot.step,supply1:true})
+   out=await campaignRequest({act,x,target,stage,step:snapshot.step})
   }catch(e){
-   if(e.message==='rejected'||e.message==='session')throw e
+   if(['rejected','session','refresh'].includes(e.message))throw e
    // A lost response may follow a committed turn. Never replay a mutation.
-   out=await invoke('grimoire-pve',{act:'read',supply1:true})
+   out=await campaignRequest({act:'read'})
    if(out.me!==snapshot.me||out.step<=snapshot.step)throw e
    out.stale=true
   }
@@ -130,6 +130,8 @@ async function sendTurn(act,x,target){
  }catch(e){
   if(e.message==='rejected'&&act==='start'){
    popup('<h3>Бой не начат</h3><p>Сервер отклонил старт. Проверь колоду и выбранный акт.</p><button onclick="modal.close();editor(true)">Изменить колоду</button> <button onclick="location.reload()">Обновить</button>')
+  }else if(e.message==='refresh'){
+   popup('<h3>Правила Хроник обновились</h3><p>Обнови страницу, чтобы продолжить бой.</p><button onclick="location.reload()">Обновить</button>')
   }else if(e.message==='session'){
    popup('<h3>Войди в Гримуар заново</h3><a href="/grimoire/">К Гримуару</a>')
   }else{
@@ -143,7 +145,7 @@ async function sendTurn(act,x,target){
 function begin(){if(valid(data.deck))sendTurn('start',data.deck);else editor(true)}
 function resumeRun(){stage=snapshot.state.k;g=snapshot.state;fight()}
 
-function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+complication(g).split('<b>')[1].split('</b>')[0].replace(' ›','')+'</p><p>'+missionRule(g.k,g.balance===2,!!g.magic?.supply1)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k,!!g.magic?.supply1):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
+function journal(){popup('<button onclick="modal.close()">Закрыть</button><h2>Журнал дуэли</h2><p>'+complication(g).split('<b>')[1].split('</b>')[0].replace(' ›','')+'</p><p>'+missionRule(g.k,g.balance===2,!!g.magic?.supply1)+(g.balance===2?'<br>'+weaknessRules[g.k]+' Защита ряда отменяет штраф.':'')+(g.pressure?'<br><b>Натиск</b> · '+pressureText(g.k,!!g.magic?.supply1,g.pressureVersion??1):'')+supportText(g.k,data.deck,g.support)+'</p>'+g.log.map(t=>'<p>'+t+'</p>').join(''))}
 function action(i){
  if(g.side||g.pause||g.choice||g.done)return
  if(i!=null&&g.magic){

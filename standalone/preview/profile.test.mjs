@@ -9,7 +9,7 @@ const createStore=()=>{
 }
 const duel='grimoire-41',story='grimoire-pve'
 async function invoke(user,fn,act='read',payload={}){
- const body=fn===duel?{act,payload}:{act,...payload,supply1:true}
+ const body=fn===duel?{act,payload}:{act,...payload,supply1:true,pressureVersion:2}
  const {data}=await user.functions.invoke(fn,{body})
  assert.equal(data.error,undefined)
  return data
@@ -52,6 +52,7 @@ test('Миллер доступен во всех актах. Повторный
   const start={x:deck,stage,step:previous.step}
   const out=await invoke(user,story,'start',start)
   assert(out.state.magic.supply1)
+  assert.equal(out.state.pressureVersion,2)
   assert(out.state.hands[1].every(v=>v===null))
   assert.equal(out.state.k,stage)
   assert.equal(out.step,start.step+1)
@@ -67,4 +68,34 @@ test('Локальные суммы совпадают с таблицей на�
  const amounts=missions.map(row=>row.match(/',(\d+),(\d+),(\d+),/).slice(2).map(Number))
  const profile=readFileSync(new URL('profile.mjs',import.meta.url),'utf8')
  assert(profile.includes('const payments='+JSON.stringify(amounts)))
+})
+test('RC2 сохраняет колоду и активный бой RC1 и включает новый Натиск только при новом старте',async()=>{
+ const store=createStore(),oldKey='mardita.preview.6.1.0-rc.1'
+ const user=previewClient(store),first=await invoke(user,duel)
+ const deck=first.deck.toReversed()
+ await invoke(user,duel,'deck',{rev:first.rev,deck,name:'Мой состав',slot:1})
+ const active=await invoke(user,story,'start',{stage:3,x:deck,step:0})
+ // The previous campaign format had no pressureVersion.
+ const previous=JSON.parse(store.getItem(oldKey))
+ delete previous.campaign.state.pressureVersion
+ const before=JSON.stringify(previous)
+ store.setItem(oldKey,before)
+ const current=previewClient(store)
+ const resumed=await invoke(current,story)
+ assert.equal(store.getItem(oldKey),before)
+ assert.equal(resumed.state.pressureVersion,undefined)
+ assert.deepEqual(resumed.deck,deck)
+ assert.deepEqual(resumed.state.hands,active.state.hands)
+ const continued=await invoke(current,story,resumed.state.side?'bot':'play',{step:resumed.step,x:null})
+ assert.equal(continued.state.pressureVersion,undefined)
+ assert.equal(continued.step,resumed.step+1)
+ const next=await invoke(current,story,'start',{stage:3,x:deck,step:continued.step})
+ assert.equal(next.state.pressureVersion,2)
+ const saved=store.getItem(oldKey)
+ const stale=await current.functions.invoke(story,{body:{act:'read',supply1:true}})
+ assert.equal(stale.data.refresh,true)
+ assert.equal(store.getItem(oldKey),saved)
+ const profile=await invoke(current,duel)
+ assert.equal(profile.activeSlot,1)
+ assert.equal(profile.slots[1].name,'Мой состав')
 })

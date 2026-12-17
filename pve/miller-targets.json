@@ -1,0 +1,502 @@
+{
+  "samples": [
+    [
+      2400,
+      1200
+    ],
+    [
+      4800,
+      480
+    ]
+  ],
+  "version": "6.1.0-rc.2",
+  "first": 2400,
+  "decks": 1680,
+  "games": 13440,
+  "formations": [
+    [
+      2,
+      3,
+      4,
+      5,
+      7
+    ],
+    [
+      2,
+      3,
+      5,
+      8
+    ],
+    [
+      5
+    ],
+    [
+      4
+    ]
+  ],
+  "sha256": "2c19eba8eb867ef3e785f3c0fd5f6549d8c64f42db6732aa69d4cb09be5fca75",
+  "all": [
+    {
+      "act": 1,
+      "games": 3360,
+      "target": 30,
+      "miller": 1000,
+      "player": 2234,
+      "draws": 126,
+      "millerPct": 29.762,
+      "deviationPP": -0.238,
+      "ci95": [
+        28.086,
+        31.438
+      ]
+    },
+    {
+      "act": 2,
+      "games": 3360,
+      "target": 40,
+      "miller": 1272,
+      "player": 1923,
+      "draws": 165,
+      "millerPct": 37.857,
+      "deviationPP": -2.143,
+      "ci95": [
+        36.092,
+        39.622
+      ]
+    },
+    {
+      "act": 3,
+      "games": 3360,
+      "target": 50,
+      "miller": 1657,
+      "player": 1552,
+      "draws": 151,
+      "millerPct": 49.315,
+      "deviationPP": -0.685,
+      "ci95": [
+        47.49,
+        51.141
+      ]
+    },
+    {
+      "act": 4,
+      "games": 3360,
+      "target": 70,
+      "miller": 2347,
+      "player": 874,
+      "draws": 139,
+      "millerPct": 69.851,
+      "deviationPP": -0.149,
+      "ci95": [
+        68.23,
+        71.473
+      ]
+    }
+  ],
+  "casual": [
+    {
+      "act": 1,
+      "games": 1680,
+      "target": 30,
+      "miller": 493,
+      "player": 1115,
+      "draws": 72,
+      "millerPct": 29.345,
+      "deviationPP": -0.655,
+      "ci95": [
+        27.167,
+        31.523
+      ]
+    },
+    {
+      "act": 2,
+      "games": 1680,
+      "target": 40,
+      "miller": 672,
+      "player": 925,
+      "draws": 83,
+      "millerPct": 40,
+      "deviationPP": 0,
+      "ci95": [
+        37.657,
+        42.343
+      ]
+    },
+    {
+      "act": 3,
+      "games": 1680,
+      "target": 50,
+      "miller": 789,
+      "player": 811,
+      "draws": 80,
+      "millerPct": 46.964,
+      "deviationPP": -3.036,
+      "ci95": [
+        44.577,
+        49.352
+      ]
+    },
+    {
+      "act": 4,
+      "games": 1680,
+      "target": 70,
+      "miller": 1254,
+      "player": 373,
+      "draws": 53,
+      "millerPct": 74.643,
+      "deviationPP": 4.643,
+      "ci95": [
+        72.562,
+        76.724
+      ]
+    }
+  ],
+  "planner": [
+    {
+      "act": 1,
+      "games": 1680,
+      "target": 30,
+      "miller": 507,
+      "player": 1119,
+      "draws": 54,
+      "millerPct": 30.179,
+      "deviationPP": 0.179,
+      "ci95": [
+        27.983,
+        32.374
+      ]
+    },
+    {
+      "act": 2,
+      "games": 1680,
+      "target": 40,
+      "miller": 600,
+      "player": 998,
+      "draws": 82,
+      "millerPct": 35.714,
+      "deviationPP": -4.286,
+      "ci95": [
+        33.422,
+        38.006
+      ]
+    },
+    {
+      "act": 3,
+      "games": 1680,
+      "target": 50,
+      "miller": 868,
+      "player": 741,
+      "draws": 71,
+      "millerPct": 51.667,
+      "deviationPP": 1.667,
+      "ci95": [
+        49.276,
+        54.057
+      ]
+    },
+    {
+      "act": 4,
+      "games": 1680,
+      "target": 70,
+      "miller": 1093,
+      "player": 501,
+      "draws": 86,
+      "millerPct": 65.06,
+      "deviationPP": -4.94,
+      "ci95": [
+        62.779,
+        67.34
+      ]
+    }
+  ],
+  "starter": [
+    {
+      "act": 1,
+      "games": 560,
+      "target": 30,
+      "miller": 255,
+      "player": 268,
+      "draws": 37,
+      "millerPct": 45.536,
+      "deviationPP": 15.536,
+      "ci95": [
+        41.259,
+        49.812
+      ]
+    },
+    {
+      "act": 2,
+      "games": 560,
+      "target": 40,
+      "miller": 290,
+      "player": 244,
+      "draws": 26,
+      "millerPct": 51.786,
+      "deviationPP": 11.786,
+      "ci95": [
+        47.192,
+        56.379
+      ]
+    },
+    {
+      "act": 3,
+      "games": 560,
+      "target": 50,
+      "miller": 294,
+      "player": 241,
+      "draws": 25,
+      "millerPct": 52.5,
+      "deviationPP": 2.5,
+      "ci95": [
+        48.075,
+        56.925
+      ]
+    },
+    {
+      "act": 4,
+      "games": 560,
+      "target": 70,
+      "miller": 419,
+      "player": 125,
+      "draws": 16,
+      "millerPct": 74.821,
+      "deviationPP": 4.821,
+      "ci95": [
+        70.886,
+        78.757
+      ]
+    }
+  ],
+  "magic": [
+    {
+      "act": 1,
+      "games": 2240,
+      "target": 30,
+      "miller": 599,
+      "player": 1570,
+      "draws": 71,
+      "millerPct": 26.741,
+      "deviationPP": -3.259,
+      "ci95": [
+        24.74,
+        28.742
+      ]
+    },
+    {
+      "act": 2,
+      "games": 2240,
+      "target": 40,
+      "miller": 797,
+      "player": 1327,
+      "draws": 116,
+      "millerPct": 35.58,
+      "deviationPP": -4.42,
+      "ci95": [
+        33.462,
+        37.699
+      ]
+    },
+    {
+      "act": 3,
+      "games": 2240,
+      "target": 50,
+      "miller": 1095,
+      "player": 1052,
+      "draws": 93,
+      "millerPct": 48.884,
+      "deviationPP": -1.116,
+      "ci95": [
+        46.648,
+        51.12
+      ]
+    },
+    {
+      "act": 4,
+      "games": 2240,
+      "target": 70,
+      "miller": 1561,
+      "player": 585,
+      "draws": 94,
+      "millerPct": 69.688,
+      "deviationPP": -0.313,
+      "ci95": [
+        67.716,
+        71.659
+      ]
+    }
+  ],
+  "units": [
+    {
+      "act": 1,
+      "games": 560,
+      "target": 30,
+      "miller": 146,
+      "player": 396,
+      "draws": 18,
+      "millerPct": 26.071,
+      "deviationPP": -3.929,
+      "ci95": [
+        22.233,
+        29.91
+      ]
+    },
+    {
+      "act": 2,
+      "games": 560,
+      "target": 40,
+      "miller": 185,
+      "player": 352,
+      "draws": 23,
+      "millerPct": 33.036,
+      "deviationPP": -6.964,
+      "ci95": [
+        29.026,
+        37.045
+      ]
+    },
+    {
+      "act": 3,
+      "games": 560,
+      "target": 50,
+      "miller": 268,
+      "player": 259,
+      "draws": 33,
+      "millerPct": 47.857,
+      "deviationPP": -2.143,
+      "ci95": [
+        43.347,
+        52.368
+      ]
+    },
+    {
+      "act": 4,
+      "games": 560,
+      "target": 70,
+      "miller": 367,
+      "player": 164,
+      "draws": 29,
+      "millerPct": 65.536,
+      "deviationPP": -4.464,
+      "ci95": [
+        61.477,
+        69.594
+      ]
+    }
+  ],
+  "tuning": [
+    {
+      "act": 1,
+      "games": 2400,
+      "target": 30,
+      "miller": 696,
+      "player": 1613,
+      "draws": 91,
+      "millerPct": 29,
+      "deviationPP": -1,
+      "ci95": [
+        27.028,
+        30.972
+      ]
+    },
+    {
+      "act": 2,
+      "games": 2400,
+      "target": 40,
+      "miller": 920,
+      "player": 1362,
+      "draws": 118,
+      "millerPct": 38.333,
+      "deviationPP": -1.667,
+      "ci95": [
+        36.214,
+        40.452
+      ]
+    },
+    {
+      "act": 3,
+      "games": 2400,
+      "target": 50,
+      "miller": 1192,
+      "player": 1098,
+      "draws": 110,
+      "millerPct": 49.667,
+      "deviationPP": -0.333,
+      "ci95": [
+        47.527,
+        51.806
+      ]
+    },
+    {
+      "act": 4,
+      "games": 2400,
+      "target": 70,
+      "miller": 1678,
+      "player": 619,
+      "draws": 103,
+      "millerPct": 69.917,
+      "deviationPP": -0.083,
+      "ci95": [
+        68.019,
+        71.815
+      ]
+    }
+  ],
+  "check": [
+    {
+      "act": 1,
+      "games": 960,
+      "target": 30,
+      "miller": 304,
+      "player": 621,
+      "draws": 35,
+      "millerPct": 31.667,
+      "deviationPP": 1.667,
+      "ci95": [
+        28.491,
+        34.843
+      ]
+    },
+    {
+      "act": 2,
+      "games": 960,
+      "target": 40,
+      "miller": 352,
+      "player": 561,
+      "draws": 47,
+      "millerPct": 36.667,
+      "deviationPP": -3.333,
+      "ci95": [
+        33.488,
+        39.845
+      ]
+    },
+    {
+      "act": 3,
+      "games": 960,
+      "target": 50,
+      "miller": 465,
+      "player": 454,
+      "draws": 41,
+      "millerPct": 48.438,
+      "deviationPP": -1.563,
+      "ci95": [
+        44.942,
+        51.933
+      ]
+    },
+    {
+      "act": 4,
+      "games": 960,
+      "target": 70,
+      "miller": 669,
+      "player": 255,
+      "draws": 36,
+      "millerPct": 69.688,
+      "deviationPP": -0.313,
+      "ci95": [
+        66.571,
+        72.804
+      ]
+    }
+  ]
+}

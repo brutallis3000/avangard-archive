@@ -23,6 +23,15 @@ test('Локальная сборка исключает форму входа �
  }
  assert(!existsSync(join(dir,'assets/vendor/supabase-2.120.1.js')))
  const menu=read('index.html')
+ const version=read('cards/grimoire-6.js').match(/const releases=\[\s*\['([^']+)'/)?.[1]
+ assert(version&&menu.includes('Локальный тест · '+version))
+ for(const path of ['README.txt','play.py']){
+  const content=readFileSync(new URL('launcher/'+path,import.meta.url),'utf8')
+  assert(content.includes(version),path)
+ }
+ assert(read('cards/grimoire-6.js').includes('Натиск Миллера'))
+ assert(read('pve/index.html').includes('supply610rc2'))
+ assert(read('grimoire/index.html').includes('supply610rc2'))
  assert(menu.indexOf('id="account"')>0&&menu.indexOf('id="account"')<menu.indexOf('/standalone/preview/boot.js'))
  const {previewClient}=await import(pathToFileURL(join(dir,'standalone/preview/profile.mjs')).href)
  let json=null

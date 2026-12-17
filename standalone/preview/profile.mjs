@@ -3,6 +3,7 @@ import {run} from '../../cards/engine/game.mjs'
 import {allIds, cards, checkDeck} from '../../cards/engine/rules.mjs'
 import {step, visible, needsRefresh} from '../../supabase/functions/grimoire-pve/engine.mjs'
 
+// Storage identity is stable across release candidates, even when the rules change.
 const key='mardita.preview.6.1.0-rc.1'
 const initial=[68,71,81,93,102,174,179,180,108,74,134,140,126,56,85,5,0,159,49,59]
 const hero={id:1,name:cards[8][0]}
@@ -28,9 +29,9 @@ function campaignTurn(save,player,body){
  const state=save.campaign
  const snapshot=()=>({...state,me:player.me,deck:player.deck,bag:player.bag,
    gilt:player.foils,wins:player.completedActs})
+ if(needsRefresh(snapshot(),body))return {error:'Обнови страницу Хроник, чтобы играть по новым правилам.',refresh:true}
  if(body.act==='read')return visible(snapshot())
  if(body.step!==state.step)return {...visible(snapshot()),stale:true}
- if(needsRefresh(snapshot(),body))throw Error('Обнови страницу')
  state.state=step(snapshot(),body)
  state.step++
  const battle=state.state

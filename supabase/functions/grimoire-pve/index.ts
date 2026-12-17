@@ -22,13 +22,16 @@ Deno.serve(async req=>{
    if(!response.ok)throw Error('save')
    return response.json()
   }
+  const refresh=()=>reply({error:'Обнови страницу Хроник, чтобы играть по новым правилам.',refresh:true})
   const snap=await rpc()
-  if(needsRefresh(snap,b))return reply({error:'Обнови страницу Хроник, чтобы играть по новым правилам.',refresh:true})
+  if(needsRefresh(snap,b))return refresh()
   if(b.act==='read')return reply(visible(snap))
   if(b.step!==snap.step)return reply({...visible(snap),stale:true})
   let battle
   try{battle=step(snap,b)}catch{return reply({error:'Действие недоступно. Проверь колоду или обнови страницу.'})}
   const out=await rpc({expected:snap.step,battle})
-  return reply(out.stale?{...visible(await rpc()),stale:true}:visible(out))
+  const latest=out.stale?await rpc():out
+  if(needsRefresh(latest,b))return refresh()
+  return reply(out.stale?{...visible(latest),stale:true}:visible(latest))
  }catch{return reply({error:'Не удалось обновить бой. Проверь подключение и повтори попытку.'})}
 })

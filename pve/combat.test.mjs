@@ -196,9 +196,71 @@ for(const budget of [85,86]){
  }
  ctx.roster=roster
  const base=roster.reduce((s,i)=>s+profiles[i][1],0)
- const normal=Number(base<100)+Math.min(2,Math.max(0,Math.ceil((103-base)*.5)))
- const state=step({bag},{act:'start',x:roster,stage:1})
- assert.equal(state.support,normal+Number(budget<=85))
- assert.equal(run('supportFor(1,roster)'),state.support)
+ for(let stage=0;stage<4;stage++){
+  const normal=Number(stage>=1&&base<100)+Math.min([1,2,2,3][stage],Math.max(0,Math.ceil((103-base)*.5)))
+  const state=step({bag},{act:'start',x:roster,stage})
+  assert.equal(state.support,normal+Number(stage<2&&budget<=85))
+  ctx.stage=stage
+  assert.equal(run('supportFor(stage,roster)'),state.support)
+  for(const n of [2,3]){
+   state.boards=[roster.slice(0,n),[]]
+   ctx.shown=structuredClone(visible({state}).state)
+   assert.equal(run('g=shown;score(g).support'),n===3?state.support:0)
+   assert.deepEqual(Array.from(run('score(g).totals')),ctx.shown.totals)
+  }
+ }
 }
 console.log('Campaign forecast and 85/86 OS threshold OK')
+
+// Both the pre-battle panel and the in-match journal must describe the
+// thresholds used by this particular fight, including saves made before RC2.
+{
+ const source=name=>fs.readFileSync(new URL(name+'.js',import.meta.url),'utf8')
+ run(source('effects'))
+ const ui=source('ui')
+ run(ui.slice(ui.indexOf('function supportText('),ui.indexOf('function actNav(')))
+ run(ui.slice(ui.indexOf('function journal('),ui.indexOf('function action(')))
+ ctx.roman=['I','II','III','IV']
+ ctx.popup=html=>ctx.html=html
+ ctx.data={deck:[]}
+ assert.match(run('formationText([])'),/натиск не действует/)
+ assert.equal(run('formationText([5,2,2,3])'),'Противник получает +2 за 2 карты, +3 за 3–4 карты, +4 за 5 и более карт на своей стороне поля.')
+ assert.match(run('formationText([6])'),/\+1 за 6 и более карт/)
+ for(let stage=0;stage<4;stage++){
+  const initial=begin([],stage)
+  ctx.stage=stage
+  const story=run('riskPanel(stage,[])')
+  assert(story.includes(run('formationText(combat.formations[stage])')))
+  for(const version of [1,2]){
+   const state=structuredClone(initial)
+   if(version===1)delete state.pressureVersion
+   const enemy=state.hands[1].concat(state.stocks[1])
+   const thresholds=(version===2?combat.formations:combat.previousFormations)[stage]
+   ctx.thresholds=thresholds
+   for(let count=0;count<=20;count++){
+    state.boards=[[0,15,39],enemy.slice(0,count)]
+    ctx.shown=structuredClone(visible({state}).state)
+    const points=thresholds.filter(limit=>count>=limit).length
+    assert.equal(run('g=shown;pressureBonus(g)'),points)
+    assert.deepEqual(Array.from(run('score(g).totals')),ctx.shown.totals)
+    const field=run('complication(g)')
+    assert.equal(field.includes('Натиск +'+points),!!thresholds.length)
+   }
+   run('journal()')
+   assert(ctx.html.includes(run('formationText(thresholds)')))
+   assert(!ctx.html.includes('undefined'))
+  }
+ }
+ const requests=[]
+ const connect=source('connect')
+ const request=vm.runInNewContext(connect.slice(connect.indexOf('function campaignRequest('),connect.indexOf('function importDecks('))+';campaignRequest',{invoke:(fn,body)=>requests.push([fn,body])})
+ for(const act of ['read','start','play','bot'])request({act,step:12})
+ for(const [fn,body] of requests){
+  assert.equal(fn,'grimoire-pve')
+  assert.equal(body.supply1,true)
+  assert.equal(body.pressureVersion,2)
+  assert.equal(body.step,12)
+ }
+ assert.equal(requests.length,4)
+}
+console.log('Campaign pressure descriptions, client handshake and score parity OK')

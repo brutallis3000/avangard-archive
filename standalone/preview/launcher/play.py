@@ -19,6 +19,11 @@ class LocalSite(SimpleHTTPRequestHandler):
         ".webmanifest": "application/manifest+json", ".mp3": "audio/mpeg",
     }
 
+    def end_headers(self):
+        # The local URL stays the same across builds to preserve saved games.
+        self.send_header("Cache-Control", "no-store")
+        super().end_headers()
+
     def list_directory(self, path):
         self.send_error(404)
 
@@ -30,7 +35,7 @@ class LocalSite(SimpleHTTPRequestHandler):
 def main():
     with ThreadingHTTPServer(("127.0.0.1", 8611), LocalSite) as server:
         url = "http://127.0.0.1:8611/"
-        print("Гримуар Мардиты 6.1 • Локальная игра", url, flush=True)
+        print("Гримуар Мардиты 6.1.0-rc.2 • Локальная игра", url, flush=True)
         print("Для остановки нажми Ctrl+C или закрой окно.", flush=True)
         if "--no-browser" not in sys.argv:
             Timer(0.5, webbrowser.open, args=(url,)).start()
@@ -41,4 +46,9 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.version_info < (3, 9):
+        sys.exit("Для запуска нужен Python 3.9 или новее.")
+    try:
+        main()
+    except OSError as error:
+        sys.exit(f"Порт 8611 недоступен. Закрой предыдущий запуск игры и повтори. {error}")

@@ -91,7 +91,7 @@ function penaltyTargets(g,[a,b]=g.boards){
 const pressureAt=[2,3,6,5]
 function pressureBonus(g,[a,b]=g.boards){
  if(!g.pressure||b.length<2)return 0
- if(g.magic?.supply1)return combat.pressure(g.k,b.length)
+ if(g.magic?.supply1)return combat.pressure(g.k,b.length,g.pressureVersion??1)
  const heavy=a.filter(i=>basePower[i]>=6).length
  const formation=b.length>=pressureAt[g.k]?(g.k===0?2:1):0
  return formation+Math.min(g.k===0?2:3,heavy)
@@ -130,8 +130,8 @@ function previewCampaignMove(copy,id,target){
 }
 function supportFor(k,deck){
  const base=deck.reduce((sum,i)=>sum+(isSpell(i)?5:basePower[i]),0)
- // At the lab, the Vanguard lends one extra point to a modest collection.
- const escort=k===1&&deck.length===20&&combat.checkDeck(deck).spent<=85
+ // In the archive and the lab, the Vanguard lends one point to a modest collection.
+ const escort=(k===0||k===1)&&deck.length===20&&combat.checkDeck(deck).spent<=85
  return Number(escort)+Number(k>=1&&base<100)+Math.min([1,2,2,3][k],Math.max(0,Math.ceil((103-base)*.5)))
 }
 function start(k,deck){
@@ -139,7 +139,7 @@ function start(k,deck){
  const stocks=[shuffle(deck),enemyDeck(k)]
  combat.opening(stocks[0])
  const support=supportFor(k,deck)
- g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
+ g={k,catalogue:first,magic:combat.newMagic(),balance:2,pressure:true,pressureVersion:2,support,archive:[],stocks,hands:stocks.map(s=>s.splice(0,10)),rounds:[],wins:[0,0],starter:0,log:[],gate:20,turn:0,
  focus:pick([k,k,0,1,2,3]),risk:Math.random(),last:null}
  clearRound(g)
  redraw(g,2)
@@ -283,11 +283,27 @@ function decide(g){
  const temp=[1.6,1.05,.72,.56][g.k]
  return options.map(x=>[x.i,x.utility-temp*Math.log(-Math.log(Math.random()))]).sort((a,b)=>b[1]-a[1])[0][0]
 }
-function pressureText(k,supply1=true){
- if(supply1){
-  const n=combat.formations[k]
-  return n.length>1?'За каждые две карты на своей стороне противник получает +1 к счёту, максимум +'+n.length+'.':'Противник получает +1 к счёту, пока на его стороне хотя бы '+n[0]+' карты.'
- }
+function formationText(thresholds){
+ // Each threshold grants a point. Describe the total at each attainable level,
+ // including ties (two points unlocked together) and a fight without pressure.
+ const counts=thresholds.map(n=>Math.max(2,n)).sort((a,b)=>a-b)
+ if(!counts.length)return 'В этом акте натиск не действует.'
+ const levels=[...new Set(counts)]
+ const parts=levels.map((first,j)=>{
+  const last=levels[j+1]-1
+  const bonus=counts.lastIndexOf(first)+1
+  const n=last%100
+  const cards=n>=11&&n<=14?'карт':n%10===1?'карту':n%10>=2&&n%10<=4?'карты':'карт'
+  const amount=j===levels.length-1?first+' и более карт':(last===first?first:first+'–'+last)+' '+cards
+  return '+'+bonus+' за '+amount
+ })
+ return 'Противник получает '+parts.join(', ')+' на своей стороне поля.'
+}
+function pressureLevels(k,version){
+ return (version===2?combat.formations:combat.previousFormations)[k]
+}
+function pressureText(k,supply1=true,version=2){
+ if(supply1)return formationText(pressureLevels(k,version))
  const extra=k===0?'При двух своих картах противник получает +2':'При '+['двух','трёх','шести','пяти'][k]+' своих картах противник получает +1'
  return extra+'. Пока у него хотя бы две карты на поле, каждая твоя карта с базовой силой от 6 даёт ему ещё +1 (до +'+(k===0?2:3)+').'
 }

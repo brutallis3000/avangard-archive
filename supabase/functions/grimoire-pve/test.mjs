@@ -1,5 +1,6 @@
 import {step,visible,recordPaths,needsRefresh} from './engine.mjs'
 import assert from 'node:assert/strict'
+import {formations,previousFormations} from '../../../pve/combat.mjs'
 const deck=[0,12,14,21,36,31,80,103,96,78,1,68,27,39,53,77,61,144,43,42]
 assert.throws(()=>step({bag:[]},{act:'start',stage:0,x:deck}))
 for(let k=0;k<4;k++){
@@ -36,9 +37,10 @@ assert.equal(step({state:battle},{act:'bot'}).done,'loss')
 assert.equal(battle.gate,0)
 
 // Compare scores against the legacy campaign for identical boards.
-function totals(k,left,right,balance=2,pressure=false,supply=false){
+function totals(k,left,right,balance=2,pressure=false){
  const state=step({bag:deck},{act:'start',x:deck,stage:k})
- if(!supply)delete state.magic.supply1
+ delete state.magic.supply1
+ delete state.pressureVersion
  Object.assign(state,{balance,pressure,boards:[left,right],pass:[false,true],support:0})
  return step({state},{act:'play',x:null}).rounds[0]
 }
@@ -57,10 +59,10 @@ assert.equal(change(3,[28,29],[205]),3)
 assert.equal(totals(3,[0,15,39],[205])[1],totals(3,[0,15,39],[205],1)[1]-3)
 
 // Compare new and previously saved encounters on the same board.
-function pressure(k,left,n,supply=false){
+function pressure(k,left,n){
  const right=[185,186,187,188,189,190].slice(0,n)
- const old=totals(k,left,right,2,false,supply)
- const current=totals(k,left,right,2,true,supply)
+ const old=totals(k,left,right,2,false)
+ const current=totals(k,left,right,2,true)
  assert.equal(current[0],old[0])
  return current[1]-old[1]
 }
@@ -71,10 +73,30 @@ for(const k of [0,1,2,3]){
  assert.equal(pressure(k,[28],n),k===0?2:1)
  assert.equal(pressure(k,[0,15,39,85],n),4)
  assert.equal(pressure(k,[15],2),k===0?3:1)
- for(let count=1;count<=6;count++){
-  const points=k<2?Math.floor(count/2):Number(count>=4)
-  assert.equal(pressure(k,[0,15,39,85],count,true),points)
-  assert.equal(pressure(k,[28],count,true),points)
+ // The caller cannot select a cheaper ruleset on start. A stored game
+ // retains its version across serialization, projections, and a round change.
+ const initial=step({bag:deck},{act:'start',x:deck,stage:k,pressureVersion:1})
+ assert.equal(initial.pressureVersion,2)
+ const enemy=initial.hands[1].concat(initial.stocks[1])
+ for(const legacy of [false,true]){
+  const state=structuredClone(initial)
+  if(legacy)delete state.pressureVersion
+  const thresholds=(legacy?previousFormations:formations)[k]
+  for(let count=0;count<=20;count++)for(const left of [[28],[0,15,39,85]]){
+   state.boards=[left,enemy.slice(0,count)]
+   const {totals:live,pressureVersion}=visible({state}).state
+   assert.equal(pressureVersion,legacy?undefined:2)
+   const baseline=visible({state:{...state,pressure:false}}).state.totals
+   const expected=thresholds.filter(limit=>count>=limit).length
+   if(legacy)assert.equal(expected,k<2?Math.min(3,Math.floor(count/2)):Number(count>=4))
+   assert.deepEqual(live,[baseline[0],baseline[1]+expected])
+  }
+  state.boards=[[28],enemy.slice(0,4)]
+  state.pass=[false,true]
+  const lastScore=visible({state}).state.totals
+  const round=step({state:JSON.parse(JSON.stringify(state))},{act:'play',x:null,pressureVersion:2})
+  assert.deepEqual(round.rounds[0],lastScore)
+  assert.equal(round.pressureVersion,legacy?undefined:2)
  }
 }
 
@@ -113,8 +135,15 @@ assert.equal(adventureSource.includes('case 129:total+=3*(lanes===3)'),true)
 console.log('Campaign challenges and Catacombs OK')
 
 for(const act of ['read','start','play','swap','bot','next','retreat']){
- const current={state:{magic:{supply1:true}}}
- assert.equal(needsRefresh(current,{act}),true)
- assert.equal(needsRefresh(current,{act,supply1:true}),false)
- for(const state of [null,{},{magic:{}}])assert.equal(needsRefresh({state},{act}),act==='start')
+ const current={state:{magic:{supply1:true},pressureVersion:2}}
+ const previous={state:{magic:{supply1:true}}}
+ for(const body of [{act},{act,supply1:true},{act,supply1:true,pressureVersion:1},{act,supply1:true,pressureVersion:'2'},{act,pressureVersion:2}]){
+  assert.equal(needsRefresh(current,body),true)
+  assert.equal(needsRefresh(previous,body),act==='start'||!body.supply1)
+  for(const state of [null,{},{magic:{}}])assert.equal(needsRefresh({state},body),act==='start')
+ }
+ for(const snapshot of [current,previous,{state:null},{state:{}}]){
+  assert.equal(needsRefresh(snapshot,{act,supply1:true,pressureVersion:2}),false)
+ }
 }
+console.log('Campaign pressure v2, previous scores and cached clients OK')
