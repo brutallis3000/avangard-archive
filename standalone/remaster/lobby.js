@@ -197,6 +197,9 @@
     if(!banner||!tabs||banner.querySelector('.rm-home'))return
     const changed=lastMode!==mode
     if(changed)deckOpen=false
+    const [scene,focus]=({"Дуэль": [274, 73], "Альбом": [284, 55], "Колода": [4831, 56], "Поручения": [282, 22], "Кузница": [4830, 57], "Магазин": [275, 65], "Аукцион": [280, 50], "История": [270, 50], "Достижения": [271, 42], "Доска розыска": [277, 55], "Персонализация": [267, 40]})[mode]||[274,50]
+    section.style.setProperty('--lobbyScene','url("/pve/scenes/IMG_'+String(scene).padStart(4,'0')+'.jpeg")')
+    section.style.setProperty('--lobbyFocus',focus+'%')
     header(banner,tabs)
     if(mode==='Дуэль')arena()
     ui.querySelector(':scope > footer')?.remove()

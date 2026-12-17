@@ -683,7 +683,7 @@ function drawBook(){
 }
 const sharedTable=document.createElement('link')
 sharedTable.rel='stylesheet'
-sharedTable.href='/standalone/remaster/table.css?v=612'
+sharedTable.href='/standalone/remaster/table.css?v=art22'
 root.append(sharedTable)
 const battleSkin=document.createElement('style')
 battleSkin.textContent=`

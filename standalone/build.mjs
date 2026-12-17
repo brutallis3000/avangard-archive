@@ -27,7 +27,7 @@ const files = new Set([
 ])
 for (const pattern of ['cards/*.webp','cards/*.svg','cards/paintings/**/*.webp',
   'cards/regalia/*.webp','pve/*.js','pve/*.webp','pve/music/*.mp3',
-  'pve/art/*.webp','pve/cards/*.css','pve/cards/backup/*.jpg']) {
+  'pve/scenes/*.jpeg','pve/art/*.webp','pve/cards/*.css','pve/cards/backup/*.jpg']) {
   for (const path of globSync(pattern,{cwd:root})) files.add(path)
 }
 // Only ship the archive portraits referenced by the client and campaign catalogue.

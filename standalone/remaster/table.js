@@ -124,6 +124,9 @@ function createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,mineSide,g
     ui.classList.toggle('rmTable',active)
     ui.classList.toggle('rmFinished',active&&!!g.done)
     if(!active)return
+    const [scene,focus]=campaign?([[279,57],[269,56],[266,47],[283,45]][g.k]||[283,45]):g.level==='raven'?[281,36]:g.level?[273,50]:[272,62]
+    ui.style.setProperty('--battleScene','url("/pve/scenes/IMG_'+String(scene).padStart(4,'0')+'.jpeg")')
+    ui.style.setProperty('--battleFocus',focus+'%')
     if(g.done){
       const results=ui.querySelector('.results')
       const notices=ui.querySelectorAll(':scope>.notice')
