@@ -263,10 +263,26 @@ window.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&handDrag){cancelHandDrag();e.stopImmediatePropagation()}
 },true);
 
+function readRule(el){
+ const text=desc[+el.dataset.x]
+ if(!text)return false
+ dismiss()
+ source=el
+ GrimoireField.rulePreview(preview,el,text)
+ return true
+}
+GrimoireField.holdToRead(ui,el=>{
+ if(dialog.open||el.closest('.stagedUnit')||handDrag?.ghost)return false
+ if(!readRule(el))return false
+ cancelHandDrag()
+ suppressHandClick=true
+ return true
+},dismiss)
 function magnify(e){
  if(handDrag)return;
- const el=e.target.closest('.tile');
+ const el=e.target.closest('.tile, .handInspect');
  if(!el||el===source||e.pointerType==='touch'||dialog.open)return;
+ if(el.matches(GrimoireField.onTable)&&readRule(el))return;
  dismiss();
  source=el;
  const copy=el.cloneNode(true);

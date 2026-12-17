@@ -1,6 +1,31 @@
 // Shared arena, score rails, opponent hand, player hand and piles for all modes.
 const GrimoireField=(()=>{
 function style(rarityFrameStyle){
+rarityFrameStyle.textContent+=`
+:host .enlarge:has(>.ruleBack){
+ display:block;width:min(254px,calc(100vw - 20px));pointer-events:none
+}
+.ruleBack{
+ box-sizing:border-box;display:grid;place-items:center;position:relative;
+ min-height:min(320px,64dvh);padding:36px 24px;border:1px solid #d5ac71;border-radius:14px;
+ color:#fff1d6;text-align:center;text-wrap:pretty;overflow-wrap:anywhere;
+ font:18px/1.38 Georgia,serif;background:radial-gradient(ellipse at center,#252034,#110f1c 85%);
+ box-shadow:inset 0 0 0 5px #15111e,inset 0 0 0 6px #947245,0 6px 26px #0009
+}
+.ruleBack:before,.ruleBack:after{
+ content:"─  ✦  ─";position:absolute;color:#d9b677;font-size:14px;top:10px
+}
+.ruleBack:after{top:auto;bottom:10px}
+@media(max-height:460px){
+ :host .enlarge:has(>.ruleBack){width:min(330px,calc(100vw - 20px))}
+ .ruleBack{font-size:15px;line-height:1.26;padding:29px 20px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .ruleBack{animation:readRule .14s ease-out}
+ @keyframes readRule{from{opacity:0;transform:perspective(700px) rotateY(-26deg)}}
+}
+`
+
 rarityFrameStyle.textContent+=`\n/* Equal gutters keep each formation on the arena centreline. */
 .arena .rank,.fit .arena .rank{--rail:clamp(74px,8vw,125px);grid-template-columns:var(--rail) minmax(0,1fr) var(--rail)}
 @media(max-width:680px){.arena .rank,.fit .arena .rank{--rail:clamp(52px,12vw,70px)}}
@@ -94,6 +119,56 @@ rarityFrameStyle.textContent+=`
 .arena.preparing .backs{opacity:.7}
 :host .prepPanel{padding:7px;flex-wrap:wrap}
 :host .fit .prepPanel{padding:0 4px;flex-wrap:nowrap}
+/* Short landscape tables and the phone's rotated fullscreen fallback. */
+@media (orientation:landscape) and (max-height:520px), (orientation:portrait) and (max-width:520px){
+ :host .fit:has(>.arena){
+  grid-template-rows:28px minmax(0,1fr) 25px 18% 29px
+ }
+ :host .fit>.arena:has(.rank){
+  grid-template-rows:clamp(23px,7vmin,32px) repeat(3,minmax(0,1fr)) 2px repeat(3,minmax(0,1fr)) clamp(21px,6vmin,28px)
+ }
+ :host .fit .arena .score{grid-template-columns:minmax(0,1fr) auto max-content;gap:8px;white-space:nowrap;line-height:1}
+ :host .fit .arena .score>b{display:flex;align-items:center;justify-content:end;gap:4px;min-width:28px;font-size:15px;line-height:1}
+ :host .fit .arena .score>strong{max-width:26vmax;overflow:hidden;text-overflow:ellipsis}
+ :host .fit .arena .rank{--rail:clamp(66px,10vmax,90px);padding:0 6px;gap:2px}
+ :host .fit .arena .rank>b{font-size:14px}
+ :host .fit .arena .rank>small{font-size:10px;line-height:1.04}
+ :host .fit .arena .units{gap:4px;padding:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none}
+ :host .fit .arena .units>div{
+  flex:0 1 176px;min-width:64px;height:calc(100% - 2px);position:relative
+ }
+ :host .fit .arena .units button.tile{
+  width:100%;height:100%;aspect-ratio:auto;display:flex;align-items:center;
+  padding:0;border-width:1px;border-radius:6px;background:#101823;box-shadow:none
+ }
+ :host .fit .arena .units .tile .art{
+  position:relative;inset:auto;flex:none;width:auto;height:100%;aspect-ratio:1;z-index:0;overflow:hidden
+ }
+ :host .fit .arena .units .tile .label{
+  position:static;height:auto;display:block;min-width:0;flex:1;padding:0 25px 0 4px;background:none;text-align:left
+ }
+ :host .fit .arena .units .tile .label strong{
+  display:block;font:600 11px/1.1 system-ui;text-overflow:ellipsis;white-space:nowrap;overflow:hidden
+ }
+ :host .fit .arena .units .tile :is(.label em,.label small,.mark,.power,.commandSeal,.heroCrest){display:none}
+ :host .fit .arena .units>div>b, :host .fit .arena .units>div:has(.wardGlass)>b{
+  inset:1px 1px 1px auto;display:grid;place-items:center;min-width:22px;max-width:none;
+  padding:0 1px;font:bold 15px/1 Georgia;color:#ffdea0;background:#080e18;border:0;border-left:1px solid #86724e;border-radius:0 5px 5px 0
+ }
+ :host .fit .arena .units .wardGlass>span{right:auto;left:1px;top:0;width:16px;height:18px;font-size:11px}
+ :host .fit .arena .units .effectRail{right:25px;top:50%;bottom:auto;transform:translateY(-50%)}
+ :host .fit .arena .units>div:has(.effectRail) .label{padding-right:42px}
+ :host .fit .arena .units>div:has(.effectRail span:nth-child(2)) .label{padding-right:80px}
+ :host .fit .arena .units .tile .label:before{display:none}
+ :host .fit .arena .units>div:has(.effectRail){min-width:108px}
+ :host .fit .arena .units .arrowCount{right:25px;top:1px}
+ :host .fit .arena .units>div:has(.arrowCount) .label{padding-right:49px}
+ @container (width < 100px){
+  :host .fit .arena .units .tile .label{display:none}
+  :host .fit .arena .units .tile .art{width:calc(100% - 23px)}
+ }
+}
+
 :host .fit .palm .pileBar{align-items:center}
 `;
 }
@@ -146,5 +221,50 @@ function cast(id,mine,tile,dialog,root){
  ;(dialog.open?dialog:root).append(el)
  return el
 }
-return {render,style,unitEffects,cast,hiddenHand,inspectBotBack}
+// Keep the real tile in place for targeting, dragging and swaps.
+function rulePreview(preview,el,text){
+ const face=document.createElement('div')
+ face.className='ruleBack'
+ face.textContent=text
+ preview.replaceChildren(face)
+ for(let size=parseFloat(getComputedStyle(face).fontSize);face.offsetHeight>innerHeight-20&&size>12;){
+  face.style.fontSize=--size+'px'
+ }
+ const r=preview.anchor=el.getBoundingClientRect(),w=preview.offsetWidth,h=preview.offsetHeight
+ const clamp=(v,max)=>Math.max(8,Math.min(v,max-8))
+ let x=r.left+(r.width-w)/2,y=r.top+(r.height-h)/2
+ if(el.closest('.hand')&&r.top>=h+18)y=r.top-h-10
+ else if(r.right+w+18<=innerWidth)x=r.right+10
+ else if(r.left>=w+18)x=r.left-w-10
+ else y=r.top>innerHeight-r.bottom?r.top-h-10:r.bottom+10
+ preview.style.left=clamp(x,innerWidth-w)+'px'
+ preview.style.top=clamp(y,innerHeight-h)+'px'
+}
+
+const onTable='.hand .tile, .handInspect, .arena .tile'
+function holdToRead(ui,open,dismiss){
+ let press
+ function end(){
+  clearTimeout(press?.timer)
+  if(press?.reading)dismiss()
+  press=null
+ }
+ ui.addEventListener('pointerdown',e=>{
+  end()
+  const el=e.target.closest(onTable)
+  if(!el||!e.isPrimary||e.pointerType!=='touch')return
+  press={id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>{
+   if(el.isConnected)press.reading=open(el)
+  },420)}
+ })
+ ui.addEventListener('pointermove',e=>{
+  if(press?.id===e.pointerId&&!press.reading&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>=8)end()
+ })
+ for(const event of ['pointerup','pointercancel'])window.addEventListener(event,e=>{
+  if(press?.id===e.pointerId)end()
+ },true)
+ ui.addEventListener('contextmenu',e=>{if(press&&e.target.closest(onTable))e.preventDefault()})
+ window.addEventListener('blur',end)
+}
+return {render,style,unitEffects,cast,hiddenHand,inspectBotBack,onTable,rulePreview,holdToRead}
 })()
