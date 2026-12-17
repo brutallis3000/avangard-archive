@@ -599,7 +599,6 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 .stockDock .pileStack i{border-color:#83b9dc;background:radial-gradient(circle at 50% 45%,#315b79 0,#1b3146 58%,#101522 100%)}
 .stockDock strong{color:#b8dafa}
 .pileDock:hover,.pileDock:focus-visible{outline:2px solid #e8c98d;outline-offset:2px;filter:brightness(1.13)}
-.handInspect{position:absolute;z-index:3;top:5px;right:5px;width:25px;height:25px;padding:0;border:1px solid #d5bd8c;border-radius:50%;background:#101827eF;color:#f7dfb0;font-size:15px;line-height:1;cursor:pointer;box-shadow:0 2px 7px #0009;touch-action:manipulation}
 .handLayout .hand>div{position:relative}
 @media(max-width:680px){
  .handLayout{grid-template-columns:48px minmax(0,1fr) 48px;gap:4px}
@@ -610,7 +609,6 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
  .pileDock small{font-size:7px}
  .pileStack i:nth-child(1){transform:translate(-3px,2px) rotate(-8deg)}
  .pileStack i:nth-child(2){transform:translate(2px,1px) rotate(5deg)}
- .handInspect{top:3px;right:3px;width:22px;height:22px;font-size:13px}
 }
 @media(max-width:420px){.handLayout{grid-template-columns:42px minmax(0,1fr) 42px}.pileDock small{display:none}}
 .discardDock{grid-area:1/1}
@@ -618,7 +616,6 @@ button.tile.floatingCard{position:fixed!important;z-index:2147483646;pointer-eve
 .handLayout:not(:has(.pileDock)){grid-template-columns:0 minmax(0,1fr) 0;gap:0}
 .fit .handLayout{min-height:0;margin:0;grid-template-rows:minmax(0,1fr);container-type:size}
 .fit .pileDock{height:min(94%,165px);min-height:0;padding:2px;gap:1px}
-.handLayout .handInspect{top:32%;right:2px}
 .rankGuard{display:block;color:#9be0ff;font-size:.88em;line-height:1.1}
 .guardHint{color:#9be0ff}
 @container (height < 136px){.pileDock small{display:none}.pileStack{width:24px;height:34px}}
