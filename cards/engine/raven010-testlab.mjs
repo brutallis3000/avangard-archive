@@ -12,7 +12,7 @@ const hist={raven:{},flock:{}}
 if(mode==='decks'){
  for(let level of ['raven','flock']){
   const counts={},gods={},spells={},os={},combos=new Set(),duplicates={}
-  for(let i=0;i<num;i++){const d=buildRaven(level),g=d.find(divine),c=checkDeck(d,undefined,level==='flock'?130:100)
+  for(let i=0;i<num;i++){const d=buildRaven(level),g=d.find(divine),c=checkDeck(d,undefined,level==='flock'?120:100)
    if(!c.valid||!d.slice(0,10).includes(g)||d.filter(divine).length!==1)throw Error('deck')
    gods[g]=(gods[g]||0)+1;for(const x of d)counts[x]=(counts[x]||0)+1
    const sp=d.filter(isSpell).length;spells[sp]=(spells[sp]||0)+1;os[c.spent]=(os[c.spent]||0)+1
