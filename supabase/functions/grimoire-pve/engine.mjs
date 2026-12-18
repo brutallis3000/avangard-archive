@@ -245,10 +245,11 @@ for(const [name,value,r,s,detail] of miller){
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true){
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
   if(modern)p=combat.knightProfile019(i,p,patch019)
+  if(modern&&!patch013&&(i===29||i===127))p=[...p.slice(0,3),2,...p.slice(4)]
   profiles[i]=p
   talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616||(i===55||i===75)&&!patch617)?combat.legacyDescription(i,supply1):p[4]
  })
@@ -506,6 +507,7 @@ export function needsRefresh(snapshot,body){
  const state=snapshot.state,start=body.act==='start'
  if(!start&&!state?.magic?.supply1)return false
  if(body.supply1!==true)return true
+ if((start||state?.magic?.rows013)&&body.rows013!==true)return true
  if((start||state?.magic?.knights019)&&body.knights019!==true)return true
  if((start||state?.magic?.aura617)&&body.aura617!==true)return true
  if((start||state?.magic?.balance614)&&body.balance614!==true)return true
@@ -516,7 +518,7 @@ export function needsRefresh(snapshot,body){
 export function step(snapshot,b){
  const {act,x}=b
  g=combat.upgrade(snapshot.state)
- useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019)
+ useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013)
  if(act==='start'){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
@@ -547,7 +549,7 @@ export function visible(snapshot){
  const state=combat.upgrade(stored)
  if(!state)return {...account,state:null}
  g=state
- useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019)
+ useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013)
  const totals=score(state).totals
  const {stocks,hands,focus,risk,honors,usedDeck,...board}=state
  const peek=board.boards[0].includes(60)?hands[1].slice(0,2):[]
