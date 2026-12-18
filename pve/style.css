@@ -17,7 +17,7 @@ header{height:74px;padding:0 5vw;background:#090d13ec;border-bottom:1px solid va
 aside{margin-left:auto;gap:20px}
 .coin{color:#eac07f}.dust{color:#c4b8ff}
 #sound svg{width:24px;display:block}
-.map{background:linear-gradient(180deg,#07101a22 32%,#090e14 69%),linear-gradient(90deg,#05090fe8 0%,#080e1691 31%,transparent 65%),url(/pve/scenes/IMG_0268.jpeg) 50% 30% /cover no-repeat fixed}
+.map{background:linear-gradient(180deg,#07101a22 32%,#090e14 69%),linear-gradient(90deg,#05090fe8 0%,#080e1691 31%,transparent 65%),url(/pve/miller-cover-v2.webp) 50% 30% /cover no-repeat fixed}
 .cover,.route{width:min(88%,1460px);margin:auto}
 .cover{padding:clamp(44px,7vh,100px) 0 6vh}
 i{height:1px;background:var(--edge);flex:1}
@@ -82,7 +82,7 @@ dialog p{font-size:16px;margin:14px 0}
 .battle .over{justify-content:center;margin:5px auto}
 @media(max-width:850px){
  header{padding:0 4%;gap:12px;height:60px}.brand{font-size:17px}.nav{display:none}
- .map{background:linear-gradient(#07101a30,#090e14 510px),url(/pve/scenes/IMG_0268.jpeg) 64% 0/auto 510px no-repeat}
+ .map{background:linear-gradient(#07101a30,#090e14 510px),url(/pve/miller-cover-v2.webp) 64% 0/auto 510px no-repeat}
  .cover{padding:100px 0 36px}.cover p{font-size:16px;text-shadow:0 1px 5px #000}
  h1{font-size:68px}.over{letter-spacing:1.2px;font-size:11px}
  .path{grid-template-columns:1fr;margin:12px 0}.point{display:flex;text-align:left;align-items:center;gap:20px;padding:15px 4px}

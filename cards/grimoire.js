@@ -1295,7 +1295,7 @@ function tile(i,act='zoom',locked=false,foreign=false){
  const price=['zoom','study','lotCard','returnNotes'].includes(act)?supplyLabel(i):''
  const [title,type,img]=card(i,foreign);
  const gilded=act!=='lotCard'&&(i===0|| (foreign?(!bot&&s.battle?.foil?.includes(i)):act==='unseal'?s.shine?.includes(i):isGold(i)));
- const illustrated=fullArt(i),src=i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
+ const illustrated=fullArt(i),src=i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  return `<button class="tile ${type==="Маршалы"?"marshal":""} ${epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${gilded?' · Золото':''}${price?' · '+price:''}">
  <span ${isSpell(i)?'style="background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="lazy" decoding="async">`:''}</span>
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
