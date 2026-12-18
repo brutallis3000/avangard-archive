@@ -52,73 +52,43 @@ document.onfullscreenchange=()=>{
   full.setAttribute('aria-label',full.title)
 }
 
-// Four eight-beat phrases. Sustained fifths under a plucked, bell-like melody.
-const score=[
-  [38,57,62,65,69,67,65,64,57],
-  [34,58,62,65,69,70,69,65,62],
-  [41,57,60,65,67,69,65,60,57],
-  [36,55,60,64,67,65,64,60,57],
-  [38,57,62,69,74,72,69,65,64],
-  [31,55,58,62,67,69,70,67,62],
-  [34,53,58,62,65,64,62,58,53],
-  [33,52,57,61,64,67,64,61,57]
-]
-let audio,master,echo,next,beat=0,timer,enabled=false
-function note(key,t,duration,volume,pad){
-  const envelope=audio.createGain()
-  envelope.connect(master)
-  if(!pad)envelope.connect(echo)
-  envelope.gain.setValueAtTime(0,t)
-  envelope.gain.linearRampToValueAtTime(volume,t+(pad?1.2:.025))
-  envelope.gain.exponentialRampToValueAtTime(.0001,t+duration)
-  for(const [ratio,level] of pad?[[1,1],[1.004,.55],[2,.24]]:[[1,1],[2,.24],[3.01,.09]]){
-    const tone=audio.createOscillator(),gain=audio.createGain()
-    gain.gain.value=level
-    tone.frequency.value=440*2**((key-69)/12)*ratio
-    tone.connect(gain).connect(envelope)
-    tone.start(t)
-    tone.stop(t+duration)
+function createSoundtrack(refresh, isToggle) {
+  const sources={menu:'menu.mp3',battle:'duel.mp3',flock:'flock.mp3',miller:'miller.mp3'};
+  const titles={menu:'Dreamlike',battle:'The Descent',flock:'Clash Defiant',miller:'Final Battle of the Dark Wizards'};
+  const key='mardita.music',a=new Audio();
+  a.loop=true;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
+  let enabled=false,scene='menu',unlocked=false,blocked=false,away=false,revision=0,pending=false;
+  try{enabled=localStorage.getItem(key)==='on'}catch{}
+  function publish(){refresh({enabled:enabled&&!blocked, title:titles[scene],blocked})}
+  function sync(){
+    if(!enabled||away||document.hidden){revision++;pending=false;a.pause();publish();return}
+    if(!unlocked){publish();return}
+    const src='/audio-test/'+sources[scene];
+    if(a.getAttribute('src')!==src){revision++;pending=false;a.pause();a.src=src}
+    if(pending||!a.paused){publish();return}
+    const id=++revision;pending=true;
+    a.play().then(()=>{if(id===revision){pending=false;blocked=false;publish()}}).catch(()=>{
+      if(id===revision){pending=false;blocked=true;publish()}
+    });
+    publish()
   }
+  function toggle(){enabled=blocked||!enabled;blocked=false;unlocked=true;try{localStorage.setItem(key,enabled?'on':'off')}catch{}sync()}
+  function setScene(name){if(!Object.hasOwn(sources,name))name='menu';if(name===scene)return;scene=name;blocked=false;sync()}
+  document.addEventListener('click',e=>{if(isToggle(e))return;if(enabled&&(!unlocked||blocked)){unlocked=true;blocked=false;sync()}},true);
+  window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue==='on';blocked=false;sync()}});
+  document.addEventListener('visibilitychange',sync);
+  window.addEventListener('pagehide',()=>{away=true;sync()});
+  window.addEventListener('pageshow',()=>{away=false;sync()});
+  return {toggle,setScene,refresh:publish};
 }
-function schedule(){
-  while(next<audio.currentTime+.35){
-    const bar=score[Math.floor(beat/8)%score.length],i=beat%8
-    if(!i){
-      note(bar[0],next,10,.23,true)
-      note(bar[0]+7,next,9,.11,true)
-      note(bar[0]+12,next,9,.09,true)
-    }
-    note(bar[i+1],next,3,i%4===0?.19:.115,false)
-    next+=.8
-    beat++
-  }
-}
-async function syncAudio(){
-  clearInterval(timer)
-  try{
-    if(enabled&&!document.hidden){
-      if(!audio){
-        audio=new AudioContext()
-        master=audio.createGain()
-        master.gain.value=.45
-        master.connect(audio.destination)
-        echo=audio.createDelay()
-        echo.delayTime.value=.6
-        const feed=audio.createGain()
-        feed.gain.value=.32
-        echo.connect(feed).connect(echo)
-        feed.connect(master)
-        next=audio.currentTime+.05
-      }
-      await audio.resume()
-      if(enabled&&!document.hidden){schedule();timer=setInterval(schedule,140)}
-    }else if(audio)await audio.suspend()
-  }catch{enabled=false;music.querySelector('span').textContent='Звук недоступен'}
-  music.setAttribute('aria-pressed',String(enabled))
-  music.title=enabled?'Выключить музыку':'Включить музыку'
-}
-music.onclick=()=>{enabled=!enabled;syncAudio()}
-document.addEventListener('visibilitychange',()=>{animate();syncAudio()})
+
+const soundtrack=createSoundtrack(({enabled,title,blocked})=>{
+  music.setAttribute('aria-pressed',String(enabled));
+  music.title=(blocked?'Повторить запуск':enabled?'Выключить музыку':'Включить музыку')+' · '+title;
+},e=>e.composedPath().includes(music));
+music.onclick=soundtrack.toggle;
+soundtrack.refresh();
+document.addEventListener('visibilitychange',animate);
 
 // Reuse the game session. Guests can only read the totals.
 ;(()=>{
