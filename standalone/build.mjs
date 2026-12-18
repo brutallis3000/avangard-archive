@@ -64,6 +64,9 @@ game=replaceOnce(game, '// STANDALONE_RELEASES', `
 const css=bundle('css')
 game=replaceOnce(game, 'root.append(rarityFrameStyle);',
   'root.append(rarityFrameStyle);\nconst rmStyle=document.createElement("style");rmStyle.textContent='+JSON.stringify(css)+';root.append(rmStyle);')
+const addAnalytics=html=>replaceOnce(html,'</head>','<script defer src="/metrika.js"></script></head>')
+write('metrika.js',read('standalone/metrika.js'))
+write('pve/index.html',addAnalytics(read('pve/index.html')))
 const version=text=>createHash('sha256').update(text).digest('hex').slice(0,12)
 write('cards/grimoire-6.js',game)
 let html = replaceOnce(read('grimoire/index.html'), ' · Вторая экспедиция</title>', '</title>')
@@ -73,12 +76,12 @@ html = replaceOnce(html, '</head>', '<link rel="manifest" href="/manifest.webman
 html=replaceOnce(html,html.match(/\/cards\/grimoire\.js\?v=[\w.-]+/)?.[0] || '/cards/grimoire.js','/cards/grimoire-6.js?v='+version(game))
 html=replaceOnce(html,'</style>',`html:has(#tab-cards.rm-battle),body:has(#tab-cards.rm-battle){overflow:hidden;padding:0}
 body:has(#tab-cards.rm-battle)>footer{display:none}</style>`)
-write('grimoire/index.html', html)
+write('grimoire/index.html', addAnalytics(html))
 const music=read('standalone/menu.js')+'\n'+read('standalone/remaster/audio-menu.js')
 const endpoint=html.match(/const AVANGARD_SB_URL = '(https:\/\/[a-z]+\.supabase\.co)'/)[1]
 const publicKey=html.match(/const AVANGARD_SB_KEY = '(sb_publishable_[a-zA-Z0-9_-]+)'/)[1]
 const menu=replaceOnce(read('standalone/menu.html'),'<main>',`<main data-counter="${endpoint}" data-publishable="${publicKey}">`)
-write('index.html',replaceOnce(menu,'/menu.js','/menu-6.js?v='+version(music)))
+write('index.html',addAnalytics(replaceOnce(menu,'/menu.js','/menu-6.js?v='+version(music))))
 write('menu-6.js',music)
 write('book.svg', read('standalone/book.svg'))
 write('manifest.webmanifest', JSON.stringify({
