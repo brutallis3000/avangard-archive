@@ -28,7 +28,7 @@ function deckNotice(deck){
 }
 function nextAct(){const i=data.cleared.indexOf(false);return i<0?3:i}
 let stage=nextAct(),view='',draft,step=0
-const roman=['I','II','III','IV'],arts=['scenes/IMG_0279.jpeg', 'scenes/IMG_0269.jpeg', 'scenes/IMG_0266.jpeg', 'scenes/IMG_0283.jpeg']
+const roman=['I','II','III','IV'],arts=['archive.webp','experiment.webp','duel.webp','ben.webp']
 const icons=[
 'M20 3C22 14 8 15 13 25L7 20C2 39 35 44 34 21L29 25Q32 17 20 3ZM20 36Q12 32 21 23Q29 33 20 36Z',
 'M14 4H26M16 4V15L5 32Q4 36 9 36H31Q36 36 35 32L24 15V4M11 23Q16 20 20 23T29 23M15 29H17M23 31H24',
