@@ -12,7 +12,7 @@
 }
 .rmTable:before{content:'';position:absolute;inset:0;z-index:-1;
   background:linear-gradient(#05060bd9,#0d101795 38%,#0d101795 53%,#09090dfc 84%),var(--battleScene,url('/winter26/valley.webp')) var(--battleFocus,50%) 53%/cover}
-.rmTable:has(.preparing):before{background:linear-gradient(#060608a8,transparent 28%,#06060908 40%,#09090dfc 78%),radial-gradient(ellipse at 50% 25%,transparent 19%,#0a090edb 71%),url('/pve/scenes/IMG_0278.jpeg') center 38%/cover}
+.rmTable:has(.preparing):before{background:linear-gradient(#060608a8,transparent 28%,#06060908 40%,#09090dfc 78%),radial-gradient(ellipse at 50% 25%,transparent 19%,#0a090edb 71%),url('/pve/scenes/preparation-hd.webp') center 38%/cover}
 .rmTable>:not(.match,.arena,.handLayout,.forecast,.palm,.notice,.handLayout+p,.results){display:none}
 .rmTable>.notice{position:absolute;top:var(--head);z-index:11;left:50%;translate:-50% 0;width:max-content;max-width:90%;pointer-events:none}
 .rmTable:not(.rmFinished)>.results{display:none}
