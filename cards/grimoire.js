@@ -851,7 +851,7 @@ function trainingMenu(){
  'Распределяет силы по трём рядам и бережёт сильные карты.',
  'Начинает с богом на руке и собирает колоду под его способность.',
  '120 ОС и видит твою руку. Испытание для самых сильных колод.'
- ][i]+'</span><small>'+(s.guest?'Гостевой бой без наград':key==='flock'?(s.flockWeek===s.week?'Награда за эту неделю получена':'2 набора + 15 монет за первую победу недели'):key==='raven'?'+10 монет за победу<br>'+status:key==='veteran'?'+5 монет за победу':'0 монет за победу')+'</small>',key,loading)).join('')+'</div>';
+ ][i]+'</span><small>'+(s.guest?'Гостевой бой без наград':key==='flock'?('+20 монет за каждую победу<br>'+(s.flockWeek===s.week?'Наборы за эту неделю получены':'2 набора за первую победу недели')):key==='raven'?'+10 монет за победу<br>'+status:key==='veteran'?'+5 монет за победу':'0 монет за победу')+'</small>',key,loading)).join('')+'</div>';
 }
 
 function moveList(g){
@@ -1253,7 +1253,7 @@ function battlefield(g){
  return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
  ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,marked,backs:g.bot&&['raven','flock'].includes(g.level)?null:HonorUI.handBack(g.opponent?.skin?.[0],sizes[foe]-peek.length)})}
  ${g.done?"":controls}
- <div class="results">${g.done?advantage:""}${!s.guest&&g.credited&&g.done&&g.level==='flock'&&g.wa>g.wb?'<p class="notice">'+(g.flockPrize?'★ Стая Воронов повержена! +2 набора и 15 монет.':'Недельная награда уже получена.')+'</p>':g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
+ <div class="results">${g.done?advantage:""}${!s.guest&&g.credited&&g.done&&g.level==='flock'&&g.wa>g.wb?'<p class="notice">'+(g.flockPrize?'★ Стая Воронов повержена! +2 набора и 20 монет.':'★ Стая Воронов повержена! +20 монет. Недельные наборы уже получены.')+'</p>':g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 const count=i=>s.bag.filter(v=>v===i).length;
 function heroArt(h){
@@ -1755,6 +1755,7 @@ function news610(){
  <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:16px">${btn('updates','Изменения карт')}${btn('close610','Понятно')}</div></aside>`
 }
 const releases=[
+ ['0.1.12','Стая Воронов: награды','20 монет за каждую зачтённую победу. Два набора карт — за первую победу недели.'],
  ['0.1.11','Стая Воронов: баланс','Бюджет Стаи снижен со 130 до 120 ОС. Остальные преимущества и недельная награда сохранены.'],
  ['0.1.10','Стая Воронов','Ворон собирает разнообразные колоды вокруг каждого бога. Новое испытание: Стая Воронов имеет 130 ОС и знает твою руку. Первая победа в неделю приносит 2 набора карт и 15 монет.'],
  ['0.1.9','Рыцари Ясного Взора','Мэритан: 9 силы и +1 двум первым другим рыцарям. Бернард получил +1 к базовой силе, способности Румаля и Страгнира усилены. Дорбан стоит 7 ОС. Начатые бои используют старые правила.'],
@@ -1936,7 +1937,7 @@ function rewardsPanel(){
  const progress=Math.min(3,s.weekly||0);
  const log=(s.rewards||[]).map(r=>r.category==='raven'?'Ворон · неделя с '+esc(r.event_key):r.category==='weekly'?'PvP · неделя с '+esc(r.event_key):(r.category==='session'?'Сессия':'Достижение')+' · '+esc(r.event_key));
  return `<details class="rules"><summary>Награды · Победы за неделю ${progress}/3 · ${progress===3?'Набор начислен':'За 3 победы +1 набор'}</summary>
- <p>До понедельника, 00:00 МСК. За первую победу над обычным Вороном положен отдельный набор. ${s.ravenPaid?'Награда за Ворона получена.':'Победи Ворона на этой неделе.'} За первую победу над Стаей Воронов: 2 набора и 15 монет. ${s.flockWeek===s.week?'Награда за Стаю получена.':'Награда за Стаю доступна.'} Ежедневный набор выдаётся при первом входе за день.</p>
+ <p>До понедельника, 00:00 МСК. За первую победу над обычным Вороном положен отдельный набор. ${s.ravenPaid?'Награда за Ворона получена.':'Победи Ворона на этой неделе.'} За каждую победу над Стаей Воронов: 20 монет. За первую победу недели — ещё 2 набора. ${s.flockWeek===s.week?'Награда за Стаю получена.':'Награда за Стаю доступна.'} Ежедневный набор выдаётся при первом входе за день.</p>
  ${log.length?'<b>Последние награды</b>'+log.map(item=>'<p>+1 набор · '+item+'</p>').join(''):''}</details>`
 }
 function packPanel(){

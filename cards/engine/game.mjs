@@ -566,9 +566,9 @@ function finish(w,g,now,conceded=0){
  const valid=!conceded&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===p.day
  const packs=p.packs
  const flockPrize=valid&&won&&level==='flock'&&p.flockWeek!==p.week
- if(flockPrize){p.flockWeek=p.week;p.packs+=2;p.coins+=15;p.receipts.unshift({day:p.day,label:'Стая Воронов',n:2,unit:'packs'},{day:p.day,label:'Стая Воронов',n:15,unit:'coins'});p.receipts.length=Math.min(16,p.receipts.length)}
- const victoryCoins=flockPrize?15:valid&&won?(!level?30:level==='raven'?10:level==='veteran'?5:0):0
- if(victoryCoins&&!flockPrize)p.coins+=victoryCoins
+ if(flockPrize){p.flockWeek=p.week;p.packs+=2;p.receipts.unshift({day:p.day,label:'Стая Воронов',n:2,unit:'packs'})}
+ const victoryCoins=valid&&won?(!level?30:level==='flock'?20:level==='raven'?10:level==='veteran'?5:0):0
+ if(victoryCoins){p.coins+=victoryCoins;if(level==='flock'){p.receipts.unshift({day:p.day,label:'Стая Воронов',n:victoryCoins,unit:'coins'});p.receipts.length=Math.min(16,p.receipts.length)}}
  if(valid){
  tacticRounds(p,g,side);challenges(p,g,side,won)
  if(!level)pay(p,'pvp',1)

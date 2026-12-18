@@ -24,14 +24,14 @@ function outcome(p,w,now,{win=true,conceded=0,short=false}={}){
  finish(w,g,now,conceded)
  return {packs:p.packs-prior.packs,coins:p.coins-prior.coins,paid:g.flockPrize,entry:p.log[0]}
 }
-test('Недельная награда: 2 набора / 15 монет, повтор, сдача, короткая победа, новая неделя',()=>{
+test('Недельная награда: 2 набора раз в неделю / 20 монет за победу, повтор, сдача, короткая победа, новая неделя',()=>{
  const {p,w,now}=setup()
  for(const options of [{win:false},{conceded:1},{short:true}]){
   const r=outcome(p,w,now,options);assert.equal(r.packs,0);assert.equal(r.coins,0);assert.equal(r.paid,false)
  }
- const first=outcome(p,w,now);assert.equal(first.packs,2);assert.equal(first.coins,15);assert.equal(first.paid,true);assert.equal(first.entry.victoryCoins,15)
- const again=outcome(p,w,now);assert.equal(again.packs,0);assert.equal(again.coins,0);assert.equal(again.paid,false)
- const next=outcome(p,w,Date.parse('2026-12-21T00:01:00+03:00'));assert.equal(next.packs,2);assert.equal(next.coins,15);assert.equal(next.paid,true)
+ const first=outcome(p,w,now);assert.equal(first.packs,2);assert.equal(first.coins,20);assert.equal(first.paid,true);assert.equal(first.entry.victoryCoins,20)
+ const again=outcome(p,w,now);assert.equal(again.packs,0);assert.equal(again.coins,20);assert.equal(again.paid,false);assert.equal(again.entry.victoryCoins,20);assert.equal(p.receipts[0].n,20);assert.equal(p.receipts[0].unit,'coins')
+ const next=outcome(p,w,Date.parse('2026-12-21T00:01:00+03:00'));assert.equal(next.packs,2);assert.equal(next.coins,20);assert.equal(next.paid,true)
 })
 test('Четвёртая сложность доступна через сервер, колода игрока ограничена 100 ОС',()=>{
  const {p,w,now}=setup()
