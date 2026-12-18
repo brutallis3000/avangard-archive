@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<base href="/">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#0b1019">
+<title>Гримуар Мардиты</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#e1e7f3;background:radial-gradient(ellipse at top,#232539 0,transparent 600px),#090e16;font:15px/1.45 system-ui,sans-serif;color-scheme:dark;padding:env(safe-area-inset-top,0px) max(10px,env(safe-area-inset-right)) env(safe-area-inset-bottom) max(10px,env(safe-area-inset-left))}
+main,footer{max-width:1390px;margin:auto}footer{display:flex;justify-content:center;align-items:center;gap:14px;flex-wrap:wrap;padding:16px 0 36px;border-top:1px solid #293445}a{color:#eed09e;text-underline-offset:4px}button,input{font:inherit;border:1px solid #49536a;background:#192434;padding:11px 15px;border-radius:12px;color:inherit}button{cursor:pointer}dialog{background:#101a28;border:1px solid #766449;padding:22px;border-radius:18px;width:min(380px,94vw)}dialog::backdrop{background:#04070bcc}form{display:grid;gap:14px}input{width:100%;margin-top:5px;font-size:16px}h2{font:24px Georgia,serif;color:#efcf97;margin:0}form button[type=submit]{background:#eed09e;color:#171421;font-weight:650}#notice{color:#ffbdad}#notice:empty{display:none}
+#cabinetOverlay{position:fixed;z-index:2147483647;top:var(--cabinet-top,0px);left:0;right:0;height:100vh;height:var(--cabinet-height,100dvh);display:flex;align-items:center;justify-content:center;overflow:auto;padding:max(10px,env(safe-area-inset-top,0px)) max(10px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(10px,env(safe-area-inset-left,0px));background:#04070bcc;overscroll-behavior:contain}
+#cabinetOverlay[hidden]{display:none}
+#cabinetModal{background:#101a28;border:1px solid #766449;padding:22px;border-radius:18px;width:min(380px,100%);max-height:100%;overflow:auto;margin:auto;outline:none}
+#cabinetModal input{font-size:16px;touch-action:manipulation;user-select:text;-webkit-user-select:text}
+#cabinetModal label{display:block}
+@media(max-height:500px){#cabinetModal{padding:16px}#cabinetModal form{gap:9px}}
+html:has(#tab-cards.rm-battle),body:has(#tab-cards.rm-battle){overflow:hidden;padding:0}
+body:has(#tab-cards.rm-battle)>footer{display:none}</style><link rel="preload" as="script" href="/assets/vendor/supabase-2.120.1.js"><link rel="manifest" href="/manifest.webmanifest"><link rel="icon" href="/book.svg"><link rel="apple-touch-icon" sizes="180x180" href="/standalone/icons/mardita-180.png"><meta name="apple-mobile-web-app-title" content="Гримуар"><meta name="apple-mobile-web-app-capable" content="yes"><script defer src="/metrika.js"></script></head>
+<body><main><section class="active" id="tab-cards">Открываем Гримуар…</section></main>
+<footer><a href="/">← Главное меню</a><button type="button" id="account">Войти</button></footer>
+<div id="cabinetOverlay" hidden><section id="cabinetModal" role="dialog" aria-modal="true" aria-labelledby="cabinetTitle" tabindex="-1"><form id="login">
+<h2 id="cabinetTitle">Вход в Гримуар</h2><span>Используй аккаунт Авангарда.</span>
+<label>Электронная почта<input type="email" name="email" inputmode="email" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" required></label>
+<label>Пароль<input type="password" name="password" autocomplete="current-password" required></label>
+<div role="alert" id="notice"></div><button type="submit">Войти</button><button type="button" id="cancel">Отмена</button>
+<a href="https://xn--80adhdqak4alhnh5d1e3aj.xn--p1ai/?cabinet=1">Регистрация и восстановление доступа</a>
+</form></section></div>
+<script>
+const AVANGARD_SB_URL = 'https://yimuigyocyrkiemphgtc.supabase.co';
+const AVANGARD_SB_KEY = 'sb_publishable_ps2OqOITeM32Sy5-ikbJDA_dI5cuNbh';
+const modal=document.querySelector('#cabinetModal'),form=document.querySelector('#login'),notice=document.querySelector('#notice'),account=document.querySelector('#account')
+let client,loading
+function waitForRootSupabase(){
+ if(client)return Promise.resolve(client)
+ if(loading)return loading
+ loading=new Promise((resolve,reject)=>{
+ const sources=['/assets/vendor/supabase-2.120.1.js']
+ function load(){
+ if(!sources.length){loading=null;reject(Error('Кабинет временно недоступен. Повтори вход.'));return}
+ const js=document.createElement('script');js.src=sources.shift()
+ js.onerror=load;js.onload=()=>{
+ if(!window.supabase?.createClient){load();return}
+ client=window.supabase.createClient(AVANGARD_SB_URL,AVANGARD_SB_KEY)
+ client.auth.onAuthStateChange((event,session)=>{account.textContent=session?'Выйти':'Войти'})
+ resolve(client)
+ };document.head.append(js)
+ }
+ load()
+ });return loading
+}
+const overlay=document.querySelector('#cabinetOverlay'),background=[document.querySelector('main'),document.querySelector('footer')]
+let previousFocus,previousInert=[]
+function fitCabinet(){
+ if(overlay.hidden)return
+ const vv=window.visualViewport
+ overlay.style.setProperty('--cabinet-top',(vv?.offsetTop||0)+'px')
+ overlay.style.setProperty('--cabinet-height',(vv?.height||window.innerHeight)+'px')
+}
+window.visualViewport?.addEventListener('resize',fitCabinet)
+window.visualViewport?.addEventListener('scroll',fitCabinet)
+window.addEventListener('resize',fitCabinet)
+window.openCabinetModal=()=>{
+ if(!overlay.hidden)return
+ previousFocus=document.activeElement;notice.textContent='';overlay.hidden=false;modal.classList.add('open')
+ previousInert=background.map(el=>el.inert);background.forEach(el=>el.inert=true)
+ fitCabinet();if(matchMedia('(pointer:fine)').matches)modal.focus({preventScroll:true})
+}
+function closeCabinet(){
+ if(overlay.hidden)return
+ if(modal.contains(document.activeElement))document.activeElement.blur()
+ overlay.hidden=true;modal.classList.remove('open');form.reset()
+ background.forEach((el,i)=>el.inert=previousInert[i])
+ if(matchMedia('(pointer:fine)').matches)previousFocus?.focus?.({preventScroll:true})
+}
+document.querySelector('#cancel').onclick=closeCabinet
+overlay.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){e.preventDefault();closeCabinet()}
+ if(e.key==='Tab'){
+ const items=[...modal.querySelectorAll('input,button:not(:disabled),a[href]')],first=items[0],last=items.at(-1)
+ if(e.shiftKey&&(document.activeElement===first||document.activeElement===modal)){e.preventDefault();last.focus()}
+ else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}
+ }
+})
+account.onclick=async()=>{
+ if(!client)return window.openCabinetModal()
+ const {data}=await client.auth.getSession()
+ if(!data.session)return window.openCabinetModal()
+ if(confirm('Выйти из аккаунта на этом устройстве?'))await client.auth.signOut({scope:'local'})
+}
+form.onsubmit=async e=>{
+ e.preventDefault();const submit=form.querySelector('[type=submit]');submit.disabled=true;notice.textContent=''
+ try{
+ const sb=await waitForRootSupabase()
+ const {error}=await sb.auth.signInWithPassword({email:form.elements.email.value.trim(),password:form.elements.password.value})
+ if(error){notice.textContent='Войти не удалось. Проверь почту и пароль.';return}
+ closeCabinet();location.reload()
+ }catch{notice.textContent='Не удалось связаться с кабинетом. Попробуй ещё раз.'}
+ finally{submit.disabled=false}
+}
+</script>
+<script src="/cards/field.js?v=raven010a"></script><script src="/cards/mutant-fx.js?v=021"></script><script src="/cards/grimoire-027.js?v=flock027" onerror="document.querySelector('#tab-cards').textContent='Не удалось загрузить Гримуар. Обнови страницу.'"></script>
+</body></html>
