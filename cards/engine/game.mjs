@@ -188,7 +188,7 @@ const ravenThemes={
  120:[55,56,141,75,77,40,41,130,3,44,76,92,94,148]
 }
 const ravenAdvanced=level=>level==='raven'||level==='flock'
-const ravenBudget=level=>level==='flock'?130:100
+const ravenBudget=level=>level==='flock'?120:100
 function buildRaven(level='raven',forcedGod){
  const budget=ravenBudget(level),god=forcedGod??draw(divines.slice())
  check(divine(god),'Неизвестный покровитель')
