@@ -4,10 +4,10 @@ import {buildRaven,run,finish} from './game.mjs'
 import {checkDeck,divines,divine,isSpell} from './rules.mjs'
 test('Все 14 богов, оба режима, легальные уникальные колоды и бог в стартовой руке',()=>{
  for(const level of ['raven','flock'])for(const id of divines)for(let k=0;k<8;k++){
-  const d=buildRaven(level,id),cap=level==='flock'?130:100
+  const d=buildRaven(level,id),cap=level==='flock'?120:100
   assert.equal(d.length,20);assert.equal(new Set(d).size,20);assert.equal(d.filter(divine).length,1);assert.ok(d.slice(0,10).includes(id))
   assert.ok(d.filter(isSpell).length<=4);assert.ok(checkDeck(d,undefined,cap).valid)
-  if(level==='flock'&&checkDeck(d,undefined,130).spent>100)assert.ok(!checkDeck(d).valid)
+  if(level==='flock'&&checkDeck(d,undefined,120).spent>100)assert.ok(!checkDeck(d).valid)
  }
 })
 function setup(){
@@ -38,7 +38,7 @@ test('Четвёртая сложность доступна через серв
  const r=run(w,1,'train',{x:'flock',rev:p.rev},now)
  assert.equal(r.battle.level,'flock')
  assert.equal(w.games[0].stats[1].initial.length,20)
- assert.ok(checkDeck(w.games[0].stats[1].initial,undefined,130).valid)
+ assert.ok(checkDeck(w.games[0].stats[1].initial,undefined,120).valid)
  assert.equal(r.battle.foeSize,10)
  assert.equal(r.battle.foe,undefined) // no hidden cards in response
 })
