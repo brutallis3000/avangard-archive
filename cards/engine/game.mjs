@@ -51,22 +51,80 @@ const jobs={
  humble:['Победи без легендарных карт и богов в колоде',1,40],
  fallen:['Собери 4 павших на поле одновременно',1,25],
  support:['Сыграй 5 карт с усилением союзников',5,25],
+ played:['Разыграй 12 карт из руки',12,20],
+ cast:['Разыграй 3 заклинания',3,25],
+ god:['Разыграй бога',1,20],
+ rare:['Разыграй 4 редкие карты',4,25],
+ elite:['Разыграй 2 эпические или легендарные карты (кроме богов)',2,25],
+ front:['Разыграй 5 карт Авангарда',5,20],
+ watch:['Разыграй 5 карт Дозора',5,20],
+ hold:['Разыграй 5 карт Оплота',5,20],
+ roundsWon:['Выиграй 3 раунда',3,25],
+ closeRound:['Выиграй раунд с перевесом от 1 до 3',1,30],
+ fieldThree:['Разыграй карты всех трёх рядов в одном раунде',1,25],
+ defeated:['Уничтожь 2 карты противника своим ходом',2,30],
+ highRound:['Набери 45 силы в завершённом раунде',1,25],
+ godless:['Победи без бога в колоде',1,30],
+ matchWin:['Одержи победу в дуэли',1,20],
+ veteranWin:['Победи Ветерана, Ворона или Стаю',1,25],
+ comeback:['Выиграй матч после поражения в первом раунде',1,35],
+ sweep:['Одержи сухую победу 2:0',1,30],
+ duels:['Заверши 2 дуэли',2,20],
  streak:['Выполни все три поручения',3,30],
  wins:['Одержи 5 побед в PvP',5,1,'packs'],
  games:['Заверши 15 дуэлей',15,150],
  combo:['Активируй 25 связок',25,100,'dust'],
+ wRaven:['Одержи 5 побед над Вороном или Стаей',5,1,'packs'],
+ wVictory:['Одержи 8 побед в дуэлях',8,1,'packs'],
+ wComeback:['Трижды выиграй матч после поражения в первом раунде',3,1,'packs'],
+ wPlayed:['Разыграй 100 карт из руки',100,150],
+ wSpells:['Разыграй 18 заклинаний',18,150],
+ wRows:['В 10 раундах разыграй карты всех трёх рядов',10,150],
+ wDefeated:['Уничтожь 8 карт противника своими ходами',8,100,'dust'],
+ wRounds:['Выиграй 12 раундов',12,100,'dust'],
+ wClose:['Выиграй 4 раунда с перевесом от 1 до 3',4,100,'dust'],
+ wHigh:['Набери 45 силы в 5 завершённых раундах',5,100,'dust'],
  daily:['Выполни 15 поручений',15,2,'packs']
 }
 const make=k=>({k,label:jobs[k][0],need:jobs[k][1],reward:jobs[k][2],unit:jobs[k][3]||'coins',n:0})
 const support=[1,9,10,55,56,75,79,82,87,90,99,100,103,104,105,106,107,108,113,114,115,116,118,120]
 const group=(i,t)=>cards[i][1]===t
-const possible=p=>{
- const ids=[...new Set(p.bag)]
- return Object.keys(jobs).slice(0,9).filter(k=>({
- heroes:ids.some(i=>group(i,'Герои')),fallen:ids.filter(i=>group(i,'Павшие')).length>=4,
- lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:ids.filter(i=>kind(i)===0).length>=DECK_SIZE,
- links:ids.some(i=>links[i]?.some(j=>ids.includes(j)))
- }[k]??true))
+const dailyGroups=[
+ ['heroes','lands','played','cast','rare','elite','front','watch','hold'],
+ ['links','margin','fallen','support','roundsWon','closeRound','fieldThree','defeated','highRound'],
+ ['raven','pvp','humble','godless','matchWin','veteranWin','comeback','sweep','duels','god']
+]
+const weeklyGroups=[['wins','wRaven','wVictory','wComeback'],['games','wPlayed','wSpells','wRows'],['combo','wDefeated','wRounds','wClose','wHigh']]
+const questEligible=p=>{
+ const ids=[...new Set(p.bag)].filter(i=>cards[i]&&profiles[i]&&(i===0||allIds.includes(i)))
+ const count=f=>ids.filter(f).length
+ const units=ids.filter(i=>!isSpell(i))
+ const rows=new Set(units.map(row))
+ const damage=ids.some(i=>[4,6,14,22,27,47,67,74,89,108,134,173,174,175,177,179,181].includes(i))
+ return k=>({
+ heroes:ids.some(i=>group(i,'Герои')),fallen:count(i=>group(i,'Павшие'))>=4,
+ lands:ids.some(i=>group(i,'Локации')),support:ids.some(i=>support.includes(i)),humble:count(i=>kind(i)<2)>=DECK_SIZE,
+ links:ids.some(i=>links[i]?.some(j=>ids.includes(j))),combo:ids.some(i=>links[i]?.some(j=>ids.includes(j))),
+ cast:ids.some(isSpell),wSpells:count(isSpell)>=2,god:ids.some(divine),rare:count(i=>rareIds.includes(i))>=2,
+ elite:ids.some(i=>epics.includes(i)||legendary.includes(i)),front:units.filter(i=>row(i)===0).length>=3,
+ watch:units.filter(i=>row(i)===1).length>=3,hold:units.filter(i=>row(i)===2).length>=3,
+ fieldThree:rows.size===3,wRows:rows.size===3,defeated:damage,wDefeated:damage,godless:count(i=>!divine(i))>=DECK_SIZE
+ }[k]??true)
+}
+const possible=p=>dailyGroups.flat().filter(questEligible(p))
+function newDailies(p){
+ const eligible=questEligible(p),previous=p.dailies?.filter(j=>j.k!=='streak').map(j=>j.k)||[]
+ p.questPrevious=previous
+ return [...dailyGroups.map(group=>{const pool=group.filter(eligible),fresh=pool.filter(k=>!previous.includes(k));return make(draw(fresh.length?fresh:pool))}),make('streak')]
+}
+function newWeek(p,week){
+ const n=Math.floor(Date.parse(week+'T00:00:00Z')/604800000),eligible=questEligible(p)
+ const previous=new Set((p.tasks||[]).map(t=>t.k))
+ return [...weeklyGroups.map((group,index)=>{
+  const pool=group.filter(eligible),fresh=pool.filter(k=>!previous.has(k)),choices=fresh.length?fresh:pool
+  const preferred=group[(n+index*2)%group.length]
+  return make(choices.includes(preferred)?preferred:choices[(n+index)%choices.length])
+ }),make('daily')]
 }
 const period=now=>{const d=new Date(now+10800000),date=d.toISOString().slice(0,10);d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7);return [date,d.toISOString().slice(0,10)]}
 function refresh(p,now){
@@ -74,9 +132,9 @@ function refresh(p,now){
  // Previous versions promised rarity protection on every saved pack.
  p.loginPacks??=0
  p.seals??=0
- if(p.week!==week){p.week=week;p.weekly=0;p.ravenPaid=false;p.tasks=['wins','games','combo','daily'].map(make)}
+ if(p.week!==week){p.week=week;p.weekly=0;p.ravenPaid=false;p.tasks=newWeek(p,p.week)}
  if(p.day!==day){
- p.day=day;p.packs++;p.loginPacks++;p.roll=true;p.dailies=[...sample(possible(p),3).map(make),make('streak')]
+ p.day=day;p.packs++;p.loginPacks++;p.roll=true;p.dailies=newDailies(p)
  }
 }
 function seal(p){
@@ -556,6 +614,20 @@ function robot(g,capture){
  move(g,stop||x==null?'pass':'play',x)
  }
 }
+// Derived only from the authoritative public move log and completed rounds.
+function questProgress(g,side,won=false){
+ const m=(g.moves||[]).filter(v=>v[2]===side&&Number.isInteger(v[3])),ids=m.map(v=>v[3]),units=ids.filter(i=>profiles[i]&&!isSpell(i))
+ const printed=i=>(i===29||i===127)?(g.magic?.rows013?1:2):profiles[i][3]
+ const byRound=new Map()
+ for(const v of m){if(!profiles[v[3]]||isSpell(v[3]))continue;const rows=byRound.get(v[1])||new Set();rows.add(printed(v[3]));byRound.set(v[1],rows)}
+ const fieldThree=[...byRound.values()].filter(r=>r.size===3).length
+ const scores=g.rounds.map(r=>side?[r.b,r.a]:[r.a,r.b]),roundsWon=scores.filter(([a,b])=>a>b).length,closeRound=scores.filter(([a,b])=>a>b&&a-b<=3).length,highRound=scores.filter(([a])=>a>=45).length
+ const defeated=m.reduce((n,v)=>n+(v[6]?.deaths||[]).filter(d=>d[0]===1-side).length,0)
+ const played=ids.length,cast=ids.filter(isSpell).length,matchWin=Number(won),comeback=Number(won&&scores[0]?.[0]<scores[0]?.[1]),sweep=Number(won&&scores.length===2&&roundsWon===2)
+ const godless=Number(won&&g.stats[side].initial?.length===DECK_SIZE&&!g.stats[side].initial.some(divine))
+ const veteranWin=Number(won&&['veteran','raven','flock'].includes(g.level)),countRow=r=>units.filter(i=>printed(i)===r).length
+ return {played,cast,god:ids.filter(divine).length,rare:ids.filter(i=>rareIds.includes(i)).length,elite:ids.filter(i=>epics.includes(i)||legendary.includes(i)).length,front:countRow(0),watch:countRow(1),hold:countRow(2),roundsWon,closeRound,fieldThree,defeated,highRound,godless,matchWin,veteranWin,comeback,sweep,duels:Number(!!g.done||won),wRaven:Number(won&&['raven','flock'].includes(g.level)),wVictory:matchWin,wComeback:comeback,wPlayed:played,wSpells:cast,wRows:fieldThree,wDefeated:defeated,wRounds:roundsWon,wClose:closeRound,wHigh:highRound}
+}
 function finish(w,g,now,conceded=0){
  const {id,a,b,level,wa,wb,rounds}=g
  const result=conceded?(conceded===a?b:a):wa===wb?0:wa>wb?a:b
@@ -574,6 +646,7 @@ function finish(w,g,now,conceded=0){
  if(!level)pay(p,'pvp',1)
  for(const k of ['heroes','links','lands','margin','fallen','support','combo'])pay(p,k,v[k])
  pay(p,'games',1)
+ for(const [k,n] of Object.entries(questProgress(g,side,won)))pay(p,k,k==='duels'?1:n)
  if(won){
  if(v.plain)pay(p,'humble',1)
  if(level==='raven'){pay(p,'raven',1);if(!p.ravenPaid){p.ravenPaid=true;p.packs++}}
@@ -593,7 +666,7 @@ function project(g,p,w){
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
  return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,flockPrize:!!g.flockPrize,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
- opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:g.stats[i]}
+ opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:(rival?.foils||[]).filter(v=>boards[j].includes(v)),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:{...g.stats[i],...questProgress(g,i)}}
 }
 
 const DECK_SIZE=20
@@ -648,8 +721,8 @@ export function run(w,id,act,b={},now=Date.now()){
  const held=i=>mine().filter(o=>o.give===i).length
  const free=i=>Math.max(0,dup(p,i)-extra(p,i)-held(i))
  const last=p.day;refresh(p,now)
- if(!p.tasks)p.tasks=['wins','games','combo','daily'].map(make)
- if(!p.dailies){p.roll=true;p.dailies=[...sample(possible(p),3).map(make),make('streak')]}
+ if(!p.tasks)p.tasks=newWeek(p,p.week)
+ if(!p.dailies){p.roll=true;p.dailies=newDailies(p)}
  let g=w.games.find(g=>[g.a,g.b].includes(id)),extraData={}
  const {x,y}=b
 
@@ -737,7 +810,9 @@ if(act!=='read'&&act!=='pulse'){
  case 'roll':{
  const j=p.dailies[x];check(Number.isInteger(x)&&x>=0&&x<3&&p.roll&&j.n<j.need)
  const pool=possible(p).filter(k=>!p.dailies.some(o=>o.k===k))
- check(pool.length);p.dailies[x]=make(draw(pool));p.roll=false;break}
+ const same=pool.filter(k=>dailyGroups.some(group=>group.includes(j.k)&&group.includes(k)))
+ const candidates=same.length?same:pool,fresh=candidates.filter(k=>!p.questPrevious?.includes(k))
+ check(candidates.length);p.dailies[x]=make(draw(fresh.length?fresh:candidates));p.roll=false;break}
  case 'buy':{
  check(Number.isInteger(x)&&x>=0&&x<5);const price=[200,400,1200,2000,800][x]
  check(Number.isInteger(x)&&price&&p.coins>=price,'Не хватает монет')
@@ -1179,3 +1254,4 @@ function tacticRounds(p,g,side){
 
 // Export the same authoritative turn handler to the local regression suite.
 export {move as applyDuelTurn, reserveBot,buildRaven,ravenTurn,lockHand,table,finish,refresh}
+
