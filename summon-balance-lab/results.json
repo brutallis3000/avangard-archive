@@ -1,0 +1,2049 @@
+{
+  "totalMatches": 12500,
+  "variantMatches": 7500,
+  "controlMatches": 5000,
+  "groups": {
+    "swarm_vs_normal": {
+      "no_summon": {
+        "matches": 1250,
+        "w": 421,
+        "l": 772,
+        "t": 57,
+        "rate": 35.96,
+        "meanMargin": -3.3064,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -28.64,
+        "approx95": [
+          -31.702814488467958,
+          -25.577185511532043
+        ],
+        "deals": 625
+      },
+      "one_token": {
+        "matches": 1250,
+        "w": 786,
+        "l": 421,
+        "t": 43,
+        "rate": 64.60000000000001,
+        "meanMargin": 2.9936,
+        "maxAura": 7,
+        "maxAuraEither": 7,
+        "maxPower": 12,
+        "maxTokens": 8,
+        "tokenTicks": 64480,
+        "meanAura": 0.5064671215880894,
+        "highPct": 5.76302729528536,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 625
+      },
+      "combined": {
+        "matches": 1250,
+        "w": 769,
+        "l": 439,
+        "t": 42,
+        "rate": 63.2,
+        "meanMargin": 2.5472,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 8,
+        "tokenTicks": 64501,
+        "meanAura": 0.447822514379622,
+        "highPct": 0.0,
+        "delta": -1.4000000000000001,
+        "approx95": [
+          -2.4261541844461827,
+          -0.3738458155538176
+        ],
+        "deals": 625
+      },
+      "combined_small": {
+        "matches": 1250,
+        "w": 677,
+        "l": 522,
+        "t": 51,
+        "rate": 56.2,
+        "meanMargin": 0.82,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 8,
+        "tokenTicks": 60517,
+        "meanAura": 0.4730241089280698,
+        "highPct": 0.0,
+        "delta": -8.4,
+        "approx95": [
+          -10.81512511753187,
+          -5.98487488246813
+        ],
+        "deals": 625
+      },
+      "combined_all": {
+        "matches": 1250,
+        "w": 582,
+        "l": 628,
+        "t": 40,
+        "rate": 48.16,
+        "meanMargin": -0.912,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 10,
+        "maxTokens": 8,
+        "tokenTicks": 58620,
+        "meanAura": 0.48585806891845784,
+        "highPct": 0.0,
+        "delta": -16.439999999999998,
+        "approx95": [
+          -19.12008327769579,
+          -13.759916722304206
+        ],
+        "deals": 625
+      }
+    },
+    "swarm_vs_counter": {
+      "no_summon": {
+        "matches": 500,
+        "w": 224,
+        "l": 258,
+        "t": 18,
+        "rate": 46.6,
+        "meanMargin": -1.434,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -18.8,
+        "approx95": [
+          -23.637112590881824,
+          -13.962887409118178
+        ],
+        "deals": 250
+      },
+      "one_token": {
+        "matches": 500,
+        "w": 320,
+        "l": 166,
+        "t": 14,
+        "rate": 65.4,
+        "meanMargin": 3.378,
+        "maxAura": 5,
+        "maxAuraEither": 5,
+        "maxPower": 10,
+        "maxTokens": 8,
+        "tokenTicks": 22680,
+        "meanAura": 0.47923280423280423,
+        "highPct": 5.026455026455026,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 250
+      },
+      "combined": {
+        "matches": 500,
+        "w": 314,
+        "l": 171,
+        "t": 15,
+        "rate": 64.3,
+        "meanMargin": 3.088,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 8,
+        "tokenTicks": 22787,
+        "meanAura": 0.4255935401764164,
+        "highPct": 0.0,
+        "delta": -1.0999999999999999,
+        "approx95": [
+          -2.2538161999613164,
+          0.0538161999613167
+        ],
+        "deals": 250
+      },
+      "combined_small": {
+        "matches": 500,
+        "w": 280,
+        "l": 201,
+        "t": 19,
+        "rate": 57.9,
+        "meanMargin": 1.222,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 19869,
+        "meanAura": 0.47576626906235847,
+        "highPct": 0.0,
+        "delta": -7.5,
+        "approx95": [
+          -11.145197093078721,
+          -3.854802906921279
+        ],
+        "deals": 250
+      },
+      "combined_all": {
+        "matches": 500,
+        "w": 239,
+        "l": 244,
+        "t": 17,
+        "rate": 49.5,
+        "meanMargin": 0.016,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 8,
+        "tokenTicks": 18006,
+        "meanAura": 0.4872820171054093,
+        "highPct": 0.0,
+        "delta": -15.9,
+        "approx95": [
+          -20.246798251143545,
+          -11.553201748856456
+        ],
+        "deals": 250
+      }
+    },
+    "swarm_vs_mirror": {
+      "no_summon": {
+        "matches": 250,
+        "w": 110,
+        "l": 127,
+        "t": 13,
+        "rate": 46.6,
+        "meanMargin": -0.164,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": 0.0,
+        "approx95": [
+          -6.702382821345776,
+          6.702382821345776
+        ],
+        "deals": 125
+      },
+      "one_token": {
+        "matches": 250,
+        "w": 115,
+        "l": 132,
+        "t": 3,
+        "rate": 46.6,
+        "meanMargin": -0.688,
+        "maxAura": 5,
+        "maxAuraEither": 6,
+        "maxPower": 8,
+        "maxTokens": 7,
+        "tokenTicks": 13223,
+        "meanAura": 0.4524691824850639,
+        "highPct": 3.6678514709218786,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 125
+      },
+      "combined": {
+        "matches": 250,
+        "w": 111,
+        "l": 136,
+        "t": 3,
+        "rate": 45.0,
+        "meanMargin": -0.66,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 7,
+        "tokenTicks": 13310,
+        "meanAura": 0.3939894815927874,
+        "highPct": 0.0,
+        "delta": -1.6,
+        "approx95": [
+          -4.927720211564009,
+          1.7277202115640087
+        ],
+        "deals": 125
+      },
+      "combined_small": {
+        "matches": 250,
+        "w": 110,
+        "l": 129,
+        "t": 11,
+        "rate": 46.2,
+        "meanMargin": -0.272,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 12656,
+        "meanAura": 0.4154551201011378,
+        "highPct": 0.0,
+        "delta": -0.4,
+        "approx95": [
+          -5.650506384180728,
+          4.850506384180727
+        ],
+        "deals": 125
+      },
+      "combined_all": {
+        "matches": 250,
+        "w": 105,
+        "l": 132,
+        "t": 13,
+        "rate": 44.6,
+        "meanMargin": -0.312,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 7,
+        "tokenTicks": 12448,
+        "meanAura": 0.4445694087403599,
+        "highPct": 0.0,
+        "delta": -2.0,
+        "approx95": [
+          -8.112500148426676,
+          4.112500148426675
+        ],
+        "deals": 125
+      }
+    },
+    "normal_vs_normal": {
+      "no_summon": {
+        "matches": 500,
+        "w": 219,
+        "l": 260,
+        "t": 21,
+        "rate": 45.9,
+        "meanMargin": -0.772,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": 2.4,
+        "approx95": [
+          -0.6278707935063337,
+          5.427870793506333
+        ],
+        "deals": 250
+      },
+      "one_token": {
+        "matches": 500,
+        "w": 209,
+        "l": 274,
+        "t": 17,
+        "rate": 43.5,
+        "meanMargin": -1.07,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 6,
+        "maxTokens": 5,
+        "tokenTicks": 4097,
+        "meanAura": 0.18818647791066634,
+        "highPct": 3.880888454967049,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 250
+      },
+      "combined": {
+        "matches": 500,
+        "w": 209,
+        "l": 274,
+        "t": 17,
+        "rate": 43.5,
+        "meanMargin": -0.986,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 5,
+        "tokenTicks": 4096,
+        "meanAura": 0.146728515625,
+        "highPct": 0.0,
+        "delta": 0.0,
+        "approx95": [
+          -1.2420995310279768,
+          1.2420995310279768
+        ],
+        "deals": 250
+      },
+      "combined_small": {
+        "matches": 500,
+        "w": 217,
+        "l": 262,
+        "t": 21,
+        "rate": 45.5,
+        "meanMargin": -1.024,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 5,
+        "tokenTicks": 3571,
+        "meanAura": 0.11985438252590311,
+        "highPct": 0.0,
+        "delta": 2.0,
+        "approx95": [
+          -0.15496214523354412,
+          4.154962145233544
+        ],
+        "deals": 250
+      },
+      "combined_all": {
+        "matches": 500,
+        "w": 208,
+        "l": 272,
+        "t": 20,
+        "rate": 43.6,
+        "meanMargin": -0.99,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 5,
+        "maxTokens": 5,
+        "tokenTicks": 3434,
+        "meanAura": 0.12201514269073967,
+        "highPct": 0.0,
+        "delta": 0.1,
+        "approx95": [
+          -2.711894974816376,
+          2.9118949748163763
+        ],
+        "deals": 250
+      }
+    },
+    "swarm_vs_other": {
+      "no_summon": {
+        "matches": 1750,
+        "w": 645,
+        "l": 1030,
+        "t": 75,
+        "rate": 39.0,
+        "meanMargin": -2.7714285714285714,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -25.82857142857143,
+        "approx95": [
+          -28.431522276494764,
+          -23.225620580648094
+        ],
+        "deals": 875
+      },
+      "one_token": {
+        "matches": 1750,
+        "w": 1106,
+        "l": 587,
+        "t": 57,
+        "rate": 64.82857142857142,
+        "meanMargin": 3.1034285714285716,
+        "maxAura": 7,
+        "maxAuraEither": 7,
+        "maxPower": 12,
+        "maxTokens": 8,
+        "tokenTicks": 87160,
+        "meanAura": 0.49938044974759066,
+        "highPct": 5.5713630105553005,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 875
+      },
+      "combined": {
+        "matches": 1750,
+        "w": 1083,
+        "l": 610,
+        "t": 57,
+        "rate": 63.51428571428571,
+        "meanMargin": 2.7017142857142855,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 8,
+        "tokenTicks": 87288,
+        "meanAura": 0.4420195215837229,
+        "highPct": 0.0,
+        "delta": -1.3142857142857143,
+        "approx95": [
+          -2.117679704735083,
+          -0.5108917238363456
+        ],
+        "deals": 875
+      },
+      "combined_small": {
+        "matches": 1750,
+        "w": 957,
+        "l": 723,
+        "t": 70,
+        "rate": 56.68571428571428,
+        "meanMargin": 0.9348571428571428,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 8,
+        "tokenTicks": 80386,
+        "meanAura": 0.47370188838852534,
+        "highPct": 0.0,
+        "delta": -8.142857142857144,
+        "approx95": [
+          -10.157028446691536,
+          -6.1286858390227525
+        ],
+        "deals": 875
+      },
+      "combined_all": {
+        "matches": 1750,
+        "w": 821,
+        "l": 872,
+        "t": 57,
+        "rate": 48.542857142857144,
+        "meanMargin": -0.6468571428571429,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 10,
+        "maxTokens": 8,
+        "tokenTicks": 76626,
+        "meanAura": 0.4861926761151567,
+        "highPct": 0.0,
+        "delta": -16.28571428571429,
+        "approx95": [
+          -18.566352519882244,
+          -14.00507605154633
+        ],
+        "deals": 875
+      }
+    }
+  },
+  "overallMaxAura": {
+    "no_summon": 0,
+    "one_token": 7,
+    "combined": 2,
+    "combined_small": 2,
+    "combined_all": 2
+  },
+  "gods": {
+    "24": {
+      "no_summon": {
+        "matches": 144,
+        "w": 53,
+        "l": 85,
+        "t": 6,
+        "rate": 38.88888888888889,
+        "meanMargin": -3.9166666666666665,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -28.47222222222222,
+        "approx95": [
+          -38.51206146507153,
+          -18.43238297937291
+        ],
+        "deals": 72
+      },
+      "one_token": {
+        "matches": 144,
+        "w": 95,
+        "l": 45,
+        "t": 4,
+        "rate": 67.36111111111111,
+        "meanMargin": 2.548611111111111,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 7403,
+        "meanAura": 0.39592057274078074,
+        "highPct": 2.539511009050385,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 72
+      },
+      "combined": {
+        "matches": 144,
+        "w": 90,
+        "l": 50,
+        "t": 4,
+        "rate": 63.888888888888886,
+        "meanMargin": 2.2291666666666665,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 7348,
+        "meanAura": 0.36309199782253676,
+        "highPct": 0.0,
+        "delta": -3.4722222222222223,
+        "approx95": [
+          -6.872123197080963,
+          -0.07232124736348089
+        ],
+        "deals": 72
+      },
+      "combined_small": {
+        "matches": 144,
+        "w": 90,
+        "l": 49,
+        "t": 5,
+        "rate": 64.23611111111111,
+        "meanMargin": 0.6666666666666666,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 6751,
+        "meanAura": 0.3953488372093023,
+        "highPct": 0.0,
+        "delta": -3.125,
+        "approx95": [
+          -9.835476285604154,
+          3.5854762856041535
+        ],
+        "deals": 72
+      },
+      "combined_all": {
+        "matches": 144,
+        "w": 68,
+        "l": 67,
+        "t": 9,
+        "rate": 50.34722222222222,
+        "meanMargin": -0.8125,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 7,
+        "tokenTicks": 6367,
+        "meanAura": 0.40285848908434113,
+        "highPct": 0.0,
+        "delta": -17.01388888888889,
+        "approx95": [
+          -24.190352323921445,
+          -9.837425453856335
+        ],
+        "deals": 72
+      }
+    },
+    "104": {
+      "no_summon": {
+        "matches": 108,
+        "w": 45,
+        "l": 60,
+        "t": 3,
+        "rate": 43.05555555555556,
+        "meanMargin": -0.9907407407407407,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -25.462962962962965,
+        "approx95": [
+          -36.025222839318985,
+          -14.900703086606946
+        ],
+        "deals": 54
+      },
+      "one_token": {
+        "matches": 108,
+        "w": 73,
+        "l": 33,
+        "t": 2,
+        "rate": 68.51851851851852,
+        "meanMargin": 4.175925925925926,
+        "maxAura": 6,
+        "maxAuraEither": 6,
+        "maxPower": 9,
+        "maxTokens": 5,
+        "tokenTicks": 4812,
+        "meanAura": 0.39858686616791356,
+        "highPct": 2.202826267664173,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 54
+      },
+      "combined": {
+        "matches": 108,
+        "w": 73,
+        "l": 33,
+        "t": 2,
+        "rate": 68.51851851851852,
+        "meanMargin": 3.9444444444444446,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 5,
+        "tokenTicks": 4815,
+        "meanAura": 0.37611630321910694,
+        "highPct": 0.0,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 54
+      },
+      "combined_small": {
+        "matches": 108,
+        "w": 66,
+        "l": 39,
+        "t": 3,
+        "rate": 62.5,
+        "meanMargin": 2.6203703703703702,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 4399,
+        "meanAura": 0.41145714935212546,
+        "highPct": 0.0,
+        "delta": -6.018518518518518,
+        "approx95": [
+          -14.20418629664665,
+          2.167149259609613
+        ],
+        "deals": 54
+      },
+      "combined_all": {
+        "matches": 108,
+        "w": 57,
+        "l": 49,
+        "t": 2,
+        "rate": 53.70370370370371,
+        "meanMargin": 0.9351851851851852,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 5,
+        "tokenTicks": 4143,
+        "meanAura": 0.46415640839971034,
+        "highPct": 0.0,
+        "delta": -14.814814814814813,
+        "approx95": [
+          -23.45745862776593,
+          -6.172171001863694
+        ],
+        "deals": 54
+      }
+    },
+    "105": {
+      "no_summon": {
+        "matches": 144,
+        "w": 59,
+        "l": 80,
+        "t": 5,
+        "rate": 42.70833333333333,
+        "meanMargin": -2.6041666666666665,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -25.694444444444443,
+        "approx95": [
+          -34.83647933064708,
+          -16.55240955824181
+        ],
+        "deals": 72
+      },
+      "one_token": {
+        "matches": 144,
+        "w": 96,
+        "l": 43,
+        "t": 5,
+        "rate": 68.40277777777779,
+        "meanMargin": 3.1041666666666665,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 6934,
+        "meanAura": 0.42385347562734355,
+        "highPct": 2.6968560715315837,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 72
+      },
+      "combined": {
+        "matches": 144,
+        "w": 95,
+        "l": 45,
+        "t": 4,
+        "rate": 67.36111111111111,
+        "meanMargin": 2.6944444444444446,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 6919,
+        "meanAura": 0.39760080936551523,
+        "highPct": 0.0,
+        "delta": -1.0416666666666665,
+        "approx95": [
+          -2.5548375204911284,
+          0.4715041871577952
+        ],
+        "deals": 72
+      },
+      "combined_small": {
+        "matches": 144,
+        "w": 82,
+        "l": 54,
+        "t": 8,
+        "rate": 59.72222222222222,
+        "meanMargin": 1.9513888888888888,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 6474,
+        "meanAura": 0.422613531047266,
+        "highPct": 0.0,
+        "delta": -8.680555555555555,
+        "approx95": [
+          -16.443864917158862,
+          -0.9172461939522467
+        ],
+        "deals": 72
+      },
+      "combined_all": {
+        "matches": 144,
+        "w": 65,
+        "l": 72,
+        "t": 7,
+        "rate": 47.56944444444444,
+        "meanMargin": -0.3263888888888889,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 6,
+        "tokenTicks": 6109,
+        "meanAura": 0.4298575871664757,
+        "highPct": 0.0,
+        "delta": -20.833333333333336,
+        "approx95": [
+          -29.556178521058158,
+          -12.110488145608512
+        ],
+        "deals": 72
+      }
+    },
+    "106": {
+      "no_summon": {
+        "matches": 108,
+        "w": 24,
+        "l": 80,
+        "t": 4,
+        "rate": 24.074074074074073,
+        "meanMargin": -6.314814814814815,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -22.22222222222222,
+        "approx95": [
+          -32.31129674096628,
+          -12.133147703478167
+        ],
+        "deals": 54
+      },
+      "one_token": {
+        "matches": 108,
+        "w": 48,
+        "l": 56,
+        "t": 4,
+        "rate": 46.2962962962963,
+        "meanMargin": -0.9629629629629629,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 5343,
+        "meanAura": 0.39416058394160586,
+        "highPct": 1.9464720194647203,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 54
+      },
+      "combined": {
+        "matches": 108,
+        "w": 47,
+        "l": 56,
+        "t": 5,
+        "rate": 45.83333333333333,
+        "meanMargin": -1.1203703703703705,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 7,
+        "tokenTicks": 5366,
+        "meanAura": 0.36973537085352215,
+        "highPct": 0.0,
+        "delta": -0.4629629629629629,
+        "approx95": [
+          -3.7630348041349455,
+          2.83710887820902
+        ],
+        "deals": 54
+      },
+      "combined_small": {
+        "matches": 108,
+        "w": 40,
+        "l": 65,
+        "t": 3,
+        "rate": 38.425925925925924,
+        "meanMargin": -3.3333333333333335,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 7,
+        "tokenTicks": 4802,
+        "meanAura": 0.38608912952936275,
+        "highPct": 0.0,
+        "delta": -7.87037037037037,
+        "approx95": [
+          -17.634700335036467,
+          1.8939595942957261
+        ],
+        "deals": 54
+      },
+      "combined_all": {
+        "matches": 108,
+        "w": 28,
+        "l": 77,
+        "t": 3,
+        "rate": 27.314814814814813,
+        "meanMargin": -4.12037037037037,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 7,
+        "tokenTicks": 4553,
+        "meanAura": 0.41093784318032067,
+        "highPct": 0.0,
+        "delta": -18.98148148148148,
+        "approx95": [
+          -29.499522939250994,
+          -8.463440023711966
+        ],
+        "deals": 54
+      }
+    },
+    "107": {
+      "no_summon": {
+        "matches": 142,
+        "w": 59,
+        "l": 75,
+        "t": 8,
+        "rate": 44.36619718309859,
+        "meanMargin": -1.1901408450704225,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -19.718309859154928,
+        "approx95": [
+          -29.34500602717059,
+          -10.091613691139266
+        ],
+        "deals": 71
+      },
+      "one_token": {
+        "matches": 142,
+        "w": 91,
+        "l": 51,
+        "t": 0,
+        "rate": 64.08450704225352,
+        "meanMargin": 4.126760563380282,
+        "maxAura": 5,
+        "maxAuraEither": 5,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 6586,
+        "meanAura": 0.4222593379896751,
+        "highPct": 2.474946856969329,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 71
+      },
+      "combined": {
+        "matches": 142,
+        "w": 89,
+        "l": 53,
+        "t": 0,
+        "rate": 62.676056338028175,
+        "meanMargin": 3.852112676056338,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 6592,
+        "meanAura": 0.39472087378640774,
+        "highPct": 0.0,
+        "delta": -1.4084507042253522,
+        "approx95": [
+          -3.3464706845552517,
+          0.5295692761045474
+        ],
+        "deals": 71
+      },
+      "combined_small": {
+        "matches": 142,
+        "w": 84,
+        "l": 50,
+        "t": 8,
+        "rate": 61.97183098591549,
+        "meanMargin": 2.2746478873239435,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 6344,
+        "meanAura": 0.40952080706179067,
+        "highPct": 0.0,
+        "delta": -2.112676056338028,
+        "approx95": [
+          -6.696493966076259,
+          2.471141853400203
+        ],
+        "deals": 71
+      },
+      "combined_all": {
+        "matches": 142,
+        "w": 80,
+        "l": 59,
+        "t": 3,
+        "rate": 57.3943661971831,
+        "meanMargin": 1.2183098591549295,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 6,
+        "tokenTicks": 6185,
+        "meanAura": 0.4307194826192401,
+        "highPct": 0.0,
+        "delta": -6.690140845070422,
+        "approx95": [
+          -12.665797339679129,
+          -0.7144843504617153
+        ],
+        "deals": 71
+      }
+    },
+    "108": {
+      "no_summon": {
+        "matches": 106,
+        "w": 30,
+        "l": 73,
+        "t": 3,
+        "rate": 29.71698113207547,
+        "meanMargin": -4.89622641509434,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -34.90566037735849,
+        "approx95": [
+          -44.36362765952311,
+          -25.447693095193863
+        ],
+        "deals": 53
+      },
+      "one_token": {
+        "matches": 106,
+        "w": 68,
+        "l": 37,
+        "t": 1,
+        "rate": 64.62264150943396,
+        "meanMargin": 2.9622641509433962,
+        "maxAura": 3,
+        "maxAuraEither": 3,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 5099,
+        "meanAura": 0.3688958619337125,
+        "highPct": 2.176897430868798,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 53
+      },
+      "combined": {
+        "matches": 106,
+        "w": 65,
+        "l": 40,
+        "t": 1,
+        "rate": 61.79245283018868,
+        "meanMargin": 2.688679245283019,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 5102,
+        "meanAura": 0.34907879263034103,
+        "highPct": 0.0,
+        "delta": -2.8301886792452833,
+        "approx95": [
+          -5.970655170174634,
+          0.3102778116840672
+        ],
+        "deals": 53
+      },
+      "combined_small": {
+        "matches": 106,
+        "w": 58,
+        "l": 45,
+        "t": 3,
+        "rate": 56.132075471698116,
+        "meanMargin": -0.009433962264150943,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 6,
+        "tokenTicks": 4667,
+        "meanAura": 0.38397257338761515,
+        "highPct": 0.0,
+        "delta": -8.49056603773585,
+        "approx95": [
+          -15.21390311798449,
+          -1.767228957487208
+        ],
+        "deals": 53
+      },
+      "combined_all": {
+        "matches": 106,
+        "w": 44,
+        "l": 59,
+        "t": 3,
+        "rate": 42.924528301886795,
+        "meanMargin": -1.9528301886792452,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 6,
+        "maxTokens": 6,
+        "tokenTicks": 4402,
+        "meanAura": 0.3941390277146751,
+        "highPct": 0.0,
+        "delta": -21.69811320754717,
+        "approx95": [
+          -30.65440944069814,
+          -12.741816974396203
+        ],
+        "deals": 53
+      }
+    },
+    "113": {
+      "no_summon": {
+        "matches": 142,
+        "w": 53,
+        "l": 78,
+        "t": 11,
+        "rate": 41.19718309859155,
+        "meanMargin": -2.647887323943662,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -38.38028169014084,
+        "approx95": [
+          -48.10262826960957,
+          -28.657935110672113
+        ],
+        "deals": 71
+      },
+      "one_token": {
+        "matches": 142,
+        "w": 111,
+        "l": 27,
+        "t": 4,
+        "rate": 79.5774647887324,
+        "meanMargin": 7.02112676056338,
+        "maxAura": 7,
+        "maxAuraEither": 7,
+        "maxPower": 11,
+        "maxTokens": 6,
+        "tokenTicks": 6733,
+        "meanAura": 1.4681419872270904,
+        "highPct": 37.947423139759394,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 71
+      },
+      "combined": {
+        "matches": 142,
+        "w": 105,
+        "l": 33,
+        "t": 4,
+        "rate": 75.35211267605634,
+        "meanMargin": 5.190140845070423,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 7,
+        "tokenTicks": 6982,
+        "meanAura": 1.0890862217129762,
+        "highPct": 0.0,
+        "delta": -4.225352112676056,
+        "approx95": [
+          -9.69696104104683,
+          1.2462568156947187
+        ],
+        "deals": 71
+      },
+      "combined_small": {
+        "matches": 142,
+        "w": 89,
+        "l": 50,
+        "t": 3,
+        "rate": 63.732394366197184,
+        "meanMargin": 3.0140845070422535,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 7,
+        "tokenTicks": 6786,
+        "meanAura": 1.0694076038903626,
+        "highPct": 0.0,
+        "delta": -15.845070422535212,
+        "approx95": [
+          -23.017224470778167,
+          -8.672916374292257
+        ],
+        "deals": 71
+      },
+      "combined_all": {
+        "matches": 142,
+        "w": 86,
+        "l": 52,
+        "t": 4,
+        "rate": 61.97183098591549,
+        "meanMargin": 1.9154929577464788,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 8,
+        "tokenTicks": 6590,
+        "meanAura": 1.0679817905918059,
+        "highPct": 0.0,
+        "delta": -17.6056338028169,
+        "approx95": [
+          -25.493450688821383,
+          -9.717816916812417
+        ],
+        "deals": 71
+      }
+    },
+    "114": {
+      "no_summon": {
+        "matches": 106,
+        "w": 40,
+        "l": 60,
+        "t": 6,
+        "rate": 40.56603773584906,
+        "meanMargin": -2.509433962264151,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -20.754716981132077,
+        "approx95": [
+          -29.87469511433773,
+          -11.634738847926425
+        ],
+        "deals": 53
+      },
+      "one_token": {
+        "matches": 106,
+        "w": 63,
+        "l": 39,
+        "t": 4,
+        "rate": 61.32075471698113,
+        "meanMargin": 2.169811320754717,
+        "maxAura": 5,
+        "maxAuraEither": 5,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 5222,
+        "meanAura": 0.6501340482573726,
+        "highPct": 6.338567598621218,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 53
+      },
+      "combined": {
+        "matches": 106,
+        "w": 63,
+        "l": 39,
+        "t": 4,
+        "rate": 61.32075471698113,
+        "meanMargin": 1.5,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 5207,
+        "meanAura": 0.5713462646437488,
+        "highPct": 0.0,
+        "delta": 0.0,
+        "approx95": [
+          -3.733502657021351,
+          3.733502657021351
+        ],
+        "deals": 53
+      },
+      "combined_small": {
+        "matches": 106,
+        "w": 53,
+        "l": 48,
+        "t": 5,
+        "rate": 52.358490566037744,
+        "meanMargin": -0.14150943396226415,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 4807,
+        "meanAura": 0.5881006864988558,
+        "highPct": 0.0,
+        "delta": -8.962264150943396,
+        "approx95": [
+          -16.781962651527078,
+          -1.142565650359714
+        ],
+        "deals": 53
+      },
+      "combined_all": {
+        "matches": 106,
+        "w": 44,
+        "l": 57,
+        "t": 5,
+        "rate": 43.86792452830189,
+        "meanMargin": -1.9433962264150944,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 4578,
+        "meanAura": 0.5674967234600262,
+        "highPct": 0.0,
+        "delta": -17.452830188679243,
+        "approx95": [
+          -25.43686535156953,
+          -9.468795025788957
+        ],
+        "deals": 53
+      }
+    },
+    "115": {
+      "no_summon": {
+        "matches": 142,
+        "w": 49,
+        "l": 90,
+        "t": 3,
+        "rate": 35.563380281690144,
+        "meanMargin": -3.619718309859155,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -21.830985915492956,
+        "approx95": [
+          -30.339613694238867,
+          -13.322358136747045
+        ],
+        "deals": 71
+      },
+      "one_token": {
+        "matches": 142,
+        "w": 78,
+        "l": 57,
+        "t": 7,
+        "rate": 57.3943661971831,
+        "meanMargin": 0.6338028169014085,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 6,
+        "maxTokens": 6,
+        "tokenTicks": 6850,
+        "meanAura": 0.39197080291970804,
+        "highPct": 3.124087591240876,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 71
+      },
+      "combined": {
+        "matches": 142,
+        "w": 79,
+        "l": 57,
+        "t": 6,
+        "rate": 57.74647887323944,
+        "meanMargin": 0.5492957746478874,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 5,
+        "maxTokens": 6,
+        "tokenTicks": 6814,
+        "meanAura": 0.36689169357205753,
+        "highPct": 0.0,
+        "delta": 0.35211267605633806,
+        "approx95": [
+          -2.1525784195931963,
+          2.8568037717058723
+        ],
+        "deals": 71
+      },
+      "combined_small": {
+        "matches": 142,
+        "w": 65,
+        "l": 74,
+        "t": 3,
+        "rate": 46.83098591549296,
+        "meanMargin": -1.4929577464788732,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 5,
+        "maxTokens": 6,
+        "tokenTicks": 6221,
+        "meanAura": 0.3941488506670953,
+        "highPct": 0.0,
+        "delta": -10.56338028169014,
+        "approx95": [
+          -17.205553763151297,
+          -3.9212068002289824
+        ],
+        "deals": 71
+      },
+      "combined_all": {
+        "matches": 142,
+        "w": 60,
+        "l": 79,
+        "t": 3,
+        "rate": 43.309859154929576,
+        "meanMargin": -2.5,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 4,
+        "maxTokens": 6,
+        "tokenTicks": 5909,
+        "meanAura": 0.39939075985784395,
+        "highPct": 0.0,
+        "delta": -14.084507042253522,
+        "approx95": [
+          -22.233681590895934,
+          -5.935332493611112
+        ],
+        "deals": 71
+      }
+    },
+    "116": {
+      "no_summon": {
+        "matches": 106,
+        "w": 39,
+        "l": 61,
+        "t": 6,
+        "rate": 39.62264150943396,
+        "meanMargin": -1.3396226415094339,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -25.943396226415093,
+        "approx95": [
+          -37.44796704223975,
+          -14.438825410590434
+        ],
+        "deals": 53
+      },
+      "one_token": {
+        "matches": 106,
+        "w": 68,
+        "l": 35,
+        "t": 3,
+        "rate": 65.56603773584906,
+        "meanMargin": 4.330188679245283,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 4937,
+        "meanAura": 0.43022078185132673,
+        "highPct": 2.4913915333198298,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 53
+      },
+      "combined": {
+        "matches": 106,
+        "w": 68,
+        "l": 35,
+        "t": 3,
+        "rate": 65.56603773584906,
+        "meanMargin": 4.169811320754717,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 4925,
+        "meanAura": 0.4107614213197969,
+        "highPct": 0.0,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 53
+      },
+      "combined_small": {
+        "matches": 106,
+        "w": 65,
+        "l": 37,
+        "t": 4,
+        "rate": 63.20754716981132,
+        "meanMargin": 2.5754716981132075,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 4480,
+        "meanAura": 0.42924107142857143,
+        "highPct": 0.0,
+        "delta": -2.358490566037736,
+        "approx95": [
+          -10.197084861793204,
+          5.480103729717731
+        ],
+        "deals": 53
+      },
+      "combined_all": {
+        "matches": 106,
+        "w": 55,
+        "l": 49,
+        "t": 2,
+        "rate": 52.83018867924528,
+        "meanMargin": 0.5660377358490566,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 4376,
+        "meanAura": 0.4657221206581353,
+        "highPct": 0.0,
+        "delta": -12.735849056603774,
+        "approx95": [
+          -23.264611316931777,
+          -2.207086796275771
+        ],
+        "deals": 53
+      }
+    },
+    "117": {
+      "no_summon": {
+        "matches": 142,
+        "w": 62,
+        "l": 72,
+        "t": 8,
+        "rate": 46.478873239436616,
+        "meanMargin": -2.091549295774648,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -21.47887323943662,
+        "approx95": [
+          -30.341590004774808,
+          -12.616156474098432
+        ],
+        "deals": 71
+      },
+      "one_token": {
+        "matches": 142,
+        "w": 93,
+        "l": 42,
+        "t": 7,
+        "rate": 67.95774647887323,
+        "meanMargin": 3.380281690140845,
+        "maxAura": 6,
+        "maxAuraEither": 6,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 7168,
+        "meanAura": 0.375,
+        "highPct": 1.9810267857142858,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 71
+      },
+      "combined": {
+        "matches": 142,
+        "w": 95,
+        "l": 39,
+        "t": 8,
+        "rate": 69.71830985915493,
+        "meanMargin": 3.183098591549296,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 7207,
+        "meanAura": 0.3538226724018316,
+        "highPct": 0.0,
+        "delta": 1.7605633802816902,
+        "approx95": [
+          -1.3977534633338677,
+          4.918880223897248
+        ],
+        "deals": 71
+      },
+      "combined_small": {
+        "matches": 142,
+        "w": 83,
+        "l": 53,
+        "t": 6,
+        "rate": 60.56338028169014,
+        "meanMargin": 1.5070422535211268,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 6422,
+        "meanAura": 0.38959825599501713,
+        "highPct": 0.0,
+        "delta": -7.394366197183098,
+        "approx95": [
+          -15.09625321776719,
+          0.30752082340099385
+        ],
+        "deals": 71
+      },
+      "combined_all": {
+        "matches": 142,
+        "w": 74,
+        "l": 66,
+        "t": 2,
+        "rate": 52.816901408450704,
+        "meanMargin": -0.4154929577464789,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 5919,
+        "meanAura": 0.39263389085994255,
+        "highPct": 0.0,
+        "delta": -15.140845070422534,
+        "approx95": [
+          -23.334152803493943,
+          -6.9475373373511236
+        ],
+        "deals": 71
+      }
+    },
+    "118": {
+      "no_summon": {
+        "matches": 108,
+        "w": 46,
+        "l": 61,
+        "t": 1,
+        "rate": 43.05555555555556,
+        "meanMargin": -2.388888888888889,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -20.37037037037037,
+        "approx95": [
+          -30.89948384228427,
+          -9.841256898456471
+        ],
+        "deals": 54
+      },
+      "one_token": {
+        "matches": 108,
+        "w": 67,
+        "l": 38,
+        "t": 3,
+        "rate": 63.42592592592593,
+        "meanMargin": 2.490740740740741,
+        "maxAura": 6,
+        "maxAuraEither": 6,
+        "maxPower": 9,
+        "maxTokens": 6,
+        "tokenTicks": 5126,
+        "meanAura": 0.5261412407335154,
+        "highPct": 5.754974639094811,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 54
+      },
+      "combined": {
+        "matches": 108,
+        "w": 65,
+        "l": 40,
+        "t": 3,
+        "rate": 61.57407407407407,
+        "meanMargin": 2.1574074074074074,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 5064,
+        "meanAura": 0.4385860979462875,
+        "highPct": 0.0,
+        "delta": -1.8518518518518516,
+        "approx95": [
+          -4.705037487478479,
+          1.0013337837747756
+        ],
+        "deals": 54
+      },
+      "combined_small": {
+        "matches": 108,
+        "w": 56,
+        "l": 48,
+        "t": 4,
+        "rate": 53.70370370370371,
+        "meanMargin": 0.6666666666666666,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 6,
+        "tokenTicks": 4783,
+        "meanAura": 0.4643529165795526,
+        "highPct": 0.0,
+        "delta": -9.722222222222223,
+        "approx95": [
+          -19.010350871159424,
+          -0.43409357328502196
+        ],
+        "deals": 54
+      },
+      "combined_all": {
+        "matches": 108,
+        "w": 46,
+        "l": 58,
+        "t": 4,
+        "rate": 44.44444444444444,
+        "meanMargin": -1.1574074074074074,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 6,
+        "tokenTicks": 4588,
+        "meanAura": 0.479075850043592,
+        "highPct": 0.0,
+        "delta": -18.98148148148148,
+        "approx95": [
+          -28.494368750844103,
+          -9.46859421211886
+        ],
+        "deals": 54
+      }
+    },
+    "119": {
+      "no_summon": {
+        "matches": 144,
+        "w": 51,
+        "l": 86,
+        "t": 7,
+        "rate": 37.84722222222222,
+        "meanMargin": -2.7777777777777777,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -28.47222222222222,
+        "approx95": [
+          -37.04875877382655,
+          -19.895685670617894
+        ],
+        "deals": 72
+      },
+      "one_token": {
+        "matches": 144,
+        "w": 91,
+        "l": 44,
+        "t": 9,
+        "rate": 66.31944444444444,
+        "meanMargin": 3.486111111111111,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 12,
+        "maxTokens": 7,
+        "tokenTicks": 8352,
+        "meanAura": 0.3590756704980843,
+        "highPct": 2.406609195402299,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 72
+      },
+      "combined": {
+        "matches": 144,
+        "w": 87,
+        "l": 47,
+        "t": 10,
+        "rate": 63.888888888888886,
+        "meanMargin": 3.2222222222222223,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 7,
+        "tokenTicks": 8318,
+        "meanAura": 0.3339745131041116,
+        "highPct": 0.0,
+        "delta": -2.430555555555556,
+        "approx95": [
+          -4.632106887911151,
+          -0.2290042231999605
+        ],
+        "deals": 72
+      },
+      "combined_small": {
+        "matches": 144,
+        "w": 74,
+        "l": 60,
+        "t": 10,
+        "rate": 54.861111111111114,
+        "meanMargin": 1.8402777777777777,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 11,
+        "maxTokens": 6,
+        "tokenTicks": 7508,
+        "meanAura": 0.3935801811401172,
+        "highPct": 0.0,
+        "delta": -11.458333333333332,
+        "approx95": [
+          -19.20818661832958,
+          -3.7084800483370826
+        ],
+        "deals": 72
+      },
+      "combined_all": {
+        "matches": 144,
+        "w": 68,
+        "l": 70,
+        "t": 6,
+        "rate": 49.30555555555556,
+        "meanMargin": 0.1527777777777778,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 10,
+        "maxTokens": 7,
+        "tokenTicks": 7125,
+        "meanAura": 0.40350877192982454,
+        "highPct": 0.0,
+        "delta": -17.01388888888889,
+        "approx95": [
+          -25.227945119894837,
+          -8.799832657882941
+        ],
+        "deals": 72
+      }
+    },
+    "120": {
+      "no_summon": {
+        "matches": 108,
+        "w": 35,
+        "l": 69,
+        "t": 4,
+        "rate": 34.25925925925926,
+        "meanMargin": -1.6759259259259258,
+        "maxAura": 0,
+        "maxAuraEither": 0,
+        "maxPower": 0,
+        "maxTokens": 0,
+        "tokenTicks": 0,
+        "meanAura": 0.0,
+        "highPct": 0.0,
+        "delta": -26.851851851851855,
+        "approx95": [
+          -37.36324450311886,
+          -16.340459200584853
+        ],
+        "deals": 54
+      },
+      "one_token": {
+        "matches": 108,
+        "w": 64,
+        "l": 40,
+        "t": 4,
+        "rate": 61.111111111111114,
+        "meanMargin": 3.175925925925926,
+        "maxAura": 4,
+        "maxAuraEither": 4,
+        "maxPower": 10,
+        "maxTokens": 8,
+        "tokenTicks": 6595,
+        "meanAura": 0.378620166793025,
+        "highPct": 2.0621683093252465,
+        "delta": 0.0,
+        "approx95": [
+          0.0,
+          0.0
+        ],
+        "deals": 54
+      },
+      "combined": {
+        "matches": 108,
+        "w": 62,
+        "l": 43,
+        "t": 3,
+        "rate": 58.79629629629629,
+        "meanMargin": 2.935185185185185,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 8,
+        "maxTokens": 8,
+        "tokenTicks": 6629,
+        "meanAura": 0.3522401568864082,
+        "highPct": 0.0,
+        "delta": -2.314814814814815,
+        "approx95": [
+          -4.990991902305091,
+          0.3613622726754615
+        ],
+        "deals": 54
+      },
+      "combined_small": {
+        "matches": 108,
+        "w": 52,
+        "l": 51,
+        "t": 5,
+        "rate": 50.46296296296296,
+        "meanMargin": -0.10185185185185185,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 8,
+        "tokenTicks": 5942,
+        "meanAura": 0.4178727701110737,
+        "highPct": 0.0,
+        "delta": -10.648148148148149,
+        "approx95": [
+          -18.15672913705767,
+          -3.139567159238628
+        ],
+        "deals": 54
+      },
+      "combined_all": {
+        "matches": 108,
+        "w": 46,
+        "l": 58,
+        "t": 4,
+        "rate": 44.44444444444444,
+        "meanMargin": -1.8425925925925926,
+        "maxAura": 2,
+        "maxAuraEither": 2,
+        "maxPower": 7,
+        "maxTokens": 8,
+        "tokenTicks": 5782,
+        "meanAura": 0.4219993081978554,
+        "highPct": 0.0,
+        "delta": -16.666666666666664,
+        "approx95": [
+          -26.783420454209573,
+          -6.549912879123756
+        ],
+        "deals": 54
+      }
+    }
+  }
+}
