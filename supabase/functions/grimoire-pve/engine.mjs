@@ -1,4 +1,4 @@
-import * as combat from '../../../pve/combat.mjs'
+import * as combat from './combat.mjs'
 const collection={bag:[],gilt:[],hero:'Знамя героя'}
 const {divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell}=combat
 const cards=combat.cards.slice(),profiles=combat.units.slice()
@@ -226,7 +226,7 @@ const miller=[
  ['Фулько Миллер — Некроматон',6,0,3,'Акт IV · +1 за каждое своё Заклинание, до +2. Ещё +1, пока у врат 10 прочности или меньше.',(h,n,a,b,game)=>Math.min(2,n(2))+Number(game.gate<=10)],
  ['Подложный приказ',6,0,3,'Акты I и II · +1 за карту Архива и +1 за Предмет (по одному разу).',(h,n)=>Number(n(0)>0)+Number(n(1)>0)]
 ]
-const first=profiles.length,doctor=miller.map((c,j)=>first+j),suit=i=>i<first?-1:miller[i-first][3]
+const first=profiles.length,doctor=miller.map((c,j)=>first+j),suit=i=>i<first||i===223?-1:miller[i-first][3]
 const bossForms=[first+19,first+20]
 const isBoss=id=>bossForms.includes(id)
 function enemyDeck(k){
@@ -243,13 +243,22 @@ for(const [name,value,r,s,detail] of miller){
  profiles.push([suits[s],value,'',r,detail]);basePower.push(value)
 }
 
+const mutant040=first+miller.length
+if(mutant040!==223)throw Error("Campaign token ID collision")
+cards.push(["Экспериментальный мутант","Призыв","/cards/summons/mutant.webp?v=028","Временное существо"])
+profiles.push(["Призыв",1,"token",1,"Временное существо. Не входит в колоду, сброс или перенос между раундами. Максимум +2 силы от постоянных аур."])
+names.push(cards[mutant040][0]);basePower.push(1);talents.push("Призыв");desc.push(profiles[mutant040][4])
+
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true){
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true,patch017=true,patch018=true,patch022=true,patch023=true,patch024=true,fulko040=true){
  const catalogue=modern?combat.units:oldUnits
  catalogue.forEach((p,i)=>{
-  if(modern)p=combat.knightProfile019(i,p,patch019)
+  if(modern)p=combat.cardProfile024(i,p,patch024); if(modern)p=combat.cardProfile023(i,p,patch023); if(modern)p=combat.cardProfile018(i,p,patch018); if(modern)p=combat.cardProfile017(i,combat.knightProfile019(i,p,patch019),patch017)
   if(modern&&!patch013&&(i===29||i===127))p=[...p.slice(0,3),2,...p.slice(4)]
+  if(modern&&i===67&&!patch022)p=[p[0],4,p[2],p[3],'При выходе отключает способность выбранной обычной карты противника. При розыгрыше «Рассеивания магии» первый из союзников (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 к силе до конца раунда.']
+  if(modern&&i===68&&!patch022)p=[...p.slice(0,4),'При выходе выманивает первого врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других карт. Пропускает богов и боссов Хроник.']
+  if(modern&&i===67&&fulko040)p=[...p.slice(0,4),"При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При розыгрыше «Рассеивания магии» первый активный союзник (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 до конца раунда."]
   profiles[i]=p
   talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616||(i===55||i===75)&&!patch617)?combat.legacyDescription(i,supply1):p[4]
  })
@@ -259,7 +268,7 @@ function campaign(game,boards=game.boards){
 }
 // Doctor cards follow the same rank-based modifiers as ordinary units.
 function power(i,a,b,game=g){
- if(i<first)return strength(i,a,b)
+ if(i<first||i===mutant040)return strength(i,a,b)
  const has=j=>a.includes(first+j),count=s=>a.filter(x=>suit(x)===s).length
  const tools=has(8)&&a.filter(x=>suit(x)===1&&x!==first+8).slice(0,3).includes(i)
  return strength(i,a,b)+Number(tools)+(miller[i-first][5]?.(has,count,a,b,game)||0)
@@ -310,7 +319,7 @@ function score(g,boards=g.boards){
  if(g.k===2)bonus=[4*(ranks[0][0]>ranks[1][0]),3*(ranks[1][1]>ranks[0][1])]
  if(g.k===3)bonus=[g.chase+(g.balance===2&&conspiracy&&a.filter(i=>i<first&&basePower[i]<=4).length>=2?3:0),Number(conspiracy)*(g.balance===2?2:2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
  bonus[1]+=pressureBonus(g,boards)
- const support=a.length>=3?g.support:0
+ const support=a.filter(i=>i!==mutant040).length>=3?g.support:0
  bonus[0]+=support
  const totals=ranks.map((rs,j)=>rs.reduce((x,y)=>x+y,bonus[j]))
  return {values,ranks,bonus,totals,support}
@@ -365,7 +374,7 @@ function advance(g){
  }
  const keep=g.magic?.supply1?combat.carryOver(g,basePower):null
  if(g.magic){
-  if(!keep)for(const side of [0,1])g.magic.discard[side].push(...g.boards[side])
+  if(!keep)for(const side of [0,1])g.magic.discard[side].push(...g.boards[side].filter(i=>i!==mutant040))
   g.magic.casts52=[0,0]
  }
  g.starter=a===b?1-g.starter:Number(b>a)
@@ -393,6 +402,7 @@ function move(g,i,target){
   campaign(g).play(i,target)
   if(isSpell(i))(g.spent??=[]).push(i)
   const fx=g.magic.fx
+  for(const id of fx.summoned||[])g.log.unshift("Призыв · "+names[id])
   for(const [id] of fx.hits)g.log.unshift('Урон · '+names[id])
   for(const [,id] of fx.deaths)g.log.unshift('Погибает · '+names[id])
   if(fx.shift){
@@ -504,9 +514,16 @@ function decide(g){
 // A cached client may finish an encounter it understands. Starting a new
 // encounter or viewing a version 2 board requires the matching score rules.
 export function needsRefresh(snapshot,body){
+ if(body.mutants015!==true)return true
  const state=snapshot.state,start=body.act==='start'
+ if((start||state?.magic?.fulko040)&&body.fulko040!==true)return true
  if(!start&&!state?.magic?.supply1)return false
  if(body.supply1!==true)return true
+ if((start||state?.magic?.gods024)&&body.gods024!==true)return true
+ if((start||state?.magic?.balance023)&&body.balance023!==true)return true
+ if((start||state?.magic?.directed022)&&body.directed022!==true)return true
+ if((start||state?.magic?.balance018)&&body.balance018!==true)return true
+ if((start||state?.magic?.balance017)&&body.balance017!==true)return true
  if((start||state?.magic?.rows013)&&body.rows013!==true)return true
  if((start||state?.magic?.knights019)&&body.knights019!==true)return true
  if((start||state?.magic?.aura617)&&body.aura617!==true)return true
@@ -518,7 +535,7 @@ export function needsRefresh(snapshot,body){
 export function step(snapshot,b){
  const {act,x}=b
  g=combat.upgrade(snapshot.state)
- useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013)
+ useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013,act==='start'||!!g?.magic?.balance017,act==='start'||!!g?.magic?.balance018,act==='start'||!!g?.magic?.directed022,act==='start'||!!g?.magic?.balance023,act==='start'||!!g?.magic?.gods024,act==='start'||!!g?.magic?.fulko040)
  if(act==='start'){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
@@ -549,7 +566,7 @@ export function visible(snapshot){
  const state=combat.upgrade(stored)
  if(!state)return {...account,state:null}
  g=state
- useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013)
+ useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013,!!state.magic?.balance017,!!state.magic?.balance018,!!state.magic?.directed022,!!state.magic?.balance023,!!state.magic?.gods024,!!state.magic?.fulko040)
  const totals=score(state).totals
  const {stocks,hands,focus,risk,honors,usedDeck,...board}=state
  const peek=board.boards[0].includes(60)?hands[1].slice(0,2):[]
