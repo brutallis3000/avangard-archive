@@ -1,0 +1,33 @@
+--- a/game.mjs
++++ b/game.mjs
+@@ -10,6 +10,7 @@
+ const count=(p,i)=>cnt(p.bag,i)
+ export const diamondIds=[24,72,107,108]
+ export const diamondPrice=6000
++export const pantheonPrice=4000
+ const gold=(p,i)=>cnt(p.foils,i)
+ const diamond=(p,i)=>cnt(p.diamonds||[],i)
+ const plain=(p,i)=>Math.max(0,count(p,i)-gold(p,i)-diamond(p,i))
+@@ -29,11 +30,11 @@
+ const gift=(p,i,g=false,d=false)=>{p.bag.push(i);if(d)(p.diamonds??=[]).push(i);else if(g)p.foils.push(i)}
+ const mutantPool=[27,185,186,187,188,189,190]
+ export function pack(p,t,paid=false){
+- check(t!==5||paid,'Алмазный набор доступен только в Лавке')
++ check(![5,6].includes(t)||paid,'Этот набор доступен только в Лавке')
+  const ids=[],take=pool=>ids.push(draw(pool.filter(i=>!ids.includes(i))))
+ 
+  if(t==='lands')take(allIds.filter(i=>i>=141&&i<=157))
+- if(rand(100)<3)take(divines)
++ if(t===6||rand(100)<3)take(divines)
+  if(t===2)take(legendary)
+  // Preserve the old pool size with three normal slots for former common knights.
+  while(ids.length<5){
+@@ -857,7 +858,7 @@
+  const candidates=same.length?same:pool,fresh=candidates.filter(k=>!p.questPrevious?.includes(k))
+  check(candidates.length);p.dailies[x]=make(draw(fresh.length?fresh:candidates));p.roll=false;break}
+  case 'buy':{
+- check(Number.isInteger(x)&&x>=0&&x<6);const price=[200,400,1200,2000,800,diamondPrice][x]
++ check(Number.isInteger(x)&&x>=0&&x<7);const price=[200,400,1200,2000,800,diamondPrice,pantheonPrice][x]
+  check(Number.isInteger(x)&&price&&p.coins>=price,'Не хватает монет')
+  p.coins-=price;extraData=pack(p,x,true);extraData.packDust=30;p.dust+=extraData.packDust;break}
+  case 'loginPack':
