@@ -20,6 +20,46 @@ rarityFrameStyle.textContent+=`
 `;
 rarityFrameStyle.textContent+=`.tile.summonedToken{--tone:#8edbcf!important;--edge-dark:#193e3e!important;border-color:#629e9a;background:linear-gradient(145deg,#132f30,#10151d)}.tile.summonedToken .art{display:grid;place-items:center;background:radial-gradient(ellipse,#48746a,#162c32 70%)}.tokenEmblem{font-size:clamp(22px,6vw,52px);color:#bcfff2;text-shadow:0 0 15px #65d8ca}.tile[data-rarity="summon"] .label small{color:#a7e6d9}.tile.summonAppeared{animation:summonAppears .5s ease-out}@keyframes summonAppears{from{opacity:.15;transform:scale(.7);filter:brightness(2)}to{opacity:1;transform:scale(1);filter:none}}`;
 rarityFrameStyle.textContent+=`.tile.summonedToken.tokenIllustrated .art{display:block;overflow:hidden}.tile.summonedToken.tokenIllustrated .art img{width:100%;height:100%;object-fit:cover;object-position:center center}`;
+rarityFrameStyle.textContent+=`
+/* Premium seals: layers sit inside each cover, including the two torn halves. */
+.ravenCover:is(.diamondPack,.pantheonPack):before,
+.ravenCover:is(.diamondPack,.pantheonPack):after{
+ content:""!important;display:block;position:absolute;inset:0;pointer-events:none;clip-path:none;box-shadow:none;
+ mix-blend-mode:screen;will-change:opacity;
+}
+.ravenCover.diamondPack:before{
+ background:radial-gradient(ellipse at 50% 45%,#d1faff82 0%,#41c7ff30 16%,transparent 42%),
+ radial-gradient(circle at 23% 43%,#c9faff90 0%,transparent 5%),
+ radial-gradient(circle at 77% 43%,#c9faff90 0%,transparent 5%);
+ animation:diamondBreath 5s ease-in-out infinite;
+}
+.ravenCover.diamondPack:after{
+ background:linear-gradient(124deg,transparent 39%,#79d8ff18 43%,#e8ffffba 49%,#81dfff30 52%,transparent 58%) 160% 0/250% 100% no-repeat;
+ animation:diamondRefraction 7s ease-in-out infinite;
+}
+.ravenCover.pantheonPack:before{
+ background:radial-gradient(ellipse at 50% 43%,#fff4afc0 0%,#ffb54350 10%,#f59c1720 24%,transparent 44%),
+ linear-gradient(90deg,transparent 48%,#ffcf6040 49.6%,#fff0ae50 50%,#ffcf6040 50.4%,transparent 52%);
+ animation:pantheonBreath 5.8s ease-in-out infinite;
+}
+.ravenCover.pantheonPack:after{
+ background:conic-gradient(from 13deg at 50% 43%,transparent 0deg,#ffcf7055 8deg,transparent 19deg,transparent 41deg,#ffcf7055 49deg,transparent 60deg,transparent 90deg,#ffcf7055 98deg,transparent 109deg,transparent 132deg,#ffcf7055 140deg,transparent 151deg,transparent 180deg,#ffcf7055 188deg,transparent 199deg,transparent 222deg,#ffcf7055 230deg,transparent 241deg,transparent 270deg,#ffcf7055 278deg,transparent 289deg,transparent 312deg,#ffcf7055 320deg,transparent 331deg);
+ mask-image:radial-gradient(ellipse at 50% 43%,#000 0%,#0008 19%,transparent 47%);
+ transform-origin:50% 43%;
+ animation:pantheonRays 19s linear infinite;
+}
+.ravenCover:is(.diamondPack,.pantheonPack) small{z-index:2}
+@keyframes diamondBreath{0%,100%{opacity:.20}50%{opacity:.76}}
+@keyframes diamondRefraction{0%,25%{background-position:160% 0;opacity:0}32%{opacity:.65}62%{background-position:-80% 0;opacity:.65}70%,100%{background-position:-80% 0;opacity:0}}
+@keyframes pantheonBreath{0%,100%{opacity:.25}50%{opacity:.88}}
+@keyframes pantheonRays{from{transform:rotate(0);opacity:.37}to{transform:rotate(360deg);opacity:.37}}
+.packCase:has(.diamondPack) .packWax{color:#eaffff;background:radial-gradient(#287a9f,#0b3049 52%,#8feaff 60%,#0a1a2c 73%);box-shadow:inset 1px 2px 2px #c5f9ff90,0 6px 6px #0009,0 0 28px #5ad9ff85}
+.packCase:has(.pantheonPack) .packWax{color:#fff3b5;background:radial-gradient(#be8732,#694412 52%,#efc767 60%,#3b1b19 73%);box-shadow:inset 1px 2px 2px #fff3a890,0 6px 6px #0009,0 0 28px #ffc14c85}
+@media(prefers-reduced-motion:reduce){
+ .ravenCover:is(.diamondPack,.pantheonPack):before{animation:none;opacity:.25}
+ .ravenCover:is(.diamondPack,.pantheonPack):after{animation:none;opacity:0}
+}
+`;
 root.append(rarityFrameStyle);
 const newAlbumStyle=document.createElement('style');newAlbumStyle.textContent=`
 #albumCards .tile.albumNew{outline:1px solid #e6b569;outline-offset:1px}
@@ -5187,10 +5227,14 @@ function createSoundtrack(refresh, isToggle) {
   // Presentation only. The server has already applied all rewards before reveal runs.
   const shopBase = shop
   shop = function () {
-    return shopBase() + '<div class="packDemo"><button type="button" data-pack-demo>Посмотреть пример открытия</button><small>Без покупки и наград</small></div>'
+    return shopBase() + '<div class="packDemo"><button type="button" data-pack-demo="2">Пример открытия</button> <button type="button" data-pack-demo="6">Печать Пантеона</button> <button type="button" data-pack-demo="5">Алмазная печать</button><small>Без покупки и наград</small></div>'
   }
   ui.addEventListener('click', event => {
-    if (event.target.closest('[data-pack-demo]')) openPack([25, 142, 175, 110, 24], 'preview', 2)
+    const demoButton=event.target.closest('[data-pack-demo]')
+    if(demoButton){
+      const packId=Number(demoButton.dataset.packDemo)
+      if([2,5,6].includes(packId))openPack([25,142,175,110,24],'preview',packId)
+    }
   })
   reveal = (ids, act, packId) => openPack(ids, act, packId)
 
