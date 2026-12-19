@@ -226,7 +226,7 @@ const miller=[
  ['Фулько Миллер — Некроматон',6,0,3,'Акт IV · +1 за каждое своё Заклинание, до +2. Ещё +1, пока у врат 10 прочности или меньше.',(h,n,a,b,game)=>Math.min(2,n(2))+Number(game.gate<=10)],
  ['Подложный приказ',6,0,3,'Акты I и II · +1 за карту Архива и +1 за Предмет (по одному разу).',(h,n)=>Number(n(0)>0)+Number(n(1)>0)]
 ]
-const first=profiles.length,doctor=miller.map((c,j)=>first+j),suit=i=>i<first||i===223?-1:miller[i-first][3]
+const first=profiles.length,doctor=miller.map((c,j)=>first+j),suit=i=>i<first||i===223||combat.isToken(i)?-1:miller[i-first][3]
 const bossForms=[first+19,first+20]
 const isBoss=id=>bossForms.includes(id)
 function enemyDeck(k){
@@ -249,16 +249,44 @@ cards.push(["Экспериментальный мутант","Призыв","/c
 profiles.push(["Призыв",1,"token",1,"Временное существо. Не входит в колоду, сброс или перенос между раундами. Максимум +2 силы от постоянных аур."])
 names.push(cards[mutant040][0]);basePower.push(1);talents.push("Призыв");desc.push(profiles[mutant040][4])
 
+
+const isSummon=i=>i===mutant040||combat.isToken(i)
+const summonArt={400:"rat-swarm",401:"mutant",402:"necromechanical",403:"necromechanical",404:"cultist",405:"rat-swarm",406:"rat-swarm",407:"infected",408:"garrison",409:"necrofae-v2",410:"necrofae-v2",411:"forest-fae-v2",412:"forge-golem"}
+for(const id of combat.tokenIds){
+ const c=combat.summonCards[id],p=combat.summonProfiles[id];
+ while(cards.length<id){const n=cards.length;cards.push(["—"+n,"","", ""]);profiles.push(["",0,"",0,""]);basePower.push(0);talents.push("");desc.push("");names.push("—"+n)}
+ cards[id]=[c[0],c[1],"/cards/summons/"+summonArt[id]+".webp?v=028",c[3]]
+ profiles[id]=[p[0],Math.max(1,p[1]-1),p[2],p[3],"Временное существо. Не входит в колоду, сброс или перенос между раундами. Максимум +2 силы от постоянных аур."]
+ names[id]=c[0];basePower[id]=profiles[id][1];talents[id]=p[0];desc[id]=profiles[id][4]
+}
+
+const summonDescriptions={"5": "Снижает силу каждой карты противника в противоположном ряду на 1. Если на поле противника есть «Сэр Альдор Стремительный», получает +3 к силе. Иначе получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "11": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на поле противника есть Абрайл \"Барон\" Вольфгард.", "12": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Геллард (Трёхметровый Некроматон)».", "17": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Ставка Разведки».", "19": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "21": "Получает +2 к силе, если в своём ряду нет других самостоятельных карт или в противоположном ряду ровно 1 самостоятельная карта. Получает +2 к силе, если на поле противника есть рыцарь Ясного Взора.", "36": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Осколок Мардиты». Если «Волшебная стрела» наносит урон 2 разным картам, первый союзный маг получает +1 к силе до конца раунда. Если урон получили 3 карты, бонус равен +2.", "39": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Кегадор, Второе Солнце».", "62": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "68": "При выходе выманивает выбранного врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "81": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 самостоятельные карты. Пропускает богов и боссов Хроник.", "93": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "96": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "105": "Даёт +4 к силе первым двум непризванным союзным картам, в чьих рядах нет других самостоятельных карт. Сам бог занимает место в ряду.", "107": "Даёт +4 к силе первой непризванной союзной карте в Дозоре. В Авангарде и Оплоте даёт +2 к силе первым двум непризванным союзным картам каждого ряда, если в этом ряду не меньше двух самостоятельных карт.", "110": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если в своём ряду есть другая самостоятельная карта, а на твоём поле есть «Сэр Мэритан Ясный».", "123": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +1 к силе, если на твоём поле есть «Элвар Вас'Сар».", "124": "Получает +2 к силе, если противоположный ряд занят, а в своём ряду не больше 2 самостоятельных карт.", "127": "Защищает свой ряд от снижения силы. Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "131": "Получает +2 к силе, если в противоположном ряду 1 или 2 самостоятельные карты. Получает +2 к силе, если на твоём поле есть «Феодорикс Несущий Свет».", "134": "Получает +3 к силе против одной самостоятельной карты в противоположном ряду или +2 против двух самостоятельных карт. При выходе может нанести 1 урон единственной самостоятельной карте в противоположном ряду.", "157": "Получает +3 к силе, если на твоём поле есть «Магистр Виллиам Хилл». Получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "162": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "164": "Получает +3 к силе, если на поле противника есть рыцарь Ясного Взора или в противоположном ряду ровно 1 самостоятельная карта.", "194": "Получает +3 к силе, если в его ряду нет других самостоятельных союзных карт.", "26": "При выходе призывает одну Крысиную стаю силой 1 в свой ряд.", "67": "При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При успешном Рассеивании магии первый из союзников (Фулько или Амидэль) получает переданную силу и ещё +1 до конца раунда.", "95": "При выходе призывает двух Некромеханических слуг силой 1. Получает +1 за каждую другую карту из группы Павшие, максимум +2.", "119": "При выходе призывает Культиста силой 2. Снижает силу первых двух карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.", "120": "При выходе призывает две Крысиные стаи силой 1. Даёт +2 первой самостоятельной союзной карте в ряду с не менее чем 3 существами.", "122": "При выходе призывает Заражённое существо силой 1. Получает +2 при наличии Ингвара Улгорда.", "125": "При выходе призывает Бойца гарнизона силой 2. Получает +2 при наличии Капитана Северина Крейна.", "130": "При выходе призывает двух Некрофей силой 1. Получает +2 при наличии Рагнара или Каскара.", "148": "При выходе призывает Лесную фею силой 1. Получает +2 при наличии Принцессы Мухоловки.", "1": null, "9": null, "10": null, "56": null, "79": null, "82": null, "87": null, "99": null, "103": null, "90": null, "100": null};
+
+const balance030Descriptions={
+   24:"Выбери обычную или редкую союзную карту с базовой силой до 6 из погибших или сброса. Возвращает её без урона; Павшим дополнительно даёт +2 силы. Даёт +1 первым двум самостоятельным союзникам с базовой силой до 5, Павшим — +2 вместо +1. Эффекты при выходе не повторяются.",
+   59:"При выходе выбери и казни обычную или редкую карту противника в любом ряду. Не действует на богов и призванных существ. Игнорирует щит и магическую защиту.",
+   100:"Даёт +1 силы каждой другой союзной постройке и Келгару.",
+   118:"Даёт +5 силы первому защитнику ряда и +3 первым двум самостоятельным союзникам в защищённых рядах. Если таких союзников меньше двух, оставшиеся бонусы дают +2 самостоятельным союзникам вне защищённых рядов.",
+   119:"При выходе призывает Культиста силой 2. Снижает силу первых трёх карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.",
+   192:"При выходе получает щит 2. Выбранному союзнику в Авангарде даёт +1 силы и щит 3.",
+   193:"Выбери самостоятельного союзника: исцеляет до 3 урона и даёт +2 силы.",
+   194:"Получает +3 силы, если в своём ряду одна или две самостоятельные карты (включая себя); +1, если ровно три.",
+   197:"Выбери союзника: даёт +2 силы и щит 2.",
+   198:"Выбери до двух самостоятельных союзников: первый исцеляется на 3, второй — на 2; оба получают +2 силы."
+  };
+function synchronizedDescription(i,old){return (i===106?"При выходе призывает в свой ряд Кузнечного голема силой 2. Даёт +3 силы первым двум союзным постройкам. Даёт +2 силы первым двум самостоятельным союзникам, не являющимся постройками, в рядах с постройкой или големом.":balance030Descriptions[i]||summonDescriptions[i]||(Object.hasOwn(summonDescriptions,i)?old+" Аура усиливает максимум одно призванное существо.":old)).replace(/снижения силы/gi,"истощения").replace(/снижение силы/gi,"истощение").replace(/снижает силу/gi,m=>m[0]===m[0].toUpperCase()?"Снижает силу (истощение)":"снижает силу (истощение)") }
+
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true,patch017=true,patch018=true,patch022=true,patch023=true,patch024=true,fulko040=true){
- const catalogue=modern?combat.units:oldUnits
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true,patch017=true,patch018=true,patch022=true,patch023=true,patch024=true,fulko040=true,unified041=true){
+ const catalogue=modern?(unified041?combat.units:combat.legacyUnits):oldUnits
  catalogue.forEach((p,i)=>{
   if(modern)p=combat.cardProfile024(i,p,patch024); if(modern)p=combat.cardProfile023(i,p,patch023); if(modern)p=combat.cardProfile018(i,p,patch018); if(modern)p=combat.cardProfile017(i,combat.knightProfile019(i,p,patch019),patch017)
   if(modern&&!patch013&&(i===29||i===127))p=[...p.slice(0,3),2,...p.slice(4)]
   if(modern&&i===67&&!patch022)p=[p[0],4,p[2],p[3],'При выходе отключает способность выбранной обычной карты противника. При розыгрыше «Рассеивания магии» первый из союзников (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 к силе до конца раунда.']
   if(modern&&i===68&&!patch022)p=[...p.slice(0,4),'При выходе выманивает первого врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других карт. Пропускает богов и боссов Хроник.']
   if(modern&&i===67&&fulko040)p=[...p.slice(0,4),"При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При розыгрыше «Рассеивания магии» первый активный союзник (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 до конца раунда."]
+  if(modern&&unified041)p=[i===24?"Благословение Рассвета":i===106?"Живая кузня":p[0],...p.slice(1,4),synchronizedDescription(i,p[4])]
   profiles[i]=p
   talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616||(i===55||i===75)&&!patch617)?combat.legacyDescription(i,supply1):p[4]
  })
@@ -268,7 +296,7 @@ function campaign(game,boards=game.boards){
 }
 // Doctor cards follow the same rank-based modifiers as ordinary units.
 function power(i,a,b,game=g){
- if(i<first||i===mutant040)return strength(i,a,b)
+ if(i<first||isSummon(i))return strength(i,a,b)
  const has=j=>a.includes(first+j),count=s=>a.filter(x=>suit(x)===s).length
  const tools=has(8)&&a.filter(x=>suit(x)===1&&x!==first+8).slice(0,3).includes(i)
  return strength(i,a,b)+Number(tools)+(miller[i-first][5]?.(has,count,a,b,game)||0)
@@ -315,11 +343,11 @@ function score(g,boards=g.boards){
  const ranks=boards.map((side,j)=>marks.slice(0,3).map((_,r)=>side.reduce((s,i,k)=>s+((z?z.pos(j,i):row(i))===r?values[j][k]:0),0)))
  let bonus=[0,0]
  if(!g.k)bonus=[new Set(a.map(row)).size,0]
- if(g.k===1)bonus=[5*(lane(a,2).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
+ if(g.k===1)bonus=[5*(lane(a,2).filter(i=>!g.magic?.unified041||!isSummon(i)).length>=2),2*Math.floor(b.filter(i=>suit(i)===1).length/2)]
  if(g.k===2)bonus=[4*(ranks[0][0]>ranks[1][0]),3*(ranks[1][1]>ranks[0][1])]
  if(g.k===3)bonus=[g.chase+(g.balance===2&&conspiracy&&a.filter(i=>i<first&&basePower[i]<=4).length>=2?3:0),Number(conspiracy)*(g.balance===2?2:2+Math.min(3,a.filter(i=>basePower[i]>=6).length))]
  bonus[1]+=pressureBonus(g,boards)
- const support=a.filter(i=>i!==mutant040).length>=3?g.support:0
+ const support=a.filter(i=>!isSummon(i)).length>=3?g.support:0
  bonus[0]+=support
  const totals=ranks.map((rs,j)=>rs.reduce((x,y)=>x+y,bonus[j]))
  return {values,ranks,bonus,totals,support}
@@ -374,7 +402,7 @@ function advance(g){
  }
  const keep=g.magic?.supply1?combat.carryOver(g,basePower):null
  if(g.magic){
-  if(!keep)for(const side of [0,1])g.magic.discard[side].push(...g.boards[side].filter(i=>i!==mutant040))
+  if(!keep)for(const side of [0,1])g.magic.discard[side].push(...g.boards[side].filter(i=>!isSummon(i)))
   g.magic.casts52=[0,0]
  }
  g.starter=a===b?1-g.starter:Number(b>a)
@@ -397,9 +425,9 @@ function move(g,i,target){
  if(i===null){g.pass[j]=true;g.log.unshift(who+' · пас')}
  else{
  g.turn++;g.fire=null;g.played=i
- if(j)g.boards[j].push(i)
+ if(j&&!g.magic?.unified041)g.boards[j].push(i)
  else if(g.magic){
-  campaign(g).play(i,target)
+  campaign(g).play(i,target,false,j)
   if(isSpell(i))(g.spent??=[]).push(i)
   const fx=g.magic.fx
   for(const id of fx.summoned||[])g.log.unshift("Призыв · "+names[id])
@@ -516,6 +544,7 @@ function decide(g){
 export function needsRefresh(snapshot,body){
  if(body.mutants015!==true)return true
  const state=snapshot.state,start=body.act==='start'
+ if((start||state?.magic?.unified041)&&body.unified041!==true)return true
  if((start||state?.magic?.fulko040)&&body.fulko040!==true)return true
  if(!start&&!state?.magic?.supply1)return false
  if(body.supply1!==true)return true
@@ -535,7 +564,7 @@ export function needsRefresh(snapshot,body){
 export function step(snapshot,b){
  const {act,x}=b
  g=combat.upgrade(snapshot.state)
- useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013,act==='start'||!!g?.magic?.balance017,act==='start'||!!g?.magic?.balance018,act==='start'||!!g?.magic?.directed022,act==='start'||!!g?.magic?.balance023,act==='start'||!!g?.magic?.gods024,act==='start'||!!g?.magic?.fulko040)
+ useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013,act==='start'||!!g?.magic?.balance017,act==='start'||!!g?.magic?.balance018,act==='start'||!!g?.magic?.directed022,act==='start'||!!g?.magic?.balance023,act==='start'||!!g?.magic?.gods024,act==='start'||!!g?.magic?.fulko040,act==='start'||!!g?.magic?.unified041)
  if(act==='start'){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
@@ -566,7 +595,7 @@ export function visible(snapshot){
  const state=combat.upgrade(stored)
  if(!state)return {...account,state:null}
  g=state
- useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013,!!state.magic?.balance017,!!state.magic?.balance018,!!state.magic?.directed022,!!state.magic?.balance023,!!state.magic?.gods024,!!state.magic?.fulko040)
+ useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013,!!state.magic?.balance017,!!state.magic?.balance018,!!state.magic?.directed022,!!state.magic?.balance023,!!state.magic?.gods024,!!state.magic?.fulko040,!!state.magic?.unified041)
  const totals=score(state).totals
  const {stocks,hands,focus,risk,honors,usedDeck,...board}=state
  const peek=board.boards[0].includes(60)?hands[1].slice(0,2):[]

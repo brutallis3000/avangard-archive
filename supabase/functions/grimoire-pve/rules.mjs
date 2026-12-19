@@ -33,6 +33,10 @@ const before024Profiles=Object.fromEntries([118,119].map(i=>[i,profiles[i].slice
 function cardProfile024(i,p,enabled=true){return !enabled&&before024Profiles[i]?before024Profiles[i]:p}
 profiles[118]=[...profiles[118]];profiles[118][4]=profiles[118][4].replace('+4 к силе','+5 к силе').replace('+2 к силе','+3 к силе')
 profiles[119]=[...profiles[119]];profiles[119][4]=profiles[119][4].replace('от 5 на 2.','от 5 на 3.').replace('на 3 вместо 2.','на 4 вместо 3.')
+const summonSpecs={"26": [{"id": 400, "name": "Крысиная стая", "power": 2}], "67": [{"id": 401, "name": "Экспериментальный мутант", "power": 2}], "95": [{"id": 402, "name": "Некромеханический слуга", "power": 2}, {"id": 403, "name": "Некромеханический слуга", "power": 2}], "119": [{"id": 404, "name": "Культист Шибайлы", "power": 3}], "120": [{"id": 405, "name": "Крысиная стая", "power": 2}, {"id": 406, "name": "Крысиная стая", "power": 2}], "122": [{"id": 407, "name": "Заражённое существо", "power": 2}], "125": [{"id": 408, "name": "Боец гарнизона", "power": 3}], "130": [{"id": 409, "name": "Некрофея", "power": 2}, {"id": 410, "name": "Некрофея", "power": 2}], "148": [{"id": 411, "name": "Лесная фея", "power": 2}]}
+summonSpecs[106]=[{id:412,name:"Кузнечный голем",power:3}]
+const tokenIds=Object.values(summonSpecs).flat().map(x=>x.id),isToken=x=>tokenIds.includes(x)
+for(const [id,ts] of Object.entries(summonSpecs))for(const t of ts){cards[t.id]=[t.name,"Призыв","","Временное существо"];profiles[t.id]=["Призыв",t.power,"token",profiles[id][3],"Не попадает в колоду и сброс."]}
 let basePower=profiles.map(p=>p[1]),talents=profiles.map(p=>p[0]),desc=profiles.map(p=>p[4]);
 const previous={"2":[4,"+3, если на твоей стороне есть карта «Мастерские»."],"3":[4,"+3, если на твоей стороне есть карта «Лиссиль Люминель»."],"4":[4,"+2, если напротив больше карт, чем в своём ряду. Ещё +2, если у тебя на поле есть «Эленвар «Пепельный Ястреб»»."],"5":[6,"−2 каждой карте врага в противоположном ряду. Ещё +3, если у противника на поле есть «Сэр Альдор Стремительный»."],"6":[4,"+3, если напротив больше карт, чем в своём ряду. Ещё +2, если у тебя на поле есть «Валентин Лайтвуд»."],"10":[6,"+2 остальным союзникам с базовой силой до 5. Защищает свой ряд от снижения силы."],"20":[6,"+2 за каждую карту напротив с базовой силой 7 и выше, до +6."],"21":[5,"+2, если напротив ровно одна карта. Ещё +2, если у противника на поле есть хотя бы одна из карт «Сэр Мэритан Ясный», «Сэр Альдор Стремительный», «Сэр Дорбан Громкий», «Сэр Гродель Терзающий»."],"22":[4,"+2, если напротив больше карт, чем в своём ряду. Ещё +1, если у тебя на поле есть «Торн»."],"23":[6,"+1 за каждый другой занятый союзный ряд. Ещё +2, если у тебя на поле есть «Мэр Торбрам Камнеклад»."],"30":[8,"+2 за каждого союзника из Гильдии или СтройОтряда: Жан-Пьер, Келгар, Ропперт."],"34":[4,"+2, если напротив больше карт, чем в своём ряду."],"37":[5,"+2, если напротив есть карта с базовой силой от 7. Ещё +2, если у противника на поле есть «Лесная сестра»."],"38":[4,"+3, если на твоей стороне есть карта «Бенедикт Своллоу»."],"40":[6,"+4 за Рагнара Каменного Следа в строю, ещё +2, если враг занял все ряды."],"42":[4,"+3, если напротив больше карт, чем в своём ряду. Ещё +2, если у противника на поле есть «Шибайла»."],"44":[4,"+3, если на твоей стороне есть карта «Люциус Люминель»."],"45":[6,"+2 за каждый другой занятый союзный ряд. Ещё +1, если у тебя на поле есть хотя бы одна из карт «Люциус Люминель», «Эйден Рекс», «Валентин Лайтвуд», «Альтаис «Пустельга» Ксенон», «Эленвар «Пепельный Ястреб»»."],"47":[6,"−1 каждой карте врага в противоположном ряду. Ещё +2, если у тебя на поле есть «Принцесса Мухоловка»."],"48":[6,"+2, если напротив есть карта с базовой силой от 7. Ещё +2, если у противника на поле есть хотя бы одна из карт «Король Крыс», «Мутировавший медведь», «Геллард (Трёхметровый Некроматон)»."],"50":[8,"+3 за союзную постройку, ещё +2 за Бринну или Келгара."],"52":[4,"+3, если на твоей стороне есть карта «Одда»."],"54":[4,"+3, если на твоей стороне есть карта «Капитан Северин Крейн»."],"61":[7,"При выходе переманивает случайную обычную карту с поля противника, которой у тебя ещё нет на поле."],"63":[6,"+1 за каждый другой занятый союзный ряд."],"71":[6,"+2, если напротив больше карт, чем в своём ряду."],"76":[4,"+3, если на твоей стороне есть карта «Люциус Люминель»."],"78":[4,"−1 картам врага с базовой силой от 7."],"83":[4,"+3, если на твоей стороне есть карта «Ксандро»."],"84":[4,"+3, если на твоей стороне есть карта «Леди Маргретта Марино»."],"87":[6,"Другим союзникам с базовой силой до 4 даёт +1."],"90":[8,"+2 другим союзникам за пределами своего ряда."],"91":[4,"+3, если на твоей стороне есть карта «Леди Джейра Фрайлет Рассветная»."],"92":[4,"+3, если на твоей стороне есть карта «Лесная сестра»."],"94":[4,"+3, если на твоей стороне есть карта «Принцесса Мухоловка»."],"103":[6,"+1 другим союзникам своего ряда."],"111":[6,"−1 каждой карте врага в противоположном ряду."],"113":[15,"+3 союзникам с базовой силой до 5. Сила бога всегда равна 15."],"118":[15,"Защищает свой ряд от снижения силы. +2 союзникам рядом с другими картами в их ряду. Сила бога всегда равна 15."],"120":[15,"+3 каждому союзнику, если в его ряду три карты или больше. Сила бога всегда равна 15."]};
 let classic=false;
@@ -52,7 +56,7 @@ function supplyCost(id){
  if(!Number.isInteger(id)||!Object.hasOwn(supplyPrices,id))throw RangeError('Карта недоступна для сборки')
  return supplyPrices[id]
 }
-function checkDeck(ids,bag){
+function checkDeck(ids,bag,budget=100){
  if(!Array.isArray(ids)||ids.length>20)return {valid:false,error:'Нужно 20 карт'}
  const used=new Set(ids)
  if(used.size!==ids.length)return {valid:false,error:'Повтор карты'}
@@ -64,10 +68,10 @@ function checkDeck(ids,bag){
   if(divine(i))gods++
   if(isSpell(i))spells++
  }
- const d={spent,left:100-spent,gods,spells,valid:false}
+ const d={spent,left:budget-spent,gods,spells,valid:false}
  if(gods>1)return {...d,error:'Не больше одного бога'}
  if(spells>4)return {...d,error:'Не больше четырёх заклинаний'}
- if(spent>100)return {...d,error:'Превышен бюджет на '+(spent-100)+' ОС'}
+ if(spent>budget)return {...d,error:'Превышен бюджет на '+(spent-budget)+' ОС'}
  if(ids.length===20)return {...d,valid:true,reserve:0}
  let need=20-ids.length,reserve=0
  for(const i of supplyPool){
@@ -290,8 +294,21 @@ for(const id of divines)powers52[id]=powers53[id]=powers54[id]
 function duelPowers(g){return !g||classic?basePower:g.magic?.pantheon55?(g.magic.balance613?(g.magic.knights019?(g.magic.balance017?(g.magic.balance018?(g.magic.directed022?(g.magic.balance023?basePower:before023):before022):before018):before017):before019):before613):g.magic?.diplomacy54?powers54:g.magic?.balance53?powers53:powers52}
 // Campaign units share the duel rules, with a different catalogue after id 172.
 const duelCatalogue={cards,profiles,ordinaryIds,row}
+const tokenPowerCache=new WeakMap(),smallTokenIds=new Set([400,402,403,405,406,409,410])
+function summonPowers(powers,variant){
+ if(!variant)return powers;
+ let cache=tokenPowerCache.get(powers);
+ if(!cache){cache=new Map();tokenPowerCache.set(powers,cache)}
+ if(!cache.has(variant))cache.set(variant,powers.map((x,i)=>isToken(i)&&(variant===2||smallTokenIds.has(i))?Math.max(1,x-1):x));
+ return cache.get(variant);
+}
+function modernMagic(){return {exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
 function arc(duel,campaign=null){
+ const unified=!campaign||campaign.unified===true
  const {cards,profiles:catalogProfiles,ordinaryIds:catalogOrdinaryIds,row:catalogRow}=campaign||duelCatalogue
+ const exhaustion031=unified&&duel.magic.exhaustion031===true
+ const test=id=>unified&&duel.magic.balance030===true
+ const v2=id=>test(id)&&([193,194,198].includes(id)||duel.magic.support030===2&&[192,197].includes(id))
  const oldRows=duel.magic.rows013!==true
  const profiles=oldRows?catalogProfiles.map((p,i)=>i===29||i===127?[...p.slice(0,3),2,...p.slice(4)]:p):catalogProfiles
  const row=i=>i===29||i===127?(oldRows?2:1):catalogRow(i)
@@ -299,15 +316,17 @@ function arc(duel,campaign=null){
  const directed022=duel.magic.directed022===true
  const balance023=duel.magic.balance023===true
  const gods024=duel.magic.gods024===true
+ const hasSummon=(side,id)=>(Array.isArray(duel.magic.summonTest?.[side])?duel.magic.summonTest[side].includes(id):duel.magic.summonTest?.[side]===id)
+ const mod=(a,id)=>hasSummon(a===B(0)?0:1,id)
  const ordinaryIds=patch018?catalogOrdinaryIds:[...catalogOrdinaryIds,72]
  const patch017=duel.magic.balance017===true
  const patch019=duel.magic.knights019===true
  const patch613=duel.magic.balance613===true
  const pantheon=!!duel.magic.pantheon55
- const balance53=!!duel.magic.balance53,basePower=campaign?.basePower??duelPowers(duel)
+ const balance53=!!duel.magic.balance53,originalPower=campaign?.basePower??summonPowers(duelPowers(duel),duel.magic.tokenPowerTest||0),basePower=v2(197)?Object.assign(originalPower.slice(),{197:5}):originalPower
  // Only tables created with 5.2 have a per-side spell counter.
  const knights=Array.isArray(duel.magic.casts52)
- const changed=triggers, fulko040=!!campaign&&duel.magic.fulko040===true, token=223
+ const changed=triggers
  let g={...duel.magic,b:duel.boards,pass:duel.pass,log:[],round:duel.rounds.length+1}
  const title=i=>cards[i][0]
  const sorcery=duel.magic.supply1===true
@@ -316,7 +335,7 @@ function arc(duel,campaign=null){
  for(const x of B(side)){
    if(x===exclude||divine(x)||ids&&!ids.includes(x))continue
    const o=st(side,x)
-   if(o.strip||(o.mute&&ids&&!direct)||power(side,x)<=0)continue
+   if(o.strip||(o.mute&&ids&&!direct)||(exhaustion031?health(side,x):power(side,x))<=0)continue
    const n=typeof points==='function'?points(x):points
    if(n<=0)continue
    o.spellBoost=(o.spellRound===g.round?o.spellBoost:0)+n
@@ -411,17 +430,17 @@ function arc(duel,campaign=null){
  }
 }
  const initiative=s=>g.round===1&&(!duel.magic.balance614||duel.magic.opened614===true)&&duel.opener===(s?duel.b:duel.a)?1:0
- const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i,losses)=>strength(i,B(s),B(1-s),losses),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
+ const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i,losses,trace)=>strength(i,B(s),B(1-s),losses,trace),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
 const godSuppressed=a=>patch018&&(a===B(0)?B(1):B(0)).includes(72)&&!statusOf(a===B(0)?B(1):B(0),72).mute
 const rowProtected=(a,r)=>a.some(v=>!statusOf(a,v).mute&&(v===85||(patch613&&v===137&&r===2&&(statusOf(a,v).lane??2)===2)||([7,10,29,51,58,101,127].includes(v)&&(statusOf(a,v).lane??profiles[v][3])===r)))
-function strength(i,ours,theirs,losses){
+function strength(i,ours,theirs,losses,trace){
  const row=v=>statusOf(ours,v).lane??profiles[v][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[v][3])===r);
- if(divine(i))return basePower[i];
+ if(divine(i))return basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0);
  // Board order is play order. A god never targets itself or another god.
  const among=(max,eligible)=>ours.filter(v=>!divine(v)&&eligible(v)).slice(0,max).includes(i)
  let shield=0;
  const r=row(i),power=basePower[i],n=lane(ours,r).length,q=lane(theirs,r).length,lanes=new Set(ours.map(row)).size,oplanes=new Set(theirs.map(row)).size;
- const fn=fulko040?lane(ours,r).filter(v=>v!==token).length:n,fq=fulko040?lane(theirs,r).filter(v=>v!==token).length:q;
+ const formation=duel.magic.formationTest||0, fn=formation?lane(ours,r).filter(v=>!isToken(v)).length:n, fq=formation?lane(theirs,r).filter(v=>!isToken(v)).length:q;
  const dead=ours.filter(v=>v!==i&&[8,11,12,14,15,17,19,20,21,22,23,38,39,40,41,42,43,46,160,195,196,197,198].includes(v)).length,fallen=dead>0,watchers=ours.filter(v=>v!==i&&row(v)===1).length;
  const grouped=ours.filter(v=>[2,16,66].includes(v)).length,buildings=ours.filter(v=>[28,29,30,31,97,98,99,100,101,102,103].includes(v)).length,building=[28,29,30,31,97,98,99,100,101,102,103].includes(i),ordinary=ordinaryIds.includes(i),giants=lane(theirs,r).filter(v=>basePower[v]>=7).length;
  let total=power+(campaign?.bonus(i,ours,theirs,statusOf(ours,i))??0);
@@ -430,7 +449,7 @@ function strength(i,ours,theirs,losses){
   if(i===187&&theirs.some(v=>statusOf(theirs,v).d>0))total+=balance023?3:2;
   if(i===188)total+=Number(ours.some(v=>v!==i&&mutants.includes(v)))+Number(lane(theirs,0).length>=2);
   if(i===190&&lane(theirs,1).length>=2)total+=2;
-  if(i===194&&fn===1)total+=patch017?3:2;
+  if(i===194){if(fn===1)total+=patch017?3:2;else if(test(194)&&fn===2)total+=v2(194)?3:2;else if(v2(194)&&fn===3)total+=1;}
   if(i===195&&theirs.length>ours.length)total+=2;
   if(i===199&&lanes===3)total+=2;
   if(i===200&&theirs.some(v=>!divine(v)&&basePower[v]>=7))total+=2;
@@ -481,15 +500,15 @@ case 15:if([97].some(v=>v!==i&&ours.includes(v)))total+=3;break;
 case 2:if(ours.includes(100))total+=patch613?1:3;break;
 case 45:total+=(classic?2:1)*(lanes-1);break;
 case 121:total+=2*(n>=2)+2*(ours.includes(24)||ours.includes(44));break;
-case 122:total+=2*(giants>0)+2*ours.includes(43);break;
+case 122:total+=(mod(ours,122)?0:2*(giants>0))+2*ours.includes(43);break;
 case 123:total+=3*(fn===1)+Number(ours.includes(19));break;
 case 124:total+=(balance53?2:3)*(q>0&&fn<=2);break;
-case 125:total+=oplanes+2*ours.includes(79);break;
+case 125:total+=(mod(ours,125)?0:oplanes)+2*ours.includes(79);break;
 case 126:total+=2*ours.includes(68);break;
 case 127:total+=2*(fn===2);break;
 case 128:total+=2*fallen+2*(ours.includes(12)||ours.includes(14));break;
 case 129:total+=3*(lanes===3)+Number(ours.includes(31));break;
-case 130:total+=Math.min(dead,3)+2*(ours.includes(40)||ours.includes(41));break;
+case 130:total+=(mod(ours,130)?0:Math.min(dead,3))+2*(ours.includes(40)||ours.includes(41));break;
 case 131:total+=2*(fq===1||fq===2)+2*ours.includes(85);break;
 case 133:total+=3*(oplanes===3||knights&&duel.magic.casts52[ours===B(0)?0:1]>=2);break;
 case 134:total+=fq===1?3:patch613&&fq===2?(patch019?2:1):0;break;
@@ -506,7 +525,7 @@ case 144:total+=2*Number(ours.includes(83)||ours.includes(84))+2*Number(ours.inc
 case 145:total+=2*Number(theirs.some(v=>order.includes(v)))+Number(ours.includes(76));break;
 case 146:total+=2*Number(oplanes===3)+2*Number(ours.includes(79)||theirs.includes(79));break;
 case 147:total+=2*Number(fallen)+2*Number(theirs.includes(109)||theirs.includes(110)||patch613&&(ours.includes(109)||ours.includes(110)));break;
-case 148:total+=2*Number(ours.includes(92))+2*Number(ours.includes(5));break;
+case 148:total+=2*Number(ours.includes(92))+(mod(ours,148)?0:2*Number(ours.includes(5)));break;
 case 149:total+=2*Number(ours.includes(4))+2*Number(ours.includes(5));break;
 case 150:total+=2*Number(ours.includes(2)||ours.includes(41))+Number(giants>0);break;
 case 151:total+=2*Number(n>=3)+2*Number(ours.includes(81));break;
@@ -541,11 +560,12 @@ case 12:case 39:case 96:if(fn===2)total+=2;break;
 case 13:if(q>=2)total+=2;break;
 case 16:case 31:if([4,16,36,80].some(v=>v!==i&&ours.includes(v)))total+=2;break;
 case 18:case 32:case 64:if(fallen)total+=2;break;
-case 95:if(true)total+=3*Math.min(dead,2);break;
+case 95:total+=(mod(ours,95)?1:3)*Math.min(dead,2);break;
 case 20:total+=classic?2*Math.min(giants,3):2*(ours.includes(125)||ours.includes(34))+2*theirs.includes(79);break;
 case 21:if(fq===1||(!classic&&fn===1))total+=2;break;
 case 25:total+=patch613?2:2*lanes;break;
-case 26:case 57:if(true)total+=Math.min(n-1,3);break;
+case 26:if(!mod(ours,26))total+=Math.min(n-1,3);break;
+case 57:total+=Math.min(n-1,3);break;
 case 28:if([25,59,60,61].some(v=>v!==i&&ours.includes(v)))total+=3;break;
 case 30:if(true)total+=2*grouped;break;
 case 33:case 97:if(watchers>0)total+=2;break;
@@ -562,42 +582,68 @@ case 66:case 86:if(buildings>0)total+=2;break;
 case 81:if(fn===3)total+=interactions?1:3;break;
 case 109:if(epics.some(v=>v!==i&&ours.includes(v)))total+=3;break;
 case 110:if(fn===1)total+=3;else if(ours.includes(109))total+=balance53?2:3;break;}
+ const auraStart=total,auraMode=duel.magic.auraTest||0;
+ // Only previously uncapped mass buffs are restricted by policies 1 and 2.
+ // First eligible targets = board/play order; gods and source excluded.
+ const massEligible=(source,eligible)=>{
+   if(auraMode!==1&&auraMode!==2&&auraMode!==4)return eligible(i);
+   const xs=ours.filter(v=>v!==source&&!divine(v)&&eligible(v));
+   if(auraMode===1)return xs.slice(0,3).includes(i);
+   return !isToken(i)?xs.includes(i):xs.find(isToken)===i;
+ };
  for(const j of ours){if(j===i||changed.includes(j)||statusOf(ours,j).mute||divine(j)&&godSuppressed(ours))continue;const x=row(j);
 if(pantheon&&divine(j)){
  switch(j){
  case 104:
   if(among(1,v=>row(v)===r))total+=new Set(ours.filter(v=>!divine(v)).map(row)).size===3?3:1
   break
- case 105:if(fn===1&&(!fulko040||i!==token)&&among(2,v=>(!fulko040||v!==token)&&lane(ours,row(v)).filter(x=>!fulko040||x!==token).length===1))total+=4;break
+ case 105:if(fn===1&&(!formation||!isToken(i))&&among(2,v=>(!formation||!isToken(v))&&lane(ours,row(v)).filter(x=>!formation||!isToken(x)).length===1))total+=4;break
  case 106:
-  if(among(2,v=>cards[v][1]==='Постройки'))total+=3
-  if(ours.some(v=>cards[v][1]==='Постройки')&&among(1,v=>[2,66,86].includes(v)))total+=2
-  break
+  if(unified&&duel.magic.gods026){
+   const isBuilding=v=>cards[v][1]==='Постройки',anchors=ours.filter(v=>isBuilding(v)||v===412),eligible=v=>!isToken(v)&&!isBuilding(v)&&anchors.some(a=>row(a)===row(v));
+   if(among(2,isBuilding))total+=3;
+   if(among(2,eligible))total+=2;
+  }else{
+   if(among(2,v=>cards[v][1]==='Постройки'))total+=3;
+   if(ours.some(v=>cards[v][1]==='Постройки')&&among(1,v=>[2,66,86].includes(v)))total+=2;
+  }break
+ case 24:if(unified&&duel.magic.gods026&&among(2,v=>!isToken(v)&&basePower[v]<=5))total+=(cards[i][1]==='Павшие'?3:2)-Number(test(24));break
  case 114:if(among(3,v=>row(v)!==2))total+=1+Math.min(2,duel.magic.casts52[ours===B(0)?0:1]+ours.filter(v=>[4,16,36,80].includes(v)).length);break
  case 108:if(among(2,v=>damageOnEntry(v)||v===134||(interactions&&[68,71,81,102].includes(v))))total+=2;break
  case 113:if(among(3,v=>basePower[v]<=4))total+=3;break
- case 107:if(fn===2&&(!fulko040||i!==token))total+=r===1?4:2;break
+ case 107:
+ if(!formation){if(n===2)total+=r===1?4:2}
+ else if(!isToken(i)){
+  if(formation===1){if(fn===2)total+=r===1?4:2}
+  else if(r===1){if(among(1,v=>!isToken(v)&&row(v)===1))total+=4}
+  else if(fn>=2&&among(2,v=>!isToken(v)&&row(v)===r))total+=2
+ }
+ break
  case 115:if(among(3,v=>cards[v][1]==='Павшие'))total+=r===0?3:2;break
  case 116:if(among(2,v=>basePower[v]>=6))total+=3;break
  case 118:{
   const first=ours.find(v=>([7,10,29,51,58,85,101,127].includes(v)||patch613&&v===137&&row(v)===2)&&!statusOf(ours,v).mute)
   if(i===first)total+=gods024?5:4
-  else if(among(2,v=>v!==first&&rowProtected(ours,row(v))))total+=gods024?3:2
+  else if(among(2,v=>v!==first&&rowProtected(ours,row(v))&&(!test(118)||!isToken(v))))total+=gods024?3:2
+  else if(test(118)&&!isToken(i)&&!rowProtected(ours,row(i))){
+   const protectedCount=ours.filter(v=>v!==first&&!divine(v)&&!isToken(v)&&rowProtected(ours,row(v))).length;
+   if(among(Math.max(0,2-protectedCount),v=>v!==first&&!isToken(v)&&!rowProtected(ours,row(v))))total+=2
+  }
   break
  }
- case 120:if(among(3,v=>lane(ours,row(v)).length>=3))total+=n>=4?3:2;break
+ case 120:if(mod(ours,120)){if(duel.magic.ratAura&&among(1,v=>!isToken(v)&&lane(ours,row(v)).length>=3))total+=2;}else if(among(3,v=>lane(ours,row(v)).length>=3))total+=n>=4?3:2;break
  }
  continue
 }
 switch(j){
 case 25:if(patch613&&x!==r&&among(1,v=>row(v)===r))total+=2;break
 case 109:if(patch613&&among(patch019?2:1,v=>v!==109&&order.includes(v)))total++;break
-case 1:case 87:case 99:if(power<=4)total+=1;break;
-case 9:case 56:case 79:case 82:case 103:if(x===r)total+=1;break;
+case 1:case 87:case 99:if(massEligible(j,v=>basePower[v]<=4))total+=1;break;
+case 9:case 56:case 79:case 82:case 103:if(massEligible(j,v=>row(v)===x))total+=1;break;
 case 55:case 75:if(x===r&&(!duel.magic.aura617||ours.filter(v=>v!==j&&!divine(v)&&row(v)===x).slice(0,2).includes(i)))total+=2;break;
-case 10:if(power<=5&&(classic||x===r))total+=classic?2:1;break;
-case 90:if(x!==r)total+=classic?2:1;break;
-case 100:if(building || i===2)total+=2;break;
+case 10:if(massEligible(j,v=>basePower[v]<=5&&(classic||row(v)===x)))total+=classic?2:1;break;
+case 90:if(massEligible(j,v=>row(v)!==x))total+=classic?2:1;break;
+case 100:if(massEligible(j,v=>[28,29,30,31,97,98,99,100,101,102,103].includes(v)||v===2))total+=test(100)?1:2;break;
 case 104:if(among(3,()=>true)){total++;shield=1}break;
 case 105:if(among(2,v=>lane(theirs,row(v)).length<=1))total+=2;break;
 case 106:case 114:case 115:if(among(2,v=>row(v)===(j===106?2:j===114?1:0)))total+=2;break;
@@ -607,7 +653,9 @@ case 113:if(among(4,v=>basePower[v]<=5))total++;break;
 case 116:if(among(2,v=>basePower[v]<=5)){total++;shield=1}break;
 case 118:if(among(2,v=>row(v)===0)){total++;shield=1}break;
 case 120:if(among(4,v=>lane(ours,row(v)).length>=3))total++;break;}}
- if(fulko040&&i===token)total=Math.min(total,power+2);
+ if((auraMode===3||auraMode===4)&&isToken(i))total=auraStart+Math.min(2,total-auraStart);
+ if(trace)trace.aura=total-auraStart;
+ const beforeExhaustion=total;
  const safe=(!patch613&&i===137)||rowProtected(ours,r);
  if(!safe)for(const j of theirs){if(changed.includes(j)||statusOf(theirs,j).mute||divine(j)&&godSuppressed(theirs))continue;const before=total,x=statusOf(theirs,j).lane??profiles[j][3];switch(j){case 14:case 27:case 47:case 74:case 89:case 111:case 126:case 159:if(x===r)total+=-1;break;
 case 5:if(x===r)total-=classic?2:1;break;
@@ -621,21 +669,32 @@ case 117:
  else if(among(2,v=>row(v)===1))total-=2
  break;
 case 119:
- if(pantheon){if(among(3,v=>basePower[v]>=5))total-=(theirs.includes(43)||theirs.includes(78)?3:2)+(gods024?1:0)}
+ if(pantheon){if(among(test(119)?3:mod(theirs,119)?2:3,v=>basePower[v]>=5))total-=(theirs.includes(43)||theirs.includes(78)?3:2)+(gods024?1:0)}
  else if(among(4,v=>basePower[v]>=5))total--
  break;}
  if(shield&&before>total){const saved=Math.min(shield,before-total);total+=saved;shield-=saved}
  if(before>total)losses?.push([j,before-total])}
- const st=statusOf(ours,i);if(sorcery&&st.spellRound===g.round)total+=st.spellBoost;if(st.boostRound===g.round)total+=st.shieldBoost;const result=Math.max(0,(st.strip?Math.min(power,total):total)-st.d+st.plus);return directed022&&st.amidelCap?Math.min(power,result):result
+ const st=statusOf(ours,i);
+ const bonus=(test(i)&&st.shield>0?1:0)+(sorcery&&st.spellRound===g.round?st.spellBoost:0)+(st.boostRound===g.round?st.shieldBoost:0);
+ const effective=n=>{const result=Math.max(0,(st.strip?Math.min(power,n+bonus):n+bonus)-st.d+st.plus);return directed022&&st.amidelCap?Math.min(power,result):result};
+ const result=effective(total);
+ if(trace){trace.health=effective(beforeExhaustion);trace.exhaustion=Math.max(0,beforeExhaustion-total);}
+ return result
 }
 
 
+const health=(s,i)=>{const trace={};const value=power(s,i,undefined,trace);return trace.health??value};
+const exhaustion=(s,i)=>{const trace={};power(s,i,undefined,trace);return trace.exhaustion??0};
+const directedJayra=()=>unified&&duel.magic.gods026===true;
+function jayraCandidates(s){
+ return [...new Set([...g.dead[s],...g.discard[s].slice().reverse()])].filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v))&&basePower[v]<=6&&!campaign?.bosses?.includes(v)&&!B(s).includes(v)&&!duel.hands?.[s]?.includes(v)&&!duel.stocks?.[s]?.includes(v));
+}
 function settle(){
 for(;;){let gone=[],saved=false
-for(let s of [0,1])for(let i of B(s))if(!power(s,i)){
-let a=st(s,i);if(a.ward){g.fx.saves.push([s,i]);a.ward=false;a.plus+=a.d+30;a.plus-=power(s,i)-1;if(sorcery)reward(s,[91,64],3,i);saved=true;g.log.unshift('Защита спасла • '+title(i))}else gone.push([s,i])}
+for(let s of [0,1])for(let i of B(s))if(!power(s,i)&&(!exhaustion031||!health(s,i))){
+let a=st(s,i);if(a.ward){g.fx.saves.push([s,i]);a.ward=false;a.plus+=a.d+30;a.plus-=(exhaustion031?health(s,i):power(s,i))-1;if(sorcery)reward(s,[91,64],3,i);saved=true;g.log.unshift('Защита спасла • '+title(i))}else gone.push([s,i])}
 if(!gone.length&&!saved)return
-for(let [s,i] of gone){{const removed=st(s,i);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}g.fx.deaths.push([s,i]);if(!fulko040||i!==token)g.dead[s].push(i);g.b[s]=B(s).filter(v=>v!==i);g.log.unshift('† '+title(i))}
+for(let [s,i] of gone){{const removed=st(s,i);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}g.fx.deaths.push([s,i]);if(!isToken(i))g.dead[s].push(i);g.b[s]=B(s).filter(v=>v!==i);g.log.unshift('† '+title(i))}
 }}
 const aimed018=i=>patch018&&Object.hasOwn(directed018,i)
 const friend=i=>[180,181,182,183].includes(i)||aimed018(i)&&[192,193,197,198].includes(i),aimed=i=>isSpell(i)||changed.includes(i)&&i!==27||aimed018(i)||directed022&&i===68
@@ -644,9 +703,9 @@ if(directed022&&i===68)return g.held[s][i]?[]:B(t).filter(v=>!divine(v)&&!campai
 if(aimed018(i)){
  if(g.held[s][i])return []
  return B(t).filter(v=>!divine(v)&&!(t===s&&v===i)&&
- (i===186||i===192?pos(t,v)===0:i===196?pos(t,v)===1:[189,193,198].includes(i)?st(t,v).d>0:true))
+ (i===186||i===192?pos(t,v)===0:i===196?pos(t,v)===1:[189,193,198].includes(i)?((i===193||i===198)&&test(i)?!isToken(v):st(t,v).d>0):true))
 }
-if(i===183)return [...new Set([...g.dead[s],...g.discard[s]])].filter(x=>!B(s).includes(x)&&!divine(x)&&(!fulko040||x!==token))
+if(i===183)return [...new Set([...g.dead[s],...g.discard[s]])].filter(x=>!B(s).includes(x)&&!divine(x)&&!isToken(x))
 return B(t).filter(v=>!divine(v)).filter(v=>i===181?st(t,v).d||(sorcery&&!st(t,v).strip):i===67?(!directed022||!campaign?.bosses?.includes(v))&&(ordinaryIds.includes(v)||directed022&&rareIds.includes(v)):i===178?['Герои','Павшие'].includes(cards[v][1])||(sorcery&&(cards[v][1]==='NPC'||(!!campaign&&cards[v][1]==='Предмет'))&&B(s).some(x=>(x===78||!patch018&&x===72)&&!st(s,x).mute)):true)}
 function revive(s,v){
  const fallen=g.dead[s].includes(v)
@@ -660,10 +719,10 @@ function act(s,i,v,preview=false,volley=[],skipDamage=false){
 if(duel.magic.balance614&&g.round===1&&duel.opener===(s?duel.b:duel.a))duel.magic.opened614=true
 g.fx={s,i,v,hits:[],deaths:[],saves:[]}
 if(knights&&isSpell(i))duel.magic.casts52=duel.magic.casts52.map((n,k)=>n+Number(k===s))
-let t=friend(i)?s:1-s,a=v==null?null:st(t,v),line=B(t).filter(x=>pos(t,x)===pos(t,v??0)),own=B(s)
+let t=friend(i)?s:1-s,a=v==null||i===24&&directedJayra()?null:st(t,v),line=B(t).filter(x=>pos(t,x)===pos(t,v??0)),own=B(s)
 
 if(!isSpell(i)&&i<201){
- if([24,59,61].includes(i)&&!(i===24&&godSuppressed(own))){
+ if([24,59,61].includes(i)&&!(i===24&&(godSuppressed(own)||directedJayra()))&&!(i===59&&test(59))){
   const [ours,theirs]=deploy(i,own,B(t),duel.rounds,s?'right':'left',preview,basePower,duel.magic.balance614?(v==null?[]:[v]):i===61&&!preview?diplomacyTargets(s):null,ordinaryIds,duel.magic.balance614===true)
   if(pantheon&&i===24&&ours.length===own.length+2){
    const x=ours.at(-1),o=sorcery?(g.states[s][x]={d:0,plus:0,mute:!!g.held[s][x]}):st(s,x)
@@ -674,13 +733,28 @@ if(!isSpell(i)&&i<201){
    g.fx.v=lost[0]
    st(s,lost[0]).d=0
   }
-  for(const x of lost){const removed=st(t,x);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}for(const x of lost)if(i===59){if(!fulko040||x!==token)g.dead[t].push(x);g.fx.execution=x}
+  for(const x of lost){const removed=st(t,x);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}for(const x of lost)if(i===59){g.dead[t].push(x);g.fx.execution=x}
   own.splice(0,own.length,...ours)
   B(t).splice(0,B(t).length,...theirs)
   g.discard[s]=g.discard[s].filter(x=>!own.includes(x))
   g.dead[s]=g.dead[s].filter(x=>!own.includes(x))
  }else own.push(i);if(g.held[s][i]){settle();return}}
-if(fulko040&&i===67&&!st(s,i).mute&&!own.includes(token)){own.push(token);g.states[s][token]={d:0,plus:0,mute:false,lane:pos(s,i)};g.fx.summoned=[token]}
+if(campaign?.unified&&campaign.story?.includes(i)){own.push(i)}
+if(i===59&&test(59)&&v!=null&&!st(s,i).mute){
+ B(t).splice(B(t).indexOf(v),1);
+ const removed=st(t,v);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;
+ g.dead[t].push(v);g.fx.execution=v;g.fx.v=v;
+}
+if(i===24&&directedJayra()&&!st(s,i).mute&&!godSuppressed(own)&&!st(s,i).jayraUsed&&v!=null){
+ g.dead[s]=g.dead[s].filter(x=>x!==v);g.discard[s]=g.discard[s].filter(x=>x!==v);
+ B(s).push(v);g.states[s][v]={d:0,plus:cards[v][1]==='Павшие'?(v2(24)?1:2):0,mute:!!g.held[s][v]};
+ st(s,24).jayraUsed=true;g.fx.returned=v;g.log.unshift('Возвращение • '+title(v));
+}
+if((hasSummon(s,i)||i===106&&directedJayra())&&summonSpecs[i]&&!st(s,i).mute&&(!divine(i)||!godSuppressed(own))){
+ const summoned=[];
+ for(const t of summonSpecs[i])if(!own.includes(t.id)){own.push(t.id);g.states[s][t.id]={d:0,plus:0,mute:false,lane:pos(s,i)};summoned.push(t.id)}
+ g.fx.summoned=summoned
+}
 function hit(x,n){if(divine(x))return 0;let o=st(t,x),block=Math.min(o.shield||0,n);o.shield=(o.shield||0)-block;g.fx.hits.push([x,block,!!o.fragile&&n>block]);if(o.fragile&&n>block){o.fragile=false;n+=2;if(sorcery)reward(1-t,[159],2);g.log.unshift('Хрупкость · '+title(x)+' · +2 урона')}o.d+=n-block;return n-block}
 // Pick by deployment order, using current lanes. Moving a unit never replays it.
 // Story boss IDs are relative to the catalogue.
@@ -716,16 +790,20 @@ if(i===134&&!skipDamage){
  if(foe!=null){g.fx.v=foe;hit(foe,1)}
 }
 if(aimed018(i)&&!st(s,i).mute){
- if(i===186)st(s,i).shield=Math.max(st(s,i).shield||0,2)
+ if(i===186||i===192&&test(192))st(s,i).shield=Math.max(st(s,i).shield||0,2)
  if(v!=null){
   if([186,189,191,196].includes(i))hit(v,i===191?(mutants.includes(v)?3:2):i===186?2:3)
   if(i===192||i===197){
-   if(i===197)st(s,v).plus+=1
+   if(i===197)st(s,v).plus+=test(197)?2:1
+   if(i===192&&test(192))st(s,v).plus+=v2(192)?2:1
    st(s,v).shield=Math.max(st(s,v).shield||0,i===192?3:2)
   }
   if(i===193||i===198){
    g.fx.mended=i===198?volley:[v]
-   for(const [j,x] of g.fx.mended.entries())st(s,x).d=Math.max(0,st(s,x).d-(j===0?2:1))
+   for(const [j,x] of g.fx.mended.entries()){
+    st(s,x).d=Math.max(0,st(s,x).d-(j===0?2:1)-(i===198&&test(198)?1:0)-(i===193&&v2(193)?1:0));
+    if(test(i))st(s,x).plus+=v2(i)?2:1
+   }
   }
  }
 }
@@ -827,10 +905,10 @@ function protectionValue(spell,v,lead){
  }
  function duelTarget(side){
   if(!knights||g.held[side][134])return null
-  const enemies=B(1-side).filter(v=>pos(1-side,v)===pos(side,134))
+  const enemies=B(1-side).filter(v=>pos(1-side,v)===pos(side,134)&&(!duel.magic.formationTest||!isToken(v)))
   return enemies.length===1&&!divine(enemies[0])?enemies[0]:null
  }
- function options(side,id){if(fulko040&&id===67)return [];if(id===61&&duel.magic.balance614)return diplomacyTargets(side);return aimed(id)?targets(side,id):[]}
+ function options(side,id){if(id===59&&test(59))return g.held[side][id]?[]:B(1-side).filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v)));if(id===24&&directedJayra())return godSuppressed(B(side))||g.held[side][24]||st(side,24).jayraUsed?[]:jayraCandidates(side);if(id===67&&hasSummon(side,id))return [];if(id===61&&duel.magic.balance614)return diplomacyTargets(side);return aimed(id)?targets(side,id):[]}
  function apply(side,id,target,preview=false){
   const valid=options(side,id)
   if(patch018&&id===198&&valid.length){
@@ -867,7 +945,7 @@ function protectionValue(spell,v,lead){
    if(ids[a]!==ids[c]||ids[b]!==ids[a])out.push([ids[a],ids[b],ids[c]])
   return out
  }
- return {options,apply,score,power,pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godSuppressed:side=>godSuppressed(B(side))}
+ return {options,apply,score,power,health,exhaustion,pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godSuppressed:side=>godSuppressed(B(side))}
 }
 
 // Close a settled round without replaying entry effects or mutating its history.
@@ -877,7 +955,7 @@ function carryOver(duel,powers=duelPowers(duel)){
  for(let side=0;side<2;side++){
   const board=boards[side],states=magic.states[side]
   for(const id of board){
-   if(magic.fulko040&&id===223){delete states[id];continue}
+   if(isToken(id)){delete states[id];continue}
    const o=states[id],base=powers[id]
    if(magic.supply1&&o?.shieldRound===round&&o.shield>0&&base>0&&base<=5&&o.d<base&&
       board.indexOf(id)===board.lastIndexOf(id)&&!newBoards[side].length){
@@ -892,11 +970,13 @@ function carryOver(duel,powers=duelPowers(duel)){
 function carryRating(state,next,side,id,target){
  if(!state.magic.supply1||state.rounds.length>=2)return 0
  if(id===180){
+  if(isToken(target))return 0;
   const base=duelPowers(state)[target]
   return base<=5?Math.max(0,base-(state.magic.states[side][target]?.d||0))*.82:0
  }
  const other=1-side
  for(const i of state.boards[other]){
+  if(isToken(i))continue;
   const o=state.magic.states[other][i]
   if(o?.shieldRound!==state.rounds.length+1||!o.shield||duelPowers(state)[i]>5)continue
   if(!next.boards[other].includes(i)||!next.magic.states[other][i]?.shield)return Math.max(0,duelPowers(state)[i]-o.d)
@@ -921,4 +1001,4 @@ function reserveCommit(game,side,plan){
  return true
 }
 
-export {cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,supplyCost as cost,checkDeck,legacyDescription,carryOver,carryRating,arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane}
+export {modernMagic,isToken,tokenIds,summonSpecs,cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,supplyCost as cost,checkDeck,legacyDescription,carryOver,carryRating,arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane}

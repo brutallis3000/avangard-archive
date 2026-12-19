@@ -1,7 +1,13 @@
 // Shared Grimoire catalogue and abilities. Campaign-only units follow the entire catalogue.
-export {cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,cards,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck,legacyDescription,carryOver} from './rules.mjs'
-import {arc,profiles,divine} from './rules.mjs'
-export const units=profiles
+export {legacyDescription} from './rules-legacy040.mjs'
+import {arc,profiles,divine,carryOver as legacyCarryOver} from './rules-legacy040.mjs'
+import {arc as sharedArc,modernMagic,carryOver as sharedCarryOver,cards as sharedCards,profiles as sharedProfiles,isToken,tokenIds,summonSpecs} from "./rules.mjs"
+export {isToken,tokenIds,summonSpecs}
+export {cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck} from "./rules.mjs"
+export const legacyUnits=profiles
+export const units=sharedProfiles.slice(0,profiles.length),cards=sharedCards.slice(0,profiles.length)
+export const summonCards=sharedCards,summonProfiles=sharedProfiles
+export function carryOver(game,powers){return (game.magic?.unified041?sharedCarryOver:legacyCarryOver)(game,powers)}
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
  if(!state||state.catalogue===profiles.length)return state
@@ -25,16 +31,15 @@ export function opening(stock){
  }
 }
 export function newMagic(){
- return {fulko040:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],
-  held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}
+ return {...modernMagic(),fulko040:true,unified041:true}
 }
 function duel(game,boards,context){
- const state={boards,rounds:game.archive,pass:game.pass,magic:game.magic,step:game.turn,a:0,b:1}
- const z=arc(state,context)
- return {...z,play(i,target,preview=false){
-  if(!Number.isInteger(i)||i<0||i>=units.length)throw Error('Недоступная карта')
-  z.apply(0,i,target,preview)
-  if(game.magic.supply1&&i===61&&state.magic.fx?.v!=null){
+ const state={boards,rounds:game.archive,pass:game.pass,magic:game.magic,step:game.turn,a:0,b:1,hands:game.hands,stocks:game.stocks}
+ const z=(game.magic.unified041?sharedArc:arc)(state,context)
+ return {...z,play(i,target,preview=false,side=0){
+  if(!Number.isInteger(i)||i<0||!(i<units.length||side===1&&game.magic.unified041&&context.story?.includes(i)))throw Error('Недоступная карта')
+  z.apply(side,i,target,preview)
+  if(!side&&game.magic.supply1&&i===61&&state.magic.fx?.v!=null){
    // A recruit joins our side at its printed position, free of enemy displacement.
    const old=state.magic.states[1][state.magic.fx.v]
    if(old)delete old.lane
@@ -62,16 +67,16 @@ export function protectedRow(game,side,board,r,row,fallback){
 }
 export function campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,doctor,penaltyTargets,penalty,rowProtected,first,suit,miller}){
  // Planning a move must not persist states for hidden cards in the bot hand.
- if(boards!==game.boards)game={...game,magic:{...game.magic,states:game.magic.states.map(side=>({...side}))}}
+ if(boards!==game.boards)game={...game,magic:{...game.magic,states:game.magic.states.map(side=>Object.fromEntries(Object.entries(side).map(([id,status])=>[id,{...status}])))}}
  const weak=penaltyTargets(game,boards)
  return duel(game,boards,{
-  profiles,basePower,row,cards,ordinaryIds:ordinaryIds.concat(doctor),bosses:[first+19,first+20],
+  profiles,basePower,row,cards,unified:!!game.magic.unified041,story:doctor,ordinaryIds:ordinaryIds.concat(game.magic.unified041?doctor.filter(i=>i!==first+19&&i!==first+20):doctor),bosses:[first+19,first+20],
   current(side,i,value){
    const loss=(game.burn[i]||0)+(!side&&weak.includes(i)?penalty(game.k,i):0)
    return Math.max(0,value-(protectedRow(game,side,boards[side],game.magic.states[side][i]?.lane??row(i),row,rowProtected)?0:loss))
   },
   bonus(i,a,b,status){
-   if(i<first||i===223)return 0
+   if(i<first||i===223||isToken(i))return 0
    const has=j=>a.includes(first+j),count=s=>a.filter(x=>suit(x)===s).length
    const tools=has(8)&&!game.magic.states[a===boards[0]?0:1][first+8]?.mute&&
     a.filter(x=>suit(x)===1&&x!==first+8).slice(0,3).includes(i)
