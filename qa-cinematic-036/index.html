@@ -3,7 +3,7 @@
 </style></head><body><main><header><div><h1>Испытание эффектов</h1><p class="status" id="status">Демонстрационный стол · без колоды и наград</p></div><div class="ctrl"><button id="audio" aria-pressed="false">Звук</button><a href="/grimoire/">В игру</a></div></header>
 <div id="table" class="table"><div class="arena"><div class="score">Противник <b>16</b></div><div class="rank"><div class="units" id="foes"></div></div><div class="rank"><div class="units" id="allies"></div></div><div class="score">Ты <b>18</b></div></div></div>
 <div class="controls"><section><h2>Заклинания</h2><div class="buttons" id="spells"></div></section><section><h2>Пантеон · выход на поле</h2><div class="buttons" id="gods"></div></section><section><h2>Способности</h2><div class="buttons" id="abilities"></div></section></div></main>
-<script src="/cards/field-036b.js"></script><script src="/cards/combat-fx-036b.js"></script><script src="cards.js"></script><script>
+<script src="/cards/field-037.js"></script><script src="/cards/combat-fx-037.js"></script><script src="cards.js"></script><script>
 (()=>{let step=0;const table=document.querySelector('#table'),allies=document.querySelector('#allies'),foes=document.querySelector('#foes'),status=document.querySelector('#status'),audio=document.querySelector('#audio');
 const gods=[24,104,105,106,107,108,113,114,115,116,117,118,119,120],spellIds=Array.from({length:12},(_,i)=>173+i);
 function getSound(){try{return localStorage.getItem('mardita.music')==='on'}catch{return false}}
