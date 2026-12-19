@@ -13,8 +13,10 @@ rarityFrameStyle.textContent+=`
 .ravenCover.diamondPack:before{content:none!important}
 .ravenCover.diamondPack svg{display:none}
 .ravenCover.diamondPack small{color:#e3fcff;text-shadow:0 1px 5px #000,0 0 8px #000;background:linear-gradient(90deg,transparent,#061321b8,transparent);padding:4px 0}
-.ravenCover.pantheonPack{background:radial-gradient(ellipse at 50% 40%,#6b4a75,#2b1838 52%,#130e20 88%)!important;color:#f5dc9a;box-shadow:0 0 15px #e3b87544,inset 0 0 0 2px #ac8952}
-.ravenCover.pantheonPack:before{content:'✦';display:grid;place-items:center;position:absolute;inset:23% 12%;font-size:clamp(34px,6vw,78px);color:#f5dc9a;text-shadow:0 0 18px #fbc86a,0 6px 12px #160e1b}
+ .ravenCover.pantheonPack{background:#21162e url('/cards/pantheon-pack.webp?v=032b') center/cover no-repeat!important;color:#f5dc9a;box-shadow:0 0 15px #e3b87555,inset 0 0 0 2px #ac8952}
+.ravenCover.pantheonPack:before{content:none!important}
+.ravenCover.pantheonPack svg{display:none}
+.ravenCover.pantheonPack small{color:#fff2d6;text-shadow:0 1px 5px #000,0 0 8px #000;background:linear-gradient(90deg,transparent,#1a1025b8,transparent);padding:4px 0}
 `;
 rarityFrameStyle.textContent+=`.tile.summonedToken{--tone:#8edbcf!important;--edge-dark:#193e3e!important;border-color:#629e9a;background:linear-gradient(145deg,#132f30,#10151d)}.tile.summonedToken .art{display:grid;place-items:center;background:radial-gradient(ellipse,#48746a,#162c32 70%)}.tokenEmblem{font-size:clamp(22px,6vw,52px);color:#bcfff2;text-shadow:0 0 15px #65d8ca}.tile[data-rarity="summon"] .label small{color:#a7e6d9}.tile.summonAppeared{animation:summonAppears .5s ease-out}@keyframes summonAppears{from{opacity:.15;transform:scale(.7);filter:brightness(2)}to{opacity:1;transform:scale(1);filter:none}}`;
 rarityFrameStyle.textContent+=`.tile.summonedToken.tokenIllustrated .art{display:block;overflow:hidden}.tile.summonedToken.tokenIllustrated .art img{width:100%;height:100%;object-fit:cover;object-position:center center}`;
