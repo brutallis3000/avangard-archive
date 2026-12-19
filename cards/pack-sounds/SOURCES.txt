@@ -1,0 +1,11 @@
+Grimoire of Mardita — booster opening effects (patch 035)
+All seven source recordings are marked Creative Commons Zero (CC0 1.0).
+License: https://creativecommons.org/publicdomain/zero/1.0/
+Public MP3 previews from Freesound, trimmed, faded, gain-adjusted and re-encoded to MP3 for the game.
+field.mp3: Whoosh — NearTheAtmoshphere — https://freesound.org/people/NearTheAtmoshphere/sounds/683178/
+treasure.mp3: Coin Jingle Trio — severaltimes — https://freesound.org/people/severaltimes/sounds/173989/
+legend.mp3: Fire Trap — qubodup — https://freesound.org/people/qubodup/sounds/739487/
+gold.mp3: Gong 1_5 — Joao_Janz — https://freesound.org/people/Joao_Janz/sounds/482642/
+epic.mp3: ELECTRIC_ZAP_001.wav — JoelAudio — https://freesound.org/people/JoelAudio/sounds/136542/
+diamond.mp3: Crystal Twinkle — LaurenPonder — https://freesound.org/people/LaurenPonder/sounds/639429/
+pantheon.mp3: Short Choir — Breviceps — https://freesound.org/people/Breviceps/sounds/444491/

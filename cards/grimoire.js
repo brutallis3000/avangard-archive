@@ -5194,17 +5194,29 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
   decorate()
 })()
 
+let preparePackSound=()=>{},playPackSound=()=>{};
 ;(() => {
 function createSoundtrack(refresh, isToggle) {
   const sources={menu:'menu.mp3',battle:'duel.mp3',flock:'flock.mp3',miller:'miller.mp3'};
   const titles={menu:'Dreamlike',battle:'The Descent',flock:'Clash Defiant',miller:'Final Battle of the Dark Wizards'};
-  const key='mardita.music',a=new Audio();
+  const key='mardita.music',a=new Audio(),fx=new Audio();
+  fx.preload='auto';fx.volume=.65;fx.setAttribute('playsinline','');
+  function stopFx(){fx.pause();try{fx.currentTime=0}catch{}}
+  preparePackSound=theme=>{
+    if(!enabled||away||document.hidden||!packThemes.includes(theme))return;
+    const src='/cards/pack-sounds/'+theme+'.mp3';
+    if(fx.getAttribute('src')!==src){stopFx();fx.src=src;fx.load()}
+  };
+  playPackSound=theme=>{
+    if(!enabled||away||document.hidden||!packThemes.includes(theme))return;
+    try{preparePackSound(theme);stopFx();fx.play().catch(()=>{})}catch{}
+  };
   a.loop=true;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
   let enabled=false,scene='menu',unlocked=false,blocked=false,away=false,revision=0,pending=false;
   try{enabled=localStorage.getItem(key)==='on'}catch{}
   function publish(){refresh({enabled:enabled&&!blocked, title:titles[scene],blocked})}
   function sync(){
-    if(!enabled||away||document.hidden){revision++;pending=false;a.pause();publish();return}
+    if(!enabled||away||document.hidden){revision++;pending=false;a.pause();stopFx();publish();return}
     if(!unlocked){publish();return}
     const src='/audio-test/'+sources[scene];
     if(a.getAttribute('src')!==src){revision++;pending=false;a.pause();a.src=src}
@@ -5226,11 +5238,11 @@ function createSoundtrack(refresh, isToggle) {
 }
 
   const button=document.createElement('button');
-  button.type='button';button.className='gmSound';button.setAttribute('aria-label','Музыка');
+  button.type='button';button.className='gmSound';button.setAttribute('aria-label','Звук');
   button.innerHTML='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 9h4l6-5v16l-6-5H3z"/><path class="off" d="m17 10 5 5m0-5-5 5"/><path class="on" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg>';
   const player=createSoundtrack(({enabled,title,blocked})=>{
     button.setAttribute('aria-pressed',String(enabled));
-    button.title=(blocked?'Повторить запуск':enabled?'Выключить музыку':'Включить музыку')+' · '+title;
+    button.title=(blocked?'Повторить запуск':enabled?'Выключить звук':'Включить звук')+' · '+title;
   },e=>e.composedPath().includes(button));
   function mount(){
     const host=ui.querySelector('.matchActions')||ui.querySelector('[data-gm-sound]')||ui.querySelector('.line.status');
@@ -5310,6 +5322,7 @@ function createSoundtrack(refresh, isToggle) {
       || catalog[packId]?.[0] || 'Лавка Ворона'
     const coverId = catalog[packId] ? Number(packId) : 0
     const cover = ravenCover(coverId)
+    preparePackSound(packThemes[coverId])
     const gold = demo ? (coverId===3?[ids[0]]:[]) : ids.filter(id => s.shine?.includes(id))
     const diamonds = demo ? (coverId===5?[ids[0]]:[]) : ids.filter(id => s.diamondPrize?.includes(id))
     const actions = demo ? '' : [...new Set(ids.filter(divine))]
@@ -5355,6 +5368,7 @@ function createSoundtrack(refresh, isToggle) {
       get('.packBreak').hidden = true
       scene.classList.add('dealt')
       spread.hidden = false
+      playPackSound(packThemes[coverId])
       live.textContent = 'Нажимай на карты, чтобы их перевернуть'
       get('.packBack').focus({preventScroll:true})
     }
