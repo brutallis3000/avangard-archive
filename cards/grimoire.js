@@ -60,6 +60,70 @@ rarityFrameStyle.textContent+=`
  .ravenCover:is(.diamondPack,.pantheonPack):after{animation:none;opacity:0}
 }
 `;
+rarityFrameStyle.textContent+=`
+/* Each pack has its own restrained ambient motion and a short opening flourish. */
+.ravenCover[data-pack-theme] .packArtFx{position:absolute;inset:0;pointer-events:none;mix-blend-mode:screen;z-index:1;overflow:hidden}
+.ravenCover[data-pack-theme] small{z-index:2}
+.ravenCover[data-pack-theme=field] .packArtFx{background:radial-gradient(ellipse at 10% 70%,#d1e8f653,transparent 58%),radial-gradient(ellipse at 90% 86%,#a7c7da4d,transparent 55%);animation:packMist 8s ease-in-out infinite}
+.ravenCover[data-pack-theme=treasure] .packArtFx{background:radial-gradient(ellipse at 50% 62%,#7bc6ff83,transparent 40%),radial-gradient(circle at 34% 72%,#ccf6ffba 0%,transparent 4%),radial-gradient(circle at 67% 78%,#c9e6ffba 0%,transparent 4%);animation:packTreasureShimmer 4.8s ease-in-out infinite}
+.ravenCover[data-pack-theme=legend] .packArtFx{background:radial-gradient(ellipse at 50% 76%,#ffb444aa,transparent 47%),radial-gradient(ellipse at 36% 43%,#ffdc774d,transparent 28%);animation:packEmberLift 5s ease-in-out infinite}
+.ravenCover[data-pack-theme=gold] .packArtFx{background:conic-gradient(from 25deg at 50% 49%,transparent,#ffe9a84d,transparent 34%,transparent 48%,#ffe48c55,transparent 68%);mask-image:radial-gradient(ellipse at 50% 49%,#000,transparent 48%);transform-origin:50% 49%;animation:packGoldOrbit 12s linear infinite}
+.ravenCover[data-pack-theme=epic] .packArtFx{background:radial-gradient(ellipse at 50% 37%,#e0a1ff92,transparent 34%),linear-gradient(112deg,transparent 44%,#e9b4ff55 49%,transparent 53%) 120% 0/250% 100%;animation:packVioletArc 6s ease-in-out infinite}
+@keyframes packMist{0%,100%{transform:translateX(-12%);opacity:.28}50%{transform:translateX(12%);opacity:.75}}
+@keyframes packTreasureShimmer{0%,100%{opacity:.18}28%{opacity:.85}48%{opacity:.32}66%{opacity:.65}}
+@keyframes packEmberLift{0%,100%{transform:translateY(7%);opacity:.25}45%{transform:translateY(-5%);opacity:.78}70%{transform:translateY(-10%);opacity:.38}}
+@keyframes packGoldOrbit{from{transform:rotate(0);opacity:.55}to{transform:rotate(360deg);opacity:.55}}
+@keyframes packVioletArc{0%,22%,100%{background-position:120% 0;opacity:.16}38%{opacity:.68}65%{background-position:-80% 0;opacity:.38}78%{opacity:.12}}
+.packTheatre[data-pack-theme]{--pack-fx:#efbd76;--pack-mid:#a76b23;--pack-shape:radial-gradient(ellipse,var(--pack-fx),transparent 65%)}
+.packTheatre[data-pack-theme=field]{--pack-fx:#d7efff;--pack-mid:#4f8eab;--pack-shape:radial-gradient(ellipse at 32% 75%,#c0d8e899,transparent 63%),radial-gradient(ellipse at 68% 80%,#c5e1f288,transparent 62%)}
+.packTheatre[data-pack-theme=treasure]{--pack-fx:#bcecff;--pack-mid:#287dce;--pack-shape:repeating-conic-gradient(from 12deg,#a4e7ff99 0 3deg,transparent 4deg 28deg)}
+.packTheatre[data-pack-theme=legend]{--pack-fx:#ffb94b;--pack-mid:#ce5122;--pack-shape:radial-gradient(ellipse at 50% 80%,#fff5b9, #ff932c60 22%,transparent 65%)}
+.packTheatre[data-pack-theme=gold]{--pack-fx:#fff2b0;--pack-mid:#b47a2c;--pack-shape:conic-gradient(from 20deg,transparent,#ffe0a2b3,transparent 45%,#fff5b5b3,transparent 85%)}
+.packTheatre[data-pack-theme=epic]{--pack-fx:#eac1ff;--pack-mid:#744bb8;--pack-shape:repeating-conic-gradient(from 18deg,#d9a1ff99 0 2deg,transparent 4deg 47deg)}
+.packTheatre[data-pack-theme=diamond]{--pack-fx:#d4fcff;--pack-mid:#2b7dac;--pack-shape:repeating-conic-gradient(from 45deg,#c8faffbb 0 7deg,transparent 8deg 45deg)}
+.packTheatre[data-pack-theme=pantheon]{--pack-fx:#fff1b0;--pack-mid:#8e5c27;--pack-shape:repeating-conic-gradient(from 0deg,#ffde7fbb 0 3deg,transparent 4deg 30deg)}
+.packTheatre[data-pack-theme] .packCase .packHalo,.packTheatre[data-pack-theme] .packCase .packHalo:after{border-color:color-mix(in srgb,var(--pack-fx) 65%,transparent);box-shadow:0 0 60px color-mix(in srgb,var(--pack-fx) 18%,transparent)}
+.packTheatre[data-pack-theme]:not([data-pack-theme=diamond],[data-pack-theme=pantheon]) .packWax{color:var(--pack-fx);background:radial-gradient(var(--pack-mid),#15131d 58%,var(--pack-fx) 63%,#17121b 75%);box-shadow:0 0 24px color-mix(in srgb,var(--pack-fx) 45%,transparent)}
+.packTheatre .packOpenFx{position:absolute;inset:50% auto auto 50%;width:min(86%,550px);aspect-ratio:1;pointer-events:none;opacity:0;z-index:1;background:var(--pack-shape);mask-image:radial-gradient(ellipse,#000 5%,#000b 27%,transparent 70%);transform:translate(-50%,-50%) scale(.12)}
+.packTheatre.dealt:not(.packFast) .packOpenFx{animation:packOpenWave .72s ease-out both}
+.packTheatre[data-pack-theme=field].dealt:not(.packFast) .packOpenFx{animation-name:packOpenMist}
+.packTheatre[data-pack-theme=treasure].dealt:not(.packFast) .packOpenFx{animation-name:packOpenTreasure}
+.packTheatre[data-pack-theme=legend].dealt:not(.packFast) .packOpenFx{animation-name:packOpenFlame}
+.packTheatre[data-pack-theme=gold].dealt:not(.packFast) .packOpenFx{animation-name:packOpenGold}
+.packTheatre[data-pack-theme=epic].dealt:not(.packFast) .packOpenFx{animation-name:packOpenArc}
+.packTheatre[data-pack-theme=diamond].dealt:not(.packFast) .packOpenFx{animation-name:packOpenDiamond}
+.packTheatre[data-pack-theme=pantheon].dealt:not(.packFast) .packOpenFx{animation-name:packOpenPantheon}
+@keyframes packOpenWave{0%{opacity:0}25%{opacity:.85}100%{opacity:0;transform:translate(-50%,-50%) scale(1.2)}}
+@keyframes packOpenMist{0%{opacity:0;transform:translate(-50%,-35%) scale(.4,.2)}25%{opacity:.8}100%{opacity:0;transform:translate(-50%,-45%) scale(1.35,.8)}}
+@keyframes packOpenTreasure{0%{opacity:0;transform:translate(-50%,-40%) scale(.10) rotate(-18deg)}22%{opacity:.95}100%{opacity:0;transform:translate(-50%,-62%) scale(1.3) rotate(34deg)}}
+@keyframes packOpenFlame{0%{opacity:0;transform:translate(-50%,-15%) scale(.38,.16)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-67%) scale(.9,1.35)}}
+@keyframes packOpenGold{0%{opacity:0;transform:translate(-50%,-50%) rotate(-75deg) scale(.25)}25%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) rotate(80deg) scale(1.25)}}
+@keyframes packOpenArc{0%{opacity:0;transform:translate(-50%,-50%) rotate(-30deg) scale(.12,1)}18%{opacity:.92}100%{opacity:0;transform:translate(-50%,-50%) rotate(32deg) scale(1.35,.8)}}
+@keyframes packOpenDiamond{0%{opacity:0;transform:translate(-50%,-50%) rotate(45deg) scale(.18)}20%{opacity:.94}100%{opacity:0;transform:translate(-50%,-50%) rotate(90deg) scale(1.4)}}
+@keyframes packOpenPantheon{0%{opacity:0;transform:translate(-50%,-50%) scale(.12)}27%{opacity:.9}100%{opacity:0;transform:translate(-50%,-50%) rotate(12deg) scale(1.55)}}
+/* A different separation path for every pair of halves. */
+.packTheatre[data-pack-theme=field].dealt :is(.packLeft,.packRight){animation-name:packTearMist}
+.packTheatre[data-pack-theme=treasure].dealt :is(.packLeft,.packRight){animation-name:packTearTreasure}
+.packTheatre[data-pack-theme=legend].dealt :is(.packLeft,.packRight){animation-name:packTearLegend}
+.packTheatre[data-pack-theme=gold].dealt :is(.packLeft,.packRight){animation-name:packTearGold}
+.packTheatre[data-pack-theme=epic].dealt :is(.packLeft,.packRight){animation-name:packTearEpic}
+.packTheatre[data-pack-theme=diamond].dealt :is(.packLeft,.packRight){animation-name:packTearDiamond}
+.packTheatre[data-pack-theme=pantheon].dealt :is(.packLeft,.packRight){animation-name:packTearPantheon}
+@keyframes packTearMist{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*110%)) translateY(28%) rotate(calc(var(--dir)*8deg));opacity:0}}
+@keyframes packTearTreasure{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*130%)) translateY(-30%) rotate(calc(var(--dir)*48deg));opacity:0}}
+@keyframes packTearLegend{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*95%)) translateY(-48%) rotate(calc(var(--dir)*20deg));opacity:0}}
+@keyframes packTearGold{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*110%)) rotate(calc(var(--dir)*65deg)) scale(.62);opacity:0}}
+@keyframes packTearEpic{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*140%)) translateY(calc(var(--dir)*-36%)) rotate(calc(var(--dir)*28deg));opacity:0}}
+@keyframes packTearDiamond{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*145%)) rotate(calc(var(--dir)*45deg)) rotateY(calc(var(--dir)*65deg));opacity:0}}
+@keyframes packTearPantheon{0%,14%{transform:none}to{transform:translateX(calc(var(--dir)*92%)) rotateY(calc(var(--dir)*82deg));opacity:0}}
+.packDemo button{max-width:100%}
+.packDemo small{flex-basis:100%;text-align:center}
+@media(prefers-reduced-motion:reduce){
+ .ravenCover[data-pack-theme] .packArtFx{animation:none;opacity:.22}
+ .packTheatre.dealt .packOpenFx{animation:none!important;opacity:0}
+ .packTheatre[data-pack-theme].dealt :is(.packLeft,.packRight){animation:none!important;opacity:0}
+}
+`;
 root.append(rarityFrameStyle);
 const newAlbumStyle=document.createElement('style');newAlbumStyle.textContent=`
 #albumCards .tile.albumNew{outline:1px solid #e6b569;outline-offset:1px}
@@ -3529,10 +3593,11 @@ function quests(){
  '<div class="quests weekly">'+weekly+'</div>'+rewardsPanel()+
  '<details class="rules"><summary>Последние награды</summary>'+(s.receipts.map(e=>'<p>'+e.day+' · '+esc(e.label)+' · <b>+'+e.n+' '+money[e.unit]+'</b></p>').join('')||'<p>Выполни первое задание.</p>')+'</details>'
 }
+const packThemes=["field","treasure","legend","gold","epic","diamond","pantheon"];
 function ravenCover(i){
  const [, , ,color,panel]=catalog[i]
  const corners=['','translate(180 0) scale(-1 1)','translate(0 286) scale(1 -1)','translate(180 286) scale(-1 -1)'].map(t=>'<g transform="'+t+'"><path d="M5 42V21L21 5H49M5 29L29 5M11 13L13 11L15 13L13 15Z"/><path fill="currentColor" d="M5 48L2 40L5 34L8 40Z M48 5L40 2L34 5L40 8Z"/></g>').join('')
- return '<div class="packet ravenCover'+(i===6?' pantheonPack':i===5?' diamondPack':i===3?' gilt':i===0?' field':'')+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg><small>МАРДИТА</small></div>'
+ return '<div class="packet ravenCover'+(i===6?' pantheonPack':i===5?' diamondPack':i===3?' gilt':i===0?' field':'')+'" data-pack-theme="'+packThemes[i]+'" aria-hidden="true" style="--metal:'+color+';--panel:'+panel+'%"><svg viewBox="0 0 180 286" preserveAspectRatio="none" stroke="currentColor" fill="none"><rect x="5" y="5" width="170" height="276" rx="6"/>'+corners+'<path d="M60 5H80L90 14L100 5H120M60 281H80L90 272L100 281H120"/><path fill="currentColor" d="M85 5L90 1L95 5L90 10Z M85 281L90 276L95 281L90 285Z"/></svg><span class="packArtFx" aria-hidden="true"></span><small>МАРДИТА</small></div>'
 }
 function shop(){
  return title('Лавка Ворона',btn('currency','◉ '+s.coins+' монет ›','coins'))+(!s.guest?'<div class="line">'+btn('packChooser','Доступные наборы · '+availablePackCount(),' ',busy,'gold')+'</div>':'')+'<p>За каждый купленный набор — <b>30 пыли Мардиты</b> и 5 разных карт. Во всех наборах могут выпасть заклинания. Покупка сразу открывает набор. Монеты не связаны с ОС персонажей.</p>'+(s.guest?'<p class="notice">Наборы доступны после регистрации и входа. Сейчас можно посмотреть ассортимент.</p>'+btn('login','Войти / зарегистрироваться','',false,'gold'):'')+'<div class="shop">'+[0,1,4,2,3,6,5].map(i=>(([title,desc,price,color])=>
@@ -5227,13 +5292,14 @@ function createSoundtrack(refresh, isToggle) {
   // Presentation only. The server has already applied all rewards before reveal runs.
   const shopBase = shop
   shop = function () {
-    return shopBase() + '<div class="packDemo"><button type="button" data-pack-demo="2">Пример открытия</button> <button type="button" data-pack-demo="6">Печать Пантеона</button> <button type="button" data-pack-demo="5">Алмазная печать</button><small>Без покупки и наград</small></div>'
+    return shopBase() + '<div class="packDemo" aria-label="Примеры открытия наборов">'+[0,1,4,2,3,6,5].map(i=>'<button type="button" data-pack-demo="'+i+'">'+esc(catalog[i][0])+'</button>').join('')+'<small>Примеры открытия · без покупки и наград</small></div>'
   }
   ui.addEventListener('click', event => {
     const demoButton=event.target.closest('[data-pack-demo]')
     if(demoButton){
       const packId=Number(demoButton.dataset.packDemo)
-      if([2,5,6].includes(packId))openPack([25,142,175,110,24],'preview',packId)
+      const samples=[[142,1,2,3,4],[142,121,1,2,3],[25,142,1,2,3],[142,1,2,3,4],[110,142,1,2,3],[72,142,1,2,3],[24,142,1,2,3]]
+      if(Number.isInteger(packId)&&samples[packId])openPack(samples[packId],'preview',packId)
     }
   })
   reveal = (ids, act, packId) => openPack(ids, act, packId)
@@ -5242,9 +5308,10 @@ function createSoundtrack(refresh, isToggle) {
     const demo = act === 'preview'
     const title = {loginPack:'За вход', pack:'Награда', landsPack:'Земли Мардиты', spellPack:'Заклинания',mutantPack:'Мутанты Мардиты'}[act]
       || catalog[packId]?.[0] || 'Лавка Ворона'
-    const cover = ravenCover(catalog[packId] ? Number(packId) : 0)
-    const gold = demo ? [] : ids.filter(id => s.shine?.includes(id))
-    const diamonds = demo ? [] : ids.filter(id => s.diamondPrize?.includes(id))
+    const coverId = catalog[packId] ? Number(packId) : 0
+    const cover = ravenCover(coverId)
+    const gold = demo ? (coverId===3?[ids[0]]:[]) : ids.filter(id => s.shine?.includes(id))
+    const diamonds = demo ? (coverId===5?[ids[0]]:[]) : ids.filter(id => s.diamondPrize?.includes(id))
     const actions = demo ? '' : [...new Set(ids.filter(divine))]
       .map(id => btn('patronPreview', 'Собрать колоду · ' + name(id), id, false, 'gold')).join('')
     const backs = ids.map((id,i) => {
@@ -5253,11 +5320,11 @@ function createSoundtrack(refresh, isToggle) {
       return `<div class="packSlot" style="--deal:${i * 85}ms;--pos:${i-(ids.length-1)/2}" data-tone="${diamond?'diamond':shine?'gold':color}">
         <button type="button" class="packBack" aria-label="Перевернуть карту ${i+1}"><span></span></button>
         <div class="packFront" hidden>
-          ${tile(id, 'unseal',false,false,false,demo?0:diamond?2:shine?1:0)}
+          ${tile(id, 'unseal',false,false,false,diamond?2:shine?1:0)}
           <span class="packTier">${diamond?'◆ Алмазная · ':shine?'★ Золото · ':''}${gem} ${rarity(id)}</span>
         </div></div>`
     }).join('')
-    show(`<section class="packTheatre" aria-label="Открытие набора">
+    show(`<section class="packTheatre" data-pack-theme="${packThemes[coverId]}" aria-label="Открытие набора">
       <div class="packOverline">${demo?'Пример · Без наград':act==='buy'&&s.packDust?'+30 пыли Мардиты':'Гримуар Мардиты'}</div>
       <h2>${esc(title)}</h2>
       <div class="packLive" aria-live="polite">${demo?'Карт в наборе':'Карты уже в альбоме'} · ${ids.length}</div>
@@ -5267,6 +5334,7 @@ function createSoundtrack(refresh, isToggle) {
           <span class="packLeft">${cover}</span><span class="packRight">${cover}</span>
           <span class="packWax" aria-hidden="true">✦</span>
         </button>
+        <span class="packOpenFx" aria-hidden="true"></span>
         <div class="packSpread" hidden>${backs}</div>
       </div>
       <div class="packChoices">
@@ -5279,15 +5347,6 @@ function createSoundtrack(refresh, isToggle) {
     const get = selector => scene.querySelector(selector)
     const pack = get('.packCase'), spread = get('.packSpread'), live = get('.packLive')
     const slots = [...spread.children]
-    if (demo) {
-      // The sample uses the same art, but never claims an account's foil reward.
-      for (const card of scene.querySelectorAll('.tile.foil')) {
-        card.classList.remove('foil')
-        card.setAttribute('aria-label',card.getAttribute('aria-label').replace(' · Золото',''))
-        const label = card.querySelector('.label small')
-        if (label) label.textContent = label.textContent.replace('★ ','')
-      }
-    }
     get('.packBreak').focus({preventScroll:true})
     function deal() {
       if (!spread.hidden) return
