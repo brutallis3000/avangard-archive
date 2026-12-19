@@ -1,0 +1,16 @@
+14 original procedural sound effects created for Grimoire of Mardita patch 036b.
+No external recordings, samples, music or third-party game assets.
+024 Jeyra — flowering chimes and soft harmonic choir
+104 Kegador — descending sun, impact, solar brass/choir
+105 Volmin — crystalline cascade
+106 Durgarn — forge anvil and sparks
+107 Yutar — air and compass chimes
+108 Gerral — three blade sweeps
+113 Unborn God — low void resonance
+114 Stregonar — rune sequence
+115 Erulat — metallic chain sequence
+116 Ichthis — water-like breath and harmonic choir
+117 Myegrаz — thunder and electric snaps
+118 Kalgor — shield impact and resonant metal
+119 Shibayla — acidic hiss and bubbles
+120 Krigelya — scampering, squeaks and rumble
