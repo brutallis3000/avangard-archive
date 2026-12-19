@@ -366,7 +366,7 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -494,7 +494,7 @@ function recordMove(g,side,k,i,target,before){
  const targets=fx?.mended||(fx?.returned!=null?[fx.returned]:null)||fx?.volley||((fx?.v!=null)?[fx.v]:[])
  const hits=fx?.hits||[]
  const notes=[]
- if(target==='skipDamage'&&fx)notes.push('skip')
+ if(target==='skipDamage'&&fx)notes.push(g.magic.rowAura042&&[17,68,93,188].includes(i)?'noShift':'skip')
  if(fx&&i===61&&g.magic.diplomacy54&&!targets.length)notes.push('noRecruit')
  if(fx&&([4,6,22,27,47,74].includes(i)||i===134&&g.magic.casts52||i===108&&g.magic.pantheon55)&&!hits.length&&!notes.length)notes.push('quiet')
  if(fx&&i===43&&!z.st(side,i).mute&&g.boards[1-side].includes(85)&&!z.st(1-side,85).mute)notes.push('light')

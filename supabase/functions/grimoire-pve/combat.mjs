@@ -54,13 +54,14 @@ export function pressure(k,count,version=2){
  const levels=version===2?formations:previousFormations
  return levels[k].filter(n=>count>=n).length
 }
-export function optional(i){return [4,6,22,27,47,74,108,134].includes(i)}
+export function optional(i,magic){return !!magic?.rowAura042&&[17,68,93,188].includes(i)|| [4,6,22,27,47,74,108,134].includes(i)}
 
 export function protectedRow(game,side,board,r,row,fallback){
  if(!game.magic?.balance613)return fallback(board,r)
  return board.some(i=>{
   const st=game.magic.states[side][i]
   if(st?.mute)return false
+  if(game.magic.rowAura042&&(st?.lane??row(i))!==row(i))return false
   if(i===85)return true
   return (st?.lane??row(i))===r&&(i===137?r===2:[7,10,29,51,58,101,127].includes(i))
  })

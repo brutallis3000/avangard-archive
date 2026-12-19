@@ -251,7 +251,7 @@ names.push(cards[mutant040][0]);basePower.push(1);talents.push("Призыв");d
 
 
 const isSummon=i=>i===mutant040||combat.isToken(i)
-const summonArt={400:"rat-swarm",401:"mutant",402:"necromechanical",403:"necromechanical",404:"cultist",405:"rat-swarm",406:"rat-swarm",407:"infected",408:"garrison",409:"necrofae-v2",410:"necrofae-v2",411:"forest-fae-v2",412:"forge-golem"}
+const summonArt={400:"rat-swarm",401:"mutant",402:"necromechanical",403:"necromechanical",404:"cultist",405:"rat-swarm",406:"rat-swarm",407:"infected",408:"garrison",409:"necrofae-v2",410:"necrofae-v2",411:"forest-fae-v2",412:"forge-golem",413:"unborn-shadow",414:"unborn-shadow"}
 for(const id of combat.tokenIds){
  const c=combat.summonCards[id],p=combat.summonProfiles[id];
  while(cards.length<id){const n=cards.length;cards.push(["—"+n,"","", ""]);profiles.push(["",0,"",0,""]);basePower.push(0);talents.push("");desc.push("");names.push("—"+n)}
@@ -278,7 +278,7 @@ function synchronizedDescription(i,old){return (i===106?"При выходе п�
 
 // Select rules synchronously for each request. Old saves keep their original powers.
 
-function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true,patch017=true,patch018=true,patch022=true,patch023=true,patch024=true,fulko040=true,unified041=true){
+function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch616=true,patch617=true,patch019=true,patch013=true,patch017=true,patch018=true,patch022=true,patch023=true,patch024=true,fulko040=true,unified041=true,godLab043=true){
  const catalogue=modern?(unified041?combat.units:combat.legacyUnits):oldUnits
  catalogue.forEach((p,i)=>{
   if(modern)p=combat.cardProfile024(i,p,patch024); if(modern)p=combat.cardProfile023(i,p,patch023); if(modern)p=combat.cardProfile018(i,p,patch018); if(modern)p=combat.cardProfile017(i,combat.knightProfile019(i,p,patch019),patch017)
@@ -286,7 +286,8 @@ function useCampaignRules(modern,supply1=true,patch613=true,patch614=true,patch6
   if(modern&&i===67&&!patch022)p=[p[0],4,p[2],p[3],'При выходе отключает способность выбранной обычной карты противника. При розыгрыше «Рассеивания магии» первый из союзников (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 к силе до конца раунда.']
   if(modern&&i===68&&!patch022)p=[...p.slice(0,4),'При выходе выманивает первого врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других карт. Пропускает богов и боссов Хроник.']
   if(modern&&i===67&&fulko040)p=[...p.slice(0,4),"При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При розыгрыше «Рассеивания магии» первый активный союзник (Фулько Миллер или Амидэль) получает переданную силу и ещё +1 до конца раунда."]
-  if(modern&&unified041)p=[i===24?"Благословение Рассвета":i===106?"Живая кузня":p[0],...p.slice(1,4),synchronizedDescription(i,p[4])]
+  if(modern&&unified041)p=[i===24?"Благословение Рассвета":i===106?"Живая кузня":p[0],...p.slice(1,4),({"17": "При выходе может вернуть выбранного перемещённого союзника в родной ряд без урона. Получает +2 силы, если на твоём поле есть «Ставка Разведки». Не действует на богов, призванных существ и боссов.", "93": "При выходе может оттеснить выбранного врага из Авангарда в Дозор и нанести ему 1 урон. Получает +2 силы, если в своём ряду нет других самостоятельных карт. Не действует на богов, призванных существ и боссов.", "188": "При выходе может переместить выбранного врага на один ряд назад и нанести ему 1 урон: из Авангарда в Дозор или из Дозора в Оплот. Получает +1 силы, если на твоём поле есть другой Мутант Мардиты. Не действует на богов, призванных существ и боссов."}[i]||synchronizedDescription(i,p[4]))+([5, 7, 9, 10, 14, 25, 29, 35, 51, 55, 56, 58, 75, 79, 80, 82, 85, 90, 101, 103, 111, 126, 127, 137, 159] .includes(i)?" Постоянная аура ряда действует только в родном ряду.":"")]
+  if(modern&&unified041&&godLab043&&{"108": "При выходе наносит 3 урона здоровым и 4 раненым врагам, до трёх целей. За каждую погибшую цель дополнительно наносит 2 урона слабейшему оставшемуся врагу, максимум два дополнительных удара. Даёт +2 силы первым двум союзным картам с атакующей способностью.", "113": "При выходе призывает две Тени Нерождённого силой 4. При первом последующем розыгрыше самостоятельной союзной карты с базовой силой до 4 включительно каждая живая Тень получает +1 силы.", "114": "При выходе активирует одну руну, а также по руне за каждое разыгранное в этом раунде заклинание и активного союзного мага на поле. В дальнейшем активирует руну при розыгрыше заклинания или мага. Каждая руна наносит 4 урона сильнейшему небожественному врагу. Максимум 4 руны за раунд.", "118": "Благословляет до трёх самостоятельных небожественных союзников в защищённых рядах, отдавая приоритет защитникам. Каждый получает +3 силы, исцеление 2 урона и защиту от гибели один раз. Благословение может сработать и при последующих розыгрышах карт."}[i])p=[...p.slice(0,4),{"108": "При выходе наносит 3 урона здоровым и 4 раненым врагам, до трёх целей. За каждую погибшую цель дополнительно наносит 2 урона слабейшему оставшемуся врагу, максимум два дополнительных удара. Даёт +2 силы первым двум союзным картам с атакующей способностью.", "113": "При выходе призывает две Тени Нерождённого силой 4. При первом последующем розыгрыше самостоятельной союзной карты с базовой силой до 4 включительно каждая живая Тень получает +1 силы.", "114": "При выходе активирует одну руну, а также по руне за каждое разыгранное в этом раунде заклинание и активного союзного мага на поле. В дальнейшем активирует руну при розыгрыше заклинания или мага. Каждая руна наносит 4 урона сильнейшему небожественному врагу. Максимум 4 руны за раунд.", "118": "Благословляет до трёх самостоятельных небожественных союзников в защищённых рядах, отдавая приоритет защитникам. Каждый получает +3 силы, исцеление 2 урона и защиту от гибели один раз. Благословение может сработать и при последующих розыгрышах карт."}[i]];
   profiles[i]=p
   talents[i]=p[0];basePower[i]=i===79&&!patch613?4:p[1];desc[i]=modern&&(!supply1||!patch613||i===61&&!patch614||i===60&&!patch616||(i===55||i===75)&&!patch617)?combat.legacyDescription(i,supply1):p[4]
  })
@@ -544,6 +545,8 @@ function decide(g){
 export function needsRefresh(snapshot,body){
  if(body.mutants015!==true)return true
  const state=snapshot.state,start=body.act==='start'
+ if((start||state?.magic?.rowAura042)&&body.rowAura042!==true)return true
+ if((start||state?.magic?.godLab043)&&body.godLab043!==true)return true
  if((start||state?.magic?.unified041)&&body.unified041!==true)return true
  if((start||state?.magic?.fulko040)&&body.fulko040!==true)return true
  if(!start&&!state?.magic?.supply1)return false
@@ -564,7 +567,7 @@ export function needsRefresh(snapshot,body){
 export function step(snapshot,b){
  const {act,x}=b
  g=combat.upgrade(snapshot.state)
- useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013,act==='start'||!!g?.magic?.balance017,act==='start'||!!g?.magic?.balance018,act==='start'||!!g?.magic?.directed022,act==='start'||!!g?.magic?.balance023,act==='start'||!!g?.magic?.gods024,act==='start'||!!g?.magic?.fulko040,act==='start'||!!g?.magic?.unified041)
+ useCampaignRules(act==='start'||!!g?.magic,act==='start'||!!g?.magic?.supply1,act==='start'||!!g?.magic?.balance613,act==='start'||!!g?.magic?.balance614,act==='start'||!!g?.magic?.reserve616,act==='start'||!!g?.magic?.aura617,act==='start'||!!g?.magic?.knights019,act==='start'||!!g?.magic?.rows013,act==='start'||!!g?.magic?.balance017,act==='start'||!!g?.magic?.balance018,act==='start'||!!g?.magic?.directed022,act==='start'||!!g?.magic?.balance023,act==='start'||!!g?.magic?.gods024,act==='start'||!!g?.magic?.fulko040,act==='start'||!!g?.magic?.unified041,act==='start'||!!g?.magic?.godLab043)
  if(act==='start'){
   ids.splice(0,ids.length,...new Set(snapshot.bag.filter(i=>i===0||allIds.includes(i))))
   if(!Number.isInteger(b.stage)||!missions[b.stage]||!valid(x))throw Error('Проверь колоду и выбранный акт.')
@@ -595,7 +598,7 @@ export function visible(snapshot){
  const state=combat.upgrade(stored)
  if(!state)return {...account,state:null}
  g=state
- useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013,!!state.magic?.balance017,!!state.magic?.balance018,!!state.magic?.directed022,!!state.magic?.balance023,!!state.magic?.gods024,!!state.magic?.fulko040,!!state.magic?.unified041)
+ useCampaignRules(!!state.magic,!!state.magic?.supply1,!!state.magic?.balance613,!!state.magic?.balance614,!!state.magic?.reserve616,!!state.magic?.aura617,!!state.magic?.knights019,!!state.magic?.rows013,!!state.magic?.balance017,!!state.magic?.balance018,!!state.magic?.directed022,!!state.magic?.balance023,!!state.magic?.gods024,!!state.magic?.fulko040,!!state.magic?.unified041,!!state.magic?.godLab043)
  const totals=score(state).totals
  const {stocks,hands,focus,risk,honors,usedDeck,...board}=state
  const peek=board.boards[0].includes(60)?hands[1].slice(0,2):[]
