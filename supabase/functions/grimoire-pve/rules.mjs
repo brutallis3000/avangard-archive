@@ -10,7 +10,7 @@ for(const i of [72,78,141,178])before018Profiles[i]=profiles[i].slice()
 cards[72][0]='Ладрон Вердиктор'
 cards[72][2]='/cards/portraits/ladron-verdiktor.webp'
 cards[72][3]='Ладрон · Убийца богов. Сущность в потусторонних доспехах.'
-profiles[72]=['Богоубийца',9,'godslayer',0,'Пока Ладрон Вердиктор на поле и его способность активна, способности вражеских богов подавлены. Их базовая сила и иммунитет сохраняются. Уже сработавшие эффекты не отменяются.']
+profiles[72]=['Богоубийца',9,'godslayer',0,'Когда Ладрон и вражеский бог оказываются на поле, наносит этому богу 2 урона один раз за раунд. Пока Ладрон находится на поле и его способность активна, вражеский бог теряет иммунитет к урону, но сохраняет способность и иммунитет к перемещению, подавлению и казни.']
 profiles[78][4]='Снижает силу каждой карты противника с базовой силой от 7 на 1. Позволяет выбрать NPC или Предмет Миллера целью «Удержания личности». Если заклинание отключает активную способность, Хуберт получает +2 к силе до конца раунда.'
 profiles[141][4]=profiles[141][4].replace('есть Вердиктор','есть Ладрон Вердиктор')
 profiles[178][4]='Отключи способность Героя или Павшего до конца матча и нанеси 4 урона. Если у тебя действует Хуберт, можно выбрать также NPC или Предмет Миллера. Если заклинание отключает активную способность, Хуберт получает +2 к силе до конца раунда.'
@@ -303,7 +303,7 @@ function summonPowers(powers,variant){
  if(!cache.has(variant))cache.set(variant,powers.map((x,i)=>isToken(i)&&(variant===2||smallTokenIds.has(i))?Math.max(1,x-1):x));
  return cache.get(variant);
 }
-function modernMagic(){return {godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
+function modernMagic(){return {ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
 const rowAuraIds=new Set([5,7,9,10,14,25,29,35,51,55,56,58,75,79,80,82,85,90,101,103,111,126,127,137,159]);
 function arc(duel,campaign=null){
  const unified=!campaign||campaign.unified===true
@@ -382,6 +382,7 @@ function arc(duel,campaign=null){
  }
  case 176:hit(v,3);a.fragile=true;break
  case 177:{
+   if(divine(v)){hit(v,1);break}
    const protection=!!(a.shield||a.ward),before=power(t,v)
    a.shield=0;a.ward=false;a.strip=true;a.plus=0
    delete a.shieldBoost;delete a.boostRound;delete a.spellBoost;delete a.spellRound
@@ -400,7 +401,7 @@ function arc(duel,campaign=null){
  case 179:{
    const r=pos(t,v)
    hit(v,r===2?5:3)
-   if(r<2){a.lane=r+1;if(power(t,v)>0)grant([111,140],2)}
+   if(r<2&&!divine(v)){a.lane=r+1;if(power(t,v)>0)grant([111,140],2)}
    break
  }
  case 181:{
@@ -433,12 +434,16 @@ function arc(duel,campaign=null){
 }
  const initiative=s=>g.round===1&&(!duel.magic.balance614||duel.magic.opened614===true)&&duel.opener===(s?duel.b:duel.a)?1:0
  const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i,losses,trace)=>strength(i,B(s),B(1-s),losses,trace),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
-const godSuppressed=a=>patch018&&(a===B(0)?B(1):B(0)).includes(72)&&!statusOf(a===B(0)?B(1):B(0),72).mute
+const ladron044=unified&&duel.magic.ladron044===true;
+const ladronActive=side=>ladron044&&B(side).includes(72)&&!st(side,72).mute;
+const godExposed=(side,id)=>divine(id)&&ladronActive(1-side);
+const damageable=(side,id)=>!divine(id)||godExposed(side,id);
+const godSuppressed=a=>!ladron044&&patch018&&(a===B(0)?B(1):B(0)).includes(72)&&!statusOf(a===B(0)?B(1):B(0),72).mute
 const rowAuraActive=(a,v)=>!duel.magic.rowAura042||!rowAuraIds.has(v)||(statusOf(a,v).lane??row(v))===row(v);
 const rowProtected=(a,r)=>a.some(v=>!statusOf(a,v).mute&&rowAuraActive(a,v)&&(v===85||(patch613&&v===137&&r===2&&(statusOf(a,v).lane??2)===2)||([7,10,29,51,58,101,127].includes(v)&&(statusOf(a,v).lane??profiles[v][3])===r)))
 function strength(i,ours,theirs,losses,trace){
  const row=v=>statusOf(ours,v).lane??profiles[v][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[v][3])===r);
- if(divine(i))return basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(i)?1:0);
+ if(divine(i)){const hp=Math.max(0,basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(i)?1:0)-(ladron044?statusOf(ours,i).d:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
  // Board order is play order. A god never targets itself or another god.
  const among=(max,eligible)=>ours.filter(v=>!divine(v)&&eligible(v)).slice(0,max).includes(i)
  let shield=0;
@@ -693,6 +698,13 @@ const directedJayra=()=>unified&&duel.magic.gods026===true;
 function jayraCandidates(s){
  return [...new Set([...g.dead[s],...g.discard[s].slice().reverse()])].filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v))&&basePower[v]<=6&&!campaign?.bosses?.includes(v)&&!B(s).includes(v)&&!duel.hands?.[s]?.includes(v)&&!duel.stocks?.[s]?.includes(v));
 }
+function ladronStrike(){
+ if(!ladron044)return;
+ for(const source of [0,1])if(ladronActive(source))for(const id of B(1-source))if(divine(id)){
+  const o=st(1-source,id);if(o.ladronRound===g.round)continue;
+  o.ladronRound=g.round;o.d+=2;(g.fx.ladronHits??=[]).push([1-source,id,2]);g.log.unshift("Богоубийца · "+title(id)+" · 2 урона");
+ }
+}
 function settle(){
 for(;;){let gone=[],saved=false
 for(let s of [0,1])for(let i of B(s))if(!power(s,i)&&(!exhaustion031||!health(s,i))){
@@ -709,11 +721,11 @@ if(movement042(i))return g.held[s][i]?[]:B(t).filter(v=>v!==i&&!divine(v)&&!isTo
 if(directed022&&i===68)return g.held[s][i]?[]:B(t).filter(v=>!divine(v)&&!campaign?.bosses?.includes(v)&&pos(t,v)===2)
 if(aimed018(i)){
  if(g.held[s][i])return []
- return B(t).filter(v=>!divine(v)&&!(t===s&&v===i)&&
+ return B(t).filter(v=>(!divine(v)||t!==s&&[186,189,191,196].includes(i)&&godExposed(t,v))&&!(t===s&&v===i)&&
  (i===186||i===192?pos(t,v)===0:i===196?pos(t,v)===1:[189,193,198].includes(i)?((i===193||i===198)&&test(i)?!isToken(v):st(t,v).d>0):true))
 }
 if(i===183)return [...new Set([...g.dead[s],...g.discard[s]])].filter(x=>!B(s).includes(x)&&!divine(x)&&!isToken(x))
-return B(t).filter(v=>!divine(v)).filter(v=>i===181?st(t,v).d||(sorcery&&!st(t,v).strip):i===67?(!directed022||!campaign?.bosses?.includes(v))&&(ordinaryIds.includes(v)||directed022&&rareIds.includes(v)):i===178?['Герои','Павшие'].includes(cards[v][1])||(sorcery&&(cards[v][1]==='NPC'||(!!campaign&&cards[v][1]==='Предмет'))&&B(s).some(x=>(x===78||!patch018&&x===72)&&!st(s,x).mute)):true)}
+return B(t).filter(v=>!divine(v)||t!==s&&[4,6,22,47,74,173,174,175,176,177,179,184].includes(i)&&godExposed(t,v)).filter(v=>i===181?st(t,v).d||(sorcery&&!st(t,v).strip):i===67?(!directed022||!campaign?.bosses?.includes(v))&&(ordinaryIds.includes(v)||directed022&&rareIds.includes(v)):i===178?['Герои','Павшие'].includes(cards[v][1])||(sorcery&&(cards[v][1]==='NPC'||(!!campaign&&cards[v][1]==='Предмет'))&&B(s).some(x=>(x===78||!patch018&&x===72)&&!st(s,x).mute)):true)}
 function revive(s,v){
  const fallen=g.dead[s].includes(v)
  g.dead[s]=g.dead[s].filter(x=>x!==v)
@@ -747,6 +759,7 @@ if(!isSpell(i)&&i<201){
   g.dead[s]=g.dead[s].filter(x=>!own.includes(x))
  }else own.push(i);if(g.held[s][i]){settle();return}}
 if(campaign?.unified&&campaign.story?.includes(i)){own.push(i)}
+ladronStrike();
 if(i===59&&test(59)&&v!=null&&!st(s,i).mute){
  B(t).splice(B(t).indexOf(v),1);
  const removed=st(t,v);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;
@@ -762,7 +775,7 @@ if((hasSummon(s,i)||i===106&&directedJayra()||i===113&&duel.magic.godLab043)&&su
  for(const t of summonSpecs[i])if(!own.includes(t.id)){own.push(t.id);g.states[s][t.id]={d:0,plus:0,mute:false,lane:pos(s,i)};summoned.push(t.id)}
  g.fx.summoned=summoned
 }
-function hit(x,n){if(divine(x))return 0;let o=st(t,x),block=Math.min(o.shield||0,n);o.shield=(o.shield||0)-block;g.fx.hits.push([x,block,!!o.fragile&&n>block]);if(o.fragile&&n>block){o.fragile=false;n+=2;if(sorcery)reward(1-t,[159],2);g.log.unshift('Хрупкость · '+title(x)+' · +2 урона')}o.d+=n-block;return n-block}
+function hit(x,n){if(!damageable(t,x))return 0;let o=st(t,x),block=Math.min(o.shield||0,n);o.shield=(o.shield||0)-block;g.fx.hits.push([x,block,!!o.fragile&&n>block]);if(o.fragile&&n>block){o.fragile=false;n+=2;if(sorcery)reward(1-t,[159],2);g.log.unshift('Хрупкость · '+title(x)+' · +2 урона')}o.d+=n-block;return n-block}
 // Pick by deployment order, using current lanes. Moving a unit never replays it.
 // Story boss IDs are relative to the catalogue.
 if(movement042(i)&&v!=null&&!skipDamage&&!st(s,i).mute){
@@ -770,7 +783,7 @@ if(movement042(i)&&v!=null&&!skipDamage&&!st(s,i).mute){
 }
 if(interactions&&[68,71,81,93,102].includes(i)&&!movement042(i)&&!(skipDamage&&optionalMove042(i))&&!st(s,i).mute){
  const lane=i===68?2:i===81?1:0
- const eligible=B(t).filter(x=>!divine(x)&&!campaign?.bosses?.includes(x)&&
+ const eligible=B(t).filter(x=>(!divine(x)||[71,81,102].includes(i)&&godExposed(t,x))&&!campaign?.bosses?.includes(x)&&
     (i===71?st(t,x).d>0:pos(t,x)===lane))
  const x=i===68&&directed022?v:eligible[0]
  if(x!=null){
@@ -787,11 +800,11 @@ if(interactions&&[68,71,81,93,102].includes(i)&&!movement042(i)&&!(skipDamage&&o
  }
 }
 if(pantheon&&i===108&&!skipDamage&&!godSuppressed(own)){
- const prey=B(t).filter(v=>!divine(v)).sort((a,b)=>Number(st(t,b).d>0)-Number(st(t,a).d>0))
+ const prey=B(t).filter(v=>damageable(t,v)).sort((a,b)=>Number(st(t,b).d>0)-Number(st(t,a).d>0))
  let kills=0;
  for(const x of prey.slice(0,3)){hit(x,(st(t,x).d?3:2)+Number(!!duel.magic.godLab043));if(duel.magic.godLab043&&health(t,x)<=0)kills++}
  if(duel.magic.godLab043)for(let k=0;k<Math.min(2,kills);k++){
-  const x=B(t).filter(v=>!divine(v)&&health(t,v)>0).sort((a,b)=>health(t,a)-health(t,b))[0];if(x==null)break;hit(x,2)
+  const x=B(t).filter(v=>damageable(t,v)&&health(t,v)>0).sort((a,b)=>health(t,a)-health(t,b))[0];if(x==null)break;hit(x,2)
  }
 }
 if(pantheon&&i===116&&!godSuppressed(own)){
@@ -894,7 +907,7 @@ if(duel.magic.godLab043&&!godSuppressed(own)){
   const god=st(s,114),opp=1-s;
   const ready=i===114?1+(g.casts52?.[s]||0)+own.filter(v=>[4,16,36,80].includes(v)&&!st(s,v).mute).length:1;
   for(let n=0;n<ready&&(god.runes043||0)<4;n++){
-   const x=B(opp).filter(v=>!divine(v)&&health(opp,v)>0).sort((a,b)=>power(opp,b)-power(opp,a))[0];
+   const x=B(opp).filter(v=>damageable(opp,v)&&health(opp,v)>0).sort((a,b)=>power(opp,b)-power(opp,a))[0];
    if(x==null)break;
    const saved=t;t=opp;hit(x,4);t=saved;god.runes043=(god.runes043||0)+1;
   }
@@ -909,7 +922,7 @@ if(duel.magic.godLab043&&!godSuppressed(own)){
   }
  }
 }
-settle()
+settle();ladronStrike();settle()
 
 }
 const pos=(s,i)=>st(s,i).lane??row(i)
@@ -945,7 +958,7 @@ function protectionValue(spell,v,lead){
  function duelTarget(side){
   if(!knights||g.held[side][134])return null
   const enemies=B(1-side).filter(v=>pos(1-side,v)===pos(side,134)&&(!duel.magic.formationTest||!isToken(v)))
-  return enemies.length===1&&!divine(enemies[0])?enemies[0]:null
+  return enemies.length===1&&damageable(1-side,enemies[0])?enemies[0]:null
  }
  function options(side,id){if(id===59&&test(59))return g.held[side][id]?[]:B(1-side).filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v)));if(id===24&&directedJayra())return godSuppressed(B(side))||g.held[side][24]||st(side,24).jayraUsed?[]:jayraCandidates(side);if(id===67&&hasSummon(side,id))return [];if(id===61&&duel.magic.balance614)return diplomacyTargets(side);return aimed(id)?targets(side,id):[]}
  function apply(side,id,target,preview=false){
@@ -985,7 +998,7 @@ function protectionValue(spell,v,lead){
    if(ids[a]!==ids[c]||ids[b]!==ids[a])out.push([ids[a],ids[b],ids[c]])
   return out
  }
- return {options,apply,score,power,health,exhaustion,pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godSuppressed:side=>godSuppressed(B(side))}
+ return {options,apply,score,power,health,exhaustion,pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godExposed,godSuppressed:side=>godSuppressed(B(side))}
 }
 
 // Close a settled round without replaying entry effects or mutating its history.

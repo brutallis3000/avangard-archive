@@ -547,6 +547,7 @@ export function needsRefresh(snapshot,body){
  const state=snapshot.state,start=body.act==='start'
  if((start||state?.magic?.rowAura042)&&body.rowAura042!==true)return true
  if((start||state?.magic?.godLab043)&&body.godLab043!==true)return true
+ if((start||state?.magic?.ladron044)&&body.ladron044!==true)return true
  if((start||state?.magic?.unified041)&&body.unified041!==true)return true
  if((start||state?.magic?.fulko040)&&body.fulko040!==true)return true
  if(!start&&!state?.magic?.supply1)return false
