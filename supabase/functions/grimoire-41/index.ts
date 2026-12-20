@@ -14,7 +14,7 @@ function duelEvent(w,me,act,b,before,modern){
  if(!g||g.level||!(g.b>0))return null
  const state=g=>g?{step:g.step,boards:g.boards,pass:g.pass,rounds:g.rounds,wa:g.wa,wb:g.wb,turn:g.turn===g.a?0:1}:null
  const result=!after?w.players.find(p=>p.me===me)?.log?.find(e=>e.id===g.id):null
- return {gameId:g.id,balanceVersion:g.magic?.balance018?'0.1.18':g.magic?.balance017?'0.1.17':g.magic?.knights019?'0.1.9':g.magic?.reserve616?'6.1.6':g.magic?.balance614?'6.1.4':g.magic?.balance613?'6.1.3':g.magic?.supply1?'6.1':g.magic?.pantheon55?'5.5':g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
+ return {gameId:g.id,balanceVersion:g.magic?.balance045?'0.1.45':g.magic?.ladron044?'0.1.44':g.magic?.balance018?'0.1.18':g.magic?.balance017?'0.1.17':g.magic?.knights019?'0.1.9':g.magic?.reserve616?'6.1.6':g.magic?.balance614?'6.1.4':g.magic?.balance613?'6.1.3':g.magic?.supply1?'6.1':g.magic?.pantheon55?'5.5':g.magic?.diplomacy54?'5.4':g.magic?.balance53?'5.3':g.magic?.casts52?'5.2':modern?'5.0':'4.2',tactical:!!g.tactical,action:act,side:me===g.a?0:1,
   card:act==='play'?b.x:null,before:state(before),after:state(after),
   result:result?{winner:result.result===g.a?0:result.result===g.b?1:null,rounds:result.rounds,wa:result.wa,wb:result.wb,conceded:result.conceded}:null}
 }
@@ -36,6 +36,9 @@ Deno.serve(async req=>{
  const modern=b.catalogVersion===159
  if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&!['4.6.2','5.0'].includes(b.balanceVersion)))return reply({error:'Вышел Гримуар 5.0. Перезагрузи страницу для продолжения.'})
   if(b.balanceVersion!=='5.0'&&act!=='read')return reply({error:'Вышел Гримуар 5.0. Обнови страницу.'})
+ const needs045=b.balance045!==true
+ const reload045=()=>reply({error:'Вышел Гримуар 0.1.45. Обнови страницу для продолжения.'})
+ if(needs045&&['train','host','join','challenge','accept','queue','pulse','ready'].includes(act))return reload045()
  const needs042=b.rowAura042!==true||b.godLab043!==true||b.ladron044!==true
  const reload042=()=>reply({error:'Вышел Гримуар 0.1.44. Обнови страницу для продолжения.'})
  if(needs042&&['train','host','join','challenge','accept','queue','pulse','ready'].includes(act))return reload042()
@@ -110,6 +113,7 @@ Deno.serve(async req=>{
   const priorGame=w.games.find(g=>[g.a,g.b].includes(meta.me))
   // Check before the action as the final play/pass removes the game from w.games.
   // Legacy duels can still be completed with their original client.
+  if(needs045&&priorGame?.magic?.balance045)return reload045()
   if(needs042&&(priorGame?.magic?.rowAura042||priorGame?.magic?.godLab043||priorGame?.magic?.ladron044))return reload042()
   if(needsSupply&&(priorGame?.magic?.supply1||act==='join'&&w.games.some(g=>g.id===b.x&&g.magic?.supply1)))return reloadSupply()
   if(needsRaven&&priorGame?.level==='flock')return reloadRaven()
@@ -127,6 +131,7 @@ Deno.serve(async req=>{
   let out
   try{out=(modern?run:legacyRun)(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
   catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
+  if(needs045&&out.battle?.magic?.balance045)return reload045()
   if(needs042&&(out.battle?.magic?.rowAura042||out.battle?.magic?.godLab043||out.battle?.magic?.ladron044))return reload042()
   if(needsRaven&&out.battle?.level==='flock')return reloadRaven()
   if(needs026&&out.battle?.magic?.gods026)return reload026()
