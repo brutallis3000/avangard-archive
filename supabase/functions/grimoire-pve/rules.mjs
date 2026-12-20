@@ -303,7 +303,7 @@ function summonPowers(powers,variant){
  if(!cache.has(variant))cache.set(variant,powers.map((x,i)=>isToken(i)&&(variant===2||smallTokenIds.has(i))?Math.max(1,x-1):x));
  return cache.get(variant);
 }
-function modernMagic(){return {ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
+function modernMagic(){return {balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
 const rowAuraIds=new Set([5,7,9,10,14,25,29,35,51,55,56,58,75,79,80,82,85,90,101,103,111,126,127,137,159]);
 function arc(duel,campaign=null){
  const unified=!campaign||campaign.unified===true
@@ -443,7 +443,7 @@ const rowAuraActive=(a,v)=>!duel.magic.rowAura042||!rowAuraIds.has(v)||(statusOf
 const rowProtected=(a,r)=>a.some(v=>!statusOf(a,v).mute&&rowAuraActive(a,v)&&(v===85||(patch613&&v===137&&r===2&&(statusOf(a,v).lane??2)===2)||([7,10,29,51,58,101,127].includes(v)&&(statusOf(a,v).lane??profiles[v][3])===r)))
 function strength(i,ours,theirs,losses,trace){
  const row=v=>statusOf(ours,v).lane??profiles[v][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[v][3])===r);
- if(divine(i)){const hp=Math.max(0,basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(i)?1:0)-(ladron044?statusOf(ours,i).d:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
+ if(divine(i)){const hp=Math.max(0,basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(i)?1:0)-(ladron044?statusOf(ours,i).d:0)+(duel.magic.balance045&&[104,108,117].includes(i)?1:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
  // Board order is play order. A god never targets itself or another god.
  const among=(max,eligible)=>ours.filter(v=>!divine(v)&&eligible(v)).slice(0,max).includes(i)
  let shield=0;
@@ -603,7 +603,7 @@ case 110:if(fn===1)total+=3;else if(ours.includes(109))total+=balance53?2:3;brea
 if(pantheon&&divine(j)){
  switch(j){
  case 104:
-  if(among(1,v=>row(v)===r))total+=new Set(ours.filter(v=>!divine(v)).map(row)).size===3?3:1
+  if(among(1,v=>row(v)===r))total+=new Set(ours.filter(v=>!divine(v)).map(row)).size===3?(duel.magic.balance045?4:3):(duel.magic.balance045?2:1)
   break
  case 105:if(fn===1&&(!formation||!isToken(i))&&among(2,v=>(!formation||!isToken(v))&&lane(ours,row(v)).filter(x=>!formation||!isToken(x)).length===1))total+=4;break
  case 106:
@@ -617,7 +617,7 @@ if(pantheon&&divine(j)){
   }break
  case 24:if(unified&&duel.magic.gods026&&among(2,v=>!isToken(v)&&basePower[v]<=5))total+=(cards[i][1]==='Павшие'?3:2)-Number(test(24));break
  case 114:if(!duel.magic.godLab043&&among(3,v=>row(v)!==2))total+=1+Math.min(2,duel.magic.casts52[ours===B(0)?0:1]+ours.filter(v=>[4,16,36,80].includes(v)).length);break
- case 108:if(among(2,v=>damageOnEntry(v)||v===134||(interactions&&[68,71,81,102].includes(v))))total+=2;break
+ case 108:if(among(2,v=>damageOnEntry(v)||v===134||(interactions&&[68,71,81,102].includes(v))))total+=duel.magic.balance045?3:2;break
  case 113:if(!duel.magic.godLab043&&among(3,v=>basePower[v]<=4))total+=3;break
  case 107:
  if(!formation){if(n===2)total+=r===1?4:2}
@@ -674,7 +674,7 @@ case 67:if(building)total+=-2;break;
 case 70:if(ordinary)total+=-1;break;
 case 80:if(r===0)total+=-2;break;
 case 117:
- if(pantheon){if(among(3,v=>row(v)===1))total-=lane(theirs,1).length>1?3:2}
+ if(pantheon){if(among(3,v=>row(v)===1))total-=lane(theirs,1).length>1?3:2;else if(duel.magic.balance045&&r!==1&&among(1,v=>row(v)===r))total-=1}
  else if(among(2,v=>row(v)===1))total-=2
  break;
 case 119:
@@ -909,7 +909,7 @@ if(duel.magic.godLab043&&!godSuppressed(own)){
   for(let n=0;n<ready&&(god.runes043||0)<4;n++){
    const x=B(opp).filter(v=>damageable(opp,v)&&health(opp,v)>0).sort((a,b)=>power(opp,b)-power(opp,a))[0];
    if(x==null)break;
-   const saved=t;t=opp;hit(x,4);t=saved;god.runes043=(god.runes043||0)+1;
+   const saved=t;t=opp;hit(x,duel.magic.balance045?3:4);t=saved;god.runes043=(god.runes043||0)+1;
   }
  }
  // Kalghor blesses up to three allies in protected rows, once per card.
