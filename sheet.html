@@ -1804,7 +1804,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .fgLine .btn{padding:5px!important;height:36px}
 .fgPair{grid-template-columns:minmax(0,1fr) 84px}
 .fg .fgEnable{display:block;margin:14px 0 6px;padding-top:12px;border-top:1px solid #48536a;color:#f1ce96}
- #fgArmorField[hidden],#fgWeapon[hidden]{display:none}
+#fgBaseField[hidden],#fgAutoField[hidden],#fgArmorField[hidden],#fgWeapon[hidden]{display:none}
 #fgRows,#fgDamage{margin:12px 0 6px}
 #fgError{margin:10px 0;color:#ffabb2}
 .fg input[type=checkbox]{accent-color:#e8bc78}
@@ -2044,7 +2044,7 @@ body #saveStatePill.dirty{color:#ffd69d!important;background:#3a261c!important}
           <button type="button" class="btn btn-sm btn-amber" onclick="openWeaponModal()">+ Оружие</button>
         </div>
       </div>
-      <div id="weaponsList"></div>
+      <div id="fgEquipped"></div><div id="weaponsList"></div>
     </div>
 
     <!-- ACTIVE COMPANIONS IN COMBAT -->
@@ -16643,9 +16643,63 @@ const forge=(()=>{
    box.lastChild.onclick=()=>box.remove();$(attack?'fgDamage':'fgRows').append(box)
  }
  const itemKinds={gear:'Снаряжение / Трофей',weapon:'Оружие',armor:'Доспех',shield:'Щит (+2 КД)',consumable:'Расходник / Зелье / Свиток'};
+ // The base controls proficiency. Damage is a starting point for new attacks only.
+ const bases={
+   club:['Дубинка','1d4',1],dagger:['Кинжал','1d4',2,'fine'],greatclub:['Палица','1d8',1],
+   handaxe:['Ручной топор','1d6',0],javelin:['Метательное копьё','1d6',2],light_hammer:['Лёгкий молот','1d4',1],
+   mace:['Булава','1d6',1],quarterstaff:['Боевой посох','1d6',1],sickle:['Серп','1d4',0],spear:['Копьё','1d6',2],
+   light_xbow:['Лёгкий арбалет','1d8',2,'dex'],dart:['Дротик','1d4',2,'fine'],shortbow:['Короткий лук','1d6',2,'dex'],sling:['Праща','1d4',1,'dex']
+ };
+ const simple=new Set(Object.keys(bases));
+ const martial={
+   flail:['Цеп','1d8',1],longsword:['Длинный меч','1d8',0],shortsword:['Короткий меч','1d6',2,'fine'],
+   rapier:['Рапира','1d8',2,'fine'],scimitar:['Скимитар','1d6',0,'fine'],greatsword:['Двуручный меч','2d6',0],
+   battleaxe:['Боевой топор','1d8',0],greataxe:['Секира','1d12',0],warhammer:['Боевой молот','1d8',1],maul:['Молот','2d6',1],
+   glaive:['Глефа','1d10',0],halberd:['Алебарда','1d10',0],lance:['Длинное копьё','1d12',2],pike:['Пика','1d10',2],
+   morningstar:['Моргенштерн','1d8',2],trident:['Трезубец','1d6',2],pick:['Боевая кирка','1d8',2],whip:['Кнут','1d4',0,'fine'],
+   longbow:['Длинный лук','1d8',2,'dex'],hand_xbow:['Ручной арбалет','1d6',2,'dex'],heavy_xbow:['Тяжёлый арбалет','1d10',2,'dex'],blowgun:['Духовая трубка','1',2,'dex']
+ };
+ const weapons={...bases,...martial};
+ const baseOf=it=>it.meta?.kind==='weapon'?(it.meta.weaponBase??(isFanaticCenser(it)?'flail':'')):'';
+ function trained(d,key){
+   const lower=x=>String(x||'').trim().toLowerCase().replace(/ё/g,'е');
+   const extra=lower(d.bonusProfs).split(/[,;\n]/).map(s=>s.trim());
+   if(extra.includes(lower(weapons[key][0]))||extra.includes(simple.has(key)?'простое оружие':'воинское оружие'))return true;
+   const race=lower(d.race||d.subtitle?.split('•')[0]);
+   if(/^(лесной|высокий) эльф/.test(race)&&['longsword','shortsword','longbow','shortbow'].includes(key))return true;
+   if(/^(дроу|темный эльф)/.test(race)&&['rapier','shortsword','hand_xbow'].includes(key))return true;
+   if(/^(горный |холмовой )?дварф/.test(race)&&['battleaxe','handaxe','light_hammer','warhammer'].includes(key))return true;
+   return parseCharacterClasses(d).some((c,i)=>{
+     const name=lower(c.name+' '+(d.classes?.[i]?.subclass||''));
+     if(/^(воин|варвар|паладин|следопыт|мистический рыцарь)/.test(name))return true;
+     if(/^(жрец.*(войны|бури|сумрака|смерти)|бард.*доблести|колдун.*(ведьмовск|проклят.*клин|хексблейд)|изобретатель.*боевой кузнец)/.test(name))return true;
+     if(/^(чародей|волшебник)/.test(name))return ['dagger','dart','sling','quarterstaff','light_xbow'].includes(key);
+     if(/^друид/.test(name))return ['club','dagger','dart','javelin','mace','quarterstaff','scimitar','sickle','sling','spear'].includes(key);
+     if(simple.has(key))return /^(бард|жрец|изобретатель|колдун|монах|плут)/.test(name);
+     if(/^монах/.test(name))return key==='shortsword';
+     if(/^бард.*мечей/.test(name)&&key==='scimitar')return true;
+     return /^(бард|плут)/.test(name)&&['longsword','shortsword','rapier','hand_xbow'].includes(key)
+   })
+ }
+ function syncBase(preset=false){
+   const visible=$('fgKind').value==='weapon',key=visible?$('fgBase').value:'';
+   $('fgBaseField').hidden=!visible;
+   $('fgAutoField').hidden=!key;
+   const auto=!!key&&$('fgAuto').checked;
+   $('fgProf').disabled=auto;
+   $('fgProf').checked=auto?trained(draft.d,key):draft.manual;
+   $('fgHint').textContent=auto?($('fgProf').checked?'Есть владение · +'+calcPb(draft.d.level)+' к попаданию':'Владение не найдено · без бонуса мастерства'):'';
+   if(!key||!preset||!draft.fresh)return;
+   const [,dice,type,stat]=weapons[key],ab=draft.d.abilities;
+   $('fgAb').value=stat==='dex'||(stat==='fine'&&ab.dex>ab.str)?'dex':'str';
+   $('fgDamage').querySelector('input').value=dice;
+   $('fgDamage').querySelector('select').value=types[type];
+   $('fgMod').checked=true
+ }
  function changeKind(){
    const kind=$('fgKind').value;
    $('fgArmorField').hidden=kind!=='armor';
+   syncBase();
    if(kind==='weapon'&&!$('fgEnable').checked)$('fgEnable').click();
  }
  function edit(attack,i=-1){
@@ -16658,6 +16712,7 @@ const forge=(()=>{
    <label>Название<input class="inp" id="fgName" maxlength="70" value="${esc(a.name)}" placeholder="${attack?'Удар грома':'Печать Рассвета'}"></label>
    ${attack?'':
    `<label>Тип предмета<select class="inp" id="fgKind" onchange="forge.changeKind()">${opt(itemKinds,a.meta?.kind||'gear')}</select></label>
+   <div id="fgBaseField" hidden><label>Базовое оружие<select class="inp" id="fgBase" onchange="forge.syncBase(true)"><option value="">Другое · вручную</option>${[[bases,'Простое'],[martial,'Воинское']].map(([group,label])=>'<optgroup label="'+label+'">'+opt(Object.fromEntries(Object.entries(group).map(([k,v])=>[k,v[0]])),baseOf(a))+'</optgroup>').join('')}</select></label></div>
    <div id="fgArmorField" ${a.meta?.kind==='armor'?'':'hidden'}><label>Базовый доспех<select class="inp" id="fgArmor">${opt(Object.fromEntries(ARMOR_CATALOG.filter(t=>['light','medium','heavy'].includes(t.cat)).map(t=>[t.id,t.name])),a.meta?.armorId||'leather')}</select></label></div>
    <label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
    ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
@@ -16666,6 +16721,7 @@ const forge=(()=>{
    <label class="fgEnable"><input type="checkbox" id="fgEnable" ${linked?'checked':''} aria-controls="fgWeapon" onchange="document.getElementById('fgWeapon').hidden=!this.checked"> Атака при экипировке</label>`}
    <div id="fgWeapon" ${attack||linked?'':'hidden'}>
    <div class="fgPair"><label>Характеристика<select id="fgAb" class="inp">${opt(Object.fromEntries(ABILITIES.map(x=>[x.key,x.name])),weapon.ab)}</select></label><label>К атаке<input class="inp" id="fgPlus" type="number" min="-30" max="30" value="${Number(weapon.plus)||0}"></label></div>
+   ${attack?'':'<div id="fgAutoField" hidden><label><input id="fgAuto" type="checkbox" onchange="forge.syncBase()"> Определять владение по листу</label><small id="fgHint" role="status"></small></div>'}
    <label><input id="fgProf" type="checkbox" ${weapon.prof!==false?'checked':''}> Добавить бонус мастерства</label>
    <label><input id="fgMod" type="checkbox" ${weapon.mod!==false?'checked':''}> Модификатор к первому урону</label>
    <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>
@@ -16676,6 +16732,15 @@ const forge=(()=>{
    if(!attack)(a.forgeMods||[]).forEach(m=>row(m));
    const initial=attack?[{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]:[{to:'Дробящий',value:'1d8'}];
    (weapon.mods||initial).forEach(m=>row(m,true));
+   if(!attack){
+     draft.manual=$('fgProf').checked;
+     draft.fresh=!linked;
+     $('fgAuto').checked=a.meta?.autoProf??(a.censerProf===undefined);
+     $('fgProf').onchange=()=>draft.manual=$('fgProf').checked;
+     $('fgWeapon').oninput=e=>{if(!['fgProf','fgAuto'].includes(e.target.id))draft.fresh=false};
+     $('fgDamage').onclick=e=>{if(e.target.closest('button'))draft.fresh=false};
+     syncBase()
+   }
    $('modalCard').scrollTop=0
  }
  function remove(){
@@ -16707,6 +16772,10 @@ const forge=(()=>{
      if(!Number.isInteger(max)||max<0||max>999)return err('Укажи от 0 до 999 зарядов.');
      const kind=$('fgKind').value;
      const meta=item.meta?.kind===kind?{...item.meta}:{kind};
+     if(kind==='weapon'){
+       meta.weaponBase=$('fgBase').value;
+       meta.autoProf=!!meta.weaponBase&&$('fgAuto').checked
+     }
      if(kind==='armor')meta.armorId=$('fgArmor').value;
      const reEquip=item.equipped&&(item.meta?.kind!==kind||item.meta?.armorId!==meta.armorId);
      if(reEquip)toggleInventoryEquip(i,true);
@@ -16731,6 +16800,12 @@ const forge=(()=>{
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
  // Explicit null disables the legacy preset even if the name stays the same.
  function itemAttack(item){
+   const a=savedAttack(item),key=baseOf(item);
+   if(!a||!Object.hasOwn(weapons,key))return a;
+   const auto=item.meta.autoProf??(item.censerProf===undefined);
+   return {...a,base:weapons[key][0],prof:auto?trained(hero(),key):a.prof}
+ }
+ function savedAttack(item){
    if(item.forgeAttack!==undefined){
      const a=item.forgeAttack;
      return Array.isArray(a?.mods)&&a.mods.length?{...a,name:item.name}:null
@@ -16744,12 +16819,6 @@ const forge=(()=>{
    if(i>=0)return d.forgeAttacks?.[i];
    const item=d.inventory[-i-1];
    return items(d).includes(item)?itemAttack(item):null
- }
- function censerProf(i,on){
-   const item=hero().inventory[i];
-   if(item&&item.forgeAttack===undefined&&attackAt(hero(),-i-1)){
-     item.censerProf=on;markDirty();renderAll()
-   }
  }
  function strike(i){const d=hero(),a=attackAt(d,i);if(!a)return;rollD20Check(atk(a,d),'⚔️ Атака: '+a.name)}
  function damage(i,crit=false){
@@ -16768,14 +16837,16 @@ const forge=(()=>{
  }
  function render(){
    const d=hero(),fear=d.conditions.includes('Испуганный');
-   const card=(a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(i<0?m.value.replace(/d/g,'к'):m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${i<0&&d.inventory[-i-1].forgeAttack===undefined?'<label><input type="checkbox" onchange="forge.censerProf('+(-i-1)+',this.checked)" '+(a.prof?'checked':'')+'> Владение цепом (+БМ)</label>':btn(i<0?'Изменить предмет':'Изменить',i<0?'edit(false,'+(-i-1)+')':'edit(true,'+i+')')}</div></div>`;
+   const card=(a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b>${a.base?'<small>'+esc(a.base)+' · '+(a.prof?'владение +'+calcPb(d.level):'без владения')+'</small>':''}<small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(i<0?m.value.replace(/d/g,'к'):m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${btn(i<0?'Изменить предмет':'Изменить',i<0?'edit(false,'+(-i-1)+')':'edit(true,'+i+')')}</div></div>`;
    const active=new Set(items(d));
    const equipped=(d.inventory||[]).map((it,j)=>{
      const a=active.has(it)&&itemAttack(it);
      return a?card(a,-j-1):''
    }).join('');
    $('fgCombat').innerHTML='<div class="fgBar">'+btn('＋ Своя атака','edit(true)','ftNext')+btn('Состояния','conditions()')+(fear?btn(d.fearHidden?'Источник скрыт':'Источник виден','fear()','btn-amber'):'')+'</div>'+
-    equipped+(d.forgeAttacks||[]).map(card).join('')
+    (d.forgeAttacks||[]).map(card).join('');
+   $('fgEquipped').innerHTML=equipped;
+   $('weaponsList').hidden=!!equipped&&!d.weapons.length
  }
  function fear(){hero().fearHidden=!hero().fearHidden;commit()}
  function conditions(){openAddConditionModal()}
@@ -16829,7 +16900,7 @@ const forge=(()=>{
    const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
    return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
  }
- return {summary,edit,changeKind,consume:useInventoryConsumable,save,row,remove,render,items,itemActions,wear,censerProf,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
+ return {summary,edit,changeKind,consume:useInventoryConsumable,save,row,remove,render,items,itemActions,wear,syncBase,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
 })();
 
 const avEffects=(()=>{
