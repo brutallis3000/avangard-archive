@@ -1325,8 +1325,23 @@ function moveList(g){
  }).join('')+'</div>'
 }
 let castQueue=[],castTimer
+function noRecruitMove(prior,g,mine){
+ return !!g?.moves?.some(([step,,side,id,,,fx])=>step>prior.step&&side===mine&&id===61&&fx?.notes?.includes('noRecruit'))
+}
+function showRecruitNotice(){
+ const host=dialog.open?dialog:root
+ host.querySelector('.recruitNotice')?.remove()
+ const tag=document.createElement('div')
+ tag.className='recruitNotice'
+ tag.setAttribute('role','status')
+ tag.textContent='Шарль · Нет подходящих целей для переманивания'
+ tag.style.cssText='position:fixed;inset:auto auto max(18px,env(safe-area-inset-bottom)) 50%;translate:-50% 0;z-index:2147483647;width:max-content;max-width:90vw;pointer-events:none;text-align:center;padding:12px 18px;font:600 15px/1.35 system-ui;color:#ffdfaa;background:#191b25f5;border:1px solid #a68a55;border-radius:12px;box-shadow:0 6px 24px #000b'
+ host.append(tag)
+ setTimeout(()=>tag.remove(),4200)
+}
 function showCasts(prior,g){
  if(!prior||prior.id!==g?.id||mode!=='Дуэль')return
+ if(noRecruitMove(prior,g,mineSide(g)))showRecruitNotice()
  for(const [step,,side,id] of g.moves||[])if(step>prior.step&&isSpell(id))castQueue.push([g.id,side===mineSide(g),id])
  if(!castTimer)nextCast()
 }
@@ -1453,7 +1468,7 @@ function forecastHtml(g,chosen){
  if(chosen!=null&&g.magic){
  const z=arc(g),options=z.options(m,chosen),must=isSpell(chosen),has=options.length>0
  const blocked=chosen===43&&!g.magic.held[m][43]&&enemy.some(v=>duelPowers(g)[v]>=7&&!divine(v)&&v!==137&&z.protector(enemy,z.pos(1-m,v))===85)
- const hint=blocked?'<b class="guardHint">Феодорикс блокирует −1 Ингвара</b>':linked(battleDesc(g,chosen),chosen)
+ const hint=blocked?'<b class="guardHint">Феодорикс блокирует −1 Ингвара</b>':linked(battleDesc(g,chosen),chosen)+(chosen===61&&g.magic.diplomacy54&&!z.diplomacyTargets(m).length?'<br><b class="guardHint">Нет подходящих целей для переманивания</b>':'')
  const moveOptional=g.magic.rowAura042&&[17,68,93,188].includes(chosen)
  const damage=damageOnEntry(chosen)||chosen===108&&!!g.magic.pantheon55||chosen===134&&!!g.magic.casts52
  const auto=chosen===108&&g.magic.pantheon55?enemy.some(x=>!divine(x)||z.godExposed(1-m,x)):chosen===134?z.duelTarget(m)!=null:chosen===27&&enemy.filter(v=>z.pos(1-m,v)===0).length>=2
