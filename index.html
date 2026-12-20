@@ -2192,7 +2192,7 @@ body.map-tab-wide #tab-map .map-layout{grid-template-columns:minmax(0,1fr)!impor
 (function routeGrimoire(){
   function redirectCards(){
     if(location.hash!=='#cards')return;
-    const page=new URL('/grimoire/',location.origin);
+    const page=new URL('https://grimoireofmardita.com/grimoire/');
     const table=new URLSearchParams(location.search).get('table');
     if(table && /^\d+$/.test(table))page.searchParams.set('table',table);
     location.replace(page.href);
@@ -2265,7 +2265,7 @@ if (typeof window.hideAvangardSplash !== 'function') {
     <button class="nav-tab" data-tab="downtime"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M5 22h14" />   <path d="M5 2h14" />   <path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22" />   <path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2" /> </svg>Межсессионка</button>
     <button class="nav-tab" data-tab="rpchat"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M22 17a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 21.286V5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2z" /> </svg>РП-Чат</button>
     <button class="nav-tab" data-tab="warehouse"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z" />   <path d="M12 22V12" />   <polyline points="3.29 7 12 12 20.71 7" />   <path d="m7.5 4.27 9 5.15" /> </svg>Склад Интенданта</button>
-    <a class="nav-tab" data-tab="cards" href="/grimoire/">♢ Гримуар Мардиты</a><button class="nav-tab" data-tab="night" style="display:none" hidden>Долгая ночь</button>
+    <a class="nav-tab" data-tab="cards" href="https://grimoireofmardita.com/grimoire/">♢ Гримуар Мардиты</a><button class="nav-tab" data-tab="night" style="display:none" hidden>Долгая ночь</button>
     <button class="nav-tab" data-tab="chest"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 10V8q0-4 4-4h12q4 0 4 4v12H2ZM2 10h20M6 4v16M18 4v16M11 10v4h2v-4"/></svg>Сундук интенданта</button>
     <button class="nav-tab" data-tab="chargen"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M14.086 18.412A2 2 0 0 1 12.67 19H5v-7.672a2 2 0 0 1 .586-1.414L11.75 3.75a6 6 0 1 1 8.49 8.49z" />   <path d="M16 8 2 22" />   <path d="M17.488 15H9" /> </svg>Создание Персонажа</button>
     <button class="nav-tab" data-tab="rules"><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v18" />   <path d="m19 8 3 8a5 5 0 0 1-6 0zV7" />   <path d="M3 7h1a17 17 0 0 0 8-2 17 17 0 0 0 8 2h1" />   <path d="m5 8 3 8a5 5 0 0 1-6 0zV7" />   <path d="M7 21h10" /> </svg>Правила и Механики</button>
@@ -5056,7 +5056,7 @@ function refreshArchiveViews() {
   renderArchiveTab(active ? active.id.replace(/^tab-/,'') : 'map');
 }
 function switchTab(tabId) {
-  if(tabId==='cards'){location.assign('/grimoire/');return;}
+  if(tabId==='cards'){location.assign('https://grimoireofmardita.com/grimoire/');return;}
   if((tabId!=='night' && location.hash==='#night')||(tabId!=='cards' && location.hash==='#cards'))history.replaceState(history.state,'',location.pathname+location.search);
   if(tabId!=='chest' && location.hash==='#chest')history.replaceState(history.state,'',location.pathname+location.search);
   document.querySelectorAll('.nav-tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tabId));
