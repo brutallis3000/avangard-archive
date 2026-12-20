@@ -1803,7 +1803,9 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .fgLine,.fgPair{display:grid;align-items:center;gap:6px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 34px}
 .fgLine .btn{padding:5px!important;height:36px}
 .fgPair{grid-template-columns:minmax(0,1fr) 84px}
-#fgRows{margin:12px 0 6px}
+.fg .fgEnable{display:block;margin:14px 0 6px;padding-top:12px;border-top:1px solid #48536a;color:#f1ce96}
+#fgWeapon[hidden]{display:none}
+#fgRows,#fgDamage{margin:12px 0 6px}
 #fgError{margin:10px 0;color:#ffabb2}
 .fg input[type=checkbox]{accent-color:#e8bc78}
 #fgCombat{min-width:0;grid-column:1/-1}
@@ -16618,29 +16620,38 @@ const forge=(()=>{
  const valid=v=>v.length<=44&&/^[+-]?(?:\d{1,3}|(?:[1-9]|1\d|20)?d(?:4|6|8|10|12|20))(?:[+-](?:\d{1,3}|(?:[1-9]|1\d|20)?d(?:4|6|8|10|12|20)))*$/.test(v);
  const norm=v=>String(v||'').trim().toLowerCase().replace(/[кд]/g,'d').replace(/\s/g,'').replace(/−/g,'-');
  let draft;
- function row(m={}){
-   const attack=draft.attack,box=document.createElement('div');
+ function row(m={},attack=false){
+   const box=document.createElement('div');
    box.className='fgLine';
    box.innerHTML=`<select aria-label="${attack?'Тип урона':'Бонус'}" class="inp">${opt(attack?Object.fromEntries(types.map(t=>[t,t])):stats,m.to)}</select><input aria-label="Значение" maxlength="44" class="inp" placeholder="${attack?'1d8+2':'+1'}" value="${esc(m.value)}"><button type="button" class="btn" aria-label="Убрать строку">×</button>`;
-   box.lastChild.onclick=()=>box.remove();$('fgRows').append(box)
+   box.lastChild.onclick=()=>box.remove();$(attack?'fgDamage':'fgRows').append(box)
  }
  function edit(attack,i=-1){
    const d=hero(),a=(attack?d.forgeAttacks:d.inventory)?.[i]||{};
    draft={attack,i,d};
+   const linked=attack?null:itemAttack(a);
+   const weapon=attack?a:linked||{mod:false};
    const title=attack?'Мастерская атак':'Магический предмет';
    openModal(`<div class="efPanel fg"><div class="efTop"><h3>${title}</h3><button class="btn" onclick="closeModal()" aria-label="Закрыть">×</button></div>
    <label>Название<input class="inp" id="fgName" maxlength="70" value="${esc(a.name)}" placeholder="${attack?'Удар грома':'Печать Рассвета'}"></label>
-   ${attack?`<div class="fgPair"><label>Характеристика<select id="fgAb" class="inp">${opt(Object.fromEntries(ABILITIES.map(x=>[x.key,x.name])),a.ab)}</select></label><label>К атаке<input class="inp" id="fgPlus" type="number" min="-30" max="30" value="${Number(a.plus)||0}"></label></div>
-   <label><input id="fgProf" type="checkbox" ${a.prof!==false?'checked':''}> Добавить бонус мастерства</label>
-   <label><input id="fgMod" type="checkbox" ${a.mod!==false?'checked':''}> Модификатор к первому урону</label>
-   <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>`:
+   ${attack?'':
    `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
    ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
    <small>Бонусы необязательны. Они действуют после экипировки и настройки, если она нужна. Для бонуса укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
-   <div id="fgRows"></div>${btn(attack?'＋ Тип урона':'＋ Бонус','row()')}
+   ${attack?'':`<div id="fgRows"></div>${btn('＋ Бонус','row()')}
+   <label class="fgEnable"><input type="checkbox" id="fgEnable" ${linked?'checked':''} aria-controls="fgWeapon" onchange="document.getElementById('fgWeapon').hidden=!this.checked"> Атака при экипировке</label>`}
+   <div id="fgWeapon" ${attack||linked?'':'hidden'}>
+   <div class="fgPair"><label>Характеристика<select id="fgAb" class="inp">${opt(Object.fromEntries(ABILITIES.map(x=>[x.key,x.name])),weapon.ab)}</select></label><label>К атаке<input class="inp" id="fgPlus" type="number" min="-30" max="30" value="${Number(weapon.plus)||0}"></label></div>
+   <label><input id="fgProf" type="checkbox" ${weapon.prof!==false?'checked':''}> Добавить бонус мастерства</label>
+   <label><input id="fgMod" type="checkbox" ${weapon.mod!==false?'checked':''}> Модификатор к первому урону</label>
+   <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>
+   <div id="fgDamage"></div>${btn('＋ Тип урона','row({},true)')}
+   </div>
    <div id="fgError" role="alert"></div><div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button>
    ${i>=0&&attack?btn('Удалить','remove()','btn-blood'):''}${btn('Сохранить','save()','btn-amber')}</div></div>`);
-   (attack ? (a.mods || [{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]) : (a.forgeMods || [])).forEach(row);
+   if(!attack)(a.forgeMods||[]).forEach(m=>row(m));
+   const initial=attack?[{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]:[{to:'Дробящий',value:'1d8'}];
+   (weapon.mods||initial).forEach(m=>row(m,true));
    $('modalCard').scrollTop=0
  }
  function remove(){
@@ -16648,22 +16659,30 @@ const forge=(()=>{
  }
  function save(){
    const {attack,i,d}=draft;if(d!==hero())return;
-   const name=$('fgName').value.trim(),mods=[...$('fgRows').children].map(r=>({to:r.children[0].value,value:norm(r.children[1].value)}));
+   const name=$('fgName').value.trim();
+   const read=id=>[...$(id).children].map(r=>({to:r.children[0].value,value:norm(r.children[1].value)}));
    const err=s=>$('fgError').textContent=s;
    if(!name)return err('Укажи название.');
-   if(attack&&!mods.length)return err('Добавь хотя бы один тип урона.');
-   if(mods.some(m=>attack?!valid(m.value):!/^[-+]?\d{1,3}$/.test(m.value)))return err(attack?'Проверь формулы. Пример — 2к6+3. До 20 костей в группе.':'Бонус должен быть целым числом от −999 до 999.');
-   if(attack){
+   const mods=attack?[]:read('fgRows');
+   if(mods.some(m=>!/^[-+]?\d{1,3}$/.test(m.value)))return err('Бонус должен быть целым числом от −999 до 999.');
+   let weapon=null;
+   if(attack||$('fgEnable').checked){
+     const damage=read('fgDamage');
+     if(!damage.length)return err('Добавь хотя бы один тип урона.');
+     if(damage.some(m=>!valid(m.value)))return err('Проверь формулы. Пример — 2к6+3. До 20 костей в группе.');
      const plus=$('fgPlus').valueAsNumber;
      if(!Number.isInteger(plus)||Math.abs(plus)>30)return err('Бонус к атаке от −30 до 30.');
+     weapon={mods:damage,plus,ab:$('fgAb').value,prof:$('fgProf').checked,mod:$('fgMod').checked};
+   }
+   if(attack){
      const arr=d.forgeAttacks??=[];
-     arr[i<0?arr.length:i]={name,mods,plus,ab:$('fgAb').value,prof:$('fgProf').checked,mod:$('fgMod').checked}
+     arr[i<0?arr.length:i]={name,...weapon}
    }else{
      const item=i<0?{id:'fg_'+Date.now(),qty:1,meta:{kind:'gear'},equipped:false}:d.inventory[i];
      const max=$('avMax').valueAsNumber;
      if(!Number.isInteger(max)||max<0||max>999)return err('Укажи от 0 до 999 зарядов.');
      item.avCharges=max?{max,left:Math.min(item.avCharges?.left??max,max),rest:$('avRecharge').value}:null;
-     Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods});
+     Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods,forgeAttack:weapon});
      if(!item.requiresAttunement)item.attuned=false;
      commandPost.flag(item);if(i<0)d.inventory.push(item)
    }
@@ -16677,19 +16696,27 @@ const forge=(()=>{
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
- // The equipped censer is a derived action, never a saved custom attack.
- function censer(d){
-   return items(d).find(it=>String(it.name).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')==='оскверненное кадило фанатика')
- }
- function censerProf(on){
-   const item=censer(hero());
-   if(item){item.censerProf=on;markDirty();renderAll()}
- }
- function attackAt(d,i){
-   if(i!==-1)return d.forgeAttacks?.[i];
-   const item=censer(d);
-   return item&&{name:item.name,ab:'str',prof:item.censerProf!==false,plus:0,mod:false,
+ // Explicit null disables the legacy preset even if the name stays the same.
+ function itemAttack(item){
+   if(item.forgeAttack!==undefined){
+     const a=item.forgeAttack;
+     return Array.isArray(a?.mods)&&a.mods.length?{...a,name:item.name}:null
+   }
+   if(String(item.name).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')!=='оскверненное кадило фанатика')return null;
+   return {name:item.name,ab:'str',prof:item.censerProf!==false,plus:0,mod:false,
      mods:[{to:'Дробящий',value:'1d8+3'},{to:'Некротический',value:'1d8'}]}
+ }
+ // Negative indices refer to inventory slots, independently of saved attacks.
+ function attackAt(d,i){
+   if(i>=0)return d.forgeAttacks?.[i];
+   const item=d.inventory[-i-1];
+   return items(d).includes(item)?itemAttack(item):null
+ }
+ function censerProf(i,on){
+   const item=hero().inventory[i];
+   if(item&&item.forgeAttack===undefined&&attackAt(hero(),-i-1)){
+     item.censerProf=on;markDirty();renderAll()
+   }
  }
  function strike(i){const d=hero(),a=attackAt(d,i);if(!a)return;rollD20Check(atk(a,d),'⚔️ Атака: '+a.name)}
  function damage(i,crit=false){
@@ -16708,10 +16735,14 @@ const forge=(()=>{
  }
  function render(){
    const d=hero(),fear=d.conditions.includes('Испуганный');
-   const card=(a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(i===-1?m.value.replace('d','к'):m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${i===-1?'<label><input type="checkbox" onchange="forge.censerProf(this.checked)" '+(a.prof?'checked':'')+'> Владение цепом (+БМ)</label>':btn('Изменить','edit(true,'+i+')')}</div></div>`;
-   const equipped=attackAt(d,-1);
+   const card=(a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(i<0?m.value.replace(/d/g,'к'):m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${i<0&&d.inventory[-i-1].forgeAttack===undefined?'<label><input type="checkbox" onchange="forge.censerProf('+(-i-1)+',this.checked)" '+(a.prof?'checked':'')+'> Владение цепом (+БМ)</label>':btn(i<0?'Изменить предмет':'Изменить',i<0?'edit(false,'+(-i-1)+')':'edit(true,'+i+')')}</div></div>`;
+   const active=new Set(items(d));
+   const equipped=(d.inventory||[]).map((it,j)=>{
+     const a=active.has(it)&&itemAttack(it);
+     return a?card(a,-j-1):''
+   }).join('');
    $('fgCombat').innerHTML='<div class="fgBar">'+btn('＋ Своя атака','edit(true)','ftNext')+btn('Состояния','conditions()')+(fear?btn(d.fearHidden?'Источник скрыт':'Источник виден','fear()','btn-amber'):'')+'</div>'+
-    (equipped?card(equipped,-1):'')+(d.forgeAttacks||[]).map(card).join('')
+    equipped+(d.forgeAttacks||[]).map(card).join('')
  }
  function fear(){hero().fearHidden=!hero().fearHidden;commit()}
  function conditions(){openAddConditionModal()}
