@@ -1427,7 +1427,7 @@ function journal(){
 function goLog(kind,page=0){
  logPage=page;logMode=kind;mode='История';
  delete s.matchlog;paint();
- if(s.me)return rpc()
+ if(s.me)return rpc('read',{},true)
 }
 
 const summonDescriptions={"5": "Снижает силу каждой карты противника в противоположном ряду на 1. Если на поле противника есть «Сэр Альдор Стремительный», получает +3 к силе. Иначе получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "11": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на поле противника есть Абрайл \"Барон\" Вольфгард.", "12": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Геллард (Трёхметровый Некроматон)».", "17": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Ставка Разведки».", "19": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "21": "Получает +2 к силе, если в своём ряду нет других самостоятельных карт или в противоположном ряду ровно 1 самостоятельная карта. Получает +2 к силе, если на поле противника есть рыцарь Ясного Взора.", "36": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Осколок Мардиты». Если «Волшебная стрела» наносит урон 2 разным картам, первый союзный маг получает +1 к силе до конца раунда. Если урон получили 3 карты, бонус равен +2.", "39": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Кегадор, Второе Солнце».", "62": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "68": "При выходе выманивает выбранного врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "81": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 самостоятельные карты. Пропускает богов и боссов Хроник.", "93": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "96": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "105": "Даёт +4 к силе первым двум непризванным союзным картам, в чьих рядах нет других самостоятельных карт. Сам бог занимает место в ряду.", "107": "Даёт +4 к силе первой непризванной союзной карте в Дозоре. В Авангарде и Оплоте даёт +2 к силе первым двум непризванным союзным картам каждого ряда, если в этом ряду не меньше двух самостоятельных карт.", "110": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если в своём ряду есть другая самостоятельная карта, а на твоём поле есть «Сэр Мэритан Ясный».", "123": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +1 к силе, если на твоём поле есть «Элвар Вас'Сар».", "124": "Получает +2 к силе, если противоположный ряд занят, а в своём ряду не больше 2 самостоятельных карт.", "127": "Защищает свой ряд от снижения силы. Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "131": "Получает +2 к силе, если в противоположном ряду 1 или 2 самостоятельные карты. Получает +2 к силе, если на твоём поле есть «Феодорикс Несущий Свет».", "134": "Получает +3 к силе против одной самостоятельной карты в противоположном ряду или +2 против двух самостоятельных карт. При выходе может нанести 1 урон единственной самостоятельной карте в противоположном ряду.", "157": "Получает +3 к силе, если на твоём поле есть «Магистр Виллиам Хилл». Получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "162": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "164": "Получает +3 к силе, если на поле противника есть рыцарь Ясного Взора или в противоположном ряду ровно 1 самостоятельная карта.", "194": "Получает +3 к силе, если в его ряду нет других самостоятельных союзных карт.", "26": "При выходе призывает одну Крысиную стаю силой 1 в свой ряд.", "67": "При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При успешном Рассеивании магии первый из союзников (Фулько или Амидэль) получает переданную силу и ещё +1 до конца раунда.", "95": "При выходе призывает двух Некромеханических слуг силой 1. Получает +1 за каждую другую карту из группы Павшие, максимум +2.", "119": "При выходе призывает Культиста силой 2. Снижает силу первых двух карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.", "120": "При выходе призывает две Крысиные стаи силой 1. Даёт +2 первой самостоятельной союзной карте в ряду с не менее чем 3 существами.", "122": "При выходе призывает Заражённое существо силой 1. Получает +2 при наличии Ингвара Улгорда.", "125": "При выходе призывает Бойца гарнизона силой 2. Получает +2 при наличии Капитана Северина Крейна.", "130": "При выходе призывает двух Некрофей силой 1. Получает +2 при наличии Рагнара или Каскара.", "148": "При выходе призывает Лесную фею силой 1. Получает +2 при наличии Принцессы Мухоловки.", "1": null, "9": null, "10": null, "56": null, "79": null, "82": null, "87": null, "99": null, "103": null, "90": null, "100": null};
@@ -3610,17 +3610,40 @@ let reconnectFailures=0,reconnectAt=0,lastSyncAt=0,reconnectFaces=false
 const reconnectNotice='Связь с Гримуаром прервана.'
 const reconnectDelay=n=>Math.min(60000,5000*2**Math.min(4,n-1))+Math.floor(Math.random()*2500)
 const transientError=()=>Object.assign(Error(reconnectNotice),{transient:true})
+let authPaused=false,observedAuth=null
+function observeAccount(){
+ if(!client?.auth?.onAuthStateChange||observedAuth===client.auth)return
+ observedAuth=client.auth
+ observedAuth.onAuthStateChange((event,session)=>{
+  if(event==='SIGNED_OUT'||event==='SIGNED_IN'&&(session?.user?.id!==gameKey||authPaused)){
+   const reload=()=>busy?setTimeout(reload,150):rpc()
+   setTimeout(reload,50)
+  }
+ })
+}
+async function boundedRequest(start,ms=25000){
+ const controller=new AbortController()
+ let timer
+ try{
+  return await Promise.race([
+   new Promise((_,reject)=>{timer=setTimeout(()=>{reject(transientError());controller.abort()},ms)}),
+   start(controller.signal)
+  ])
+ }catch{throw transientError()}
+ finally{clearTimeout(timer)}
+}
 async function rpc(act='read',payload={},silent=false){
- if(busy||silent&&Date.now()<reconnectAt)return
- if(reconnectFailures&&act!=='read'&&act!=='pulse'){err=reconnectNotice+' Сначала обнови состояние игры.';paint();return}
+ if(busy||silent&&(authPaused||Date.now()<reconnectAt))return
+ if(reconnectFailures&&act!=='read'){err=reconnectNotice+' Сначала обнови состояние игры.';paint();return}
  busy=true
  readingLobby=act==='read'
  if(!silent)err=''
  const last=s;let prior=s.battle,recovered=false,requestedFaces=false
  try{
- client=window.getNightClient?.()||await waitForRootSupabase()
+ client=window.getNightClient?.()||await boundedRequest(()=>waitForRootSupabase(),15000)
  if(!client)throw transientError()
- const {data:{session},error:sessionError}=await client.auth.getSession()
+ observeAccount()
+ const {data:{session},error:sessionError}=await boundedRequest(()=>client.auth.getSession(),15000)
  if(sessionError)throw transientError()
  const registeredSession=session?.user?.id&&!session.user.is_anonymous?session:null
  const key=registeredSession?.user.id||'guest'
@@ -3639,7 +3662,11 @@ async function rpc(act='read',payload={},silent=false){
   data.guest=true
  }else{
   if(navigator.onLine===false)throw transientError()
-  const result=await client.functions.invoke('grimoire-41',{body:{act,payload:body},headers:{Authorization:'Bearer '+session.access_token}})
+  const result=await boundedRequest(signal=>client.functions.invoke('grimoire-41',{signal,body:{act,payload:body},headers:{Authorization:'Bearer '+session.access_token}}))
+  if([401,403].includes(result.error?.context?.status)){
+   authPaused=true
+   throw Error('Не удалось подтвердить вход. Нажми «Обновить» или войди заново.')
+  }
   if(result.error||!result.data)throw transientError()
   data=result.data
  }
@@ -3648,7 +3675,7 @@ async function rpc(act='read',payload={},silent=false){
   throw Error(data.error)
  }
  recovered=reconnectFailures>0
- reconnectFailures=0;reconnectAt=0;reconnectFaces=false
+ reconnectFailures=0;reconnectAt=0;reconnectFaces=false;authPaused=false
  if(recovered&&err.startsWith(reconnectNotice))err=''
  const frames=data.frames||[]
  delete data.frames
@@ -3706,11 +3733,14 @@ async function rpc(act='read',payload={},silent=false){
   if(gained)err=[err,'За достижения · +'+gained+' монет Ворона'].filter(Boolean).join(' · ')
  }
  }catch(e){
-  if(e.transient||e instanceof TypeError){
+  if(e.transient){
    reconnectFailures++;reconnectAt=Date.now()+reconnectDelay(reconnectFailures)
    reconnectFaces=reconnectFaces||requestedFaces||!s.me
    err=reconnectNotice+' Переподключаемся автоматически. '+(act==='read'||act==='pulse'?'':'Действие могло сохраниться — дождись обновления, не повторяй его.')
-  }else{err=e.message||'Нет связи с сервером';if(reconnectFailures){reconnectAt=Date.now()+reconnectDelay(reconnectFailures)}}
+  }else{
+   err=e.message||'Нет связи с сервером'
+   reconnectFailures=0;reconnectAt=0;reconnectFaces=false
+  }
  }
  finally{busy=false;loading=false;lastSyncAt=Date.now();const joinId=finishLobbyRead();if(joinId)return rpc("join",{x:joinId});if(!silent||last!==s||err||recovered){paint()
  if(last!==s){
@@ -3794,7 +3824,7 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
  if(a==='currency')return currencyInfo(b.dataset.x);
  if(a==='packChooser')return packChooser();
  if(a==='walletPage'){
-  dialog.close();mode=b.dataset.x;paint();ui.querySelector('.tabs .active')?.scrollIntoView({block:'nearest'});return rpc()
+  dialog.close();mode=b.dataset.x;paint();ui.querySelector('.tabs .active')?.scrollIntoView({block:'nearest'});return rpc('read',{},true)
  }
  if(a==='leaders'||a==='allLeaders')return leaders(a==='allLeaders')
  if(a==='expand')return rmBoard.expand();
@@ -3881,7 +3911,16 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
  if(a==='logMode')return goLog(b.dataset.x);
  if(a==='logPage')return goLog(logMode,i);
  if(a==='page'&&b.dataset.x==='История'){dialog.close();return goLog('pvp')}
- if(a==='page'){mode=b.dataset.x;if(HonorUI.pages.includes(mode)){HonorUI.reset();paint();return rpc()} if(s.me&&['Альбом','Дуэль','Аукцион','Поручения','Кузница','Магазин'].includes(mode)){paint();return rpc()}}
+ if(a==='page'){
+  mode=b.dataset.x
+  const honor=HonorUI.pages.includes(mode)
+  if(honor)HonorUI.reset()
+  if(honor||s.me&&['Альбом','Дуэль','Аукцион','Поручения','Кузница','Магазин'].includes(mode)){
+   paint()
+   if(Date.now()-lastSyncAt>=3000)return rpc('read',{},true)
+   return
+  }
+ }
  else if(a==='patchLogin'){dialog.close();window.openCabinetModal();return}
  else if(a==='login'){window.openCabinetModal();return}
  else if(a==='take'||a==='replaceCard'){
@@ -3993,8 +4032,8 @@ function refreshConnection(){
  const liveDuel=!!s.battle&&!s.battle.bot;
  const lobby=mode==='Дуэль'&&!bot&&!s.battle;
  const delay=liveDuel?5000:lobby?15000+pollJitter:35000+pollJitter;
- const nextDay=new Date(now+10800000).toISOString().slice(0,10)!==s.day;
- if((nextDay||now-lastSyncAt>=delay)&&(!draft&&!root.activeElement||liveDuel))rpc('read',{},true)
+ const editing=root.activeElement?.matches?.('input,textarea,select,[contenteditable=true]');
+ if(now-lastSyncAt>=delay&&(!draft&&!editing||liveDuel))rpc('read',{},true)
 }
 setInterval(refreshConnection,1000);
 window.addEventListener('online',()=>{if(reconnectFailures)reconnectAt=Math.min(reconnectAt,Date.now()+1000+pollJitter)});
@@ -5407,12 +5446,5 @@ function createSoundtrack(refresh, isToggle) {
   }
 })()
 
-paint();rpc().then(()=>{
- if(client?.auth)client.auth.onAuthStateChange((event,session)=>{
-  if(event==='SIGNED_OUT'||event==='SIGNED_IN'&&session?.user?.id!==gameKey){
-   const reload=()=>busy?setTimeout(reload,150):rpc()
-   setTimeout(reload,50)
-  }
- })
-})
+paint();rpc()
 })();
