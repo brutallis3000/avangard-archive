@@ -2,7 +2,7 @@
 // Run from repository root: node scripts/sync-grimoire-combat.mjs [--check]
 import {readFileSync,writeFileSync,mkdirSync} from 'node:fs';
 import {dirname} from 'node:path';
-const canonical='cards/engine/rules-046.mjs';
+const canonical='cards/engine/rules-047.mjs';
 const source=readFileSync(canonical);
 for(const target of ['supabase/functions/grimoire-41/rules.mjs','supabase/functions/grimoire-pve/rules.mjs']){
  if(process.argv.includes('--check')){
