@@ -2,13 +2,23 @@ const collection={bag:[],gilt:[],deck:[],title:'Активная колода',h
 let sb,viewer,snapshot,combat
 const loadingRoot=document.getElementById('app')
 async function invoke(fn,body){
- const {data:{session}}=await sb.auth.getSession()
- if(!session||session.user.is_anonymous||session.user.id!==viewer)throw Error('session')
- const {data,error}=await sb.functions.invoke(fn,{body,headers:{Authorization:'Bearer '+session.access_token}})
- if(error||!data)throw Error('network')
- if(data.refresh)throw Error('refresh')
- if(data.error)throw Error(data.error==='Действие недоступно. Проверь колоду или обнови страницу.'?'rejected':'network')
- return data
+ // Only reads may be retried. Never repeat a move or reward after an ambiguous error.
+ const safeRead=body.act==='read'
+ for(let attempt=0;;attempt++){
+  try{
+   const {data:{session},error:sessionError}=await sb.auth.getSession()
+   if(sessionError)throw Error('network')
+   if(!session||session.user.is_anonymous||session.user.id!==viewer)throw Error('session')
+   const {data,error}=await sb.functions.invoke(fn,{body,headers:{Authorization:'Bearer '+session.access_token}})
+   if(error||!data)throw Error('network')
+   if(data.refresh)throw Error('refresh')
+   if(data.error)throw Error(data.error==='Действие недоступно. Проверь колоду или обнови страницу.'?'rejected':'network')
+   return data
+  }catch(e){
+   if(!safeRead||attempt>=2||!['network','Failed to fetch'].includes(e.message)&&!(e instanceof TypeError))throw e
+   await new Promise(resolve=>setTimeout(resolve,3000*2**attempt+Math.random()*1500))
+  }
+ }
 }
 function campaignRequest(body){
  return invoke('grimoire-pve',{...body,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,unified041:true,fulko040:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,rows013:true,mutants015:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,pressureVersion:2})
