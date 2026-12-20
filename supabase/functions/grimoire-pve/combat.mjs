@@ -3,7 +3,7 @@ export {legacyDescription} from './rules-legacy040.mjs'
 import {arc,profiles,divine,carryOver as legacyCarryOver} from './rules-legacy040.mjs'
 import {arc as sharedArc,modernMagic,carryOver as sharedCarryOver,cards as sharedCards,profiles as sharedProfiles,isToken,tokenIds,summonSpecs} from "./rules.mjs"
 export {isToken,tokenIds,summonSpecs}
-export {cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck} from "./rules.mjs"
+export {pre047,cardProfile024,cardProfile023,cardProfile018,cardProfile017,knightProfile019,reservePlan,reserveCommit,divines,divine,allIds,epics,order,legendary,rareIds,ordinaryIds,capError,isSpell,cost,checkDeck} from "./rules.mjs"
 export const legacyUnits=profiles
 export const units=sharedProfiles.slice(0,profiles.length),cards=sharedCards.slice(0,profiles.length)
 export const summonCards=sharedCards,summonProfiles=sharedProfiles
