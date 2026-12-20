@@ -1,24 +1,43 @@
 const collection={bag:[],gilt:[],deck:[],title:'Активная колода',hero:'Знамя героя',face:{}}
 let sb,viewer,snapshot,combat
 const loadingRoot=document.getElementById('app')
-async function invoke(fn,body){
- // Only reads may be retried. Never repeat a move or reward after an ambiguous error.
- const safeRead=body.act==='read'
+async function campaignNetwork(start,ms=25000){
+ let timer
+ const controller=new AbortController()
+ try{
+  return await Promise.race([
+   new Promise((_,reject)=>{timer=setTimeout(()=>{reject(Error('network'));controller.abort()},ms)}),
+   start(controller.signal)
+  ])
+ }catch{throw Error('network')}
+ finally{clearTimeout(timer)}
+}
+async function retryRead(action,safeRead){
  for(let attempt=0;;attempt++){
-  try{
-   const {data:{session},error:sessionError}=await sb.auth.getSession()
-   if(sessionError)throw Error('network')
-   if(!session||session.user.is_anonymous||session.user.id!==viewer)throw Error('session')
-   const {data,error}=await sb.functions.invoke(fn,{body,headers:{Authorization:'Bearer '+session.access_token}})
-   if(error||!data)throw Error('network')
-   if(data.refresh)throw Error('refresh')
-   if(data.error)throw Error(data.error==='Действие недоступно. Проверь колоду или обнови страницу.'?'rejected':'network')
-   return data
-  }catch(e){
-   if(!safeRead||attempt>=2||!['network','Failed to fetch'].includes(e.message)&&!(e instanceof TypeError))throw e
+  try{return await action()}
+  catch(e){
+   if(!safeRead||attempt>=2||e.message!=='network')throw e
    await new Promise(resolve=>setTimeout(resolve,3000*2**attempt+Math.random()*1500))
   }
  }
+}
+async function campaignSession(){
+ const {data:{session},error}=await campaignNetwork(()=>sb.auth.getSession(),15000)
+ if(error)throw Error('network')
+ if(!session||session.user.is_anonymous||viewer&&session.user.id!==viewer)throw Error('session')
+ return session
+}
+function invoke(fn,body){
+ // After a lost reply, only read state. Never replay a move or a reward.
+ return retryRead(async()=>{
+  const session=await campaignSession()
+  const {data,error}=await campaignNetwork(signal=>sb.functions.invoke(fn,{signal,body,headers:{Authorization:'Bearer '+session.access_token}}))
+  if([401,403].includes(error?.context?.status))throw Error('session')
+  if(error||!data)throw Error('network')
+  if(data.refresh)throw Error('refresh')
+  if(data.error)throw Error(data.error==='Действие недоступно. Проверь колоду или обнови страницу.'?'rejected':'network')
+  return data
+ },body.act==='read')
 }
 function campaignRequest(body){
  return invoke('grimoire-pve',{...body,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,unified041:true,fulko040:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,rows013:true,mutants015:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,pressureVersion:2})
@@ -35,9 +54,10 @@ function importDecks(profile,current){
 }
 async function loadGame(){
  try{
-  sb=await waitForRootSupabase()
-  const {data:{session}}=await sb.auth.getSession()
-  if(!session||session.user.is_anonymous)throw Error('session')
+  const session=await retryRead(async()=>{
+   sb=await campaignNetwork(()=>waitForRootSupabase(),15000)
+   return campaignSession()
+  },true)
   viewer=session.user.id
   sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==viewer)location.replace('/grimoire/')})
   const profile=await invoke('grimoire-41',{act:'read',payload:{balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,catalogVersion:159,mutants015:true,diamond019:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:'5.0',knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,rows013:true,faces:'yes',log:'pvp',page:0}})
