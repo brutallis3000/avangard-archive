@@ -1804,7 +1804,7 @@ body .ftUsed{color:var(--text-mist);text-decoration:line-through}
 .fgLine .btn{padding:5px!important;height:36px}
 .fgPair{grid-template-columns:minmax(0,1fr) 84px}
 .fg .fgEnable{display:block;margin:14px 0 6px;padding-top:12px;border-top:1px solid #48536a;color:#f1ce96}
-#fgWeapon[hidden]{display:none}
+ #fgArmorField[hidden],#fgWeapon[hidden]{display:none}
 #fgRows,#fgDamage{margin:12px 0 6px}
 #fgError{margin:10px 0;color:#ffabb2}
 .fg input[type=checkbox]{accent-color:#e8bc78}
@@ -13588,6 +13588,10 @@ function inferInventoryMeta(id, name) {
   return { kind:'gear' };
 }
 
+function isFanaticCenser(item) {
+  return String(item.name).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')==='оскверненное кадило фанатика';
+}
+
 function ensureInventoryData(d) {
   if (!Array.isArray(d.inventory)) {
     d.inventory = [];
@@ -13608,7 +13612,15 @@ function ensureInventoryData(d) {
       });
     }
   }
-  else return; // A structured inventory is authoritative. Old text receipts aren't new grants.
+  else {
+    // Older forge versions saved every magic item as gear. Respect explicit choices.
+    for(const it of d.inventory){
+      if(Array.isArray(it?.forgeMods)&&!it.forgeKindChosen&&it.meta?.kind==='gear'&&isFanaticCenser(it)){
+        it.meta={...it.meta,kind:'weapon'};
+      }
+    }
+    return;
+  }
   const rawEq = String(d.equipment || '').trim();
   if (rawEq) {
     rawEq.split(/\n+/).forEach(line => {
@@ -13681,7 +13693,8 @@ function toggleInventoryEquip(idx,batch=false) {
       d.armorState.shield = false;
       showToast('🛡️ Щит убран', 'Бонус щита снят', '—');
     }
-  } else if (meta.kind === 'weapon') {
+  } else if (meta.kind === 'weapon' && !Array.isArray(item.forgeMods)) {
+    // Magic weapon attacks are derived by forge.render(), never copied into d.weapons.
     const wTag = 'inv_wpn_' + item.id;
     const normWpnName = (s) => String(s || '').replace(/\s+/g, ' ').trim().toLowerCase();
     const itemNorm = normWpnName(item.name);
@@ -14682,7 +14695,10 @@ function toggleInventoryAttune(idx) {
     return;
   }
   item.attuned = !item.attuned;
-  if (item.attuned) item.equipped = true;
+  if (item.attuned && !item.equipped) {
+    if(item.forgeMods)toggleInventoryEquip(idx,true);
+    else item.equipped=true;
+  }
   markDirty();
   renderAll();
   showToast(item.attuned ? '🔮 Настройка активна' : '🔮 Настройка снята', item.name, item.attuned ? '✓' : '—');
@@ -15830,7 +15846,7 @@ const field = (() => {
    const targets=ids.slice(0,3).filter(Boolean);
    for(const on of [false,true])d.inventory.forEach((it,i)=>{
      if(!['weapon','shield','armor'].includes(kind(it))||targets.includes(it.id)!==on)return;
-     if(on&&kind(it)==='weapon'&&it.equipped&&!d.weapons.some(w=>w.invId===it.id))it.equipped=false;
+     if(on&&kind(it)==='weapon'&&!it.forgeMods&&it.equipped&&!d.weapons.some(w=>w.invId===it.id))it.equipped=false;
      if(!!it.equipped!==on)toggleInventoryEquip(i,true)
    });
    d.fieldSlots=ids;d.armorState.shield=kind(find(ids[1]))==='shield';
@@ -16626,6 +16642,12 @@ const forge=(()=>{
    box.innerHTML=`<select aria-label="${attack?'Тип урона':'Бонус'}" class="inp">${opt(attack?Object.fromEntries(types.map(t=>[t,t])):stats,m.to)}</select><input aria-label="Значение" maxlength="44" class="inp" placeholder="${attack?'1d8+2':'+1'}" value="${esc(m.value)}"><button type="button" class="btn" aria-label="Убрать строку">×</button>`;
    box.lastChild.onclick=()=>box.remove();$(attack?'fgDamage':'fgRows').append(box)
  }
+ const itemKinds={gear:'Снаряжение / Трофей',weapon:'Оружие',armor:'Доспех',shield:'Щит (+2 КД)',consumable:'Расходник / Зелье / Свиток'};
+ function changeKind(){
+   const kind=$('fgKind').value;
+   $('fgArmorField').hidden=kind!=='armor';
+   if(kind==='weapon'&&!$('fgEnable').checked)$('fgEnable').click();
+ }
  function edit(attack,i=-1){
    const d=hero(),a=(attack?d.forgeAttacks:d.inventory)?.[i]||{};
    draft={attack,i,d};
@@ -16635,7 +16657,9 @@ const forge=(()=>{
    openModal(`<div class="efPanel fg"><div class="efTop"><h3>${title}</h3><button class="btn" onclick="closeModal()" aria-label="Закрыть">×</button></div>
    <label>Название<input class="inp" id="fgName" maxlength="70" value="${esc(a.name)}" placeholder="${attack?'Удар грома':'Печать Рассвета'}"></label>
    ${attack?'':
-   `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
+   `<label>Тип предмета<select class="inp" id="fgKind" onchange="forge.changeKind()">${opt(itemKinds,a.meta?.kind||'gear')}</select></label>
+   <div id="fgArmorField" ${a.meta?.kind==='armor'?'':'hidden'}><label>Базовый доспех<select class="inp" id="fgArmor">${opt(Object.fromEntries(ARMOR_CATALOG.filter(t=>['light','medium','heavy'].includes(t.cat)).map(t=>[t.id,t.name])),a.meta?.armorId||'leather')}</select></label></div>
+   <label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
    ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
    <small>Бонусы необязательны. Они действуют после экипировки и настройки, если она нужна. Для бонуса укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
    ${attack?'':`<div id="fgRows"></div>${btn('＋ Бонус','row()')}
@@ -16678,13 +16702,21 @@ const forge=(()=>{
      const arr=d.forgeAttacks??=[];
      arr[i<0?arr.length:i]={name,...weapon}
    }else{
-     const item=i<0?{id:'fg_'+Date.now(),qty:1,meta:{kind:'gear'},equipped:false}:d.inventory[i];
+     const item=i<0?{id:'fg_'+Date.now(),qty:1,equipped:false}:d.inventory[i];
      const max=$('avMax').valueAsNumber;
      if(!Number.isInteger(max)||max<0||max>999)return err('Укажи от 0 до 999 зарядов.');
+     const kind=$('fgKind').value;
+     const meta=item.meta?.kind===kind?{...item.meta}:{kind};
+     if(kind==='armor')meta.armorId=$('fgArmor').value;
+     const reEquip=item.equipped&&(item.meta?.kind!==kind||item.meta?.armorId!==meta.armorId);
+     if(reEquip)toggleInventoryEquip(i,true);
+     item.meta=meta;
+     item.forgeKindChosen=true;
      item.avCharges=max?{max,left:Math.min(item.avCharges?.left??max,max),rest:$('avRecharge').value}:null;
      Object.assign(item,{name,desc:$('fgDesc').value.trim(),requiresAttunement:$('fgTune').checked,forgeMods:mods,forgeAttack:weapon});
      if(!item.requiresAttunement)item.attuned=false;
-     commandPost.flag(item);if(i<0)d.inventory.push(item)
+     commandPost.flag(item);if(i<0)d.inventory.push(item);
+     if(reEquip&&commandPost.ready(item))toggleInventoryEquip(i,true)
    }
    commit()
  }
@@ -16692,7 +16724,8 @@ const forge=(()=>{
    return (d.inventory||[]).filter(a=>Array.isArray(a.forgeMods)&&commandPost.ready(a)&&a.equipped&&a.qty>0&&(!a.requiresAttunement||a.attuned))
  }
  function itemActions(it,i){
-   return commandPost.tag(it,i)+(commandPost.ready(it)?tactics.actions(it,i):'')+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+(commandPost.ready(it)?btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber'):'')+btn('Изменить','edit(false,'+i+')')
+   const use=it.meta?.kind==='consumable'&&commandPost.ready(it)?btn('Использовать','consume('+i+')','btn-heal'):'';
+   return commandPost.tag(it,i)+use+(commandPost.ready(it)?tactics.actions(it,i):'')+'<div class="fgSummary">'+it.forgeMods.map(m=>esc(stats[m.to])+' '+fmtMod(Number(m.value))).join(' · ')+'</div>'+(commandPost.ready(it)?btn(it.equipped?'Снять':'Надеть','wear('+i+')','btn-amber'):'')+btn('Изменить','edit(false,'+i+')')
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
@@ -16702,7 +16735,7 @@ const forge=(()=>{
      const a=item.forgeAttack;
      return Array.isArray(a?.mods)&&a.mods.length?{...a,name:item.name}:null
    }
-   if(String(item.name).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')!=='оскверненное кадило фанатика')return null;
+   if(!isFanaticCenser(item))return null;
    return {name:item.name,ab:'str',prof:item.censerProf!==false,plus:0,mod:false,
      mods:[{to:'Дробящий',value:'1d8+3'},{to:'Некротический',value:'1d8'}]}
  }
@@ -16796,7 +16829,7 @@ const forge=(()=>{
    const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
    return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
  }
- return {summary,edit,save,row,remove,render,items,itemActions,wear,censerProf,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
+ return {summary,edit,changeKind,consume:useInventoryConsumable,save,row,remove,render,items,itemActions,wear,censerProf,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
 })();
 
 const avEffects=(()=>{
