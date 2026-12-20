@@ -16636,11 +16636,11 @@ const forge=(()=>{
    <small>Атака оружием. Пример формулы — 1к8+2. При крите удваиваются кости урона, фиксированные бонусы прибавляются один раз.</small>`:
    `<label>Описание<input class="inp" id="fgDesc" maxlength="250" value="${esc(a.desc)}"></label>
    ${tactics.fields(a)}<label><input id="fgTune" type="checkbox" ${a.requiresAttunement?'checked':''}> Требует настройки</label>
-   <small>Бонусы действуют при экипировке и выполнении настройки. Укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
+   <small>Бонусы необязательны. Они действуют после экипировки и настройки, если она нужна. Для бонуса укажи целое число, например +1 или −2. Предмет остаётся в личном листе.</small>`}
    <div id="fgRows"></div>${btn(attack?'＋ Тип урона':'＋ Бонус','row()')}
    <div id="fgError" role="alert"></div><div class="efTop"><button class="btn" onclick="closeModal()">Отмена</button>
    ${i>=0&&attack?btn('Удалить','remove()','btn-blood'):''}${btn('Сохранить','save()','btn-amber')}</div></div>`);
-   (a.mods||a.forgeMods||(attack?[{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]:[{to:'ac',value:'+1'}])).forEach(row);
+   (attack ? (a.mods || [{to:types[0],value:'1d8'},{to:'Огонь',value:'1d6'}]) : (a.forgeMods || [])).forEach(row);
    $('modalCard').scrollTop=0
  }
  function remove(){
@@ -16650,7 +16650,8 @@ const forge=(()=>{
    const {attack,i,d}=draft;if(d!==hero())return;
    const name=$('fgName').value.trim(),mods=[...$('fgRows').children].map(r=>({to:r.children[0].value,value:norm(r.children[1].value)}));
    const err=s=>$('fgError').textContent=s;
-   if(!name||!mods.length)return err('Нужны название и хотя бы одна строка.');
+   if(!name)return err('Укажи название.');
+   if(attack&&!mods.length)return err('Добавь хотя бы один тип урона.');
    if(mods.some(m=>attack?!valid(m.value):!/^[-+]?\d{1,3}$/.test(m.value)))return err(attack?'Проверь формулы. Пример — 2к6+3. До 20 костей в группе.':'Бонус должен быть целым числом от −999 до 999.');
    if(attack){
      const plus=$('fgPlus').valueAsNumber;
