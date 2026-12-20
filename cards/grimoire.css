@@ -427,7 +427,8 @@ dialog:has(.honor){width:min(560px,95vw)}
 .honor td:first-child{border-radius:12px 0 0 12px}
 .honor td:last-child{border-radius:0 12px 12px 0;font:bold 20px Georgia;color:#ffdc95}
 .honor .self td{background:#483621}
-.honor b{display:inline-block;width:29px;line-height:29px;border-radius:50%}
+.honor .weekChampion{display:grid;grid-template-columns:48px minmax(0,1fr);align-items:center;gap:12px;overflow-wrap:anywhere}
+.honor b[data-place]{display:inline-block;width:29px;line-height:29px;border-radius:50%}
 .honor [data-place="1"]{background:#ffd681;color:#57340a}
 .honor [data-place="2"]{background:#d6e0f0;color:#273852}
 .honor [data-place="3"]{background:#d49568;color:#411e10}
