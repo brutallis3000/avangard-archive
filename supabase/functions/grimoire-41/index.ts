@@ -36,8 +36,8 @@ Deno.serve(async req=>{
  const modern=b.catalogVersion===159
  if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&!['4.6.2','5.0'].includes(b.balanceVersion)))return reply({error:'Вышел Гримуар 5.0. Перезагрузи страницу для продолжения.'})
   if(b.balanceVersion!=='5.0'&&act!=='read')return reply({error:'Вышел Гримуар 5.0. Обнови страницу.'})
- const needs042=b.rowAura042!==true||b.godLab043!==true
- const reload042=()=>reply({error:'Вышел Гримуар 0.1.43. Обнови страницу для продолжения.'})
+ const needs042=b.rowAura042!==true||b.godLab043!==true||b.ladron044!==true
+ const reload042=()=>reply({error:'Вышел Гримуар 0.1.44. Обнови страницу для продолжения.'})
  if(needs042&&['train','host','join','challenge','accept','queue','pulse','ready'].includes(act))return reload042()
  const needsSupply=b.supply1!==true||b.balance613!==true||b.balance614!==true
  const needsRaven=b.raven010!==true
@@ -110,7 +110,7 @@ Deno.serve(async req=>{
   const priorGame=w.games.find(g=>[g.a,g.b].includes(meta.me))
   // Check before the action as the final play/pass removes the game from w.games.
   // Legacy duels can still be completed with their original client.
-  if(needs042&&(priorGame?.magic?.rowAura042||priorGame?.magic?.godLab043))return reload042()
+  if(needs042&&(priorGame?.magic?.rowAura042||priorGame?.magic?.godLab043||priorGame?.magic?.ladron044))return reload042()
   if(needsSupply&&(priorGame?.magic?.supply1||act==='join'&&w.games.some(g=>g.id===b.x&&g.magic?.supply1)))return reloadSupply()
   if(needsRaven&&priorGame?.level==='flock')return reloadRaven()
   if(needs026&&priorGame?.magic?.gods026)return reload026()
@@ -127,7 +127,7 @@ Deno.serve(async req=>{
   let out
   try{out=(modern?run:legacyRun)(w,meta.me,['reward','award','face'].includes(act)?'read':act,b,now)}
   catch(e){return reply({error:e instanceof Error&&e.name==='Error'?e.message:'Действие недоступно. Обнови игру.'})}
-  if(needs042&&(out.battle?.magic?.rowAura042||out.battle?.magic?.godLab043))return reload042()
+  if(needs042&&(out.battle?.magic?.rowAura042||out.battle?.magic?.godLab043||out.battle?.magic?.ladron044))return reload042()
   if(needsRaven&&out.battle?.level==='flock')return reloadRaven()
   if(needs026&&out.battle?.magic?.gods026)return reload026()
   if(needs025&&out.battle?.magic?.summon025)return reload025()
