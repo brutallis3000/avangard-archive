@@ -16677,9 +16677,23 @@ const forge=(()=>{
  }
  function wear(i){toggleInventoryEquip(i)}
  const ab=(a,d)=>calcMod(d.abilities[a.ab]),atk=(a,d)=>ab(a,d)+(a.prof?calcPb(d.level):0)+a.plus;
- function strike(i){const d=hero(),a=d.forgeAttacks[i];rollD20Check(atk(a,d),'⚔️ Атака: '+a.name)}
+ // The equipped censer is a derived action, never a saved custom attack.
+ function censer(d){
+   return items(d).find(it=>String(it.name).trim().toLowerCase().replace(/ё/g,'е').replace(/\s+/g,' ')==='оскверненное кадило фанатика')
+ }
+ function censerProf(on){
+   const item=censer(hero());
+   if(item){item.censerProf=on;markDirty();renderAll()}
+ }
+ function attackAt(d,i){
+   if(i!==-1)return d.forgeAttacks?.[i];
+   const item=censer(d);
+   return item&&{name:item.name,ab:'str',prof:item.censerProf!==false,plus:0,mod:false,
+     mods:[{to:'Дробящий',value:'1d8+3'},{to:'Некротический',value:'1d8'}]}
+ }
+ function strike(i){const d=hero(),a=attackAt(d,i);if(!a)return;rollD20Check(atk(a,d),'⚔️ Атака: '+a.name)}
  function damage(i,crit=false){
-   const d=hero(),a=d.forgeAttacks[i],parts=[];let total=0;
+   const d=hero(),a=attackAt(d,i),parts=[];if(!a)return;let total=0;
    const extra=avEffects.bonus(['damage'],d,null,false,crit);
    a.mods.forEach((m,j)=>{
      const x=rollFormula(m.value,'',0,null,true);
@@ -16694,8 +16708,10 @@ const forge=(()=>{
  }
  function render(){
    const d=hero(),fear=d.conditions.includes('Испуганный');
+   const card=(a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(i===-1?m.value.replace('d','к'):m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${i===-1?'<label><input type="checkbox" onchange="forge.censerProf(this.checked)" '+(a.prof?'checked':'')+'> Владение цепом (+БМ)</label>':btn('Изменить','edit(true,'+i+')')}</div></div>`;
+   const equipped=attackAt(d,-1);
    $('fgCombat').innerHTML='<div class="fgBar">'+btn('＋ Своя атака','edit(true)','ftNext')+btn('Состояния','conditions()')+(fear?btn(d.fearHidden?'Источник скрыт':'Источник виден','fear()','btn-amber'):'')+'</div>'+
-    (d.forgeAttacks||[]).map((a,i)=>`<div class="fgAttack"><b>${esc(a.name)}</b><small>${a.mods.map((m,j)=>esc(m.to)+' '+esc(m.value)+(j===0&&a.mod?fmtMod(ab(a,d)):'')).join(' · ')}</small><div class="fgBar">${btn('Атака '+fmtMod(atk(a,d)),'strike('+i+')','btn-amber')}${btn('Урон','damage('+i+')')}${btn('Крит','damage('+i+',true)','btn-blood')}${btn('Изменить','edit(true,'+i+')')}</div></div>`).join('')
+    (equipped?card(equipped,-1):'')+(d.forgeAttacks||[]).map(card).join('')
  }
  function fear(){hero().fearHidden=!hero().fearHidden;commit()}
  function conditions(){openAddConditionModal()}
@@ -16749,7 +16765,7 @@ const forge=(()=>{
    const ray=/^палящий луч$/i.test(sp.name)&&!sp.forgeScale;
    return (ray?(Number(l||sp.level)+1)+' × ':'')+(spell(sp,l)||'')
  }
- return {summary,edit,save,row,remove,render,items,itemActions,wear,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
+ return {summary,edit,save,row,remove,render,items,itemActions,wear,censerProf,strike,damage,mode,failed,conditions,fear,spell,hint,valid,norm}
 })();
 
 const avEffects=(()=>{
