@@ -3605,23 +3605,31 @@ function finishLobbyRead(){
  if(!s.lobby?.some(row=>row.id===pending.id)){err='Стол №'+pending.id+' уже занят или закрыт.';return}
  return pending.id
 }
+// Network recovery: never replay a mutation with an unknown commit outcome.
+let reconnectFailures=0,reconnectAt=0,lastSyncAt=0,reconnectFaces=false
+const reconnectNotice='Связь с Гримуаром прервана.'
+const reconnectDelay=n=>Math.min(60000,5000*2**Math.min(4,n-1))+Math.floor(Math.random()*2500)
+const transientError=()=>Object.assign(Error(reconnectNotice),{transient:true})
 async function rpc(act='read',payload={},silent=false){
- if(busy)return
+ if(busy||silent&&Date.now()<reconnectAt)return
+ if(reconnectFailures&&act!=='read'&&act!=='pulse'){err=reconnectNotice+' Сначала обнови состояние игры.';paint();return}
  busy=true
  readingLobby=act==='read'
  if(!silent)err=''
- const last=s;let prior=s.battle
+ const last=s;let prior=s.battle,recovered=false,requestedFaces=false
  try{
  client=window.getNightClient?.()||await waitForRootSupabase()
- if(!client)throw Error('Кабинет временно недоступен. Нажми «Повторить».')
- const {data:{session}}=await client.auth.getSession()
+ if(!client)throw transientError()
+ const {data:{session},error:sessionError}=await client.auth.getSession()
+ if(sessionError)throw transientError()
  const registeredSession=session?.user?.id&&!session.user.is_anonymous?session:null
  const key=registeredSession?.user.id||'guest'
  if(gameKey!==key){
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,log:logMode,page:logPage,...payload,faces:!silent&&(act==='read'||act==='award')?'yes':'no'}
+ const body={balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,log:logMode,page:logPage,...payload,faces:(!silent&&(act==='read'||act==='award')||act==='read'&&reconnectFaces)?'yes':'no'}
+ requestedFaces=body.faces==='yes'
  let data
  if(!registeredSession){
   if(['pack','loginPack','buy','landsPack','spellPack','mutantPack'].includes(act))throw Error('Наборы доступны только после регистрации и входа в аккаунт.')
@@ -3630,11 +3638,18 @@ async function rpc(act='read',payload={},silent=false){
   data=structuredClone(guestRun(guestWorld,1,act,body))
   data.guest=true
  }else{
+  if(navigator.onLine===false)throw transientError()
   const result=await client.functions.invoke('grimoire-41',{body:{act,payload:body},headers:{Authorization:'Bearer '+session.access_token}})
-  if(result.error||!result.data)throw Error('Не удалось связаться с Гримуаром. Обнови страницу или войди заново.')
+  if(result.error||!result.data)throw transientError()
   data=result.data
  }
- if(data.error)throw Error(data.error)
+ if(data.error){
+  if(/Гримуар временно недоступен|Гримуар обновляется|Нет связи с сервером/i.test(data.error))throw transientError()
+  throw Error(data.error)
+ }
+ recovered=reconnectFailures>0
+ reconnectFailures=0;reconnectAt=0;reconnectFaces=false
+ if(recovered&&err.startsWith(reconnectNotice))err=''
  const frames=data.frames||[]
  delete data.frames
  if(prior?.bot&&prior.id===data.battle?.id&&frames.length){
@@ -3690,8 +3705,14 @@ async function rpc(act='read',payload={},silent=false){
   const gained=Object.entries(s.hall.paid).reduce((n,[id,coins])=>n+(last.hall.paid[id]?0:coins),0)
   if(gained)err=[err,'За достижения · +'+gained+' монет Ворона'].filter(Boolean).join(' · ')
  }
- }catch(e){err=e.message||'Нет связи с сервером'}
- finally{busy=false;loading=false;const joinId=finishLobbyRead();if(joinId)return rpc("join",{x:joinId});if(!silent||last!==s||err){paint()
+ }catch(e){
+  if(e.transient||e instanceof TypeError){
+   reconnectFailures++;reconnectAt=Date.now()+reconnectDelay(reconnectFailures)
+   reconnectFaces=reconnectFaces||requestedFaces||!s.me
+   err=reconnectNotice+' Переподключаемся автоматически. '+(act==='read'||act==='pulse'?'':'Действие могло сохраниться — дождись обновления, не повторяй его.')
+  }else{err=e.message||'Нет связи с сервером';if(reconnectFailures){reconnectAt=Date.now()+reconnectDelay(reconnectFailures)}}
+ }
+ finally{busy=false;loading=false;lastSyncAt=Date.now();const joinId=finishLobbyRead();if(joinId)return rpc("join",{x:joinId});if(!silent||last!==s||err||recovered){paint()
  if(last!==s){
   const current=s.battle||bot||(prior&&s.recent?.find(v=>v.id===prior.id))
   if(prior&&prior.id===current?.id&&mode==='Дуэль'&&GrimoireField.passed(prior,current,mineSide(prior)))GrimoireField.passNotice(dialog.open?dialog:section)
@@ -3957,16 +3978,27 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
  paint()
 });
 section.addEventListener('reopen',()=>rpc());
-let wasOpen=false,honorPoll=0;
-setInterval(()=>{
- if(!section.classList.contains('active')||document.hidden||dialog.open||handDrag||busy)return;
+let wasOpen=false;
+const pollJitter=Math.floor(Math.random()*3000);
+function refreshConnection(){
+ if(!section.classList.contains('active')||document.hidden||dialog.open||handDrag||busy||navigator.onLine===false)return;
  const cabinet=document.querySelector('#cabinetModal.open');
  if(cabinet){wasOpen=true;return}
+ const now=Date.now();
+ if(now<reconnectAt)return;
+ if(reconnectFailures){rpc('read',{},true);return}
  if(wasOpen){wasOpen=false;rpc();return}
- if(s.search&&!s.guest){rpc('pulse',{},true);return}
- if(s.me&&!s.guest&&!draft&&!root.activeElement&&Date.now()-honorPoll>20000){honorPoll=Date.now();rpc('read',{},true);return}
- if(s.me&&!s.guest&&((!bot&&!s.battle?.bot&&mode==='Дуэль'&&!err)||new Date(Date.now()+10800000).toISOString().slice(0,10)!==s.day))rpc('read',{},true)
-},5000);
+ if(!s.me||s.guest)return;
+ if(s.search){if(now-lastSyncAt>=5000)rpc('pulse',{},true);return}
+ const liveDuel=!!s.battle&&!s.battle.bot;
+ const lobby=mode==='Дуэль'&&!bot&&!s.battle;
+ const delay=liveDuel?5000:lobby?15000+pollJitter:35000+pollJitter;
+ const nextDay=new Date(now+10800000).toISOString().slice(0,10)!==s.day;
+ if((nextDay||now-lastSyncAt>=delay)&&(!draft&&!root.activeElement||liveDuel))rpc('read',{},true)
+}
+setInterval(refreshConnection,1000);
+window.addEventListener('online',()=>{if(reconnectFailures)reconnectAt=Math.min(reconnectAt,Date.now()+1000+pollJitter)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshConnection()});
 root.addEventListener('error',e=>{
  const el=e.target;if(el.tagName!=='IMG')return;
  const hero=el.closest('.bannerHero');
