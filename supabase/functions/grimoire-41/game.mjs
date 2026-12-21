@@ -425,12 +425,29 @@ function startHands(g){
  g.prep=g.swaps.map(n=>!n)
  if(g.prep.every(Boolean)){delete g.prep;return}
  if(!g.level||g.prep[1])return
+ if(g.level==='lesson'){lockHand(g,1,[]);return}
  const hand=g.hands[1]
  // Only own cards and public discard are used. No reserve order or enemy hand.
  const value=i=>ravenAdvanced(g.level)?(i===183&&!g.magic.discard[1].length?2:reserveValue(i,hand)):divine(i)?15:i===183?(g.magic.discard[1].length?8:2):isSpell(i)?6:
   profiles[i][1]+([4,6,22,47,59,61,74].includes(i)?2:0)
  const weak=hand.filter(i=>value(i)<=(g.level==='easy'?3:4)).sort((a,b)=>value(a)-value(b))
  lockHand(g,1,weak.slice(0,g.swaps[1]))
+}
+// A real practice table uses normal move(), lockHand(), arc() and round rules.
+function lessonTable(w,p){
+ const decks=[[38,8,2,18,15,175,104,3,7,10,12,16,20,1,6,9,13,17,19,23],
+ [3,2,7,15,1,8,38,20,12,19,6,9,10,13,16,17,18,23,4,22]]
+ const g={magic:modernMagic(),tactical:true,starter:p.me,opener:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:-1,level:'lesson',boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:decks.map(d=>d.slice(0,10)),stocks:decks.map(d=>d.slice(10)),swaps:[2,2],stats:decks.map(stats),day:p.day}
+ g.drawn=g.hands.map(h=>h.slice())
+ w.games.push(g);startHands(g);return g
+}
+function lessonRobot(g){
+ const r=g.rounds.length+1,plan=[[3,2],[7,15,1],[8,38,20]][r-1]||[]
+ const played=(g.moves||[]).filter(v=>v[1]===r&&v[2]===1&&v[3]!=null).length
+ const i=plan[played]
+ if(i==null||!g.hands[1].includes(i))return move(g,'pass')
+ const target=arc(g).options(1,i)[0]
+ return move(g,'play',i,target)
 }
 function table(w,p,level){
  const g={magic:modernMagic(),tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
@@ -633,6 +650,7 @@ function robot(g,capture){
  for(let k=0;!g.done&&!g.prep&&g.turn===-1;k++){
  check(k<32)
  if(capture)capture()
+ if(g.level==='lesson'){lessonRobot(g);continue}
  if(g.magic){magicBot(g);continue}
  const [a,b]=g.boards,lead=sum(b,a)-sum(a,b),hand=g.hands[1]
  let x,stop=g.pass[0]&&lead>0
@@ -668,6 +686,13 @@ function questProgress(g,side,won=false){
  return {played,cast,god:ids.filter(divine).length,rare:ids.filter(i=>rareIds.includes(i)).length,elite:ids.filter(i=>epics.includes(i)||legendary.includes(i)).length,front:countRow(0),watch:countRow(1),hold:countRow(2),roundsWon,closeRound,fieldThree,defeated,highRound,godless,matchWin,veteranWin,comeback,sweep,duels:Number(!!g.done||won),wRaven:Number(won&&['raven','flock'].includes(g.level)),wVictory:matchWin,wComeback:comeback,wPlayed:played,wSpells:cast,wRows:fieldThree,wDefeated:defeated,wRounds:roundsWon,wClose:closeRound,wHigh:highRound}
 }
 function finish(w,g,now,conceded=0){
+ if(g.level==='lesson'){
+ if(!conceded&&g.done&&g.rounds.length>=2&&g.stats[0].cards>=3){
+  const p=w.players.find(p=>p.me===g.a)
+  if(p){if(!book(p).baptism&&!p.awardCoins?.[151]){book(p).baptism=1;p.packs++;g.lessonReward=true} p.lesson='done';payHonors(p);p.rev++}
+ }
+ w.games=w.games.filter(x=>x!==g);return
+ }
  const {id,a,b,level,wa,wb,rounds}=g
  const result=conceded?(conceded===a?b:a):wa===wb?0:wa>wb?a:b
  if(!level&&!conceded&&result&&g.stats.every(q=>q.cards>=3)&&rounds.length>=2&&g.day===new Date(now+10800000).toISOString().slice(0,10))settle(w,g,result,now)
@@ -709,7 +734,7 @@ function project(g,p,w){
  const i=p.me===g.a?0:1,j=1-i
  const {id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack}=g
  const rival=w.players.find(x=>x.me===(i?a:b))
- return {moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,flockPrize:!!g.flockPrize,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
+ return {lessonReward:!!g.lessonReward,moves:g.moves,preparing:!!g.prep,locked:!!g.prep?.[i],magic:g.magic,flockPrize:!!g.flockPrize,opener:g.opener,id,a,b,boards,wa,wb,level,turn,rounds,step,pass,done,credited,wonPack,bot:!!level,tactical:!!g.tactical,drawn:g.drawn?.[i]||[],reserve:g.stocks[i].length,stock:g.stocks[i].slice().sort((a,b)=>a-b),spent:g.spent?.[i]||[],hand:g.hands[i],swaps:!g.prep&&g.magic&&g.boards.some(b=>b.length)?0:g.swaps[i],
  opponent:rival?display(rival):null,sizes:g.hands.map(h=>h.length),foeSize:g.hands[j]?.length||0,rivalFace:boards[j].includes(0)||(boards[i].includes(60)&&g.hands[j]?.slice(0,2).includes(0))?rival?.publicFace:null,foil:boards[j].filter(v=>cardFinish(rival,v)===1),diamond:boards[j].filter(v=>cardFinish(rival,v)===2),peek:boards[i].includes(60)?g.hands[j]?.slice(0,2):[],progress:{...g.stats[i],...questProgress(g,i)}}
 }
 
@@ -1002,6 +1027,8 @@ if(act!=='read'&&act!=='pulse'){
  w.offers=w.offers.filter(o=>o!==lot)
  break}
  case 'trade':case 'withdraw':case 'offer':check(false,'Обмен заменён аукционом. Перезагрузи страницу.')
+ case 'lessonStart':{
+ check(!g&&!ticket,'Сначала заверши текущую партию и отмени поиск.');g=lessonTable(w,p);break}
  case 'host':case 'train':{
  check(!g,"Сначала заверши текущую партию");check(act==='host'||['raven','easy','veteran','flock'].includes(x))
  g=table(w,p,act==='host'?null:x);break}
