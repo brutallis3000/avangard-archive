@@ -230,7 +230,7 @@ for(const i of [72,78,141,178])before018Profiles[i]=profiles[i].slice()
 cards[72][0]='Ладрон Вердиктор'
 cards[72][2]='/cards/portraits/ladron-verdiktor.webp'
 cards[72][3]='Ладрон · Убийца богов. Сущность в потусторонних доспехах.'
-profiles[72]=['Богоубийца',9,'godslayer',0,'Пока Ладрон Вердиктор на поле и его способность активна, способности вражеских богов подавлены. Их базовая сила и иммунитет сохраняются. Уже сработавшие эффекты не отменяются.']
+profiles[72]=['Богоубийца',9,'godslayer',0,'Когда Ладрон находится на поле и его способность активна, вражеские боги уязвимы для атак и враждебных заклинаний (включая Изгнание и Порчу). Один раз за раунд наносит 2 урона вражескому богу, а если бога нет — сильнейшей по текущей силе вражеской карте. Иммунитет богов к перемещению, подавлению и казни сохраняется.']
 profiles[78][4]='Снижает силу каждой карты противника с базовой силой от 7 на 1. Позволяет выбрать NPC или Предмет Миллера целью «Удержания личности». Если заклинание отключает активную способность, Хуберт получает +2 к силе до конца раунда.'
 profiles[141][4]=profiles[141][4].replace('есть Вердиктор','есть Ладрон Вердиктор')
 profiles[178][4]='Отключи способность Героя или Павшего до конца матча и нанеси 4 урона. Если у тебя действует Хуберт, можно выбрать также NPC или Предмет Миллера. Если заклинание отключает активную способность, Хуберт получает +2 к силе до конца раунда.'
@@ -622,7 +622,7 @@ function arc(duel,campaign=null){
  }
  function trialTargets(side,id){
    const own=[233,234,235,236].includes(id),t=own?side:1-side
-   return B(t).filter(x=>!divine(x)&&!isToken(x)&&!(campaign&&x===223)&&!campaign?.bosses?.includes(x)&&health(t,x)>0&&(id!==237||power(t,x)<=(candidate?8:9)))
+   return B(t).filter(x=>(!divine(x)||ladron058&&!own&&godExposed(t,x))&&!isToken(x)&&!(campaign&&x===223)&&!campaign?.bosses?.includes(x)&&health(t,x)>0&&(id!==237||power(t,x)<=(candidate?8:9)))
  }
  function isTrialPlan(side,id,v){
    if(!trial)return false;
@@ -653,7 +653,7 @@ function arc(duel,campaign=null){
    const enemy=1-side,t=[233,234,235,236].includes(id)?side:enemy;
    if([236,237,238].includes(id))endConcentration(side);
    switch(id){
-    case 230:{const moved=[];for(const x of plan){const o=st(enemy,x),r=pos(enemy,x);if(r<2){o.lane=r+1;moved.push(x)}(g.fx.shifts??=[]).push([x,r,o.lane??r]);hit(x,2)}if(moved.some(x=>health(enemy,x)>0))moveCombo(side);break}
+    case 230:{const moved=[];for(const x of plan){const o=st(enemy,x),r=pos(enemy,x);if(r<2&&!divine(x)){o.lane=r+1;moved.push(x)}(g.fx.shifts??=[]).push([x,r,o.lane??r]);hit(x,2)}if(moved.some(x=>health(enemy,x)>0))moveCombo(side);break}
     case 231:for(const x of plan)hit(x,2);break
     case 232:for(const x of plan)hit(x,cards[printedId(x)][1]==="Постройки"?3:2);break
     case 233:{let shielded=false;for(const x of plan){const o=st(side,x),n=Math.min(o.d,4);o.d-=n;if(n>0)(g.fx.mended??=[]).push(x);if(n<4&&(o.shield||0)<1){o.shield=1;shielded=true}}if(shielded)shieldCombo(side);break}
@@ -772,13 +772,14 @@ const rowAuraActive=(a,v)=>!duel.magic.rowAura042||!rowAuraIds.has(printedId(v))
 const protector=(a,r)=>a.find(v=>!statusOf(a,v).mute&&rowAuraActive(a,v)&&(printedId(v)===85||(patch613&&printedId(v)===137&&r===2&&(statusOf(a,v).lane??2)===2)||(([7,10,29,51,58,101,127].includes(printedId(v))||rw&&printedId(v)===82)&&(statusOf(a,v).lane??profiles[printedId(v)][3])===r)))
 const ladron044=unified&&duel.magic.ladron044===true;
 const ladronActive=side=>ladron044&&B(side).includes(72)&&!st(side,72).mute;
+const ladron058=ladron044&&duel.magic.ladron058===true;
 const godExposed=(side,id)=>divine(id)&&ladronActive(1-side);
 const damageable=(side,id)=>!divine(id)||godExposed(side,id);
 const godSuppressed=a=>!ladron044&&patch018&&(a===B(0)?B(1):B(0)).includes(72)&&!statusOf(a===B(0)?B(1):B(0),72).mute
 const rowProtected=(a,r)=>protector(a,r)!=null
 function strength(i,ours,theirs,losses,trace){
  const row=v=>statusOf(ours,v).lane??profiles[printedId(v)][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[printedId(v)][3])===r);
- if(divine(i)){const hp=Math.max(0,basePower[printedId(i)]+(v2(24)&&printedId(i)===24?-1:v2(119)&&printedId(i)===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(printedId(i))?1:0)-(ladron044?statusOf(ours,i).d:0)+(duel.magic.balance045&&[104,108,117].includes(printedId(i))?1:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
+ if(divine(i)){const hp=Math.max(0,basePower[printedId(i)]+(v2(24)&&printedId(i)===24?-1:v2(119)&&printedId(i)===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(printedId(i))?1:0)-(ladron044?statusOf(ours,i).d:0)+(duel.magic.balance045&&[104,108,117].includes(printedId(i))?1:0));const debuff=ladron058&&trial&&!rowProtected(ours,row(i))?Math.min(0,statusOf(ours,i).concentrationDebuff||0):0;const actual=Math.max(0,hp+debuff);if(trace){trace.health=hp;trace.exhaustion=hp-actual}return actual}
  // Board order is play order. A god never targets itself or another god.
  const among=(max,eligible)=>ours.filter(v=>!divine(v)&&eligible(v)).slice(0,max).includes(i)
  let shield=0;
@@ -1053,8 +1054,29 @@ const viewerSide=duel.hands||typeof s==='undefined'||!s.me?null:(duel.bot||duel.
 function jayraCandidates(s){
  return [...new Set([...g.dead[s],...g.discard[s].slice().reverse()])].filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(printedId(v))||rareIds.includes(v))&&basePower[printedId(v)]<=6&&!B(s).includes(v)&&!duel.hands?.[s]?.includes(v)&&!duel.stocks?.[s]?.includes(v)&&!(viewerSide===s&&(duel.hand?.includes(v)||duel.stock?.includes(v))));
 }
-function ladronStrike(){
+function ladronStrike(fallback=false){
  if(!ladron044)return;
+ if(ladron058){
+  for(const source of [0,1])if(ladronActive(source)){
+   const ladron=st(source,72),enemy=1-source;
+   if(ladron.ladronAttackRound===g.round||health(source,72)<=0)continue;
+   const foes=B(enemy).filter(x=>health(enemy,x)>0);
+   const id=foes.find(x=>divine(x))??(fallback?foes.slice().sort((x,y)=>(campaign?.current(enemy,y,power(enemy,y))??power(enemy,y))-(campaign?.current(enemy,x,power(enemy,x))??power(enemy,x)))[0]:undefined);
+   if(id==null)continue;
+   ladron.ladronAttackRound=g.round;
+   const o=st(enemy,id),block=Math.min(o.shield||0,2);o.shield=(o.shield||0)-block;
+   const damage=2-block+(o.fragile&&block<2?2:0);if(o.fragile&&block<2)o.fragile=false;
+   o.d+=damage;
+   if(trial&&block>0&&o.agathys===g.round){
+    const stopped=Math.min(ladron.shield||0,4);ladron.shield=(ladron.shield||0)-stopped;ladron.d+=4-stopped;
+    (g.fx.retaliations??=[]).push([72,4-stopped]);if(!ladron.shield)delete ladron.agathys;
+   }
+   if(!o.shield)delete o.agathys;
+   (g.fx.ladronHits??=[]).push([enemy,id,damage]);
+   g.log.unshift("Богоубийца · "+title(id)+" · "+damage+" урона"+(block?" · щит "+block:""));
+  }
+  return;
+ }
  for(const source of [0,1])if(ladronActive(source))for(const id of B(1-source))if(divine(id)){
   const o=st(1-source,id);if(o.ladronRound===g.round)continue;
   o.ladronRound=g.round;o.d+=2;(g.fx.ladronHits??=[]).push([1-source,id,2]);g.log.unshift("Богоубийца · "+title(id)+" · 2 урона");
@@ -1312,7 +1334,7 @@ if(duel.magic.godLab043&&!godSuppressed(own)){
   }
  }
 }
-settle();ladronStrike();settle()
+settle();ladronStrike(true);settle()
 
 }
 const pos=(s,i)=>st(s,i).lane??row(i)
@@ -1567,6 +1589,7 @@ function battleDesc(g,i){
  if(pre047[i]&&(!g||g.magic?.balance047))return profiles[i][4]
  if(pre047[i]&&g?.magic?.rework046)return pre047[i][4]
  if(!g||g.magic?.rework046){const desc046={"14": "При выходе наносит 1 урон слабейшему существу противника (кроме богов, призывов и сюжетных боссов). Если урон прошёл сквозь щит, накладывает Хрупкость. Мари «Швея» по-прежнему наносит 3 урона вместо 2, если Торн на поле.", "28": "После выхода Командного Пункта первая следующая сыгранная союзная карта в каждом из двух других рядов получает +2 силы до конца раунда. Не усиливает богов и призывы; каждый ряд срабатывает один раз за раунд.", "25": "Получает +2 силы. Даёт +3 первой союзной карте, кроме богов и призывов, в каждом другом ряду. При выходе лечит до 2 урона первой раненой союзной карте в каждом другом ряду (кроме богов и призывов). Постоянная аура ряда действует только в родном ряду.", "26": "При выходе призывает одну Крысиную стаю в свой ряд. Пока Король Крыс на поле, союзные Крысиные стаи получают +1 силы. Действует общий предел усиления призывов.", "95": "При выходе призывает двух Некромеханических слуг в свой ряд. Каждый получает +1 силы за каждую другую союзную карту группы «Павшие» на поле, максимум +2. Действует общий предел усиления призывов.", "194": "При выходе перемещается в ряд с наименьшим числом союзных карт, не считая богов и призывов. При равенстве сохраняет свой исходный ряд, если он среди наименее занятых; иначе первым выбирает Авангард. Получает щит на 2 урона. Если он один среди непризванных карт в своём ряду, получает +2 силы.", "65": "При выходе лечит до 2 урона у двух самых раненых союзников, кроме богов и призывов. Первые две другие союзные непризванные карты (кроме богов) в его ряду получают +2 силы. Получает +2 силы при наличии любой союзной постройки.", "159": "При выходе накладывает Хрупкость на первые две вражеские карты без Хрупкости, кроме богов, призывов и сюжетных боссов. Когда у врага срабатывает Хрупкость, Ривер получает +2 силы до конца раунда, максимум два раза за раунд.", "63": "При выходе, если до его розыгрыша противник вёл по счёту, получает +3 силы до конца раунда. Иначе даёт щит на 3 урона слабейшему союзнику, кроме богов и призывов; если подходящих союзников нет, щит получает сама.", "82": "Защищает свой исходный ряд от снижения силы, но не от урона. Первые две другие союзные непризванные карты (кроме богов) в этом ряду получают +1 силы. Постоянная аура ряда действует только в родном ряду."};if(desc046[i])return desc046[i]}
+ if(i===72&&(!g||g.magic?.ladron058))return profiles[72][4];
  if(i===72&&(!g||g.magic?.ladron044))return 'Когда Ладрон и вражеский бог оказываются на поле, наносит этому богу 2 урона один раз за раунд. Пока Ладрон находится на поле и его способность активна, вражеский бог теряет иммунитет к урону, но сохраняет способность и иммунитет к перемещению, подавлению и казни.';
  let descText=battleDescBase(g,i);
  if(!g||g.magic?.godLab043)descText={"108": "При выходе наносит 3 урона здоровым и 4 раненым врагам, до трёх целей. За каждую погибшую цель дополнительно наносит 2 урона слабейшему оставшемуся врагу, максимум два дополнительных удара. Даёт +2 силы первым двум союзным картам с атакующей способностью.", "113": "При выходе призывает две Тени Нерождённого силой 4. При первом последующем розыгрыше самостоятельной союзной карты с базовой силой до 4 включительно каждая живая Тень получает +1 силы.", "114": "При выходе активирует одну руну, а также по руне за каждое разыгранное в этом раунде заклинание и активного союзного мага на поле. В дальнейшем активирует руну при розыгрыше заклинания или мага. Каждая руна наносит 4 урона сильнейшему небожественному врагу. Максимум 4 руны за раунд.", "118": "Благословляет до трёх самостоятельных небожественных союзников в защищённых рядах, отдавая приоритет защитникам. Каждый получает +3 силы, исцеление 2 урона и защиту от гибели один раз. Благословение может сработать и при последующих розыгрышах карт."}[i]||descText;
@@ -2396,7 +2419,7 @@ function combatInfo(i,foreign){
  if(g.magic){
   const z=arc(g),o=z.st(side,i),losses=[],value=z.power(side,i,losses),r=z.pos(side,i)
   return '<p>База '+(summonPowers(duelPowers(g),g.magic?.tokenPowerTest)[printedId(i)]+printed043(i,g))+' · На поле '+value+' · '+marks[r]+'</p>'+
-   (g.magic.rowAura042&&rowAuraIds.has(printedId(i))&&r!==profiles[i][3]?'<p class="notice">Аура ряда отключена: карта перемещена из родного ряда.</p>':'')+(g.magic.exhaustion031&&z.exhaustion(side,i)>0?'<p class="notice">Истощение −'+z.exhaustion(side,i)+' · сила без истощения '+z.health(side,i)+(value===0&&z.health(side,i)>0?' · карта остаётся на поле':'')+'</p>':'')+(z.godExposed(side,i)?'<p class="notice">Ладрон снял иммунитет к урону. Божественная способность действует.</p>':'')+(divine(i)&&z.godSuppressed(side)?'<p class="notice">Божественная способность подавлена Ладроном Вердиктором.</p>':'')+GrimoireField.effects(o,{guard:z.protector(a,r),carry:shieldCarry(g,side)===i,round:g.rounds.length+1,from:marks[row(i)],to:marks[r],losses,name})
+   (g.magic.rowAura042&&rowAuraIds.has(printedId(i))&&r!==profiles[i][3]?'<p class="notice">Аура ряда отключена: карта перемещена из родного ряда.</p>':'')+(g.magic.exhaustion031&&z.exhaustion(side,i)>0?'<p class="notice">Истощение −'+z.exhaustion(side,i)+' · сила без истощения '+z.health(side,i)+(value===0&&z.health(side,i)>0?' · карта остаётся на поле':'')+'</p>':'')+(z.godExposed(side,i)?'<p class="notice">Ладрон снял иммунитет к урону. В новых боях также доступны Изгнание и Порча. Божественная способность действует.</p>':'')+(divine(i)&&z.godSuppressed(side)?'<p class="notice">Божественная способность подавлена Ладроном Вердиктором.</p>':'')+GrimoireField.effects(o,{guard:z.protector(a,r),carry:shieldCarry(g,side)===i,round:g.rounds.length+1,from:marks[row(i)],to:marks[r],losses,name})
  }
  const losses=[],value=strength(i,a,b,losses);
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+'</p>'
@@ -3808,7 +3831,7 @@ async function rpc(act='read',payload={},silent=false){
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={spell055:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,review:prior&&!prior.bot?prior.id:null,log:logMode,page:logPage,...payload,faces:(!silent&&(act==='read'||act==='award')||act==='read'&&reconnectFaces)?'yes':'no'}
+ const body={spell055:true,ladron058:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,review:prior&&!prior.bot?prior.id:null,log:logMode,page:logPage,...payload,faces:(!silent&&(act==='read'||act==='award')||act==='read'&&reconnectFaces)?'yes':'no'}
  requestedFaces=body.faces==='yes'
  let data
  if(!registeredSession){
@@ -4526,7 +4549,7 @@ function ravenTurn(g){
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
      spellTrial:state.magic.spellTrial,concentration:structuredClone(state.magic.concentration),moveCombo0:state.magic.moveCombo0,moveCombo1:state.magic.moveCombo1,
-     copies048:state.magic.copies048,balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     copies048:state.magic.copies048,balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,ladron058:state.magic.ladron058,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -4610,7 +4633,7 @@ function lessonRobot(g){
  return move(g,'play',i,target)
 }
 function table(w,p,level){
- const g={magic:{spellTrial:2,copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{spellTrial:2,ladron058:true,copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(ravenAdvanced(level)){
  const recentGods=(p.log||[]).filter(e=>e.level===level&&divine(e.ravenGod)).slice(0,2).map(e=>e.ravenGod)
@@ -5674,7 +5697,7 @@ function createSoundtrack(refresh, isToggle) {
   }
 })()
 
-function modernMagic(){return {spellTrial:2,copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
+function modernMagic(){return {spellTrial:2,ladron058:true,copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
 const baptism=(()=>{
  const box=document.createElement('dialog'),style=document.createElement('style')
  box.id='baptism'
