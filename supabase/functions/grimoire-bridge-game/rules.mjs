@@ -865,7 +865,7 @@ const movement042=i=>duel.magic.rowAura042&&[17,93,188].includes(printedId(i))
 const optionalMove042=i=>duel.magic.rowAura042&&[17,68,93,188].includes(printedId(i))
 const friend=i=>[233,234,235,236].includes(i)||movement042(i)&&i===17||[180,181,182,183].includes(printedId(i))||aimed018(i)&&[192,193,197,198].includes(printedId(i)),aimed=i=>movement042(i)||isSpell(i)||changed.includes(printedId(i))&&i!==27||aimed018(i)||directed022&&printedId(i)===68
 function targets(s,i){let t=friend(i)?s:1-s
-if(movement042(i))return g.held[s][i]?[]:B(t).filter(v=>v!==i&&!divine(v)&&!isToken(v)&&!campaign?.bosses?.includes(v)&&(i===17?pos(t,v)!==row(v):i===93?pos(t,v)===0:pos(t,v)<2))
+if(movement042(i))return g.held[s][i]?[]:B(t).filter(v=>v!==i&&!divine(v)&&!isToken(v)&&!campaign?.bosses?.includes(v)&&(i===17?pos(t,v)!==row(v):pos(t,v)<2))
 if(directed022&&printedId(i)===68)return g.held[s][i]?[]:B(t).filter(v=>!divine(v)&&!campaign?.bosses?.includes(v)&&pos(t,v)>0)
 if(aimed018(i)){
  if(g.held[s][i])return []
