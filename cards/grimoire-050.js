@@ -138,6 +138,12 @@ rarityFrameStyle.textContent+=`
  -webkit-text-stroke:.25px #10141a;paint-order:stroke fill;
 }
 `;
+rarityFrameStyle.textContent+=`
+ /* Gold finish: inner contour and moving light, without gold medallions or ornamental corner marks. */
+ :host button.tile[data-rarity].foil:not(.diamond) .giltWork{display:block;inset:3.3cqw;border:1px solid #fbd576ad;box-shadow:inset 0 0 4cqw #e2a33036;z-index:2}
+ :host button.tile[data-rarity].foil:not(.diamond) .giltWork :is(i,b){display:none!important}
+ :host button.tile[data-rarity].foil:not(.diamond)::after{inset:2.5cqw;padding:clamp(1px,.65cqw,3px);border-radius:5cqw}
+ `;
 root.append(rarityFrameStyle);
 const newAlbumStyle=document.createElement('style');newAlbumStyle.textContent=`
 #albumCards .tile.albumNew{outline:1px solid #e6b569;outline-offset:1px}
@@ -223,7 +229,7 @@ function chosenFinish(i,foreign=false,act='zoom'){
  const v=s.finishes?.[i]
  return v===0?0:v===1&&isGold(i)?1:v===2&&isDiamond(i)?2:isDiamond(i)?2:isGold(i)?1:0
 }
-const finishText=v=>v===2?'◆ Алмазная версия · ':v===1?'★ Золотая версия · ':''
+const finishText=v=>v===2?'◆ Алмазная версия · ':v===1?'★ Золотая версия · ':'Обычная версия · '
 function finishControls(i,view=chosenFinish(i)){
  const owned=count(i)>0,actual=chosenFinish(i)
  const available=v=>owned&&(v===0||v===1&&isGold(i)||v===2&&isDiamond(i))
@@ -255,7 +261,7 @@ const trialCards=[
  ["Порыв ветра",3,"Отбрось до трёх врагов одного ряда назад; каждому 2 урона."],
  ["Цепная молния",6,"До четырёх разных врагов получают по 2 урона."],
  ["Дребезги",3,"До трёх врагов одного ряда получают по 2 урона, постройки по 3."],
- ["Массовое лечение ран",3,"Вылечи до шести союзников на 4; излишек даёт щит 1."],
+ ["Массовое лечение ран",3,"Вылечи до четырёх союзников на 4; излишек даёт щит 1."],
  ["Дверь в пространстве",2,"Перемести до двух союзников в другие ряды; +3 и +2 силы соответственно."],
  ["Доспех Агатиса",3,"Союзник получает +4 силы, щит 4 и отвечает 4 уроном атакующему существу, пока щит действует."],
  ["Благословение",4,"До трёх союзников получают +2 силы. Концентрация."],
@@ -644,7 +650,7 @@ function arc(duel,campaign=null){
    if(!Array.isArray(v)||!v.length)return false;
    if(id===234)return v.length<=2&&new Set(v.map(x=>x?.[0])).size===v.length&&v.every(x=>Array.isArray(x)&&x.length===2&&valid.includes(x[0])&&[0,1,2].includes(x[1])&&pos(side,x[0])!==x[1]);
    if(id===239)return v.length===3&&v.every(x=>valid.includes(x));
-   return v.length<=({230:3,231:4,232:3,233:6,236:3,238:3}[id]||0)&&new Set(v).size===v.length&&v.every(x=>valid.includes(x))&&(![230,232].includes(id)||v.every(x=>pos(1-side,x)===pos(1-side,v[0])));
+   return v.length<=({230:3,231:4,232:3,233:4,236:3,238:3}[id]||0)&&new Set(v).size===v.length&&v.every(x=>valid.includes(x))&&(![230,232].includes(id)||v.every(x=>pos(1-side,x)===pos(1-side,v[0])));
  }
  function trialPlans(side,id){
    const valid=trialTargets(side,id),t=[233,234,235,236].includes(id)?side:1-side;
@@ -656,7 +662,7 @@ function arc(duel,campaign=null){
       return [sorted.slice(0,2).map(x=>[x,dest(x)]),...sorted.slice(0,3).map(x=>[[x,dest(x)]])];
    }
    if(id===239)return [[sorted[0],sorted[0],sorted[0]],...sorted.slice(1,3).map(x=>[x,x,x]),...(sorted.length>=3?[sorted.slice(0,3)]:[])];
-   const max={230:3,231:4,232:3,233:6,236:3,238:3}[id]
+   const max={230:3,231:4,232:3,233:4,236:3,238:3}[id]
    if([230,232].includes(id))return [0,1,2].map(r=>sorted.filter(x=>pos(t,x)===r).slice(0,max)).filter(a=>a.length);
    return [sorted.slice(0,max),...(sorted.length>max?[sorted.slice(-max)]:[])];
  }
@@ -1600,7 +1606,68 @@ function goLog(kind,page=0){
 }
 
 const summonDescriptions={"5": "Снижает силу каждой карты противника в противоположном ряду на 1. Если на поле противника есть «Сэр Альдор Стремительный», получает +3 к силе. Иначе получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "11": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на поле противника есть Абрайл \"Барон\" Вольфгард.", "12": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Геллард (Трёхметровый Некроматон)».", "17": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Ставка Разведки».", "19": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "21": "Получает +2 к силе, если в своём ряду нет других самостоятельных карт или в противоположном ряду ровно 1 самостоятельная карта. Получает +2 к силе, если на поле противника есть рыцарь Ясного Взора.", "36": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Осколок Мардиты». Если «Волшебная стрела» наносит урон 2 разным картам, первый союзный маг получает +1 к силе до конца раунда. Если урон получили 3 карты, бонус равен +2.", "39": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Кегадор, Второе Солнце».", "62": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "68": "При выходе перемещает выбранного врага из Оплота в Дозор или из Дозора в Авангард и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "81": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 самостоятельные карты. Пропускает богов и боссов Хроник.", "93": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "96": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "105": "Даёт +4 к силе первым двум непризванным союзным картам, в чьих рядах нет других самостоятельных карт. Сам бог занимает место в ряду.", "107": "Даёт +4 к силе первой непризванной союзной карте в Дозоре. В Авангарде и Оплоте даёт +2 к силе первым двум непризванным союзным картам каждого ряда, если в этом ряду не меньше двух самостоятельных карт.", "110": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если в своём ряду есть другая самостоятельная карта, а на твоём поле есть «Сэр Мэритан Ясный».", "123": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +1 к силе, если на твоём поле есть «Элвар Вас'Сар».", "124": "Получает +2 к силе, если противоположный ряд занят, а в своём ряду не больше 2 самостоятельных карт.", "127": "Защищает свой ряд от снижения силы. Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "131": "Получает +2 к силе, если в противоположном ряду 1 или 2 самостоятельные карты. Получает +2 к силе, если на твоём поле есть «Феодорикс Несущий Свет».", "134": "Получает +3 к силе против одной самостоятельной карты в противоположном ряду или +2 против двух самостоятельных карт. При выходе может нанести 1 урон единственной самостоятельной карте в противоположном ряду.", "157": "Получает +3 к силе, если на твоём поле есть «Магистр Виллиам Хилл». Получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "162": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "164": "Получает +3 к силе, если на поле противника есть рыцарь Ясного Взора или в противоположном ряду ровно 1 самостоятельная карта.", "194": "Получает +3 к силе, если в его ряду нет других самостоятельных союзных карт.", "26": "При выходе призывает одну Крысиную стаю силой 1 в свой ряд.", "67": "При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При успешном Рассеивании магии первый из союзников (Фулько или Амидэль) получает переданную силу и ещё +1 до конца раунда.", "95": "При выходе призывает двух Некромеханических слуг силой 1. Получает +1 за каждую другую карту из группы Павшие, максимум +2.", "119": "При выходе призывает Культиста силой 2. Снижает силу первых двух карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.", "120": "При выходе призывает две Крысиные стаи силой 1. Даёт +2 первой самостоятельной союзной карте в ряду с не менее чем 3 существами.", "122": "При выходе призывает Заражённое существо силой 1. Получает +2 при наличии Ингвара Улгорда.", "125": "При выходе призывает Бойца гарнизона силой 2. Получает +2 при наличии Капитана Северина Крейна.", "130": "При выходе призывает двух Некрофей силой 1. Получает +2 при наличии Рагнара или Каскара.", "148": "При выходе призывает Лесную фею силой 1. Получает +2 при наличии Принцессы Мухоловки.", "1": null, "9": null, "10": null, "56": null, "79": null, "82": null, "87": null, "99": null, "103": null, "90": null, "100": null};
+// Actions are assigned to the source of the effect, not to cards mentioning it in a combo.
+const actionGroups={
+ 'Усиление':[0,1,2,3,4,5,7,8,9,10,11,12,13,15,16,17,18,19,20,21,23,24,25,26,28,29,30,31,32,33,36,37,38,39,40,41,42,44,45,46,48,49,50,52,53,54,55,56,57,58,62,63,64,65,66,67,68,69,70,71,73,74,75,76,77,78,79,80,81,82,83,84,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,103,104,105,106,107,108,109,110,111,112,113,115,116,118,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,173,174,175,176,177,178,179,180,181,182,183,184,185,187,188,190,192,193,194,195,197,198,199,200,234,235,236],
+ 'Урон':[4,6,14,22,27,47,68,71,72,74,81,93,102,108,114,134,173,174,175,176,177,178,179,184,186,188,189,191,196,230,231,232,235,239],
+ 'Исцеление':[25,61,65,116,118,181,184,193,198,233],
+ 'Щит':[63,137,180,186,192,194,197,233,235],
+ 'Истощение':[5,43,70,78,80,111,117,119,126,238],
+ 'Защита ряда':[7,10,29,51,58,82,85,101,127,137],
+ 'Призыв':[26,67,95,106,113,119,120,122,125,130,148],
+ 'Перемещение':[17,68,93,179,188,194,230,234],
+ 'Возрождение':[24,183],
+ 'Защита от гибели':[118,182],
+ 'Хрупкость':[14,159,176],
+ 'Рассеивание':[89,177],
+ 'Подавление':[178],
+ 'Казнь':[59],
+ 'Переманивание':[61],
+ 'Изгнание':[237],
+ 'Концентрация':[236,237,238],
+ 'Замена карты':[60],
+ 'Разведка':[60],
+ 'Перенос между раундами':[180],
+ 'Ответный урон':[235]
+}
+const selectedAction={'Колода':'','Альбом':''}
+function actionNames(i){
+ return Object.keys(actionGroups).filter(key=>actionGroups[key].includes(i))
+}
+function actionMenu(){
+ const options=Object.keys(actionGroups).sort((a,b)=>a.localeCompare(b,'ru'))
+ return '<select id="cardAction" aria-label="Действие карты"><option value="">Все действия</option>'+options.map(a=>'<option'+(selectedAction[mode]===a?' selected':'')+'>'+a+'</option>').join('')+'</select>'
+}
+function actionText(raw){
+ return raw.replace(/([+-]\d+) к силе/g,'$1 силы')
+ .replace(/([Дд]аёт|[Пп]олучает) (\+\d+) (?=при наличии|перв)/g,'$1 $2 силы ')
+ .replace(/([Щщ]ит) на (\d+) урона?/g,'$1 $2')
+ .replace(/([Сс]нижает силу)(?! \(истощение\))/g,'$1 (истощение)')
+ .replace(/от снижения силы/g,'от истощения')
+ .replace(/исходный ряд/g,'родной ряд')
+ .replace(/может оттеснить/g,'может переместить')
+ .replace(/Отбрось/g,'Перемести')
+ .replace(/выбранной вражеской карте/g,'выбранной карте противника')
+ .replace(/Вылечи/g,'Исцели').replace(/лечит/g,'исцеляет')
+ .replace(/исцеляет до 2 урона первой раненой союзной карте/g,'исцеляет до 2 ран у первой раненой союзной карты')
+ .replace(/исцеляет до ([23]) урона/g,'исцеляет до $1 ран')
+ .replace(/исцеление 2 урона/g,'исцеление на 2')
+ .replace(/снимает с неё весь урон/g,'исцеляет все её раны')
+ .replace(/снимает хотя бы 1 рану/g,'исцеляет хотя бы 1 рану')
+ .replace(/Отключи способность/g,'Подави способность')
+ .replace(/отключает активную способность/g,'подавляет активную способность')
+ .replace(/Верни погибшую карту/g,'Возроди погибшую карту')
+ .replace(/Возвращает её без урона/g,'Возрождает её без ран')
+ .replace(/Убери врага текущей силы до 8/g,'Изгони врага с текущей силой до 8')
+ .replace(/До трёх врагов теряют по 2 силы, первый ещё 1/g,'Истощение: до трёх врагов теряют по 2 силы, первый — ещё 1')
+ .replace(/Эффект выхода не повторяется/g,'Эффекты при выходе не повторяются')
+}
 function battleDesc(g,i){
+ const raw=originalCardDescription(g,i)
+ if(!raw||isToken(printedId(i)))return raw
+ return actionText(raw)
+}
+function originalCardDescription(g,i){
  i=printedId(i)
  if(pre047[i]&&(!g||g.magic?.balance047))return profiles[i][4]
  if(pre047[i]&&g?.magic?.rework046)return pre047[i][4]
@@ -1673,6 +1740,7 @@ function forecastHtml(g,chosen){
  const skip=myTurn&&(damage||moveOptional)&&(has||auto)?btn('skipDamage',moveOptional?'Без перемещения':'Без урона',chosen):''
  let caption=has?(damage?'Цель':'На поле'):must?'Нет цели':auto?'С ударом':damage?'Без урона':'Разыграть'
  if(chosen===24&&has&&g.magic?.gods026)caption='Выбрать, кого воскресить · '+options.length;
+ if(trialSet(chosen)&&aiming?.i===chosen)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line massHealControls">'+'<div class="trialExtra"></div>'+btn('massHealCommit','Применить · 0',chosen,true,'gold')+btn('cancelAim','Отмена')+'</div></div>'
  if(chosen===173&&aiming?.i===173)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line">'+(g.swaps?btn('swap','Заменить',173):'')+btn('cancelAim','Отмена')+'</div></div>'
  if(chosen===198&&g.magic.balance018&&aiming?.i===198)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line">'+btn('cancelAim','Отмена')+'</div></div>'
  if(aiming?.i===chosen)return '<div class="forecast"><div role="status"><b>'+name(chosen)+'</b> · '+(isSpell(chosen)?'Коснись подсвеченной цели':'Выбери цель или протяни к ней линию')+'</div><div class="line">'+(g.swaps&&isSpell(chosen)?btn('swap','Заменить',chosen):'')+skip+btn('cancelAim','Отмена')+'</div></div>'
@@ -1823,7 +1891,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  const [title,type,img]=card(i,foreign);
  const summoned=isToken(i);
  const finish=summoned||instance!==i?0:(forceFinish??chosenFinish(i,foreign,act)),gilded=finish===1,diamond=finish===2;
- const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
+ const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===67?'/cards/portraits/fulko-miller.webp?v=065':i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  const src=diamond&&!matchMedia('(prefers-reduced-motion: reduce)').matches?diamondSrc(i):staticSrc;
  return `<button class="tile ${summoned?'summonedToken'+(tokenIllustrated?' tokenIllustrated':''):''} ${type==="Маршалы"?"marshal":""} ${order.includes(i)&&epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${diamond?'diamond':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''} ${albumNew?'albumNew':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${instance}" aria-label="${esc(title)} · ${rarity(i)}${diamond?' · Алмазная':gilded?' · Золото':''}${price?' · '+price:''}${albumNew?' · Новинка':''}">
  <span ${isSpell(i)?'style="'+spellArtStyle(i)+'"':''} class="art${illustrated?' painting':''}">${summoned&&!tokenIllustrated?'<span class="tokenEmblem" aria-hidden="true">✦</span>':''}${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="${act==='zoom'||act==='lotCard'?'lazy':'eager'}" decoding="async">`:''}</span>
@@ -1835,7 +1903,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  ${price?'<span class="supplyPrice" title="Очки снабжения">'+price+'</span>':''}
  ${act==='close'?badge(rarity(i)):''}
  <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
- <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':gilded?'★ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}${instance!==i?" · переманена":""}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
+ <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}${instance!==i?" · переманена":""}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
  ${act==='zoom'?(locked?'<span class="tag">Не собрано</span>':count(i)>1?`<span class="tag">×${count(i)}</span>`:''):''}</button>`;
 }
 const grid=(ids,a='zoom')=>`<div class="grid">${ids.map(i=>tile(i,a,a==='zoom'&&!count(i))).join('')}</div>`;
@@ -2470,12 +2538,14 @@ function deckFacet(id,label,all,choices,selected){
  return '<select id="'+id+'" aria-label="'+label+'"><option value="">'+all+'</option>'+choices.map(t=>'<option value="'+esc(t)+'"'+(selected===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
 }
 function matches(i){
- const text=normalizeCard([card(i)[0],card(i)[1],godTalent(i),battleDesc(null,i)].join(' '));
+ const actions=actionNames(i)
+ if(selectedAction[mode]&&!actions.includes(selectedAction[mode]))return false
+ const text=normalizeCard([card(i)[0],card(i)[1],godTalent(i),...actions,battleDesc(null,i),originalCardDescription(null,i)].join(' '));
  return normalizeCard(queries[mode]).split(/\s+/).every(word=>text.includes(word))&&
  (mode!=='Колода'||((!deckGroup||card(i)[1]===deckGroup)&&(!deckLane||marks[row(i)]===deckLane)&&supplyMatches(i)&&(!tier||(tier==='Золотые'?isGold(i)||i===0:tier==='Алмазные'?isDiamond(i):rarity(i)===tier))))
 }
 function finder(deck=false,extra=''){
- return '<div class="finder'+(deck?' deckFinder':'')+'"><input type="search" id="cardQuery" aria-label="Поиск карт" placeholder="Название или эффект…" value="'+esc(queries[mode])+'">'+(deck?deckFacet('deckGroup','Категория карт','Все категории',[...new Set(Object.keys(supplyPrices).map(i=>card(Number(i))[1]))],deckGroup)+deckFacet('deckLane','Ряд карты','Все ряды',marks,deckLane)+'<select aria-label="Редкость" id="tier"><option value="">Все редкости</option>'+[...Object.keys(tiers),'Золотые','Алмазные'].map(t=>'<option '+(tier===t?'selected':'')+'>'+t+'</option>').join('')+'</select><select id="supplyFilter" aria-label="Стоимость карт (ОС)">'+supplyFilterOptions()+'</select><select id="supplyOrder" aria-label="Сортировка по очкам снабжения"><option value="">По порядку</option>'+['ОС ↑','ОС ↓'].map(t=>'<option '+(supplyOrder===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':'')+extra+btn('clearQuery','Сбросить фильтры')+'</div>'
+ return '<div class="finder'+(deck?' deckFinder':'')+'"><input type="search" id="cardQuery" aria-label="Поиск карт" placeholder="Название или эффект…" value="'+esc(queries[mode])+'">'+actionMenu()+(deck?deckFacet('deckGroup','Категория карт','Все категории',[...new Set(Object.keys(supplyPrices).map(i=>card(Number(i))[1]))],deckGroup)+deckFacet('deckLane','Ряд карты','Все ряды',marks,deckLane)+'<select aria-label="Редкость" id="tier"><option value="">Все редкости</option>'+[...Object.keys(tiers),'Золотые','Алмазные'].map(t=>'<option '+(tier===t?'selected':'')+'>'+t+'</option>').join('')+'</select><select id="supplyFilter" aria-label="Стоимость карт (ОС)">'+supplyFilterOptions()+'</select><select id="supplyOrder" aria-label="Сортировка по очкам снабжения"><option value="">По порядку</option>'+['ОС ↑','ОС ↓'].map(t=>'<option '+(supplyOrder===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':'')+extra+btn('clearQuery','Сбросить фильтры')+'</div>'
 }
 function refreshCards(){
  dismiss();
@@ -2501,7 +2571,7 @@ function zoom(i,inspect=false,foreign=false,deckView=false,path=[],panel=dialog,
  const h=card(i,foreign)
  const match=mode==='Дуэль'?(bot||s.battle):null,side=match?mineSide(match)^Number(foreign):0
  const activeRow=inspect&&match?.magic&&match.boards[side].includes(i)?arc(match).pos(side,i):row(i)
- show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${mode==='Колода'&&!inspect?baptism.combo(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
+ show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b>${['Альбом','Колода'].includes(mode)?'<p class="cardActions" style="color:#e4c28a">'+actionNames(printedId(i)).join(' · ')+'</p>':''}<p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${mode==='Колода'&&!inspect?baptism.combo(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
 }
 function rewardsPanel(){
  if(!s.me)return '';
@@ -2551,6 +2621,7 @@ function markAlbumSeen(i){
 }
 const albumState={group:'',rarities:new Set(),gold:false,diamond:false,owned:'',lane:'',sort:''}
 function resetAlbum(){
+ selectedAction['Альбом']=''
  Object.assign(albumState,{group:'',gold:false,diamond:false,owned:'',lane:'',sort:''})
  albumState.rarities.clear()
 }
@@ -2598,7 +2669,7 @@ function deckAction(i,explain=false){
 function deckGrid(ids){
  ids=ids.filter(matches).filter(baptism.visible);
  if(supplyOrder)ids.sort((a,b)=>((supplyPrices[a]??0)-(supplyPrices[b]??0))*(supplyOrder==='ОС ↑'?1:-1))
- if(!ids.length)return '<p>'+(tier||supplyFilter||deckGroup||deckLane||queries[mode]?'Нет подходящих карт':'Пусто')+'</p>';
+ if(!ids.length)return '<p>'+(tier||supplyFilter||deckGroup||deckLane||queries[mode]||selectedAction[mode]?'Нет подходящих карт':'Пусто')+'</p>';
  return '<div class="grid">'+ids.map(i=>'<div class="deckItem'+baptism.highlight(i)+'">'+tile(i,'study')+deckAction(i)+baptism.link(i)+'</div>').join('')+'</div>'
 }
 function deckSlots(edit){
@@ -2839,6 +2910,60 @@ preview.inert=true;
 root.append(preview);
 let source;
 function dismiss(){source=null;preview.replaceChildren()}
+
+const massHealStyle=document.createElement('style');
+massHealStyle.textContent=`
+:host .arena .tile.massHealSelected{outline:3px solid #9af4a5!important;outline-offset:-3px;box-shadow:0 0 18px #65d881ad,inset 0 0 12px #63d67570!important}
+:host .arena .tile.massHealLimit{opacity:.55!important}
+@media(max-width:600px){
+:host .arena.massHealMode .rank>.units{display:flex!important;flex-direction:row!important;min-height:0;min-width:0}
+:host .arena.massHealMode .rank{position:relative}
+:host .arena.massHealMode .rank>.units{position:absolute!important;inset:2px 27px 2px 49px;width:auto!important;height:auto!important}
+:host .arena.massHealMode .rank>small{position:absolute!important;left:2px;top:50%;transform:translateY(-50%);width:45px;pointer-events:none!important}
+}
+:host .massHealBadge{position:absolute;top:3px;right:3px;z-index:25;pointer-events:none;background:#154529;color:#dbffe0;border:1px solid #a2edb3;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:800;line-height:1.2}
+:host .massHealControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:host .massHealControls .arrowHint{white-space:normal}
+`;
+root.append(massHealStyle);
+const trialSet=i=>trialIds.includes(i);
+function trialLimit(a){return a.i===239?3:[235,237].includes(a.i)?1:Math.min({230:3,231:4,232:3,233:4,234:2,236:3,238:3}[a.i]||0,a.targets.length)}
+function trialReady(a){return a.arrows.length>0&&(a.i!==239||a.arrows.length===3)&&(a.i!==234||a.arrows.every(v=>Number.isInteger(a.dest[v])))}
+function trialPayload(a){return [235,237].includes(a.i)?a.arrows[0]:a.i===234?a.arrows.map(v=>[v,a.dest[v]]):a.arrows.slice()}
+function trialSelectable(a,v){return a.targets.includes(v)&&(a.i===239?a.arrows.length<3:[235,237].includes(a.i)||a.arrows.includes(v)||a.arrows.length<trialLimit(a)&&(![230,232].includes(a.i)||!a.arrows.length||a.rows[v]===a.rows[a.arrows[0]]))}
+function markMassHealing(){
+ const a=aiming;if(!a||!trialSet(a.i))return;
+ ui.querySelector('.arena')?.classList.add('massHealMode');
+ const list=a.arrows,limit=trialLimit(a),hint=ui.querySelector('.arrowHint'),own=[233,234,235,236].includes(a.i),lanes=['Авангард','Дозор','Оплот'];
+ if(hint)hint.textContent=a.i===239?'Распредели три луча · '+list.length+' / 3':(own?'Отметь союзников':'Отметь противников')+' на поле · '+list.length+' / '+limit+([230,232].includes(a.i)?' · один ряд':a.i===234?' · выбери новые ряды':'');
+ const commit=ui.querySelector('[data-a=massHealCommit]');
+ if(commit){commit.disabled=!trialReady(a);commit.textContent=(a.i===233?'Исцелить':'Применить')+' · '+list.length;}
+ const controls=ui.querySelector('.trialExtra');
+ if(controls){
+  controls.innerHTML=a.i===239?btn('trialUndo','Убрать последний луч','',!list.length):a.i===234?list.map((v,k)=>'<div class="line"><small>Цель '+(k+1)+' →</small>'+lanes.map((l,r)=>r===a.rows[v]?'':btn('trialDest',l,v*10+r,false,a.dest[v]===r?'gold':'')).join('')+'</div>').join(''):'';
+ }
+ for(const el of ui.querySelectorAll('.units .tile[data-side="'+(own?'own':'foe')+'"]')){
+  const id=+el.dataset.x;if(!a.targets.includes(id))continue;
+  const n=list.filter(v=>v===id).length,marked=n>0;
+  el.classList.add('readyTarget');el.classList.toggle('massHealSelected',marked);
+  el.classList.toggle('massHealLimit',!marked&&!trialSelectable(a,id));
+  el.setAttribute('data-mass-heal','');el.setAttribute('aria-pressed',String(marked));
+  el.parentElement.querySelector('.massHealBadge')?.remove();
+  if(marked)el.parentElement.insertAdjacentHTML('beforeend','<span class="massHealBadge">'+(a.i===239?'×'+n:a.i===234?(list.indexOf(id)+1)+(Number.isInteger(a.dest[id])?' → '+lanes[a.dest[id]]:' ?'):a.i===238?list.indexOf(id)+1:'✓')+'</span>');
+ }
+}
+function toggleMassHealing(a,v){
+ if(!trialSelectable(a,v))return;
+ const k=a.arrows.indexOf(v);
+ if(a.i===239)a.arrows.push(v);
+ else if(k>=0){a.arrows.splice(k,1);delete a.dest[v]}
+ else if([235,237].includes(a.i))a.arrows=[v];
+ else a.arrows.push(v);
+ markMassHealing();
+}
+function trialDest(a,i){const v=Math.floor(i/10),r=i%10;if(a?.i!==234||!a.arrows.includes(v)||r>2||a.rows[v]===r)return;a.dest[v]=r;markMassHealing()}
+function trialUndo(a){if(a?.i===239){a.arrows.pop();markMassHealing()}}
+
 function markHealing(){
  const first=aiming.arrows[0],hint=ui.querySelector('.arrowHint')
  if(hint)hint.textContent=first==null?'Выбери союзника для лечения на 2':'Выбери другого союзника для лечения на 1'
@@ -2888,6 +3013,10 @@ function stopBeam(){
 function clearAim(){
  stopBeam()
  aiming=null
+
+ ui.querySelector('.arena')?.classList.remove('massHealMode');
+ ui.querySelectorAll('.massHealBadge').forEach(el=>el.remove());
+ ui.querySelectorAll('[data-mass-heal]').forEach(el=>{el.classList.remove('massHealSelected','massHealLimit');el.removeAttribute('data-mass-heal');el.removeAttribute('aria-pressed')});
  ui.querySelectorAll('.arrowCount').forEach(el=>el.remove())
  ui.querySelectorAll('.readyTarget').forEach(el=>el.classList.remove('readyTarget'))
  ui.querySelector('.stagedUnit')?.remove()
@@ -2914,14 +3043,9 @@ function placeCard(i){
   if(isSpell(i))return
   choice=null;return rpc('play',{x:i,y:g.id,step:g.step})
  }
- if(trialIds.includes(i)){
-  return window.MarditaSpellTargets.open({dialog,id:i,targets,side:z.friend(i)?side:1-side,z,cardName:v=>card(printedId(v))[0],title:card(i)[0],description:profiles[i][4],onCast:target=>{
-   if(busy||s.battle?.id!==g.id||s.battle?.step!==g.step)return;
-   choice=null;return rpc('play',{x:i,y:g.id,step:g.step,target})
-  }})
- }
+
  choice=i
- aiming={arrows:[],game:g.id,step:g.step,i,targets,side:z.friend(i)?side:1-side}
+ aiming={arrows:[],game:g.id,step:g.step,i,targets,side:z.friend(i)?side:1-side,rows:Object.fromEntries(targets.map(v=>[v,z.pos(z.friend(i)?side:1-side,v)])),dest:{}}
  if(i===183||i===24&&g.magic?.gods026)return viewPile(g,false,i)
  const arena=ui.querySelector('.arena')
  arena.classList.add('targetMode')
@@ -2940,7 +3064,7 @@ function placeCard(i){
  }
  hand.closest('.handLayout').nextElementSibling.outerHTML=forecastHtml(g,i)
  baptism.coach()
- if(i===173)markArrows();if(i===198&&g.magic.balance018)markHealing()
+ if(trialSet(i))markMassHealing();if(i===173)markArrows();if(i===198&&g.magic.balance018)markHealing()
  const target=arena.querySelector('.readyTarget')
  if(target&&!ui.classList.contains('fit')){
   const r=target.getBoundingClientRect()
@@ -2950,6 +3074,7 @@ function placeCard(i){
 function resolveAim(v){
  const a=aiming,g=s.battle
  if(!a||!g||busy||a.game!==g.id||a.step!==g.step||!a.targets.includes(v)||!g.hand.includes(a.i))return
+ if(trialSet(a.i)){toggleMassHealing(a,v);return}
  if(a.i===198&&g.magic.balance018){
   if(a.arrows.includes(v))return
   a.arrows.push(v)
@@ -3642,6 +3767,7 @@ function paint(){
   else {
    placeCard(choice)
    if(aiming?.i===173){aiming.arrows=restore.arrows;markArrows()}
+   if(trialSet(aiming?.i)){aiming.arrows=restore.arrows.filter(v=>aiming.targets.includes(v)).slice(0,trialLimit(aiming));aiming.dest={...restore.dest};markMassHealing()}
   }
  }
 }
@@ -3909,14 +4035,14 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='reward')err='Набор выдан. Игрок получит его при обновлении Гримуара.'
  if(act==='award')err='Золотая личная карта выдана.'
  if(['join','host','resume'].includes(act))choice=null
- if(act==='deck'||act==='selectDeck'){draft=null;repairSlot=null;err=(act==='deck'?'Сохранена и выбрана':'Выбрана')+' колода «'+s.slots[s.activeSlot].name+'».';queries['Колода']='';tier=''}
+ if(act==='deck'||act==='selectDeck'){draft=null;repairSlot=null;err=(act==='deck'?'Сохранена и выбрана':'Выбрана')+' колода «'+s.slots[s.activeSlot].name+'».';queries['Колода']='';selectedAction['Колода']='';tier=''}
  if(act==='melt')err='Получено '+(s.dust-last.dust)+' пыли. Последние копии сохранены.'
  if(act==='create')err=cards[payload.x][0]+' · Карта добавлена в альбом.'
  if(act==='roll')err='Поручение заменено. Следующая замена в полночь по Москве.'
  if(act==='listLot')err='Лот выставлен на 72 часа.'
  if(act==='removeLot')err='Лот снят. Повтор снова доступен.'
  if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
- if(data.prize){if(['pack','loginPack','landsPack','spellPack','newSpellPack','mutantPack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
+ if(data.prize){if(['pack','loginPack','landsPack','spellPack','newSpellPack','mutantPack'].includes(act)){mode='Альбом';queries[mode]='';selectedAction[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
  else if(!s.battle&&prior&&!prior.bot&&data.finishedBattle?.id===prior.id&&act!=='leave'){bot=data.finishedBattle;choice=null}
  else if(s.battle)bot=null;
@@ -3967,6 +4093,7 @@ ui.onchange=e=>{
  if(e.target.id==='deckLane'){deckLane=e.target.value;refreshCards();return}
  if(e.target.id==='supplyFilter'){supplyFilter=e.target.value;refreshCards();return}
  if(e.target.id==='supplyOrder'){supplyOrder=e.target.value;refreshCards();return}
+ if(e.target.id==='cardAction'){selectedAction[mode]=e.target.value;refreshCards();return}
  if(e.target.id==='tier'){tier=e.target.value;refreshCards();return}if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.dataset.facet){albumState[e.target.dataset.facet]=e.target.value;refreshCards();return}if(e.target.id==='face'){const hero=faces[+e.target.value];if(!hero||busy){e.target.value=face;return}e.target.disabled=true;rpc('face',{hero:hero.id})}};
 ui.addEventListener('click',e=>{
  const rank=e.target.closest('.rank')
@@ -4003,11 +4130,20 @@ root.addEventListener('click',async e=>{
  if(a==='patronBuild'){
   const proposed=patronDeck(i,s.bag,draft||s.deck)
   if(!checkDeck(proposed,s.bag).valid)return
-  draft=proposed;mode='Колода';queries[mode]='';tier='';err='';dialog.close();paint();return
+  draft=proposed;mode='Колода';queries[mode]='';selectedAction[mode]='';tier='';err='';dialog.close();paint();return
  }
  if(a==='turnLog'){show('<h2>Журнал ходов</h2>'+moveList(bot||s.battle));return}
  if(a==='stock'||a==='discard'){if(bot||s.battle)return viewPile(bot||s.battle,a==='stock');return}
  if(a==='returnUnit')return resolveAim(i)
+ if(a==='trialDest')return trialDest(aiming,i)
+ if(a==='trialUndo')return trialUndo(aiming)
+ if(a==='massHealCommit'){
+  const a=aiming,g=s.battle;
+  if(!a||!trialSet(a.i)||!g||a.game!==g.id||a.step!==g.step||!canDragCard(g,a.i)||!trialReady(a))return;
+  const valid=arc(g).options(mineSide(g),a.i),target=trialPayload(a);
+  if(!a.arrows.every(v=>valid.includes(v)))return resetChoice();
+  clearAim();choice=null;return rpc('play',{x:a.i,y:g.id,step:g.step,target});
+ }
  if(a==='cancelAim')return resetChoice()
  if(a==='skipDamage'){
   const g=s.battle
@@ -4061,11 +4197,11 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
   resetAlbum()
   albumState.group='Герои'
   if(allIds.some(i=>cards[i][1]==='Герои'&&count(i)))albumState.owned='Собраны'
-  mode='Альбом';queries[mode]='';paint()
+  mode='Альбом';queries[mode]='';selectedAction[mode]='';paint()
   $('#albumControls')?.scrollIntoView({block:'start'})
   return
  }
- if(a==='clearQuery'){queries[mode]='';if(mode==='Колода')tier=supplyOrder=supplyFilter=deckGroup=deckLane='';else resetAlbum();paint();return}
+ if(a==='clearQuery'){queries[mode]='';selectedAction[mode]='';if(mode==='Колода')tier=supplyOrder=supplyFilter=deckGroup=deckLane='';else resetAlbum();paint();return}
  if(a==='chronicles'){dialog.close();if(s.guest)return window.openCabinetModal();location.assign('/pve/');return}
  if(a==='related'){
   const path=dialog.open?trail:[];
@@ -4130,7 +4266,7 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
    if(!value||!canSwap(i,+value))return;
    draft=draft.map(v=>v===+value?i:v)
   }else if(draft.length<DECK_SIZE&&!capError([...draft,i],s.bag))draft.push(i);else return;
-  dialog.close();mode='Колода';queries[mode]='';tier='';
+  dialog.close();mode='Колода';queries[mode]='';selectedAction[mode]='';tier='';
   err=card(i)[0]+' в колоде. Нажми «Сохранить», чтобы применить изменения.';
  }
  else if(a==='add'){if(capError([...draft,i],s.bag))err=capError([...draft,i],s.bag);else if(draft.length===DECK_SIZE)err='Сначала убери карту из колоды.';else draft.push(i)}
@@ -4140,12 +4276,12 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
   const slot=s.slots[i]
   if(!slot)return
   if(draft&&JSON.stringify(draft)!==JSON.stringify(s.deck)&&!window.confirm('Открыть другую колоду? Правки черновика пропадут.'))return
-  draft=slot.cards.slice();repairSlot=i;mode='Колода';queries[mode]='';tier=''
+  draft=slot.cards.slice();repairSlot=i;mode='Колода';queries[mode]='';selectedAction[mode]='';tier=''
  }
  else if(a==='supplyFill'){
   const proposed=completeDraft(draft,s.bag)
   if(!checkDeck(proposed,s.bag).valid)return
-  draft=proposed;queries[mode]='';tier='';err='Автоподбор готов. Проверь карты и сохрани колоду в нужный слот.'
+  draft=proposed;queries[mode]='';selectedAction[mode]='';tier='';err='Автоподбор готов. Проверь карты и сохрани колоду в нужный слот.'
  }
  else if(a==='useSlot'){
  if(draft&&JSON.stringify(draft)!==JSON.stringify(s.deck))return askAction('Сменить колоду?','Несохранённые правки пропадут. Будет выбрана «'+esc(s.slots[i].name)+'».','selectDeck',{slot:i})
@@ -5497,8 +5633,7 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
 let preparePackSound=()=>{},playPackSound=()=>{};
 ;(() => {
 function createSoundtrack(refresh, isToggle) {
-  const sources={menu:'menu.mp3',battle:'duel.mp3',flock:'flock.mp3',miller:'miller.mp3'};
-  const titles={menu:'Dreamlike',battle:'The Descent',flock:'Clash Defiant',miller:'Final Battle of the Dark Wizards'};
+  const sources={"menu":[["menu.mp3","Dreamlike"],["music-067/lord-of-the-land.mp3","Lord of the Land"],["music-067/angevin.mp3","Angevin"],["music-067/celtic-impulse.mp3","Celtic Impulse"],["music-067/darkest-child.mp3","Darkest Child"],["music-067/rites.mp3","Rites"],["music-067/halls-of-the-undead.mp3","Halls of the Undead"],["music-067/oppressive-gloom.mp3","Oppressive Gloom"],["music-067/lightless-dawn.mp3","Lightless Dawn"]],"battle":[["duel.mp3","The Descent"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]],"flock":[["flock.mp3","Clash Defiant"],["music-067/death-of-kings.mp3","Death of Kings"],["music-067/black-vortex.mp3","Black Vortex"],["music-067/devastation-and-revenge.mp3","Devastation and Revenge"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]],"miller":[["miller.mp3","Final Battle of the Dark Wizards"],["music-067/despair-and-triumph.mp3","Despair and Triumph"],["music-067/the-snow-queen.mp3","The Snow Queen"],["music-067/dark-times.mp3","Dark Times"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]]};
   const key='mardita.music',a=new Audio(),fx=new Audio();
   fx.preload='auto';fx.volume=.65;fx.setAttribute('playsinline','');
   function stopFx(){fx.pause();try{fx.currentTime=0}catch{}}
@@ -5511,14 +5646,38 @@ function createSoundtrack(refresh, isToggle) {
     if(!enabled||away||document.hidden||!packThemes.includes(theme))return;
     try{preparePackSound(theme);stopFx();fx.play().catch(()=>{})}catch{}
   };
-  a.loop=true;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
+  a.loop=false;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
   let enabled=false,scene='menu',unlocked=false,blocked=false,away=false,revision=0,pending=false;
   try{enabled=localStorage.getItem(key)==='on'}catch{}
-  function publish(){refresh({enabled:enabled&&!blocked, title:titles[scene],blocked})}
+  const bags={},last={},failed=new Set();let selected=null,selectedScene=null;
+  function choose(){
+    if(!bags[scene]?.length){
+      const pool=sources[scene].filter(t=>!failed.has(t[0]));
+      if(!pool.length)return null;
+      for(let j=pool.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}
+      if(pool.length>1&&pool[0][0]===last[scene])pool.push(pool.shift());
+      bags[scene]=pool;
+    }
+    const next=bags[scene].shift();last[scene]=next[0];return next
+  }
+  function publish(){refresh({enabled:enabled&&!blocked,title:selected?.[1]||sources[scene][0][1],blocked})}
+  function advance(){
+    if(!enabled||away||document.hidden)return;
+    selected=null;blocked=false;sync()
+  }
+  a.addEventListener('ended',advance);
+  a.addEventListener('error',()=>{
+    if(!selected||!enabled||away||document.hidden)return;
+    failed.add(selected[0]);bags[scene]=[];selected=null;revision++;pending=false;
+    sync()
+  });
   function sync(){
     if(!enabled||away||document.hidden){revision++;pending=false;a.pause();stopFx();publish();return}
     if(!unlocked){publish();return}
-    const src='/audio-test/'+sources[scene];
+    if(selectedScene!==scene||!selected||a.ended){
+      selectedScene=scene;selected=choose();if(!selected){blocked=true;publish();return}
+    }
+    const src='/audio-test/'+selected[0];
     if(a.getAttribute('src')!==src){revision++;pending=false;a.pause();a.src=src}
     if(pending||!a.paused){publish();return}
     const id=++revision;pending=true;
@@ -5528,7 +5687,7 @@ function createSoundtrack(refresh, isToggle) {
     publish()
   }
   function toggle(){enabled=blocked||!enabled;blocked=false;unlocked=true;try{localStorage.setItem(key,enabled?'on':'off')}catch{}sync()}
-  function setScene(name){if(!Object.hasOwn(sources,name))name='menu';if(name===scene)return;scene=name;blocked=false;sync()}
+  function setScene(name){if(!Object.hasOwn(sources,name))name='menu';if(name===scene)return;scene=name;selected=null;blocked=false;sync()}
   document.addEventListener('click',e=>{if(isToggle(e))return;if(enabled&&(!unlocked||blocked)){unlocked=true;blocked=false;sync()}},true);
   window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue==='on';blocked=false;sync()}});
   document.addEventListener('visibilitychange',sync);
@@ -5816,7 +5975,7 @@ const baptism=(()=>{
   box.close();savedDraft=draft?.slice()??null;savedSlot=repairSlot
   deckPhase=true;lobbyPhase=false;hiddenHints=false;coachKey=''
   draft=[];focus=0;only=false;repairSlot=null
-  queries['Колода']='';tier='';supplyFilter='';deckGroup='';deckLane=''
+  queries['Колода']='';selectedAction['Колода']='';tier='';supplyFilter='';deckGroup='';deckLane=''
   mode='Колода';paint()
  }
  function menu(){
