@@ -697,6 +697,11 @@ function finish(w,g,now,conceded=0){
  duelRecord(book(p),entry,p.me);p.log.unshift(entry);p.log.length=Math.min(80,p.log.length);p.rev++
  payHonors(p)
  if(level){g.wonPack=entry.prize;g.flockPrize=flockPrize;g.credited=entry.credited}
+ // Save only the authenticated player's projection of the latest PvP table.
+ // It is separate from active games and is never used to settle rewards.
+ if(!level&&g.b&&p.me!==conceded){
+  p.reviewTable=structuredClone({...project(g,p,w),done:true,preparing:false,credited:entry.credited,result,conceded:!!conceded})
+ }
  }
  w.games=w.games.filter(x=>x!==g)
 }
@@ -1036,9 +1041,9 @@ if(act!=='read'&&act!=='pulse'){
  for(const t of [...queue])if(t.direct&&(queue.some(u=>u.id===t.direct)||w.games.some(g=>[g.a,g.b].includes(t.direct))))dropTicket(t)
  for(const q of w.players)if(q.honors)publishRank(w,q)
  payHonors(p)
- const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,...data}=p,rows=log.filter(e=>b.log==='raven'?ravenAdvanced(e.level):b.log==='local'?e.level&&!ravenAdvanced(e.level):!e.level)
+ const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,reviewTable,...data}=p,rows=log.filter(e=>b.log==='raven'?ravenAdvanced(e.level):b.log==='local'?e.level&&!ravenAdvanced(e.level):!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
- return {...data,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,landsGiftAvailable:!p.landsGiftOpened,mutantGiftAvailable:!p.mutantGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],diamondOwned:[...new Set(p.diamonds||[])],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
+ return {...data,finishedBattle:!g&&act!=='leave'&&Number.isSafeInteger(b.review)&&reviewTable?.id===b.review?reviewTable:null,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,landsGiftAvailable:!p.landsGiftOpened,mutantGiftAvailable:!p.mutantGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],diamondOwned:[...new Set(p.diamonds||[])],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
  stock:Array.from({length:cards.length-1},(_,j)=>j+1).map(i=>(!cards[i]||i>=400)?{i,cost:0,value:0,normal:0,gold:0,diamond:0,income:0}:({i,cost:allIds.includes(i)?cost(i):0,value:value(i),normal:free(i),gold:extra(p,i),diamond:diamondExtra(p,i),income:value(i)*(free(i)+3*extra(p,i)+5*diamondExtra(p,i))}))}
