@@ -29,6 +29,10 @@ const drop=(p,i,variant=0)=>{
 }
 const gift=(p,i,g=false,d=false)=>{p.bag.push(i);if(d)(p.diamonds??=[]).push(i);else if(g)p.foils.push(i)}
 const mutantPool=[27,185,186,187,188,189,190]
+// Patch 55 launch gift: one entitlement per account present at the 21 Dec 2026 snapshot.
+const newSpellGiftMaxPlayer=625
+const newSpellGiftAvailable=p=>p.me<=newSpellGiftMaxPlayer&&!p.newSpells55Claimed
+const newSpellGiftIds=spellIds.filter(i=>i>=230&&i<=239)
 export function pack(p,t,paid=false){
  check(![5,6].includes(t)||paid,'Этот набор доступен только в Лавке')
  const ids=[],take=pool=>ids.push(draw(pool.filter(i=>!ids.includes(i))))
@@ -945,6 +949,11 @@ if(act!=='read'&&act!=='pulse'){
  case 'loginPack':
  check(p.loginPacks>0&&p.packs>0,'Сегодняшний набор уже открыт')
  p.loginPacks--;p.packs--;extraData=pack(p,'login');break
+ case 'newSpellPack':{
+ check(newSpellGiftAvailable(p),'Подарочный набор уже получен или недоступен')
+ const prize=sample(newSpellGiftIds.slice(),5),shine=prize.filter(()=>rand(100)===0)
+ for(const i of prize)gift(p,i,shine.includes(i))
+ p.newSpells55Claimed=true;extraData={prize,shine,diamondPrize:[]};break}
  case 'spellPack':{
  check(!p.spellsClaimed,'Подарок уже получен')
  const prize=sample(spellIds.slice(),5),shine=prize.filter(()=>rand(100)===0)
@@ -1076,7 +1085,7 @@ if(act!=='read'&&act!=='pulse'){
  payHonors(p)
  const {log,publicFace,legacy,chronicle,completedActs,honors,awardCoins,reviewTable,...data}=p,rows=log.filter(e=>b.log==='raven'?ravenAdvanced(e.level):b.log==='local'?e.level&&!ravenAdvanced(e.level):!e.level)
  const start=Math.max(0,Number(b.page)||0)*10
- return {...data,finishedBattle:!g&&act!=='leave'&&Number.isSafeInteger(b.review)&&reviewTable?.id===b.review?reviewTable:null,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,landsGiftAvailable:!p.landsGiftOpened,mutantGiftAvailable:!p.mutantGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],diamondOwned:[...new Set(p.diamonds||[])],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
+ return {...data,finishedBattle:!g&&act!=='leave'&&Number.isSafeInteger(b.review)&&reviewTable?.id===b.review?reviewTable:null,hall:dossier(w,p,now),spellGiftAvailable:!p.spellsClaimed,newSpellGiftAvailable:newSpellGiftAvailable(p),landsGiftAvailable:!p.landsGiftOpened,mutantGiftAvailable:!p.mutantGiftOpened,search:ticket&&!ticket.direct?{...ticket,waiting:queue.filter(t=>!t.peer&&!t.direct).length,now}:null,canResume:!!legacy,...extraData,gilt:[...new Set(p.foils)],diamondOwned:[...new Set(p.diamonds||[])],market:[],lots:w.offers.map(o=>{const name=player(o.owner)?.publicFace?.name;return {...o,seller:name&&!name.includes("@")?name:"Игрок №"+o.owner,remaining:o.expires-now}}),lobby:w.games.filter(t=>!t.b&&t.a!==id).map(({id,a})=>({id,a})),
  battle:g?project(g,p,w):null,recent:log.filter(e=>!e.level).slice(0,4),
  matchlog:{total:rows.length,won:rows.filter(e=>e.result===id).length,draw:rows.filter(e=>!e.result).length,rows:rows.slice(start,start+10)},
  stock:Array.from({length:cards.length-1},(_,j)=>j+1).map(i=>(!cards[i]||i>=400)?{i,cost:0,value:0,normal:0,gold:0,diamond:0,income:0}:({i,cost:allIds.includes(i)?cost(i):0,value:value(i),normal:free(i),gold:extra(p,i),diamond:diamondExtra(p,i),income:value(i)*(free(i)+3*extra(p,i)+5*diamondExtra(p,i))}))}
