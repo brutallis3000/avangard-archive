@@ -193,7 +193,7 @@ function pay(p,k,n){
  if(p.dailies.includes(j)&&k!=='streak'){const x=book(p);x.jobs=(x.jobs||0)+1;seal(p);pay(p,'streak',1);pay(p,'daily',1)}
  }
 }
-const links={185:[27,186,187,188,189,190],188:[27,185,186,187,189,190],1:[9],2:[100],3:[44],4:[13],6:[7],7:[6],8:[38],9:[2],14:[94],15:[97],16:[30,4,36,80],17:[97],18:[12],20:[34,125],22:[14],23:[86],30:[2,16,66],31:[4,16,36,80],36:[32],37:[11,46],38:[8],40:[41],41:[40],44:[3],45:[3,4,7,9,13],47:[92],48:[97],49:[93],50:[56,2],52:[51],54:[79],65:[103],73:[70],76:[3],77:[75],83:[84],84:[83],88:[86],91:[24],92:[94],94:[92],100:[2],109:epics,135:[134],139:order.filter(v=>v!==139),110:[109],121:[24,44],122:[43],123:[19],125:[79],126:[68],128:[12,14],129:[31],130:[40,41],131:[85],141:[55,56],142:[25],143:[86,88,2],144:[83,84,85],145:[76],146:[79],147:[],148:[92,5],149:[4,5],150:[2,41],151:[81],152:[93],153:[90,53,91],154:[103],155:[85],156:[78],157:[77],158:[142],159:[5],160:[6,4]}
+const links={230:[111,140],233:[7,58,101],234:[111,140],235:[7,58,101],185:[27,186,187,188,189,190],188:[27,185,186,187,189,190],1:[9],2:[100],3:[44],4:[13],6:[7],7:[6],8:[38],9:[2],14:[94],15:[97],16:[30,4,36,80],17:[97],18:[12],20:[34,125],22:[14],23:[86],30:[2,16,66],31:[4,16,36,80],36:[32],37:[11,46],38:[8],40:[41],41:[40],44:[3],45:[3,4,7,9,13],47:[92],48:[97],49:[93],50:[56,2],52:[51],54:[79],65:[103],73:[70],76:[3],77:[75],83:[84],84:[83],88:[86],91:[24],92:[94],94:[92],100:[2],109:epics,135:[134],139:order.filter(v=>v!==139),110:[109],121:[24,44],122:[43],123:[19],125:[79],126:[68],128:[12,14],129:[31],130:[40,41],131:[85],141:[55,56],142:[25],143:[86,88,2],144:[83,84,85],145:[76],146:[79],147:[],148:[92,5],149:[4,5],150:[2,41],151:[81],152:[93],153:[90,53,91],154:[103],155:[85],156:[78],157:[77],158:[142],159:[5],160:[6,4]}
 const rivals={5:[110],11:[70],12:[95],20:[79],21:order,37:[94],39:[104],42:[119],46:order,48:[26,27,95]}
 function track(g){
  for(let side of [0,1]){
@@ -256,6 +256,7 @@ function finishBotDeck(deck,pool,reserve,drawCount,score){
 // The hard bot only knows its own core. No forced spell quota. Treat each
 // spell as a bid against the units still available, discounting repeated roles.
 const ravenPartners={
+ 230:[111,140],233:[7,58,101],234:[111,140],235:[7,58,101],
  173:[4,16,36,80],174:[13,160],175:[74,136],176:[138,159],
  177:[67,89],178:[78],179:[111,140],180:[7,58,101],
  181:[10,29,116],182:[91,64],183:[91,64],184:[74,136]
@@ -263,18 +264,18 @@ const ravenPartners={
 // Pick a patron first, then draft toward its actual effect.
 const ravenThemes={
  24:[195,197,198,3,44,121,8,38,12,14,22,41,91,128,183],
- 104:[194,199,45,23,129,75,56,141,83,84,144,131,155],
+ 104:[236,194,199,45,23,129,75,56,141,83,84,144,131,155],
  105:[200,45,110,112,133,138,129,131,135,83,84,144],
- 106:[2,86,88,100,103,143,150,50,28,29,97,99,101],
- 107:[3,44,8,38,40,41,83,84,55,56,141,134,135],
- 108:[191,196,4,6,22,27,47,74,136,134,186,189,16,36,80,175,184],
+ 106:[235,2,86,88,100,103,143,150,50,28,29,97,99,101],
+ 107:[234,3,44,8,38,40,41,83,84,55,56,141,134,135],
+ 108:[239,191,196,4,6,22,27,47,74,136,134,186,189,16,36,80,175,184],
  113:[2,12,19,4,6,22,31,44,56,74,84,92,94,98,141],
- 114:[4,16,36,80,31,30,129,13,173,174,175,176,179,181],
+ 114:[231,232,239,4,16,36,80,31,30,129,13,173,174,175,176,179,181],
  115:[195,196,197,198,8,38,12,14,22,40,41,43,130,128,160,20,21],
- 116:[193,197,198,50,60,61,109,110,112,137,138,85,91,29,181,184],
- 117:[55,56,141,75,77,14,111,126,68,67,179,174],
- 118:[192,197,7,10,29,51,58,101,127,85,137,6,22,141,83,84,144],
- 119:[43,122,67,89,61,59,111,14,176,177,178,179],
+ 116:[233,236,193,197,198,50,60,61,109,110,112,137,138,85,91,29,181,184],
+ 117:[230,234,55,56,141,75,77,14,111,126,68,67,179,174],
+ 118:[233,235,192,197,7,10,29,51,58,101,127,85,137,6,22,141,83,84,144],
+ 119:[237,238,43,122,67,89,61,59,111,14,176,177,178,179],
  120:[55,56,141,75,77,40,41,130,3,44,76,92,94,148]
 }
 const ravenAdvanced=level=>level==='raven'||level==='flock'
@@ -366,6 +367,7 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
+     spellTrial:state.magic.spellTrial,concentration:structuredClone(state.magic.concentration),moveCombo0:state.magic.moveCombo0,moveCombo1:state.magic.moveCombo1,
      copies048:state.magic.copies048,balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
@@ -508,7 +510,7 @@ function recordMove(g,side,k,i,target,before){
  }
  const fx=k==='play'&&g.magic?.fx?.step===g.step+1?g.magic.fx:null
  const points=after.map((values,s)=>[...values.values()].reduce((a,b)=>a+b,z?z.initiative(s):0))
- const targets=fx?.mended||(fx?.returned!=null?[fx.returned]:null)||fx?.volley||((fx?.v!=null)?[fx.v]:[])
+ const targets=fx?.targets||fx?.mended||(fx?.returned!=null?[fx.returned]:null)||fx?.volley||((fx?.v!=null)?[fx.v]:[])
  const hits=fx?.hits||[]
  const notes=[]
  if(target==='skipDamage'&&fx)notes.push(g.magic.rowAura042&&[17,68,93,188].includes(i)?'noShift':'skip')
@@ -519,6 +521,10 @@ function recordMove(g,side,k,i,target,before){
  if(fx?.rewards?.length)effect.rewards=fx.rewards
  if(fx?.ladronHits?.length)effect.ladronHits=fx.ladronHits
  if(fx?.shift)effect.shift=fx.shift
+ if(fx?.shifts)effect.shifts=fx.shifts
+ if(fx?.returns)effect.returns=fx.returns
+ if(fx?.banished!=null)effect.banished=fx.banished
+ if(fx?.retaliations)effect.retaliations=fx.retaliations
  if(fx?.summoned?.length)effect.summoned=fx.summoned
  ;(g.moves??=[]).push([g.step+1,g.rounds.length+1,side,k==='pass'?null:i,points,changes,effect])
 }

@@ -36,6 +36,7 @@ Deno.serve(async req=>{
  const modern=b.catalogVersion===159
  if(!modern||b.catalogVersion===160||b.catalogVersion===157||(modern&&!['4.6.2','5.0'].includes(b.balanceVersion)))return reply({error:'Вышел Гримуар 5.0. Перезагрузи страницу для продолжения.'})
   if(b.balanceVersion!=='5.0'&&act!=='read')return reply({error:'Вышел Гримуар 5.0. Обнови страницу.'})
+ if(b.spell055!==true)return reply({error:"Гримуар обновился. Перезагрузи страницу для продолжения."})
  const needs047=b.balance047!==true
  const reload047=()=>reply({error:'Вышел Гримуар 0.1.47. Обнови страницу для продолжения.'})
  if(needs047&&['deck','selectDeck','train','host','join','challenge','accept','queue','pulse','ready'].includes(act))return reload047()
