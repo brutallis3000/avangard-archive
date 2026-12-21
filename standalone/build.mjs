@@ -89,6 +89,6 @@ write('manifest.webmanifest', JSON.stringify({
   id:'/', name:'Гримуар Мардиты', short_name:'Гримуар', lang:'ru',
   start_url:'/', scope:'/', display:'standalone',
   background_color:'#0b1019', theme_color:'#0b1019',
-  icons:[...([192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png?v=20261221',sizes:size+'x'+size,type:'image/png',purpose:'any'}))),{src:'/standalone/icons/mardita-maskable-512.png?v=20261221',sizes:'512x512',type:'image/png',purpose:'maskable'}]
+  icons:[...([192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png?v=20261221-gemini',sizes:size+'x'+size,type:'image/png',purpose:'any'}))),{src:'/standalone/icons/mardita-maskable-512.png?v=20261221-gemini',sizes:'512x512',type:'image/png',purpose:'maskable'}]
 }, null, 2))
 console.log('Гримуар собран в',out)
