@@ -8,7 +8,7 @@ const kind=i=>divine(i)?3:legendary.includes(i)?2:rareIds.includes(i)||epics.inc
 const cost=i=>epics.includes(i)?250:[40,100,500,null][kind(i)]
 const value=i=>epics.includes(i)?50:[5,20,100,300][kind(i)]
 const count=(p,i)=>cnt(p.bag,i)
-export const diamondIds=[24,72,104,107,108]
+export const diamondIds=[24,72,104,105,106,107,108,113,114,115,116,117,118,119,120]
 export const diamondPrice=6000
 export const pantheonPrice=4000
 const gold=(p,i)=>cnt(p.foils,i)
