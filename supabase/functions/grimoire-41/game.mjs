@@ -1,4 +1,4 @@
-import {modernMagic,reservePlan,reserveCommit,arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane,checkDeck,cost as supplyCost,carryOver,carryRating} from './rules.mjs'
+import {printedId,hasPrinted,modernMagic,reservePlan,reserveCommit,arc,spellIds,isSpell,order,epics,cards,divines,divine,legendary,rareIds,ordinaryIds,allIds,spec,profiles,row,sum,strength,deploy,capError,pick,lane,checkDeck,cost as supplyCost,carryOver,carryRating} from './rules.mjs'
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
 const draw=a=>a.splice(rand(a.length),1)[0]
@@ -200,7 +200,7 @@ function track(g){
  const a=g.boards[side],b=g.boards[1-side],v=g.stats[side]
  if(a.filter(i=>group(i,'Павшие')).length>=4)v.fallen=1
  for(const i of a)for(const [pool,board,tag] of [[links,a,'a'],[rivals,b,'b']]){
- if(!pool[i]?.some(j=>board.includes(j)))continue
+ if(!pool[printedId(i)]?.some(j=>hasPrinted(board,j)))continue
  const key=g.rounds.length+'-'+tag+i
  if(!v.used.includes(key)){v.used.push(key);v.combo++;v.links++}
  }
@@ -366,7 +366,7 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     copies048:state.magic.copies048,balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -400,7 +400,7 @@ function ravenTurn(g){
  for(const m of short){
   const rest=hand.filter(i=>i!==m.i)
   // Plausible counters from public information only. No private draw or stock.
-  const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])].filter(i=>i<400)
+  const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])].map(printedId).filter(i=>i<400)
   const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,g.level==='flock'?g.hands[0]:[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
    .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!(g.magic.supply1?capError:legacyCapError)([...new Set([...exposed,i])])),0)
   const reply=replies[0]

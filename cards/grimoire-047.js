@@ -527,6 +527,18 @@ function summonPowers(powers,variant){
  if(!cache.has(variant))cache.set(variant,powers.map((x,i)=>isToken(i)&&(variant===2||smallTokenIds.has(i))?Math.max(1,x-1):x));
  return cache.get(variant);
 }
+// One physical copy per original seat in a singleton duel. Crossing the
+// table flips its key. Negative keys never enter deck or collection lists.
+const otherCopy=id=>-1000-id
+const printedId=id=>id<=-1000?otherCopy(id):id
+const hasPrinted=(board,id)=>board.includes(id)||board.includes(otherCopy(id))
+const hasPrintedExcept=(board,id,except)=>board.some(x=>x!==except&&printedId(x)===id)
+// Keep instance keys in state, piles, move history and target selection.
+for(const id of ordinaryIds){
+ for(const table of [cards,profiles,talents,desc,basePower,spec]){
+  Object.defineProperty(table,otherCopy(id),{get:()=>table[id]})
+ }
+}
 const rowAuraIds=new Set([5,7,9,10,14,25,29,35,51,55,56,58,75,79,80,82,85,90,101,103,111,126,127,137,159]);
 function arc(duel,campaign=null){
  const unified=!campaign||campaign.unified===true
@@ -543,7 +555,7 @@ function arc(duel,campaign=null){
  const v2=id=>test(id)&&([193,194,198].includes(id)||duel.magic.support030===2&&[192,197].includes(id))
  const oldRows=duel.magic.rows013!==true
  const profiles=oldRows?catalogProfiles.map((p,i)=>i===29||i===127?[...p.slice(0,3),2,...p.slice(4)]:p):catalogProfiles
- const row=i=>i===29||i===127?(oldRows?2:1):catalogRow(i)
+ const row=i=>i===29||i===127?(oldRows?2:1):catalogRow(printedId(i))
  const patch018=duel.magic.balance018===true
  const directed022=duel.magic.directed022===true
  const balance023=duel.magic.balance023===true
@@ -560,12 +572,12 @@ function arc(duel,campaign=null){
  const knights=Array.isArray(duel.magic.casts52)
  const changed=triggers
  let g={...duel.magic,b:duel.boards,pass:duel.pass,log:[],round:duel.rounds.length+1}
- const title=i=>cards[i][0]
+ const title=i=>cards[printedId(i)][0]
  const sorcery=duel.magic.supply1===true
  const interactions=sorcery
  function reward(side,ids,points,exclude=null,direct=false){
  for(const x of B(side)){
-   if(x===exclude||divine(x)||ids&&!ids.includes(x))continue
+   if(x===exclude||divine(x)||ids&&!ids.includes(direct?x:printedId(x)))continue
    const o=st(side,x)
    if(o.strip||(o.mute&&ids&&!direct)||(exhaustion031?health(side,x):power(side,x))<=0)continue
    const n=typeof points==='function'?points(x):points
@@ -664,8 +676,8 @@ function arc(duel,campaign=null){
 }
  const initiative=s=>g.round===1&&(!duel.magic.balance614||duel.magic.opened614===true)&&duel.opener===(s?duel.b:duel.a)?1:0
  const B=s=>g.b[s],st=(s,i)=>g.states[s][i]??={d:0,plus:0,mute:!!g.held[s][i]},statusOf=(a,i)=>st(a===B(0)?0:1,i),power=(s,i,losses,trace)=>strength(i,B(s),B(1-s),losses,trace),score=s=>B(s).reduce((n,i)=>n+power(s,i),initiative(s))
-const rowAuraActive=(a,v)=>!duel.magic.rowAura042||!rowAuraIds.has(v)||(statusOf(a,v).lane??row(v))===row(v);
-const protector=(a,r)=>a.find(v=>!statusOf(a,v).mute&&rowAuraActive(a,v)&&(v===85||(patch613&&v===137&&r===2&&(statusOf(a,v).lane??2)===2)||(([7,10,29,51,58,101,127].includes(v)||rw&&v===82)&&(statusOf(a,v).lane??profiles[v][3])===r)))
+const rowAuraActive=(a,v)=>!duel.magic.rowAura042||!rowAuraIds.has(printedId(v))||(statusOf(a,v).lane??row(v))===row(v);
+const protector=(a,r)=>a.find(v=>!statusOf(a,v).mute&&rowAuraActive(a,v)&&(printedId(v)===85||(patch613&&printedId(v)===137&&r===2&&(statusOf(a,v).lane??2)===2)||(([7,10,29,51,58,101,127].includes(printedId(v))||rw&&printedId(v)===82)&&(statusOf(a,v).lane??profiles[printedId(v)][3])===r)))
 const ladron044=unified&&duel.magic.ladron044===true;
 const ladronActive=side=>ladron044&&B(side).includes(72)&&!st(side,72).mute;
 const godExposed=(side,id)=>divine(id)&&ladronActive(1-side);
@@ -673,162 +685,162 @@ const damageable=(side,id)=>!divine(id)||godExposed(side,id);
 const godSuppressed=a=>!ladron044&&patch018&&(a===B(0)?B(1):B(0)).includes(72)&&!statusOf(a===B(0)?B(1):B(0),72).mute
 const rowProtected=(a,r)=>protector(a,r)!=null
 function strength(i,ours,theirs,losses,trace){
- const row=v=>statusOf(ours,v).lane??profiles[v][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[v][3])===r);
- if(divine(i)){const hp=Math.max(0,basePower[i]+(v2(24)&&i===24?-1:v2(119)&&i===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(i)?1:0)-(ladron044?statusOf(ours,i).d:0)+(duel.magic.balance045&&[104,108,117].includes(i)?1:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
+ const row=v=>statusOf(ours,v).lane??profiles[printedId(v)][3],lane=(a,r)=>a.filter(v=>(statusOf(a,v).lane??profiles[printedId(v)][3])===r);
+ if(divine(i)){const hp=Math.max(0,basePower[printedId(i)]+(v2(24)&&printedId(i)===24?-1:v2(119)&&printedId(i)===119?1:0)+(duel.magic.godLab043&&[106,108,114,118,120].includes(printedId(i))?1:0)-(ladron044?statusOf(ours,i).d:0)+(duel.magic.balance045&&[104,108,117].includes(printedId(i))?1:0));if(trace){trace.health=hp;trace.exhaustion=0}return hp}
  // Board order is play order. A god never targets itself or another god.
  const among=(max,eligible)=>ours.filter(v=>!divine(v)&&eligible(v)).slice(0,max).includes(i)
  let shield=0;
- const r=row(i),power=basePower[i],n=lane(ours,r).length,q=lane(theirs,r).length,lanes=new Set(ours.map(row)).size,oplanes=new Set(theirs.map(row)).size;
+ const r=row(i),power=basePower[printedId(i)],n=lane(ours,r).length,q=lane(theirs,r).length,lanes=new Set(ours.map(row)).size,oplanes=new Set(theirs.map(row)).size;
  const formation=duel.magic.formationTest||0, fn=formation?lane(ours,r).filter(v=>!isToken(v)).length:n, fq=formation?lane(theirs,r).filter(v=>!isToken(v)).length:q;
- const dead=ours.filter(v=>v!==i&&[8,11,12,14,15,17,19,20,21,22,23,38,39,40,41,42,43,46,160,195,196,197,198].includes(v)).length,fallen=dead>0,watchers=ours.filter(v=>v!==i&&row(v)===1).length;
- const grouped=ours.filter(v=>[2,16,66].includes(v)).length,buildings=ours.filter(v=>[28,29,30,31,97,98,99,100,101,102,103].includes(v)).length,building=[28,29,30,31,97,98,99,100,101,102,103].includes(i),ordinary=ordinaryIds.includes(i),giants=lane(theirs,r).filter(v=>basePower[v]>=7).length;
+ const dead=ours.filter(v=>v!==i&&[8,11,12,14,15,17,19,20,21,22,23,38,39,40,41,42,43,46,160,195,196,197,198].includes(printedId(v))).length,fallen=dead>0,watchers=ours.filter(v=>v!==i&&row(v)===1).length;
+ const grouped=ours.filter(v=>[2,16,66].includes(printedId(v))).length,buildings=ours.filter(v=>[28,29,30,31,97,98,99,100,101,102,103].includes(printedId(v))).length,building=[28,29,30,31,97,98,99,100,101,102,103].includes(printedId(i)),ordinary=ordinaryIds.includes(printedId(i)),giants=lane(theirs,r).filter(v=>basePower[printedId(v)]>=7).length;
  let total=power+(campaign?.bonus(i,ours,theirs,statusOf(ours,i))??0);
  if(!statusOf(ours,i).mute){
-  if(rules047&&i===70)total+=Math.max(0,2-theirs.filter(v=>ordinaryIds.includes(v)).length);
-  if(i===185&&ours.some(v=>v!==i&&mutants.includes(v)))total+=2;
-  if(i===187&&theirs.some(v=>statusOf(theirs,v).d>0))total+=balance023?3:2;
-  if(i===188)total+=Number(ours.some(v=>v!==i&&mutants.includes(v)))+Number(!duel.magic.rowAura042&&lane(theirs,0).length>=2);
-  if(i===190&&lane(theirs,1).length>=2)total+=2;
-  if(i===194&&rw){if(fn===1)total+=2;}
-  if(i===194&&!rw){if(fn===1)total+=patch017?3:2;else if(test(194)&&fn===2)total+=v2(194)?3:2;else if(v2(194)&&fn===3)total+=1;}
-  if(i===195&&theirs.length>ours.length)total+=2;
-  if(i===199&&lanes===3)total+=2;
-  if(i===200&&theirs.some(v=>!divine(v)&&basePower[v]>=7))total+=2;
+  if(rules047&&printedId(i)===70)total+=Math.max(0,2-theirs.filter(v=>ordinaryIds.includes(printedId(v))).length);
+  if(printedId(i)===185&&ours.some(v=>v!==i&&mutants.includes(printedId(v))))total+=2;
+  if(printedId(i)===187&&theirs.some(v=>statusOf(theirs,v).d>0))total+=balance023?3:2;
+  if(printedId(i)===188)total+=Number(ours.some(v=>v!==i&&mutants.includes(printedId(v))))+Number(!duel.magic.rowAura042&&lane(theirs,0).length>=2);
+  if(printedId(i)===190&&lane(theirs,1).length>=2)total+=2;
+  if(printedId(i)===194&&rw){if(fn===1)total+=2;}
+  if(printedId(i)===194&&!rw){if(fn===1)total+=patch017?3:2;else if(test(194)&&fn===2)total+=v2(194)?3:2;else if(v2(194)&&fn===3)total+=1;}
+  if(printedId(i)===195&&theirs.length>ours.length)total+=2;
+  if(printedId(i)===199&&lanes===3)total+=2;
+  if(printedId(i)===200&&theirs.some(v=>!divine(v)&&basePower[printedId(v)]>=7))total+=2;
  }
- if(!changed.includes(i)&&!statusOf(ours,i).mute)switch(i){case 1:if([9].some(v=>ours.includes(v)))total+=1;break;
-case 4:if([13].some(v=>ours.includes(v)))total+=2;break;
-case 5:if(theirs.includes(110))total+=3;else if(!classic&&fn===1)total++;break;
-case 6:if([7].some(v=>ours.includes(v)))total+=2;break;
-case 7:if([6].some(v=>ours.includes(v)))total+=2;break;
-case 9:if([2].some(v=>ours.includes(v)))total+=1;break;
-case 11:if([70].some(v=>theirs.includes(v)))total+=2;break;
-case 12:if([95].some(v=>theirs.includes(v)))total+=2;break;
-case 13:if([4].some(v=>ours.includes(v)))total+=2;break;
-case 14:if(!rw&&[94].some(v=>ours.includes(v)))total+=1;break;
-case 16:if([30].some(v=>ours.includes(v)))total+=2;break;
-case 17:if([97].some(v=>ours.includes(v)))total+=2;break;
-case 18:if([12].some(v=>ours.includes(v)))total+=2;break;
-case 21:if(order.some(v=>theirs.includes(v)))total+=2;break;
-case 22:if([14].some(v=>ours.includes(v)))total+=1;break;
-case 23:if([86].some(v=>ours.includes(v)))total+=2;break;
-case 35:if([92,94].some(v=>ours.includes(v)))total+=2;break;
-case 36:if([32].some(v=>ours.includes(v)))total+=2;break;
-case 37:if([94].some(v=>theirs.includes(v)))total+=2;break;
-case 39:if([104].some(v=>theirs.includes(v)))total+=2;break;
-case 42:if([119].some(v=>theirs.includes(v)))total+=2;break;
-case 45:if([3,4,7,9,13].some(v=>ours.includes(v)))total+=1;break;
-case 46:if(order.some(v=>theirs.includes(v)))total+=2;break;
-case 47:if([92].some(v=>ours.includes(v)))total+=2;break;
-case 48:if([26,27,95].some(v=>theirs.includes(v)))total+=2;break;
-case 65:if(rw?ours.some(v=>cards[v][1]==='Постройки'):ours.includes(103))total+=2;break;}
- if(!changed.includes(i)&&!statusOf(ours,i).mute)switch(i){case 44:case 76:if([3].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 38:if([8].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 91:if([24].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 8:if([38].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 41:if([40].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 3:if([44].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 52:if([51].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 73:if([70].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 77:if([75].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 54:if([79].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 84:if([83].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 83:if([84].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 88:if([86].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 94:if([92].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 49:if([93].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 92:if([94].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 15:if([97].some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 2:if(ours.includes(100))total+=patch613?1:3;break;
+ if(!changed.includes(printedId(i))&&!statusOf(ours,i).mute)switch(printedId(i)){case 1:if([9].some(v=>hasPrinted(ours,v)))total+=1;break;
+case 4:if([13].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 5:if(hasPrinted(theirs,110))total+=3;else if(!classic&&fn===1)total++;break;
+case 6:if([7].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 7:if([6].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 9:if([2].some(v=>hasPrinted(ours,v)))total+=1;break;
+case 11:if([70].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 12:if([95].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 13:if([4].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 14:if(!rw&&[94].some(v=>hasPrinted(ours,v)))total+=1;break;
+case 16:if([30].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 17:if([97].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 18:if([12].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 21:if(order.some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 22:if([14].some(v=>hasPrinted(ours,v)))total+=1;break;
+case 23:if([86].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 35:if([92,94].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 36:if([32].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 37:if([94].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 39:if([104].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 42:if([119].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 45:if([3,4,7,9,13].some(v=>hasPrinted(ours,v)))total+=1;break;
+case 46:if(order.some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 47:if([92].some(v=>hasPrinted(ours,v)))total+=2;break;
+case 48:if([26,27,95].some(v=>hasPrinted(theirs,v)))total+=2;break;
+case 65:if(rw?ours.some(v=>cards[printedId(v)][1]==='Постройки'):hasPrinted(ours,103))total+=2;break;}
+ if(!changed.includes(printedId(i))&&!statusOf(ours,i).mute)switch(printedId(i)){case 44:case 76:if([3].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 38:if([8].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 91:if([24].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 8:if([38].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 41:if([40].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 3:if([44].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 52:if([51].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 73:if([70].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 77:if([75].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 54:if([79].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 84:if([83].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 83:if([84].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 88:if([86].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 94:if([92].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 49:if([93].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 92:if([94].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 15:if([97].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 2:if(hasPrinted(ours,100))total+=patch613?1:3;break;
 case 45:total+=(classic?2:1)*(lanes-1);break;
-case 121:total+=2*(n>=2)+2*(ours.includes(24)||ours.includes(44));break;
-case 122:total+=(mod(ours,122)?0:2*(giants>0))+2*ours.includes(43);break;
-case 123:total+=3*(fn===1)+Number(ours.includes(19));break;
+case 121:total+=2*(n>=2)+2*(hasPrinted(ours,24)||hasPrinted(ours,44));break;
+case 122:total+=(mod(ours,122)?0:2*(giants>0))+2*hasPrinted(ours,43);break;
+case 123:total+=3*(fn===1)+Number(hasPrinted(ours,19));break;
 case 124:total+=(balance53?2:3)*(q>0&&fn<=2);break;
-case 125:total+=(mod(ours,125)?0:oplanes)+2*ours.includes(79);break;
-case 126:total+=2*ours.includes(68);break;
+case 125:total+=(mod(ours,125)?0:oplanes)+2*hasPrinted(ours,79);break;
+case 126:total+=2*hasPrinted(ours,68);break;
 case 127:total+=2*(fn===2);break;
-case 128:total+=2*fallen+2*(ours.includes(12)||ours.includes(14));break;
-case 129:total+=3*(lanes===3)+Number(ours.includes(31));break;
-case 130:total+=(mod(ours,130)?0:Math.min(dead,3))+2*(ours.includes(40)||ours.includes(41));break;
-case 131:total+=2*(fq===1||fq===2)+2*ours.includes(85);break;
+case 128:total+=2*fallen+2*(hasPrinted(ours,12)||hasPrinted(ours,14));break;
+case 129:total+=3*(lanes===3)+Number(hasPrinted(ours,31));break;
+case 130:total+=(mod(ours,130)?0:Math.min(dead,3))+2*(hasPrinted(ours,40)||hasPrinted(ours,41));break;
+case 131:total+=2*(fq===1||fq===2)+2*hasPrinted(ours,85);break;
 case 133:total+=3*(oplanes===3||knights&&duel.magic.casts52[ours===B(0)?0:1]>=2);break;
 case 134:total+=fq===1?3:patch613&&fq===2?(patch019?2:1):0;break;
-case 135:total+=lanes-1+2*ours.includes(134);break;
+case 135:total+=lanes-1+2*hasPrinted(ours,134);break;
 case 136:total+=Math.min(q+(knights?lane(theirs,r).filter(v=>statusOf(theirs,v).d>0).length:0),patch019?4:3);break;
 case 138:total+=3*(giants>0||knights&&theirs.some(v=>statusOf(theirs,v).fragile));break;
 case 139:total+=2*ours.some(v=>v!==i&&order.includes(v));break;
 case 140:total+=3*(q>n||knights&&lane(theirs,r).some(v=>statusOf(theirs,v).d>0));break;
 case 132:total+=(balance53?2:3)*(q===n);break;
-case 141:total+=2*Number(ours.includes(55)||ours.includes(56))+2*Number(theirs.includes(70)||theirs.includes(72)||patch613&&ours.includes(70));break;
-case 142:total+=Math.min(buildings,3)+2*Number(ours.includes(25));break;
-case 143:total+=2*Number(ours.includes(86)||ours.includes(88))+2*Number(ours.includes(2));break;
-case 144:total+=2*Number(ours.includes(83)||ours.includes(84))+2*Number(ours.includes(85));break;
-case 145:total+=2*Number(theirs.some(v=>order.includes(v)))+Number(ours.includes(76));break;
-case 146:total+=2*Number(oplanes===3)+2*Number(ours.includes(79)||theirs.includes(79));break;
-case 147:total+=2*Number(fallen)+2*Number(theirs.includes(109)||theirs.includes(110)||patch613&&(ours.includes(109)||ours.includes(110)));break;
-case 148:total+=2*Number(ours.includes(92))+(mod(ours,148)?0:2*Number(ours.includes(5)));break;
-case 149:total+=2*Number(ours.includes(4))+2*Number(ours.includes(5));break;
-case 150:total+=2*Number(ours.includes(2)||ours.includes(41))+Number(giants>0);break;
-case 151:total+=2*Number(n>=3)+2*Number(ours.includes(81));break;
-case 152:total+=3*Number(ours.includes(93))+Number(theirs.includes(111)||theirs.includes(112)||patch613&&(ours.includes(111)||ours.includes(112)));break;
-case 153:total+=2*Number(ours.includes(90))+2*Number(ours.includes(53)||ours.includes(91));break;
-case 154:total+=2*Number(ours.includes(103))+2*Number(theirs.includes(133));break;
-case 155:total+=2*Number(ours.includes(85))+Number(theirs.some(v=>order.includes(v)));break;
-case 156:total+=2*Number(ours.includes(78))+2*Number(q>n);break;
-case 158:total+=2*Number(fallen)+Number(ours.includes(142));break;
-case 159:if(!rw)total+=2*Number(ours.includes(5));break;
+case 141:total+=2*Number(hasPrinted(ours,55)||hasPrinted(ours,56))+2*Number(hasPrinted(theirs,70)||hasPrinted(theirs,72)||patch613&&hasPrinted(ours,70));break;
+case 142:total+=Math.min(buildings,3)+2*Number(hasPrinted(ours,25));break;
+case 143:total+=2*Number(hasPrinted(ours,86)||hasPrinted(ours,88))+2*Number(hasPrinted(ours,2));break;
+case 144:total+=2*Number(hasPrinted(ours,83)||hasPrinted(ours,84))+2*Number(hasPrinted(ours,85));break;
+case 145:total+=2*Number(theirs.some(v=>order.includes(v)))+Number(hasPrinted(ours,76));break;
+case 146:total+=2*Number(oplanes===3)+2*Number(hasPrinted(ours,79)||hasPrinted(theirs,79));break;
+case 147:total+=2*Number(fallen)+2*Number(hasPrinted(theirs,109)||hasPrinted(theirs,110)||patch613&&(hasPrinted(ours,109)||hasPrinted(ours,110)));break;
+case 148:total+=2*Number(hasPrinted(ours,92))+(mod(ours,148)?0:2*Number(hasPrinted(ours,5)));break;
+case 149:total+=2*Number(hasPrinted(ours,4))+2*Number(hasPrinted(ours,5));break;
+case 150:total+=2*Number(hasPrinted(ours,2)||hasPrinted(ours,41))+Number(giants>0);break;
+case 151:total+=2*Number(n>=3)+2*Number(hasPrinted(ours,81));break;
+case 152:total+=3*Number(hasPrinted(ours,93))+Number(hasPrinted(theirs,111)||hasPrinted(theirs,112)||patch613&&(hasPrinted(ours,111)||hasPrinted(ours,112)));break;
+case 153:total+=2*Number(hasPrinted(ours,90))+2*Number(hasPrinted(ours,53)||hasPrinted(ours,91));break;
+case 154:total+=2*Number(hasPrinted(ours,103))+2*Number(hasPrinted(theirs,133));break;
+case 155:total+=2*Number(hasPrinted(ours,85))+Number(theirs.some(v=>order.includes(v)));break;
+case 156:total+=2*Number(hasPrinted(ours,78))+2*Number(q>n);break;
+case 158:total+=2*Number(fallen)+Number(hasPrinted(ours,142));break;
+case 159:if(!rw)total+=2*Number(hasPrinted(ours,5));break;
 case 161:total+=Math.min(q,3);break;
 case 162:total+=2*(fn===2);break;
-case 163:total+=2*theirs.some(v=>basePower[v]>=6);break;
+case 163:total+=2*theirs.some(v=>basePower[printedId(v)]>=6);break;
 case 164:total+=3*(theirs.some(v=>order.includes(v))||fq===1);break;
-case 165:total+=2*fallen+Number(ours.includes(119)||theirs.includes(119));break;
+case 165:total+=2*fallen+Number(hasPrinted(ours,119)||hasPrinted(theirs,119));break;
 case 166:total+=3*(q>=2);break;
 case 167:total+=2*(q>n);break;
 case 168:total+=lanes;break;
 case 169:total+=2*(ours.some(v=>row(v)===0)&&ours.some(v=>row(v)===2));break;
-case 170:total+=2*(buildings>0||ours.some(v=>cards[v][1]==="Локации"));break;
+case 170:total+=2*(buildings>0||ours.some(v=>cards[printedId(v)][1]==="Локации"));break;
 case 171:total+=Math.min(n-1,3);break;
 case 172:total+=3*(lane(theirs,0).length>=2);break;
-case 160:total+=3*Number(ours.includes(6))+Number(ours.includes(4));break;
-case 157:total+=3*Number(ours.includes(77))+Number(fn===1);break;
-case 0:case 65:if(i===0||!rw)total+=2*(lanes-1);break;
-case 23:case 63:if(i===23||!rw)total+=lanes-1;break;
-case 4:case 22:case 34:case 71:if(!(i===71&&interactions)&&q>n)total+=classic?2:Math.min(q-n,2);break;
+case 160:total+=3*Number(hasPrinted(ours,6))+Number(hasPrinted(ours,4));break;
+case 157:total+=3*Number(hasPrinted(ours,77))+Number(fn===1);break;
+case 0:case 65:if(printedId(i)===0||!rw)total+=2*(lanes-1);break;
+case 23:case 63:if(printedId(i)===23||!rw)total+=lanes-1;break;
+case 4:case 22:case 34:case 71:if(!(printedId(i)===71&&interactions)&&q>n)total+=classic?2:Math.min(q-n,2);break;
 case 6:case 42:
- total+=classic?(q>n?3:0):Math.max(i===42&&fallen?2:0,Math.min(q-n,3));break;
-case 11:case 17:case 19:case 36:case 62:case 68:case 93:if(fn===1&&!(duel.magic.rowAura042&&i===17))total+=interactions&&i===68?1:interactions&&i===93?2:3;break;
+ total+=classic?(q>n?3:0):Math.max(printedId(i)===42&&fallen?2:0,Math.min(q-n,3));break;
+case 11:case 17:case 19:case 36:case 62:case 68:case 93:if(fn===1&&!(duel.magic.rowAura042&&printedId(i)===17))total+=interactions&&printedId(i)===68?1:interactions&&printedId(i)===93?2:3;break;
 case 12:case 39:case 96:if(fn===2)total+=2;break;
 case 13:if(q>=2)total+=2;break;
-case 16:case 31:if([4,16,36,80].some(v=>v!==i&&ours.includes(v)))total+=2;break;
+case 16:case 31:if([4,16,36,80].some(v=>hasPrintedExcept(ours,v,i)))total+=2;break;
 case 18:case 32:case 64:if(fallen)total+=2;break;
 case 95:if(!rw)total+=(mod(ours,95)?1:3)*Math.min(dead,2);break;
-case 20:total+=classic?2*Math.min(giants,3):2*(ours.includes(125)||ours.includes(34))+2*theirs.includes(79);break;
+case 20:total+=classic?2*Math.min(giants,3):2*(hasPrinted(ours,125)||hasPrinted(ours,34))+2*hasPrinted(theirs,79);break;
 case 21:if(fq===1||(!classic&&fn===1))total+=2;break;
 case 25:total+=patch613?2:2*lanes;break;
 case 26:if(!rw&&!mod(ours,26))total+=Math.min(n-1,3);break;
 case 57:total+=Math.min(n-1,3);break;
-case 28:if(!rw&&[25,59,60,61].some(v=>v!==i&&ours.includes(v)))total+=3;break;
+case 28:if(!rw&&[25,59,60,61].some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
 case 30:if(true)total+=2*grouped;break;
 case 33:case 97:if(watchers>0)total+=2;break;
-case 37:if(giants>0||(!classic&&(ours.includes(11)||ours.includes(46))))total+=2;break;
-case 48:if(giants>0||(!classic&&ours.includes(97)))total+=2;break;
+case 37:if(giants>0||(!classic&&(hasPrinted(ours,11)||hasPrinted(ours,46))))total+=2;break;
+case 48:if(giants>0||(!classic&&hasPrinted(ours,97)))total+=2;break;
 case 111:if(q>0&&rowProtected(theirs,r))total++;break;
 case 112:if(giants>0||theirs.some(divine))total+=3;break;
 case 72:if(!patch018&&giants>0)total+=2;break;
 case 98:if(giants>0)total+=2;break;
-case 40:if(true)total+=(classic?4:3)*Number(ours.includes(41))+(classic?2:1)*Number(oplanes===3);break;
-case 46:case 53:case 69:case 102:if(n>=2&&!(i===102&&interactions))total+=2;break;
-case 50:if(true)total+=3*Number(buildings>0)+2*Number([56,2].some(v=>v!==i&&ours.includes(v)));break;
+case 40:if(true)total+=(classic?4:3)*Number(hasPrinted(ours,41))+(classic?2:1)*Number(oplanes===3);break;
+case 46:case 53:case 69:case 102:if(n>=2&&!(printedId(i)===102&&interactions))total+=2;break;
+case 50:if(true)total+=3*Number(buildings>0)+2*Number([56,2].some(v=>hasPrintedExcept(ours,v,i)));break;
 case 66:case 86:if(buildings>0)total+=2;break;
 case 81:if(fn===3)total+=interactions?1:3;break;
 case 109:
  if(rules047){
-  const occupied=new Set(ours.filter(v=>v!==109&&order.includes(v)&&row(v)!==r).map(row))
+  const occupied=new Set(ours.filter(v=>printedId(v)!==109&&order.includes(v)&&row(v)!==r).map(row))
   if(occupied.size===2)total++
   break
  }
- if(epics.some(v=>v!==i&&ours.includes(v)))total+=3;break;
-case 110:if(fn===1)total+=3;else if(ours.includes(109))total+=balance53?2:3;break;}
+ if(epics.some(v=>hasPrintedExcept(ours,v,i)))total+=3;break;
+case 110:if(fn===1)total+=3;else if(hasPrinted(ours,109))total+=balance53?2:3;break;}
  const auraStart=total,auraMode=duel.magic.auraTest||0;
  // Only previously uncapped mass buffs are restricted by policies 1 and 2.
  // First eligible targets = board/play order; gods and source excluded.
@@ -838,26 +850,26 @@ case 110:if(fn===1)total+=3;else if(ours.includes(109))total+=balance53?2:3;brea
    if(auraMode===1)return xs.slice(0,3).includes(i);
    return !isToken(i)?xs.includes(i):xs.find(isToken)===i;
  };
- for(const j of ours){if(j===i||changed.includes(j)||statusOf(ours,j).mute||!rowAuraActive(ours,j)||divine(j)&&godSuppressed(ours))continue;const x=row(j);
+ for(const j of ours){if(j===i||changed.includes(printedId(j))||statusOf(ours,j).mute||!rowAuraActive(ours,j)||divine(j)&&godSuppressed(ours))continue;const x=row(j);
 if(pantheon&&divine(j)){
- switch(j){
+ switch(printedId(j)){
  case 104:
   if(among(1,v=>row(v)===r))total+=new Set(ours.filter(v=>!divine(v)).map(row)).size===3?(duel.magic.balance045?4:3):(duel.magic.balance045?2:1)
   break
  case 105:if(fn===1&&(!formation||!isToken(i))&&among(2,v=>(!formation||!isToken(v))&&lane(ours,row(v)).filter(x=>!formation||!isToken(x)).length===1))total+=4;break
  case 106:
   if(!campaign&&duel.magic.gods026){
-   const isBuilding=v=>cards[v][1]==='Постройки',anchors=ours.filter(v=>isBuilding(v)||v===412),eligible=v=>!isToken(v)&&!isBuilding(v)&&anchors.some(a=>row(a)===row(v));
+   const isBuilding=v=>cards[printedId(v)][1]==='Постройки',anchors=ours.filter(v=>isBuilding(v)||printedId(v)===412),eligible=v=>!isToken(v)&&!isBuilding(v)&&anchors.some(a=>row(a)===row(v));
    if(among(2,isBuilding))total+=3;
    if(among(2,eligible))total+=2;
   }else{
-   if(among(2,v=>cards[v][1]==='Постройки'))total+=3;
-   if(ours.some(v=>cards[v][1]==='Постройки')&&among(1,v=>[2,66,86].includes(v)))total+=2;
+   if(among(2,v=>cards[printedId(v)][1]==='Постройки'))total+=3;
+   if(ours.some(v=>cards[printedId(v)][1]==='Постройки')&&among(1,v=>[2,66,86].includes(printedId(v))))total+=2;
   }break
- case 24:if(!campaign&&duel.magic.gods026&&among(2,v=>!isToken(v)&&basePower[v]<=5))total+=(cards[i][1]==='Павшие'?3:2)-Number(test(24));break
- case 114:if(!duel.magic.godLab043&&among(3,v=>row(v)!==2))total+=1+Math.min(2,duel.magic.casts52[ours===B(0)?0:1]+ours.filter(v=>[4,16,36,80].includes(v)).length);break
- case 108:if(among(2,v=>damageOnEntry(v)||v===134||(interactions&&[68,71,81,102].includes(v))))total+=duel.magic.balance045?3:2;break
- case 113:if(!duel.magic.godLab043&&among(3,v=>basePower[v]<=4))total+=3;break
+ case 24:if(!campaign&&duel.magic.gods026&&among(2,v=>!isToken(v)&&basePower[printedId(v)]<=5))total+=(cards[printedId(i)][1]==='Павшие'?3:2)-Number(test(24));break
+ case 114:if(!duel.magic.godLab043&&among(3,v=>row(v)!==2))total+=1+Math.min(2,duel.magic.casts52[ours===B(0)?0:1]+ours.filter(v=>[4,16,36,80].includes(printedId(v))).length);break
+ case 108:if(among(2,v=>damageOnEntry(printedId(v))||printedId(v)===134||(interactions&&[68,71,81,102].includes(printedId(v)))))total+=duel.magic.balance045?3:2;break
+ case 113:if(!duel.magic.godLab043&&among(3,v=>basePower[printedId(v)]<=4))total+=3;break
  case 107:
  if(!formation){if(n===2)total+=r===1?4:2}
  else if(!isToken(i)){
@@ -866,11 +878,11 @@ if(pantheon&&divine(j)){
   else if(fn>=2&&among(2,v=>!isToken(v)&&row(v)===r))total+=2
  }
  break
- case 115:if(among(3,v=>cards[v][1]==='Павшие'))total+=r===0?3:2;break
- case 116:if(among(2,v=>basePower[v]>=6))total+=3;break
+ case 115:if(among(3,v=>cards[printedId(v)][1]==='Павшие'))total+=r===0?3:2;break
+ case 116:if(among(2,v=>basePower[printedId(v)]>=6))total+=3;break
  case 118:{
   if(duel.magic.godLab043)break;
-  const first=ours.find(v=>([7,10,29,51,58,85,101,127].includes(v)||patch613&&v===137&&row(v)===2)&&!statusOf(ours,v).mute&&rowAuraActive(ours,v))
+  const first=ours.find(v=>([7,10,29,51,58,85,101,127].includes(printedId(v))||patch613&&printedId(v)===137&&row(v)===2)&&!statusOf(ours,v).mute&&rowAuraActive(ours,v))
   if(i===first)total+=gods024?5:4
   else if(among(2,v=>v!==first&&rowProtected(ours,row(v))&&(!test(118)||!isToken(v))))total+=gods024?3:2
   else if(test(118)&&!isToken(i)&&!rowProtected(ours,row(i))){
@@ -883,38 +895,38 @@ if(pantheon&&divine(j)){
  }
  continue
 }
-switch(j){
+switch(printedId(j)){
 case 25:if(patch613&&x!==r&&(rw?among(1,v=>!isToken(v)&&row(v)===r):among(1,v=>row(v)===r)))total+=rw?3:2;break
-case 26:if(rw&&[400,405,406].includes(i))total+=1;break
+case 26:if(rw&&[400,405,406].includes(printedId(i)))total+=1;break
 case 65:if(rw&&ours.filter(v=>v!==j&&!divine(v)&&!isToken(v)&&row(v)===x).slice(0,2).includes(i))total+=2;break
-case 95:if(rw&&[402,403].includes(i))total+=Math.min(2,ours.filter(v=>v!==95&&cards[v][1]==='Павшие'&&!isToken(v)).length);break
+case 95:if(rw&&[402,403].includes(printedId(i)))total+=Math.min(2,ours.filter(v=>printedId(v)!==95&&cards[printedId(v)][1]==='Павшие'&&!isToken(v)).length);break
 case 109:
  if(rules047){
-  if(x!==r&&ours.find(v=>v!==109&&order.includes(v)&&row(v)===r)===i)total+=2
+  if(x!==r&&ours.find(v=>printedId(v)!==109&&order.includes(v)&&row(v)===r)===i)total+=2
   break
  }
- if(patch613&&among(patch019?2:1,v=>v!==109&&order.includes(v)))total++;break
-case 1:case 87:case 99:if(massEligible(j,v=>basePower[v]<=4))total+=1;break;
+ if(patch613&&among(patch019?2:1,v=>printedId(v)!==109&&order.includes(v)))total++;break
+case 1:case 87:case 99:if(massEligible(j,v=>basePower[printedId(v)]<=4))total+=1;break;
 case 82:if(rw){if(ours.filter(v=>v!==j&&!divine(v)&&!isToken(v)&&row(v)===x).slice(0,2).includes(i))total++;break}
 case 9:case 56:case 79:case 103:if(massEligible(j,v=>row(v)===x))total+=1;break;
 case 55:case 75:if(x===r&&(!duel.magic.aura617||ours.filter(v=>v!==j&&!divine(v)&&row(v)===x).slice(0,2).includes(i)))total+=2;break;
-case 10:if(massEligible(j,v=>basePower[v]<=5&&(classic||row(v)===x)))total+=classic?2:1;break;
+case 10:if(massEligible(j,v=>basePower[printedId(v)]<=5&&(classic||row(v)===x)))total+=classic?2:1;break;
 case 90:if(massEligible(j,v=>row(v)!==x))total+=classic?2:1;break;
-case 100:if(massEligible(j,v=>[28,29,30,31,97,98,99,100,101,102,103].includes(v)||v===2))total+=test(100)?1:2;break;
+case 100:if(massEligible(j,v=>[28,29,30,31,97,98,99,100,101,102,103].includes(printedId(v))||printedId(v)===2))total+=test(100)?1:2;break;
 case 104:if(among(3,()=>true)){total++;shield=1}break;
 case 105:if(among(2,v=>lane(theirs,row(v)).length<=1))total+=2;break;
-case 106:case 114:case 115:if(among(2,v=>row(v)===(j===106?2:j===114?1:0)))total+=2;break;
+case 106:case 114:case 115:if(among(2,v=>row(v)===(printedId(j)===106?2:printedId(j)===114?1:0)))total+=2;break;
 case 107:if(among(2,v=>row(v)!==x))total+=2;break;
 case 108:if(among(2,v=>lane(theirs,row(v)).length>lane(ours,row(v)).length))total+=2;break;
-case 113:if(among(4,v=>basePower[v]<=5))total++;break;
-case 116:if(among(2,v=>basePower[v]<=5)){total++;shield=1}break;
+case 113:if(among(4,v=>basePower[printedId(v)]<=5))total++;break;
+case 116:if(among(2,v=>basePower[printedId(v)]<=5)){total++;shield=1}break;
 case 118:if(among(2,v=>row(v)===0)){total++;shield=1}break;
 case 120:if(among(4,v=>lane(ours,row(v)).length>=3))total++;break;}}
  if((auraMode===3||auraMode===4)&&isToken(i))total=auraStart+Math.min(2,total-auraStart);
  if(trace)trace.aura=total-auraStart;
  const beforeExhaustion=total;
- const safe=(!patch613&&i===137)||rowProtected(ours,r);
- if(!safe)for(const j of theirs){if(changed.includes(j)||statusOf(theirs,j).mute||!rowAuraActive(theirs,j)||divine(j)&&godSuppressed(theirs))continue;const before=total,x=statusOf(theirs,j).lane??profiles[j][3];switch(j){case 14:case 27:case 47:case 74:case 89:case 111:case 126:case 159:if(x===r&&(!rw||![14,159].includes(j)))total+=-1;break;
+ const safe=(!patch613&&printedId(i)===137)||rowProtected(ours,r);
+ if(!safe)for(const j of theirs){if(changed.includes(printedId(j))||statusOf(theirs,j).mute||!rowAuraActive(theirs,j)||divine(j)&&godSuppressed(theirs))continue;const before=total,x=statusOf(theirs,j).lane??profiles[printedId(j)][3];switch(printedId(j)){case 14:case 27:case 47:case 74:case 89:case 111:case 126:case 159:if(x===r&&(!rw||![14,159].includes(printedId(j))))total+=-1;break;
 case 5:if(x===r)total-=classic?2:1;break;
 case 35:if(x===r)total+=-2;break;
 case 43:case 78:if(power>=7)total+=-1;break;
@@ -926,8 +938,8 @@ case 117:
  else if(among(2,v=>row(v)===1))total-=2
  break;
 case 119:
- if(pantheon){if(among(test(119)?3:mod(theirs,119)?2:3,v=>basePower[v]>=5))total-=(theirs.includes(43)||theirs.includes(78)?3:2)+(gods024?1:0)}
- else if(among(4,v=>basePower[v]>=5))total--
+ if(pantheon){if(among(test(119)?3:mod(theirs,119)?2:3,v=>basePower[printedId(v)]>=5))total-=(hasPrinted(theirs,43)||hasPrinted(theirs,78)?3:2)+(gods024?1:0)}
+ else if(among(4,v=>basePower[printedId(v)]>=5))total--
  break;}
  if(shield&&before>total){const saved=Math.min(shield,before-total);total+=saved;shield-=saved}
  if(before>total)losses?.push([j,before-total])}
@@ -945,7 +957,7 @@ const exhaustion=(s,i)=>{const trace={};power(s,i,undefined,trace);return trace.
 const directedJayra=()=>!campaign&&duel.magic.gods026===true;
 const viewerSide=duel.hands||typeof s==='undefined'||!s.me?null:(duel.bot||duel.a===s.me?0:1);
 function jayraCandidates(s){
- return [...new Set([...g.dead[s],...g.discard[s].slice().reverse()])].filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v))&&basePower[v]<=6&&!B(s).includes(v)&&!duel.hands?.[s]?.includes(v)&&!duel.stocks?.[s]?.includes(v)&&!(viewerSide===s&&(duel.hand?.includes(v)||duel.stock?.includes(v))));
+ return [...new Set([...g.dead[s],...g.discard[s].slice().reverse()])].filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(printedId(v))||rareIds.includes(v))&&basePower[printedId(v)]<=6&&!B(s).includes(v)&&!duel.hands?.[s]?.includes(v)&&!duel.stocks?.[s]?.includes(v)&&!(viewerSide===s&&(duel.hand?.includes(v)||duel.stock?.includes(v))));
 }
 function ladronStrike(){
  if(!ladron044)return;
@@ -962,25 +974,25 @@ if(!gone.length&&!saved)return
 for(let [s,i] of gone){{const removed=st(s,i);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}g.fx.deaths.push([s,i]);if(!isToken(i))g.dead[s].push(i);g.b[s]=B(s).filter(v=>v!==i);g.log.unshift('† '+title(i))}
 }}
 const aimed018=i=>patch018&&Object.hasOwn(directed018,i)
-const movement042=i=>duel.magic.rowAura042&&[17,93,188].includes(i)
-const optionalMove042=i=>duel.magic.rowAura042&&[17,68,93,188].includes(i)
-const friend=i=>movement042(i)&&i===17||[180,181,182,183].includes(i)||aimed018(i)&&[192,193,197,198].includes(i),aimed=i=>movement042(i)||isSpell(i)||changed.includes(i)&&i!==27||aimed018(i)||directed022&&i===68
+const movement042=i=>duel.magic.rowAura042&&[17,93,188].includes(printedId(i))
+const optionalMove042=i=>duel.magic.rowAura042&&[17,68,93,188].includes(printedId(i))
+const friend=i=>movement042(i)&&i===17||[180,181,182,183].includes(printedId(i))||aimed018(i)&&[192,193,197,198].includes(printedId(i)),aimed=i=>movement042(i)||isSpell(i)||changed.includes(printedId(i))&&i!==27||aimed018(i)||directed022&&i===68
 function targets(s,i){let t=friend(i)?s:1-s
 if(movement042(i))return g.held[s][i]?[]:B(t).filter(v=>v!==i&&!divine(v)&&!isToken(v)&&!campaign?.bosses?.includes(v)&&(i===17?pos(t,v)!==row(v):i===93?pos(t,v)===0:pos(t,v)<2))
 if(directed022&&i===68)return g.held[s][i]?[]:B(t).filter(v=>!divine(v)&&!campaign?.bosses?.includes(v)&&pos(t,v)===2)
 if(aimed018(i)){
  if(g.held[s][i])return []
- return B(t).filter(v=>(!divine(v)||t!==s&&[186,189,191,196].includes(i)&&godExposed(t,v))&&!(t===s&&v===i)&&
- (i===186||i===192?pos(t,v)===0:i===196?pos(t,v)===1:[189,193,198].includes(i)?((i===193||i===198)&&test(i)?!isToken(v):st(t,v).d>0):true))
+ return B(t).filter(v=>(!divine(v)||t!==s&&[186,189,191,196].includes(printedId(i))&&godExposed(t,v))&&!(t===s&&v===i)&&
+ (i===186||i===192?pos(t,v)===0:i===196?pos(t,v)===1:[189,193,198].includes(printedId(i))?((i===193||i===198)&&test(i)?!isToken(v):st(t,v).d>0):true))
 }
 if(i===183)return [...new Set([...g.dead[s],...g.discard[s]])].filter(x=>!B(s).includes(x)&&!divine(x))
-return B(t).filter(v=>!divine(v)||t!==s&&[4,6,22,47,74,173,174,175,176,177,179,184].includes(i)&&godExposed(t,v)).filter(v=>i===181?st(t,v).d||(sorcery&&!st(t,v).strip):i===67?(!directed022||!campaign?.bosses?.includes(v))&&(ordinaryIds.includes(v)||directed022&&rareIds.includes(v)):i===178?['Герои','Павшие'].includes(cards[v][1])||(sorcery&&(cards[v][1]==='NPC'||(!!campaign&&cards[v][1]==='Предмет'))&&B(s).some(x=>(x===78||!patch018&&x===72)&&!st(s,x).mute)):true)}
+return B(t).filter(v=>!divine(v)||t!==s&&[4,6,22,47,74,173,174,175,176,177,179,184].includes(printedId(i))&&godExposed(t,v)).filter(v=>i===181?st(t,v).d||(sorcery&&!st(t,v).strip):i===67?(!directed022||!campaign?.bosses?.includes(v))&&(ordinaryIds.includes(printedId(v))||directed022&&rareIds.includes(v)):i===178?['Герои','Павшие'].includes(cards[printedId(v)][1])||(sorcery&&(cards[printedId(v)][1]==='NPC'||(!!campaign&&cards[printedId(v)][1]==='Предмет'))&&B(s).some(x=>(x===78||!patch018&&x===72)&&!st(s,x).mute)):true)}
 function revive(s,v){
  const fallen=g.dead[s].includes(v)
  g.dead[s]=g.dead[s].filter(x=>x!==v)
  g.discard[s]=g.discard[s].filter(x=>x!==v)
  B(s).push(v)
- g.states[s][v]={...st(s,v),d:Math.max(0,Math.floor(basePower[v]/2)-Number(fallen)),plus:0}
+ g.states[s][v]={...st(s,v),d:Math.max(0,Math.floor(basePower[printedId(v)]/2)-Number(fallen)),plus:0}
 }
 function act(s,i,v,preview=false,volley=[],skipDamage=false){
 
@@ -991,16 +1003,27 @@ let t=friend(i)?s:1-s,a=v==null||i===24&&directedJayra()?null:st(t,v),line=B(t).
 
 const behind046=rw&&i===63&&score(s)<score(1-s);
 if(!isSpell(i)&&i<201){
- if([24,59,61].includes(i)&&!(i===24&&(godSuppressed(own)||directedJayra()))&&!(i===59&&test(59))){
+ if([24,59,61].includes(printedId(i))&&!(i===24&&(godSuppressed(own)||directedJayra()))&&!(i===59&&test(59))){
   const [ours,theirs]=deploy(i,own,B(t),duel.rounds,s?'right':'left',preview,basePower,duel.magic.balance614?(v==null?[]:[v]):i===61&&!preview?diplomacyTargets(s):null,ordinaryIds,duel.magic.balance614===true)
   if(pantheon&&i===24&&ours.length===own.length+2){
    const x=ours.at(-1),o=sorcery?(g.states[s][x]={d:0,plus:0,mute:!!g.held[s][x]}):st(s,x)
-   o.d=0;o.plus+=cards[x][1]==='Павшие'?4:2;g.fx.returned=x
+   o.d=0;o.plus+=cards[printedId(x)][1]==='Павшие'?4:2;g.fx.returned=x
   }
   const lost=B(t).filter(x=>!theirs.includes(x))
   if(i===61&&duel.magic.diplomacy54&&lost.length){
    g.fx.v=lost[0]
-   st(s,lost[0]).d=0
+   if(duel.magic.copies048){
+    const from=lost[0],to=otherCopy(from)
+    ours[ours.length-1]=to
+    // A transfer is not a new deployment. Keep permanent silence on
+    // the transferred instance, clear its wounds and leave its twin alone.
+    const muted=!!g.held[t][from]
+    delete g.held[t][from]
+    delete g.states[t][from]
+    g.held[s][to]=muted
+    g.states[s][to]={d:0,plus:0,mute:muted}
+    g.fx.recruited=to
+   }else st(s,lost[0]).d=0
   }
   for(const x of lost){const removed=st(t,x);delete removed.shieldRound;delete removed.boostRound;delete removed.shieldBoost;delete removed.spellBoost;delete removed.spellRound;}for(const x of lost)if(i===59){g.dead[t].push(x);g.fx.execution=x}
   own.splice(0,own.length,...ours)
@@ -1016,16 +1039,16 @@ if(i===59&&test(59)&&v!=null&&!st(s,i).mute){
 }
 if(i===24&&directedJayra()&&!st(s,i).mute&&!godSuppressed(own)&&!st(s,i).jayraUsed&&v!=null){
  g.dead[s]=g.dead[s].filter(x=>x!==v);g.discard[s]=g.discard[s].filter(x=>x!==v);
- B(s).push(v);g.states[s][v]={d:0,plus:cards[v][1]==='Павшие'?(v2(24)?1:2):0,mute:!!g.held[s][v]};
+ B(s).push(v);g.states[s][v]={d:0,plus:cards[printedId(v)][1]==='Павшие'?(v2(24)?1:2):0,mute:!!g.held[s][v]};
  st(s,24).jayraUsed=true;g.fx.returned=v;g.log.unshift('Возвращение • '+title(v));
 }
-if((rw&&[26,95].includes(i)||hasSummon(s,i)||i===106&&directedJayra()||i===113&&duel.magic.godLab043)&&summonSpecs[i]&&!st(s,i).mute&&(!divine(i)||!godSuppressed(own))){
+if((rw&&[26,95].includes(printedId(i))||hasSummon(s,i)||i===106&&directedJayra()||i===113&&duel.magic.godLab043)&&summonSpecs[i]&&!st(s,i).mute&&(!divine(i)||!godSuppressed(own))){
  const summoned=[];
  for(const t of summonSpecs[i])if(!own.includes(t.id)){own.push(t.id);g.states[s][t.id]={d:0,plus:0,mute:false,lane:pos(s,i)};summoned.push(t.id)}
  g.fx.summoned=summoned
 }
 function hit(x,n){if(!damageable(t,x))return 0;let o=st(t,x),block=Math.min(o.shield||0,n);o.shield=(o.shield||0)-block;g.fx.hits.push([x,block,!!o.fragile&&n>block]);if(o.fragile&&n>block){o.fragile=false;n+=2;if(sorcery){const source=1-t;if(!rw)reward(source,[159],2);else if(B(source).includes(159)){const count=used046('ice',source);if(count<2&&reward(source,[159],2))save046('ice',source,count+1)}}g.log.unshift('Хрупкость · '+title(x)+' · +2 урона')}o.d+=n-block;return n-block}
-if(rw&&[14,25,63,65,159,194].includes(i)&&!st(s,i).mute){
+if(rw&&[14,25,63,65,159,194].includes(printedId(i))&&!st(s,i).mute){
  const enemies=B(1-s).filter(x=>!divine(x)&&!isToken(x)&&!campaign?.bosses?.includes(x)&&health(1-s,x)>0);
  const allies=own.filter(x=>x!==i&&!divine(x)&&!isToken(x)&&health(s,x)>0);
  const weak=(arr,side)=>arr.slice().sort((x,y)=>health(side,x)-health(side,y))[0];
@@ -1037,7 +1060,7 @@ if(rw&&[14,25,63,65,159,194].includes(i)&&!st(s,i).mute){
  if(i===159){for(const x of enemies.filter(v=>!st(1-s,v).fragile).slice(0,2))st(1-s,x).fragile=true}
  if(i===194){const preferred=pos(s,i),sizes=[0,1,2].map(r=>allies.filter(x=>pos(s,x)===r).length);const r=[preferred,...[0,1,2].filter(v=>v!==preferred)].sort((a,b)=>sizes[a]-sizes[b])[0];if(r!==preferred){st(s,i).lane=r;g.fx.shift=[i,preferred,r]}st(s,i).shield=Math.max(st(s,i).shield||0,2)}
 }
-if(rw&&i!==28&&!isSpell(i)&&!divine(i)&&!isToken(i)&&own.includes(28)&&!st(s,28).mute&&pos(s,28)!==pos(s,i)){
+if(rw&&i!==28&&!isSpell(i)&&!divine(i)&&!isToken(i)&&own.some(x=>printedId(x)===28&&!st(s,x).mute&&pos(s,x)!==pos(s,i))){
  const r=pos(s,i),bits=used046('command',s);
  if(!(bits&(1<<r))&&reward(s,[i],2,null,true))save046('command',s,bits|(1<<r))
 }
@@ -1046,9 +1069,9 @@ if(rw&&i!==28&&!isSpell(i)&&!divine(i)&&!isToken(i)&&own.includes(28)&&!st(s,28)
 if(movement042(i)&&v!=null&&!skipDamage&&!st(s,i).mute){
  const from=pos(t,v),to=i===17?row(v):from+1;st(t,v).lane=to;g.fx.shift=[v,from,to];g.fx.v=v;if(i!==17)hit(v,1)
 }
-if(interactions&&[68,71,81,93,102].includes(i)&&!movement042(i)&&!(skipDamage&&optionalMove042(i))&&!st(s,i).mute){
+if(interactions&&[68,71,81,93,102].includes(printedId(i))&&!movement042(i)&&!(skipDamage&&optionalMove042(i))&&!st(s,i).mute){
  const lane=i===68?2:i===81?1:0
- const eligible=B(t).filter(x=>(!divine(x)||[71,81,102].includes(i)&&godExposed(t,x))&&!campaign?.bosses?.includes(x)&&
+ const eligible=B(t).filter(x=>(!divine(x)||[71,81,102].includes(printedId(i))&&godExposed(t,x))&&!campaign?.bosses?.includes(x)&&
     (i===71?st(t,x).d>0:pos(t,x)===lane))
  const x=i===68&&directed022?v:eligible[0]
  if(x!=null){
@@ -1088,7 +1111,7 @@ if(i===134&&!skipDamage){
 if(aimed018(i)&&!st(s,i).mute){
  if(i===186||i===192&&test(192))st(s,i).shield=Math.max(st(s,i).shield||0,2)
  if(v!=null){
-  if([186,189,191,196].includes(i))hit(v,i===191?(mutants.includes(v)?3:2):i===186?2:3)
+  if([186,189,191,196].includes(printedId(i)))hit(v,i===191?(mutants.includes(printedId(v))?3:2):i===186?2:3)
   if(i===192||i===197){
    if(i===197)st(s,v).plus+=test(197)?2:1
    if(i===192&&test(192))st(s,v).plus+=v2(192)?2:1
@@ -1107,8 +1130,8 @@ if(!patch018&&i>=191&&i<=200&&!st(s,i).mute){
   const friends=own.filter(x=>x!==i&&!divine(x));
   const hurt=friends.filter(x=>st(s,x).d>0).sort((a,b)=>st(s,b).d-st(s,a).d);
   if(!skipDamage&&(i===191||i===196)){
-   const x=B(t).find(v=>!divine(v)&&(i===191?mutants.includes(v):pos(t,v)===1))??(patch017&&i===191?B(t).find(v=>!divine(v)):undefined);
-   if(x!=null){g.fx.v=x;hit(x,patch017&&(i===196||mutants.includes(x))?3:2)}
+   const x=B(t).find(v=>!divine(v)&&(i===191?mutants.includes(printedId(v)):pos(t,v)===1))??(patch017&&i===191?B(t).find(v=>!divine(v)):undefined);
+   if(x!=null){g.fx.v=x;hit(x,patch017&&(i===196||mutants.includes(printedId(x)))?3:2)}
   }
   if(i===192||i===197){
    const x=i===192?friends.find(v=>pos(s,v)===0):hurt[0]??(patch017?friends.slice().sort((a,b)=>power(s,a)-power(s,b))[0]:undefined);
@@ -1133,7 +1156,7 @@ if(a&&sorcery&&isSpell(i)&&i!==180)castReworked(i,s,t,v,a,own,line,volley,hit);e
 case 74:hit(v,a.d?3:2);break
 case 4:if(line.length>=2)hit(v,2);break
 case 6:if(B(t).length>own.length-1)hit(v,3);break
-case 22:hit(v,own.includes(14)?3:2);break
+case 22:hit(v,hasPrinted(own,14)?3:2);break
 case 47:if(line.length>=3)line.forEach(x=>hit(x,1));break
 case 178:g.held[t][v]=true;a.mute=true;break
 case 67:a.mute=true;break
@@ -1155,7 +1178,7 @@ case 180:
  a.shield=4
  if(sorcery){
   a.shieldRound=g.round
-  for(const id of own)if([7,58,101].includes(id)){
+  for(const id of own)if([7,58,101].includes(printedId(id))){
    const current=st(s,id)
    if(!current.mute&&!current.strip){current.shieldBoost=2;current.boostRound=g.round}
   }
@@ -1168,13 +1191,13 @@ case 184:let heal=Math.floor(Math.min(power(t,v),hit(v,4))/2),best=own.slice().s
 }
 if(duel.magic.godLab043&&!godSuppressed(own)){
  // Shadows grow on later plays of small allies, up to 1 each.
- if(i!==113&&!divine(i)&&!isSpell(i)&&!isToken(i)&&basePower[i]<=4&&own.includes(113)){
+ if(i!==113&&!divine(i)&&!isSpell(i)&&!isToken(i)&&basePower[printedId(i)]<=4&&own.includes(113)){
   for(const x of [413,414])if(own.includes(x)){const o=st(s,x);if((o.shadowGrowth||0)<1){o.shadowGrowth=(o.shadowGrowth||0)+1;o.plus++}}
  }
  // Four arcane rune discharges, one on entry and further on mage/spell plays.
- if(own.includes(114)&&(i===114||isSpell(i)||[4,16,36,80].includes(i))){
+ if(own.includes(114)&&(i===114||isSpell(i)||[4,16,36,80].includes(printedId(i)))){
   const god=st(s,114),opp=1-s;
-  const ready=i===114?1+(g.casts52?.[s]||0)+own.filter(v=>[4,16,36,80].includes(v)&&!st(s,v).mute).length:1;
+  const ready=i===114?1+(g.casts52?.[s]||0)+own.filter(v=>[4,16,36,80].includes(printedId(v))&&!st(s,v).mute).length:1;
   for(let n=0;n<ready&&(god.runes043||0)<4;n++){
    const x=B(opp).filter(v=>damageable(opp,v)&&health(opp,v)>0).sort((a,b)=>power(opp,b)-power(opp,a))[0];
    if(x==null)break;
@@ -1185,7 +1208,7 @@ if(duel.magic.godLab043&&!godSuppressed(own)){
  if(own.includes(118)){
   const god=st(s,118),blessed=[...(god.blessed043||[])]; god.blessed043=blessed;
   const guardIds=[7,10,29,51,58,85,101,127,137];
-  const candidates=own.filter(v=>!divine(v)&&!isToken(v)&&!blessed.includes(v)&&rowProtected(own,pos(s,v))).sort((a,b)=>Number(guardIds.includes(b))-Number(guardIds.includes(a)));
+  const candidates=own.filter(v=>!divine(v)&&!isToken(v)&&!blessed.includes(v)&&rowProtected(own,pos(s,v))).sort((a,b)=>Number(guardIds.includes(printedId(b)))-Number(guardIds.includes(printedId(a))));
   for(const v of candidates)if(blessed.length<3){
    const o=st(s,v);o.ward=true;o.plus+=3;o.d=Math.max(0,o.d-2);blessed.push(v)
   }
@@ -1221,15 +1244,15 @@ function protectionValue(spell,v,lead){
  function diplomacyTargets(side){
   // Read power before deploying the marshal, while enemy auras still apply.
   const enemy=1-side
-  return B(enemy).filter(v=>ordinaryIds.includes(v)&&!B(side).includes(v)&&(!duel.magic.diplomacyUnique042||(!duel.hands?.[side]?.includes(v)&&!duel.stocks?.[side]?.includes(v)&&!g.dead[side].includes(v)&&!g.discard[side].includes(v)&&!(viewerSide===side&&(duel.hand?.includes(v)||duel.stock?.includes(v)))))&&
-   (duel.magic.diplomacy54?(campaign?.current(enemy,v,power(enemy,v))??power(enemy,v))<=5:classic||basePower[v]<=4))
+  return B(enemy).filter(v=>ordinaryIds.includes(printedId(v))&&!hasPrinted(B(side),v)&&(duel.magic.copies048||!duel.magic.diplomacyUnique042||(!duel.hands?.[side]?.includes(v)&&!duel.stocks?.[side]?.includes(v)&&!g.dead[side].includes(v)&&!g.discard[side].includes(v)&&!(viewerSide===side&&(duel.hand?.includes(v)||duel.stock?.includes(v)))))&&
+   (duel.magic.diplomacy54?(campaign?.current(enemy,v,power(enemy,v))??power(enemy,v))<=5:classic||basePower[printedId(v)]<=4))
  }
  function duelTarget(side){
   if(!knights||g.held[side][134])return null
   const enemies=B(1-side).filter(v=>pos(1-side,v)===pos(side,134)&&(!duel.magic.formationTest||!isToken(v)))
   return enemies.length===1&&damageable(1-side,enemies[0])?enemies[0]:null
  }
- function options(side,id){if(id===59&&test(59))return g.held[side][id]?[]:B(1-side).filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(v)||rareIds.includes(v)));if(id===24&&directedJayra())return godSuppressed(B(side))||g.held[side][24]||st(side,24).jayraUsed?[]:jayraCandidates(side);if(id===67&&hasSummon(side,id))return [];if(id===61&&duel.magic.balance614)return diplomacyTargets(side);return aimed(id)?targets(side,id):[]}
+ function options(side,id){if(id===59&&test(59))return g.held[side][id]?[]:B(1-side).filter(v=>!isToken(v)&&!divine(v)&&!isSpell(v)&&(ordinaryIds.includes(printedId(v))||rareIds.includes(v)));if(id===24&&directedJayra())return godSuppressed(B(side))||g.held[side][24]||st(side,24).jayraUsed?[]:jayraCandidates(side);if(id===67&&hasSummon(side,id))return [];if(id===61&&duel.magic.balance614)return diplomacyTargets(side);return aimed(id)?targets(side,id):[]}
  function apply(side,id,target,preview=false){
   const valid=options(side,id)
   if(patch018&&id===198&&valid.length){
@@ -1267,7 +1290,7 @@ function protectionValue(spell,v,lead){
    if(ids[a]!==ids[c]||ids[b]!==ids[a])out.push([ids[a],ids[b],ids[c]])
   return out
  }
- return {protector,options,apply,score,power,health,exhaustion,base:i=>basePower[i]+printed043(i,duel),pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godExposed,godSuppressed:side=>godSuppressed(B(side))}
+ return {protector,options,apply,score,power,health,exhaustion,base:i=>basePower[printedId(i)]+printed043(i,duel),pos,st,friend,initiative,protectionValue,volleys,plans,diplomacyTargets,duelTarget,godExposed,godSuppressed:side=>godSuppressed(B(side))}
 }
 
 // Close a settled round without replaying entry effects or mutating its history.
@@ -1278,7 +1301,7 @@ function carryOver(duel,powers=duelPowers(duel)){
   const board=boards[side],states=magic.states[side]
   for(const id of board){
    if(isToken(id)){delete states[id];continue}
-   const o=states[id],base=powers[id]
+   const o=states[id],base=powers[printedId(id)]
    if(magic.supply1&&o?.shieldRound===round&&o.shield>0&&base>0&&base<=5&&o.d<base&&
       board.indexOf(id)===board.lastIndexOf(id)&&!newBoards[side].length){
     newBoards[side].push(id)
@@ -1293,15 +1316,15 @@ function carryRating(state,next,side,id,target){
  if(!state.magic.supply1||state.rounds.length>=2)return 0
  if(id===180){
   if(isToken(target))return 0;
-  const base=duelPowers(state)[target]
+  const base=duelPowers(state)[printedId(target)]
   return base<=5?Math.max(0,base-(state.magic.states[side][target]?.d||0))*.82:0
  }
  const other=1-side
  for(const i of state.boards[other]){
   if(isToken(i))continue;
   const o=state.magic.states[other][i]
-  if(o?.shieldRound!==state.rounds.length+1||!o.shield||duelPowers(state)[i]>5)continue
-  if(!next.boards[other].includes(i)||!next.magic.states[other][i]?.shield)return Math.max(0,duelPowers(state)[i]-o.d)
+  if(o?.shieldRound!==state.rounds.length+1||!o.shield||duelPowers(state)[printedId(i)]>5)continue
+  if(!next.boards[other].includes(i)||!next.magic.states[other][i]?.shield)return Math.max(0,duelPowers(state)[printedId(i)]-o.d)
  }
  return 0
 }
@@ -1324,7 +1347,7 @@ function trainingMenu(){
 function moveList(g){
  if(!g?.moves?.length)return '<p>Здесь появятся сыгранные карты и пас каждого игрока.</p>'
  const me=mineSide(g),who=s=>s===me?'Ты':g.bot?esc(levels[g.level]||'Ворон'):'Соперник'
- const label=(id,side,text=cards[id][0])=>'<button type="button" class="cardLink" data-a="turnCard" data-x="'+id+'" data-side="'+(side===me?'own':'foe')+'" aria-haspopup="dialog">'+esc(text)+'</button>'
+ const label=(id,side,text=cards[id][0]+(id<=-1000?" · переманена":""))=>'<button type="button" class="cardLink" data-a="turnCard" data-x="'+id+'" data-side="'+(side===me?'own':'foe')+'" aria-haspopup="dialog">'+esc(text)+'</button>'
  const notes={noRecruit:'Нет подходящей цели для переманивания',skip:'Без урона',noShift:'Без перемещения',quiet:'Урон при выходе не нанесён'}
  const effects={24:'Возвращение',116:'Лечение',61:'Переманивание',134:'Удар при выходе',67:'Без способности',89:'Рассеивание',176:'Хрупкость',177:'Снятие защиты и усилений',178:'Без способности до конца матча',179:'Сдвиг ряда',180:'Щит 4',181:'Лечение',182:'Защита от смерти',183:'Возвращение на поле',184:'Похищение жизни'}
  let last=0
@@ -1432,6 +1455,7 @@ function goLog(kind,page=0){
 
 const summonDescriptions={"5": "Снижает силу каждой карты противника в противоположном ряду на 1. Если на поле противника есть «Сэр Альдор Стремительный», получает +3 к силе. Иначе получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "11": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на поле противника есть Абрайл \"Барон\" Вольфгард.", "12": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Геллард (Трёхметровый Некроматон)».", "17": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Ставка Разведки».", "19": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "21": "Получает +2 к силе, если в своём ряду нет других самостоятельных карт или в противоположном ряду ровно 1 самостоятельная карта. Получает +2 к силе, если на поле противника есть рыцарь Ясного Взора.", "36": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Осколок Мардиты». Если «Волшебная стрела» наносит урон 2 разным картам, первый союзный маг получает +1 к силе до конца раунда. Если урон получили 3 карты, бонус равен +2.", "39": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Кегадор, Второе Солнце».", "62": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "68": "При выходе выманивает выбранного врага из Оплота в Дозор и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "81": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 самостоятельные карты. Пропускает богов и боссов Хроник.", "93": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "96": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "105": "Даёт +4 к силе первым двум непризванным союзным картам, в чьих рядах нет других самостоятельных карт. Сам бог занимает место в ряду.", "107": "Даёт +4 к силе первой непризванной союзной карте в Дозоре. В Авангарде и Оплоте даёт +2 к силе первым двум непризванным союзным картам каждого ряда, если в этом ряду не меньше двух самостоятельных карт.", "110": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если в своём ряду есть другая самостоятельная карта, а на твоём поле есть «Сэр Мэритан Ясный».", "123": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +1 к силе, если на твоём поле есть «Элвар Вас'Сар».", "124": "Получает +2 к силе, если противоположный ряд занят, а в своём ряду не больше 2 самостоятельных карт.", "127": "Защищает свой ряд от снижения силы. Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "131": "Получает +2 к силе, если в противоположном ряду 1 или 2 самостоятельные карты. Получает +2 к силе, если на твоём поле есть «Феодорикс Несущий Свет».", "134": "Получает +3 к силе против одной самостоятельной карты в противоположном ряду или +2 против двух самостоятельных карт. При выходе может нанести 1 урон единственной самостоятельной карте в противоположном ряду.", "157": "Получает +3 к силе, если на твоём поле есть «Магистр Виллиам Хилл». Получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "162": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "164": "Получает +3 к силе, если на поле противника есть рыцарь Ясного Взора или в противоположном ряду ровно 1 самостоятельная карта.", "194": "Получает +3 к силе, если в его ряду нет других самостоятельных союзных карт.", "26": "При выходе призывает одну Крысиную стаю силой 1 в свой ряд.", "67": "При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При успешном Рассеивании магии первый из союзников (Фулько или Амидэль) получает переданную силу и ещё +1 до конца раунда.", "95": "При выходе призывает двух Некромеханических слуг силой 1. Получает +1 за каждую другую карту из группы Павшие, максимум +2.", "119": "При выходе призывает Культиста силой 2. Снижает силу первых двух карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.", "120": "При выходе призывает две Крысиные стаи силой 1. Даёт +2 первой самостоятельной союзной карте в ряду с не менее чем 3 существами.", "122": "При выходе призывает Заражённое существо силой 1. Получает +2 при наличии Ингвара Улгорда.", "125": "При выходе призывает Бойца гарнизона силой 2. Получает +2 при наличии Капитана Северина Крейна.", "130": "При выходе призывает двух Некрофей силой 1. Получает +2 при наличии Рагнара или Каскара.", "148": "При выходе призывает Лесную фею силой 1. Получает +2 при наличии Принцессы Мухоловки.", "1": null, "9": null, "10": null, "56": null, "79": null, "82": null, "87": null, "99": null, "103": null, "90": null, "100": null};
 function battleDesc(g,i){
+ i=printedId(i)
  if(pre047[i]&&(!g||g.magic?.balance047))return profiles[i][4]
  if(pre047[i]&&g?.magic?.rework046)return pre047[i][4]
  if(!g||g.magic?.rework046){const desc046={"14": "При выходе наносит 1 урон слабейшему существу противника (кроме богов, призывов и сюжетных боссов). Если урон прошёл сквозь щит, накладывает Хрупкость. Мари «Швея» по-прежнему наносит 3 урона вместо 2, если Торн на поле.", "28": "После выхода Командного Пункта первая следующая сыгранная союзная карта в каждом из двух других рядов получает +2 силы до конца раунда. Не усиливает богов и призывы; каждый ряд срабатывает один раз за раунд.", "25": "Получает +2 силы. Даёт +3 первой союзной карте, кроме богов и призывов, в каждом другом ряду. При выходе лечит до 2 урона первой раненой союзной карте в каждом другом ряду (кроме богов и призывов). Постоянная аура ряда действует только в родном ряду.", "26": "При выходе призывает одну Крысиную стаю в свой ряд. Пока Король Крыс на поле, союзные Крысиные стаи получают +1 силы. Действует общий предел усиления призывов.", "95": "При выходе призывает двух Некромеханических слуг в свой ряд. Каждый получает +1 силы за каждую другую союзную карту группы «Павшие» на поле, максимум +2. Действует общий предел усиления призывов.", "194": "При выходе перемещается в ряд с наименьшим числом союзных карт, не считая богов и призывов. При равенстве сохраняет свой исходный ряд, если он среди наименее занятых; иначе первым выбирает Авангард. Получает щит на 2 урона. Если он один среди непризванных карт в своём ряду, получает +2 силы.", "65": "При выходе лечит до 2 урона у двух самых раненых союзников, кроме богов и призывов. Первые две другие союзные непризванные карты (кроме богов) в его ряду получают +2 силы. Получает +2 силы при наличии любой союзной постройки.", "159": "При выходе накладывает Хрупкость на первые две вражеские карты без Хрупкости, кроме богов, призывов и сюжетных боссов. Когда у врага срабатывает Хрупкость, Ривер получает +2 силы до конца раунда, максимум два раза за раунд.", "63": "При выходе, если до его розыгрыша противник вёл по счёту, получает +3 силы до конца раунда. Иначе даёт щит на 3 урона слабейшему союзнику, кроме богов и призывов; если подходящих союзников нет, щит получает сама.", "82": "Защищает свой исходный ряд от снижения силы, но не от урона. Первые две другие союзные непризванные карты (кроме богов) в этом ряду получают +1 силы. Постоянная аура ряда действует только в родном ряду."};if(desc046[i])return desc046[i]}
@@ -1640,13 +1664,14 @@ function supplyLabel(i){
  return Object.hasOwn(supplyPrices,i)?supplyCost(i)+' ОС':''
 }
 function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish=null){
+ const instance=i; i=printedId(i)
  const price=['zoom','study','lotCard','returnNotes'].includes(act)?supplyLabel(i):''
  const [title,type,img]=card(i,foreign);
  const summoned=isToken(i);
- const finish=summoned?0:(forceFinish??chosenFinish(i,foreign,act)),gilded=finish===1,diamond=finish===2;
+ const finish=summoned||instance!==i?0:(forceFinish??chosenFinish(i,foreign,act)),gilded=finish===1,diamond=finish===2;
  const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  const src=diamond&&!matchMedia('(prefers-reduced-motion: reduce)').matches?diamondSrc(i):staticSrc;
- return `<button class="tile ${summoned?'summonedToken'+(tokenIllustrated?' tokenIllustrated':''):''} ${type==="Маршалы"?"marshal":""} ${order.includes(i)&&epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${diamond?'diamond':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''} ${albumNew?'albumNew':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${i}" aria-label="${esc(title)} · ${rarity(i)}${diamond?' · Алмазная':gilded?' · Золото':''}${price?' · '+price:''}${albumNew?' · Новинка':''}">
+ return `<button class="tile ${summoned?'summonedToken'+(tokenIllustrated?' tokenIllustrated':''):''} ${type==="Маршалы"?"marshal":""} ${order.includes(i)&&epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${diamond?'diamond':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''} ${albumNew?'albumNew':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${instance}" aria-label="${esc(title)} · ${rarity(i)}${diamond?' · Алмазная':gilded?' · Золото':''}${price?' · '+price:''}${albumNew?' · Новинка':''}">
  <span ${isSpell(i)?'style="background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${summoned&&!tokenIllustrated?'<span class="tokenEmblem" aria-hidden="true">✦</span>':''}${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="${act==='zoom'||act==='lotCard'?'lazy':'eager'}" decoding="async">`:''}</span>
  ${diamond?'<span class="diamondGem" aria-hidden="true">◆</span>':''}
  ${albumNew?'<span class="albumNewBadge">✦ Новинка</span>':''}
@@ -1656,7 +1681,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  ${price?'<span class="supplyPrice" title="Очки снабжения">'+price+'</span>':''}
  ${act==='close'?badge(rarity(i)):''}
  <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
- <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':gilded?'★ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
+ <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':gilded?'★ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}${instance!==i?" · переманена":""}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
  ${act==='zoom'?(locked?'<span class="tag">Не собрано</span>':count(i)>1?`<span class="tag">×${count(i)}</span>`:''):''}</button>`;
 }
 const grid=(ids,a='zoom')=>`<div class="grid">${ids.map(i=>tile(i,a,a==='zoom'&&!count(i))).join('')}</div>`;
@@ -2255,8 +2280,8 @@ function combatInfo(i,foreign){
  if(!a.includes(i))return '';
  if(g.magic){
   const z=arc(g),o=z.st(side,i),losses=[],value=z.power(side,i,losses),r=z.pos(side,i)
-  return '<p>База '+(summonPowers(duelPowers(g),g.magic?.tokenPowerTest)[i]+printed043(i,g))+' · На поле '+value+' · '+marks[r]+'</p>'+
-   (g.magic.rowAura042&&rowAuraIds.has(i)&&r!==profiles[i][3]?'<p class="notice">Аура ряда отключена: карта перемещена из родного ряда.</p>':'')+(g.magic.exhaustion031&&z.exhaustion(side,i)>0?'<p class="notice">Истощение −'+z.exhaustion(side,i)+' · сила без истощения '+z.health(side,i)+(value===0&&z.health(side,i)>0?' · карта остаётся на поле':'')+'</p>':'')+(z.godExposed(side,i)?'<p class="notice">Ладрон снял иммунитет к урону. Божественная способность действует.</p>':'')+(divine(i)&&z.godSuppressed(side)?'<p class="notice">Божественная способность подавлена Ладроном Вердиктором.</p>':'')+GrimoireField.effects(o,{guard:z.protector(a,r),carry:shieldCarry(g,side)===i,round:g.rounds.length+1,from:marks[row(i)],to:marks[r],losses,name})
+  return '<p>База '+(summonPowers(duelPowers(g),g.magic?.tokenPowerTest)[printedId(i)]+printed043(i,g))+' · На поле '+value+' · '+marks[r]+'</p>'+
+   (g.magic.rowAura042&&rowAuraIds.has(printedId(i))&&r!==profiles[i][3]?'<p class="notice">Аура ряда отключена: карта перемещена из родного ряда.</p>':'')+(g.magic.exhaustion031&&z.exhaustion(side,i)>0?'<p class="notice">Истощение −'+z.exhaustion(side,i)+' · сила без истощения '+z.health(side,i)+(value===0&&z.health(side,i)>0?' · карта остаётся на поле':'')+'</p>':'')+(z.godExposed(side,i)?'<p class="notice">Ладрон снял иммунитет к урону. Божественная способность действует.</p>':'')+(divine(i)&&z.godSuppressed(side)?'<p class="notice">Божественная способность подавлена Ладроном Вердиктором.</p>':'')+GrimoireField.effects(o,{guard:z.protector(a,r),carry:shieldCarry(g,side)===i,round:g.rounds.length+1,from:marks[row(i)],to:marks[r],losses,name})
  }
  const losses=[],value=strength(i,a,b,losses);
  return '<p class="breakdown">База '+basePower[i]+' · На поле '+value+losses.map(([j,d])=>'<br>'+btn('related',name(j),j,false,'cardLink')+' −'+d).join('')+'</p>'
@@ -2322,7 +2347,7 @@ function zoom(i,inspect=false,foreign=false,deckView=false,path=[],panel=dialog,
  const h=card(i,foreign)
  const match=mode==='Дуэль'?(bot||s.battle):null,side=match?mineSide(match)^Number(foreign):0
  const activeRow=inspect&&match?.magic&&match.boards[side].includes(i)?arc(match).pos(side,i):row(i)
- show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
+ show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
 }
 function rewardsPanel(){
  if(!s.me)return '';
@@ -4167,7 +4192,7 @@ function track(g){
  const a=g.boards[side],b=g.boards[1-side],v=g.stats[side]
  if(a.filter(i=>group(i,'Павшие')).length>=4)v.fallen=1
  for(const i of a)for(const [pool,board,tag] of [[links,a,'a'],[rivals,b,'b']]){
- if(!pool[i]?.some(j=>board.includes(j)))continue
+ if(!pool[printedId(i)]?.some(j=>hasPrinted(board,j)))continue
  const key=g.rounds.length+'-'+tag+i
  if(!v.used.includes(key)){v.used.push(key);v.combo++;v.links++}
  }
@@ -4333,7 +4358,7 @@ function ravenTurn(g){
     if(guard&&!defense&&!state.magic.supply1)continue
     const {held,states,dead,discard}=state.magic
     const next={...state,boards:state.boards.map(b=>b.slice()),magic:{
-     balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
+     copies048:state.magic.copies048,balance047:state.magic.balance047,rework046:state.magic.rework046,rw046ice0:state.magic.rw046ice0,rw046ice1:state.magic.rw046ice1,rw046command0:state.magic.rw046command0,rw046command1:state.magic.rw046command1,balance045:state.magic.balance045,ladron044:state.magic.ladron044,godLab043:state.magic.godLab043,diplomacyUnique042:state.magic.diplomacyUnique042,rowAura042:state.magic.rowAura042,exhaustion031:state.magic.exhaustion031,balance030:state.magic.balance030,gods026:state.magic.gods026,summon025:state.magic.summon025,summonTest:state.magic.summonTest,ratAura:state.magic.ratAura,formationTest:state.magic.formationTest,auraTest:state.magic.auraTest,tokenPowerTest:state.magic.tokenPowerTest,gods024:state.magic.gods024,balance023:state.magic.balance023,directed022:state.magic.directed022,balance018:state.magic.balance018,balance017:state.magic.balance017,rows013:state.magic.rows013,knights019:state.magic.knights019,aura617:state.magic.aura617,balance614:state.magic.balance614,opened614:state.magic.opened614,balance613:state.magic.balance613,supply1:state.magic.supply1,pantheon55:state.magic.pantheon55,diplomacy54:state.magic.diplomacy54,balance53:state.magic.balance53,casts52:state.magic.casts52,held:held.map(m=>({...m})),states:states.map(m=>Object.fromEntries(Object.entries(m).map(([k,o])=>[k,{...o}]))),
      dead:dead.map(a=>a.slice()),discard:discard.map(a=>a.slice())}}
     const sim=arc(next)
     sim.apply(side,i,v,true)
@@ -4367,7 +4392,7 @@ function ravenTurn(g){
  for(const m of short){
   const rest=hand.filter(i=>i!==m.i)
   // Plausible counters from public information only. No private draw or stock.
-  const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])].filter(i=>i<400)
+  const exposed=[...g.boards[0],...g.rounds.flatMap(r=>r.left),...g.magic.dead[0],...(g.spent?.[0]||[])].map(printedId).filter(i=>i<400)
   const replies=passed||!rest.length||!enemyCount?[]:choices(m.next,g.level==='flock'?g.hands[0]:[175,174,59, ...g.boards[0].flatMap(i=>links[i]||[]).slice(0,2),42]
    .filter((i,k,a)=>a.indexOf(i)===k&&!exposed.includes(i)&&allIds.includes(i)&&!(g.magic.supply1?capError:legacyCapError)([...new Set([...exposed,i])])),0)
   const reply=replies[0]
@@ -4400,7 +4425,7 @@ function startHands(g){
  lockHand(g,1,weak.slice(0,g.swaps[1]))
 }
 function table(w,p,level){
- const g={magic:{balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
+ const g={magic:{copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]},tactical:true,starter:p.me,drawn:[[],[]],id:++w.seq,a:p.me,b:0,level,boards:[[],[]],pass:[false,false],rounds:[],wa:0,wb:0,turn:p.me,step:0,hands:[],stocks:[],swaps:[2,2],stats:[],day:p.day}
  seat(g,p)
  if(ravenAdvanced(level)){
  const recentGods=(p.log||[]).filter(e=>e.level===level&&divine(e.ravenGod)).slice(0,2).map(e=>e.ravenGod)
