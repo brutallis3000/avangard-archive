@@ -1777,7 +1777,7 @@ const fullArt=i=>missionArt(i)||order.includes(i)||typeof cards[i]?.[2]==='numbe
 function supplyLabel(i){
  return Object.hasOwn(supplyPrices,i)?supplyCost(i)+' ОС':''
 }
-const spellArt=i=>({230:179,231:175,232:177,233:181,234:173,235:176,236:182,237:178,238:184,239:174})[i]??i;
+const spellArtStyle=i=>i>=230&&i<=239?'background-image:url(/cards/paintings/spells057/'+i+'.webp);background-size:cover;background-position:center':'background-position:'+((i-173)%4*100/3)+'% '+(Math.floor((i-173)/4)*50)+'%';
 function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish=null){
  const instance=i; i=printedId(i)
  const price=['zoom','study','lotCard','returnNotes'].includes(act)?supplyLabel(i):''
@@ -1787,7 +1787,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  const src=diamond&&!matchMedia('(prefers-reduced-motion: reduce)').matches?diamondSrc(i):staticSrc;
  return `<button class="tile ${summoned?'summonedToken'+(tokenIllustrated?' tokenIllustrated':''):''} ${type==="Маршалы"?"marshal":""} ${order.includes(i)&&epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${diamond?'diamond':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''} ${albumNew?'albumNew':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${instance}" aria-label="${esc(title)} · ${rarity(i)}${diamond?' · Алмазная':gilded?' · Золото':''}${price?' · '+price:''}${albumNew?' · Новинка':''}">
- <span ${isSpell(i)?'style="background-position:'+((spellArt(i)-173)%4*100/3)+'% '+(Math.floor((spellArt(i)-173)/4)*50)+'%"':''} class="art${illustrated?' painting':''}">${summoned&&!tokenIllustrated?'<span class="tokenEmblem" aria-hidden="true">✦</span>':''}${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="${act==='zoom'||act==='lotCard'?'lazy':'eager'}" decoding="async">`:''}</span>
+ <span ${isSpell(i)?'style="'+spellArtStyle(i)+'"':''} class="art${illustrated?' painting':''}">${summoned&&!tokenIllustrated?'<span class="tokenEmblem" aria-hidden="true">✦</span>':''}${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="${act==='zoom'||act==='lotCard'?'lazy':'eager'}" decoding="async">`:''}</span>
  ${diamond?'<span class="diamondGem" aria-hidden="true">◆</span>':''}
  ${albumNew?'<span class="albumNewBadge">✦ Новинка</span>':''}
  ${i===0?'<span class="heroCrest" title="Авангард" aria-hidden="true"></span>':''}
