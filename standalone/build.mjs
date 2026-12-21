@@ -20,6 +20,7 @@ function replaceOnce(html, from, to) {
 }
 
 const files = new Set([
+  'feedback/index.html', 'feedback/council.css', 'feedback/council.js',
   'assets/vendor/SUPABASE-LICENSE', 'assets/vendor/supabase-2.120.1.js',
   'cards/field.js', 'cards/grimoire.css', 'cards/honor.css',
   'cards/engine/rules.mjs', 'winter26/valley.webp', 'pve/combat.mjs',
@@ -92,3 +93,4 @@ write('manifest.webmanifest', JSON.stringify({
   icons:[...([192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png?v=20261221-gemini',sizes:size+'x'+size,type:'image/png',purpose:'any'}))),{src:'/standalone/icons/mardita-maskable-512.png?v=20261221-gemini',sizes:'512x512',type:'image/png',purpose:'maskable'}]
 }, null, 2))
 console.log('Гримуар собран в',out)
+
