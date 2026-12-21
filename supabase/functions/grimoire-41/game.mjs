@@ -741,6 +741,49 @@ function upgradePlayer(p){
   else expandDeck(slot.cards,p.bag)
  }
 }
+// Canonical practice replay. Only player decisions travel over the bridge.
+function baptismReplay(trace){
+ if(!Array.isArray(trace)||trace.length>14)return null
+ const hand=[38,8,2,18,15,175,104,3,7,10],stock=[12,16,20,1,6,9,13,17,19,23]
+ const g={a:1,b:-1,opener:1,tactical:true,magic:modernMagic(),boards:[[],[]],rounds:[],step:0}
+ const score=()=>[arc(g).score(0),arc(g).score(1)]
+ let mine=0,foe=0,passed=false,done=false,target=false
+ const play=(side,id,v=null)=>{
+  if(!side)hand.splice(hand.indexOf(id),1)
+  arc(g).apply(side,id,v)
+  g.step++
+ }
+ const plan=[[38,3],[8,2],[0,15],[2,7],[18,1],[0],[15,8],[175],[8,38],[104,20]]
+ function options(n){
+  if(done)return []
+  if(n<plan.length)return [plan[n][0]]
+  return [0,...hand.filter(id=>[3,7,10].includes(id))]
+ }
+ for(const [n,id] of trace.entries()){
+  if(!options(n).includes(id))return null
+  const reply=plan[n]?.[1]
+  if(!id){
+   const [a,b]=score()
+   if(a>=b)mine++
+   if(b>=a)foe++
+   g.rounds.push({a,b,left:g.boards[0],right:g.boards[1]})
+   done=Math.max(mine,foe)>=2||g.rounds.length===3
+   if(done)continue
+   g.boards=carryOver(g)
+   g.magic.casts52=[0,0]
+   hand.push(...stock.splice(0,Math.min(3,10-hand.length)))
+   passed=false
+  }else if(target){
+   play(0,175,id)
+   target=false
+  }else if(id===175)target=true
+  else play(0,id)
+  if(reply)play(1,reply)
+  if(n===1||n===9)passed=true
+ }
+ return {g,hand,options:options(trace.length),target,passed,score:score(),mine,foe,done}
+}
+
 export function run(w,id,act,b={},now=Date.now()){
  check(Number.isSafeInteger(id)&&id>0)
  const player=n=>w.players.find(v=>v.me===n)
@@ -752,6 +795,7 @@ export function run(w,id,act,b={},now=Date.now()){
   const seen=[...new Set([...(p.albumSeen||[]),...b.albumSeen].filter(valid))].sort((a,b)=>a-b)
   if(seen.length)p.albumSeen=seen
  }
+ const firstVisit=!p.slots&&!p.honors&&!p.rev&&!p.log?.length&&!p.wins&&!p.lesson
  book(p)
  w.rankings??={}
  publishRank(w,p)
@@ -768,7 +812,7 @@ export function run(w,id,act,b={},now=Date.now()){
  const last=p.day;refresh(p,now)
  if(!p.tasks)p.tasks=newWeek(p,p.week)
  if(!p.dailies){p.roll=true;p.dailies=newDailies(p)}
- let g=w.games.find(g=>[g.a,g.b].includes(id)),extraData={}
+ let g=w.games.find(g=>[g.a,g.b].includes(id)),extraData=firstVisit?{lesson:'new'}:{}
  const {x,y}=b
 
 // A ticket belongs to one account. Pair IDs prevent stale confirmations.
@@ -898,6 +942,23 @@ if(act!=='read'&&act!=='pulse'){
  check(earned===b.quote,'Стоимость изменилась. Проверь повторы.')
  for(const {i,n} of plan)for(let variant=0;variant<3;variant++)for(let k=0;k<n[variant];k++)drop(p,i,variant)
  p.dust+=earned;break}
+ case 'lessonDeck':{
+  check(!g&&!ticket&&Number.isInteger(b.slot)&&b.slot>=0&&b.slot<5&&!p.slots[b.slot])
+  validateDeck(b.deck,p.bag)
+  p.slots[b.slot]={name:'Боевое крещение',cards:b.deck.slice()}
+  break
+ }
+ case 'baptism':{
+  check(!g&&!ticket)
+  const result=baptismReplay(b.trace)
+  check(result?.done&&result.mine===2&&result.foe===1,'Заверши все три раунда.')
+  if(!book(p).baptism&&!p.awardCoins?.[151]){
+   book(p).baptism=1
+   p.packs++
+  }
+  p.lesson='done'
+  break
+ }
  case 'selectDeck':
  case 'deck':{
  const slot=b.slot===undefined&&act==='deck'?p.activeSlot:b.slot
@@ -1099,7 +1160,8 @@ const missions=['Горящий архив','Последний эксперим
   ["rClose","Одним очком",20,"Выиграй у Ворона матч и его последний раунд ровно с перевесом в 1 очко."],
   ["rivalsMark","Разные знамена",30,"Победи 5 разных игроков без бога в своём стартовом составе.",5],
   ["jobs","Снабженец",20,"Заверши 60 ежедневных поручений. Недельные и бонус за три задания не считаются.",60],
-  ["jobs","Интендант",30,"Заверши 100 ежедневных поручений. Недельные и бонус за три задания не считаются.",100]
+  ["jobs","Интендант",30,"Заверши 100 ежедневных поручений. Недельные и бонус за три задания не считаются.",100],
+  ["baptism","Боевое крещение",100,"Заверши обучение с Вороном.",1]
  ]
  more.forEach(([id,name,price,task,goal])=>add(id,name,task,goal))
  const honorPrices=[5,5,5,10,10,5,10,20,5,10,5,5,10,10,5,5,10,10,20,20,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,20,10,5,5,10,5,10,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,5,5,10,5,10,30,5,10,20,10,20,30,50,5,20,50,10,20,30,50,10,100,20,5,5,10,20,10,20,5,10,10,10,5,5,10,20,5,5,10,20,50,100,...more.map(a=>a[2])]
@@ -1107,9 +1169,9 @@ const missions=['Горящий архив','Последний эксперим
  const reward=n=>levels.filter(a=>n>=a[0]).at(-1)
  const backs=['Печать Цитадели','Пламя Мардиты','Око Мардиты','Доктор Фулько','Чёрные перья','Кровавый след','Зимняя стража','Клятва маршала','Горящий архив','Печать Октавии','Полярная звезда','Багровая луна','Память павших','Роза ветров','Терновый венец']
  const frames=['Лунное серебро','Золото Цитадели','Воронёная сталь','Янтарь','Кровавый опал','Малахит','Северный лёд','Аметист','Розовое золото','Белое пламя']
- const titles=['Хранитель Гримуара','Бессмертный','Охотник за головами','Палач Цитадели','Убийца легенд','Живая легенда','Ветеран Цитадели','Архивариус','Непобеждённый','Бич Авангарда','Гроза Цитадели','Хозяин башни','Правая рука','Каменщик','Переписчик','Курьер','Опасный противник','Заноза','Хранитель летописи','Голос Мардиты']
+ const titles=['Хранитель Гримуара','Бессмертный','Охотник за головами','Палач Цитадели','Убийца легенд','Живая легенда','Ветеран Цитадели','Архивариус','Непобеждённый','Бич Авангарда','Гроза Цитадели','Хозяин башни','Правая рука','Каменщик','Переписчик','Курьер','Опасный противник','Заноза','Хранитель летописи','Голос Мардиты','Новобранец Авангарда']
  const groups=[backs,frames,titles],labels=['Рубашки','Рамки','Титулы']
- const clues=[['10 достижений','50 достижений','100 достижений','Пройти главу','50 побед над Вороном','30 наград за серии',35,3,1,2,20,76,42,19,79],['25 достижений','75 достижений',10,25,70,43,14,86,60,80],['75 достижений','100 достижений',71,72,76,79,7,99,69,70,68,84,94,40,51,92,67,9,8,90]]
+ const clues=[['10 достижений','50 достижений','100 достижений','Пройти главу','50 побед над Вороном','30 наград за серии',35,3,1,2,20,76,42,19,79],['25 достижений','75 достижений',10,25,70,43,14,86,60,80],['75 достижений','100 достижений',71,72,76,79,7,99,69,70,68,84,94,40,51,92,67,9,8,90,151]]
 function duelRecord(x,e,id){
  if(!e.credited)return
  const win=e.result===id,opp=e.a===id?e.b:e.a
