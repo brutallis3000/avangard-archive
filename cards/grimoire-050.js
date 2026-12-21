@@ -2348,7 +2348,7 @@ function zoom(i,inspect=false,foreign=false,deckView=false,path=[],panel=dialog,
  const h=card(i,foreign)
  const match=mode==='Дуэль'?(bot||s.battle):null,side=match?mineSide(match)^Number(foreign):0
  const activeRow=inspect&&match?.magic&&match.boards[side].includes(i)?arc(match).pos(side,i):row(i)
- show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
+ show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${mode==='Колода'&&!inspect?baptism.combo(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
 }
 function rewardsPanel(){
  if(!s.me)return '';
@@ -2443,10 +2443,10 @@ function deckAction(i,explain=false){
  (!explain&&reason&&draft.length<DECK_SIZE?'<small class="supplyIssue">'+esc(reason)+'</small>':'')
 }
 function deckGrid(ids){
- ids=ids.filter(matches);
+ ids=ids.filter(matches).filter(baptism.visible);
  if(supplyOrder)ids.sort((a,b)=>((supplyPrices[a]??0)-(supplyPrices[b]??0))*(supplyOrder==='ОС ↑'?1:-1))
  if(!ids.length)return '<p>'+(tier||supplyFilter||deckGroup||deckLane||queries[mode]?'Нет подходящих карт':'Пусто')+'</p>';
- return '<div class="grid">'+ids.map(i=>'<div class="deckItem">'+tile(i,'study')+deckAction(i)+'</div>').join('')+'</div>'
+ return '<div class="grid">'+ids.map(i=>'<div class="deckItem'+baptism.highlight(i)+'">'+tile(i,'study')+deckAction(i)+baptism.link(i)+'</div>').join('')+'</div>'
 }
 function deckSlots(edit){
  const canSave=edit&&checkDeck(draft,s.bag).valid
@@ -2516,7 +2516,7 @@ function editor(){
  const budget=state.error?esc(state.error):'Свободно '+state.left+' ОС'+(state.reserve?' · На остальные места нужно хотя бы '+state.reserve+' ОС':'')
  const counts=marks.map((m,r)=>'<span>'+m+' <b>'+lane(draft,r).length+'</b></span>').join('')
  const fill=!state.valid&&!capError([],s.bag)?btn('supplyFill',state.error?'Уложить в 100 ОС':'Дополнить до 20'):''
- return '<h2>Мои колоды</h2>'+deckSlots(true)+patronShelf()+
+ return '<h2>Мои колоды</h2>'+deckSlots(true)+patronShelf()+baptism.panel()+
  '<p>Собери 20 разных карт на 100 очков снабжения (ОС) или меньше. Можно взять одного бога и до четырёх заклинаний. Ограничений по редкости нет. Золотая и обычная версии стоят одинаково.</p>'+
  '<div class="distribution">'+counts+'</div>'+
  '<section class="supplyBar" aria-label="Состав колоды"><div class="supplyStats" role="status">'+
@@ -3026,7 +3026,7 @@ new MutationObserver(()=>{
 }).observe(section,{attributes:true,attributeFilter:['class']});
 
 const HonorUI=(()=>{
- const cats=['Хроники','Испытания','Тактика','Врата','Соратники','Колода','Арена','Охота','Ворон','Наследие','Мастерство тактики','Ветераны PvP','Испытания кампании','Коллекционер','Особые испытания'];
+ const cats=['Хроники','Испытания','Тактика','Врата','Соратники','Колода','Арена','Охота','Ворон','Наследие','Мастерство тактики','Ветераны PvP','Испытания кампании','Коллекционер','Особые испытания','Обучение'];
 const missions=['Горящий архив','Последний эксперимент','Последний долг маршала','Врата катакомб'].map(t=>[t])
  const list=[],add=(id,name,task,goal=1)=>list.push({id,name,task,goal,cat:Math.floor(list.length/10)})
  const tiers=(id,task,goals,names)=>goals.forEach((v,i)=>add(id,names[i],task,v))
@@ -3143,7 +3143,8 @@ const missions=['Горящий архив','Последний эксперим
   ["rClose","Одним очком",20,"Выиграй у Ворона матч и его последний раунд ровно с перевесом в 1 очко."],
   ["rivalsMark","Разные знамена",30,"Победи 5 разных игроков без бога в своём стартовом составе.",5],
   ["jobs","Снабженец",20,"Заверши 60 ежедневных поручений. Недельные и бонус за три задания не считаются.",60],
-  ["jobs","Интендант",30,"Заверши 100 ежедневных поручений. Недельные и бонус за три задания не считаются.",100]
+  ["jobs","Интендант",30,"Заверши 100 ежедневных поручений. Недельные и бонус за три задания не считаются.",100],
+  ["baptism","Боевое крещение",100,"Заверши обучение с Вороном.",1]
  ]
  more.forEach(([id,name,price,task,goal])=>add(id,name,task,goal))
  const honorPrices=[5,5,5,10,10,5,10,20,5,10,5,5,10,10,5,5,10,10,20,20,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,20,10,5,5,10,5,10,5,5,5,5,5,5,5,5,5,5,5,5,5,5,10,5,5,10,5,10,30,5,10,20,10,20,30,50,5,20,50,10,20,30,50,10,100,20,5,5,10,20,10,20,5,10,10,10,5,5,10,20,5,5,10,20,50,100,...more.map(a=>a[2])]
@@ -3151,9 +3152,9 @@ const missions=['Горящий архив','Последний эксперим
  const reward=n=>levels.filter(a=>n>=a[0]).at(-1)
  const backs=['Печать Цитадели','Пламя Мардиты','Око Мардиты','Доктор Фулько','Чёрные перья','Кровавый след','Зимняя стража','Клятва маршала','Горящий архив','Печать Октавии','Полярная звезда','Багровая луна','Память павших','Роза ветров','Терновый венец']
  const frames=['Лунное серебро','Золото Цитадели','Воронёная сталь','Янтарь','Кровавый опал','Малахит','Северный лёд','Аметист','Розовое золото','Белое пламя']
- const titles=['Хранитель Гримуара','Бессмертный','Охотник за головами','Палач Цитадели','Убийца легенд','Живая легенда','Ветеран Цитадели','Архивариус','Непобеждённый','Бич Авангарда','Гроза Цитадели','Хозяин башни','Правая рука','Каменщик','Переписчик','Курьер','Опасный противник','Заноза','Хранитель летописи','Голос Мардиты']
+ const titles=['Хранитель Гримуара','Бессмертный','Охотник за головами','Палач Цитадели','Убийца легенд','Живая легенда','Ветеран Цитадели','Архивариус','Непобеждённый','Бич Авангарда','Гроза Цитадели','Хозяин башни','Правая рука','Каменщик','Переписчик','Курьер','Опасный противник','Заноза','Хранитель летописи','Голос Мардиты','Новобранец Авангарда']
  const groups=[backs,frames,titles],labels=['Рубашки','Рамки','Титулы']
- const clues=[['10 достижений','50 достижений','100 достижений','Пройти главу','50 побед над Вороном','30 наград за серии',35,3,1,2,20,76,42,19,79],['25 достижений','75 достижений',10,25,70,43,14,86,60,80],['75 достижений','100 достижений',71,72,76,79,7,99,69,70,68,84,94,40,51,92,67,9,8,90]]
+ const clues=[['10 достижений','50 достижений','100 достижений','Пройти главу','50 побед над Вороном','30 наград за серии',35,3,1,2,20,76,42,19,79],['25 достижений','75 достижений',10,25,70,43,14,86,60,80],['75 достижений','100 достижений',71,72,76,79,7,99,69,70,68,84,94,40,51,92,67,9,8,90,151]]
 
  let group=-1,filter='',query='',tab=0,skin=null;
  const pages=['Достижения','Доска розыска','Персонализация'];
@@ -3357,7 +3358,7 @@ const missions=['Горящий архив','Последний эксперим
   paint();
   focusOn(`[data-origin="${source}"][data-x="${item}"]`,'center');
  }
- function achievements(){if(origin)return requirement();const n=list.filter((a,i)=>progress(i)>=a.goal).length;return `<div class="hcover"><h2>Летопись славы</h2><b>${n} из 150 открыто</b> <progress max="150" value="${n}"></progress></div><p>За достижения начислено <b>${Object.values(s.hall.paid||{}).reduce((a,b)=>a+b,0)} из ${honorPrices.reduce((a,b)=>a+b,0)} монет Ворона</b>. Награда выдаётся один раз. Для старых рубашек, рамок и титулов считаются первые 100 достижений.</p><div class="hnav">${['Все',...cats].map((x,i)=>btn('honGroup',x,i-1,false,group===i-1?'gold':'')).join('')}</div><div class="hnav"><input id="honQuery" aria-label="Поиск достижений" placeholder="Поиск достижений" value="${esc(query)}"><select id="honFilter" aria-label="Статус">${[['','Все статусы'],['yes','Открытые'],['no','Закрытые']].map(([v,t])=>`<option value="${v}" ${v===filter?'selected':''}>${t}</option>`).join('')}</select></div><div id="honResults" class="hgrid">${results()}</div>`}
+ function achievements(){if(origin)return requirement();const n=list.filter((a,i)=>progress(i)>=a.goal).length;return `<div class="hcover"><h2>Летопись славы</h2><b>${n} из 151 открыто</b> <progress max="151" value="${n}"></progress></div><p>За достижения начислено <b>${Object.values(s.hall.paid||{}).reduce((a,b)=>a+b,0)} из ${honorPrices.reduce((a,b)=>a+b,0)} монет Ворона</b>. Награда выдаётся один раз. Для старых рубашек, рамок и титулов считаются первые 100 достижений.</p><div class="hnav">${['Все',...cats].map((x,i)=>btn('honGroup',x,i-1,false,group===i-1?'gold':'')).join('')}</div><div class="hnav"><input id="honQuery" aria-label="Поиск достижений" placeholder="Поиск достижений" value="${esc(query)}"><select id="honFilter" aria-label="Статус">${[['','Все статусы'],['yes','Открытые'],['no','Закрытые']].map(([v,t])=>`<option value="${v}" ${v===filter?'selected':''}>${t}</option>`).join('')}</select></div><div id="honResults" class="hgrid">${results()}</div>`}
  const prize=n=>{const r=levels.filter(a=>n>=a[0]).at(-1);return r?[r[2]&&r[2]+' мон.',r[3]&&r[3]+' пыли',r[4]&&'1 бустер'].filter(Boolean).join(' + '):'Вне розыска'};
  function board(){const h=s.hall,rows=h.leaders||[];return `<div class="harvest"><h2>Кровавая жатва</h2>${identity(h.self,portrait())}<p>Твоя серия: ${h.self.n} · ${rows.some(p=>p.id===s.me)?'В розыске':'Вне розыска'}</p></div><p>Розыск открывается после трёх зачётных побед над минимум двумя разными игроками. Награда за одного соперника — не чаще раза в 24 часа. Прямой вызов доступен тройке лидеров.</p>${rows.length?`<div class="posters">${rows.map((p,i)=>`<article class="poster ${i<3?'top':''}"><small>${i<3?'♛ '+(i+1):'Розыск'} · ${p.n} побед подряд</small>${identity(p)}${back(p.skin?.[0])}<h3>${esc(p.name)}</h3><p>${p.wait?'Выплата на паузе · '+Math.ceil(p.wait/3600000)+' ч':prize(p.n)}</p>${i<3&&p.id!==s.me?btn('honChallenge','Вызвать на дуэль',p.id,!!s.battle||!!s.search||!!h.invites?.length,'gold'):''}</article>`).join('')}</div>`:'<p>Пока нет игроков в розыске.</p>'}`}
  function invites(){const h=s.hall;if(!h)return '';return (h.invites||[]).map(t=>`<div class="box line"><strong>${t.to===s.me?'Тебя вызывают на дуэль · игрок №'+t.from:'Вызов отправлен · игрок №'+t.to}</strong>${t.to===s.me?btn('honAccept','Принять',t.token,false,'gold'):''}${btn('honRefuse',t.to===s.me?'Отказать':'Отменить',t.token)}</div>`).join('')}
@@ -3467,7 +3468,7 @@ function paint(){
  entrances();
  const table=mode==='Дуэль'&&(bot||s.battle)
  GrimoireField.huntAfter(ui,hunt,table,table?mineSide(table):0)
- MarditaMutantFX.update(ui,table,table?mineSide(table):0,row)
+ window.MarditaMutantFX?.update(ui,table,table?mineSide(table):0,row)
  GrimoireField.presence(client,ui,!s.guest&&mode==='Дуэль'&&s.battle?.b&&!s.battle.done?(s.battle.bot?(['raven','flock'].includes(s.battle.level)?'raven':null):'pvp'):null);
  if(restore&&choice===restore.i&&mode==='Дуэль'&&s.battle&&$('.hand')){
   if([183,24].includes(restore.i)&&dialog.open)aiming=restore
@@ -3566,7 +3567,7 @@ function pantheon(){
 }
 function quests(){
  const weekly=s.tasks.map(t=>task(t,-1)).join('')
- return title('Поручения Ворона',btn('page','К дуэлям','Дуэль',false,'gold'))+
+ return (!s.battle&&!s.search&&!bot?'<button data-bt-menu>Боевое крещение</button>':'')+title('Поручения Ворона',btn('page','К дуэлям','Дуэль',false,'gold'))+
  '<p>За вход — 5 карт без гарантии редкости. Обновление в 00:00 МСК. '+(s.roll?'Можно заменить одно незавершённое поручение.':'Сегодня замена уже использована.')+'</p>'+
  '<div class="quests">'+s.dailies.map(task).join('')+'</div>'+
  pantheon()+ '<div class="terms"><b>Награды приходят автоматически.</b> Заверши матч без сдачи за один игровой день. Обоим нужно сыграть от 3 карт за матч и закончить хотя бы 2 раунда. Все полноценные дуэли с одним соперником идут в зачёт без лимита. Боты тоже учитываются в заданиях без требования PvP. Связка засчитывается, когда активируется эффект с конкретной картой, один раз за раунд для каждого такого эффекта.</div>'+
@@ -3674,6 +3675,7 @@ async function rpc(act='read',payload={},silent=false){
  const registeredSession=session?.user?.id&&!session.user.is_anonymous?session:null
  const key=registeredSession?.user.id||'guest'
  if(gameKey!==key){
+  baptism.reset()
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
@@ -3779,7 +3781,7 @@ async function rpc(act='read',payload={},silent=false){
    if(g.preparing&&(!prior?.preparing||prior.id!==g.id))$('.hand')?.scrollIntoView({block:'center'})
    if(prior?.preparing&&!g.preparing) $('.palm')?.scrollIntoView({block:'center'})
   }
- }}if(!silent&&!err&&act==='read'&&!s.search){if(!urlParams.has('section')&&!invitation){announceChronicles();announceLands()}}}
+ }}if(!silent&&!err&&act==='read'&&!s.search){if(!urlParams.has('section')&&!invitation){if(!baptism.offer()){announceChronicles();announceLands()}}}}
 }
 
 ui.addEventListener('input',e=>{if(e.target.id==='honQuery')HonorUI.query(e.target.value)});
@@ -3810,6 +3812,7 @@ ui.addEventListener('click',e=>{
 root.addEventListener('click',async e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
  const a=b.dataset.a,i=Number(b.dataset.x);
+ if(a==='pass'&&!baptism.confirmPass())return
  if(a==='inspectBotBack')return show(GrimoireField.inspectBotBack('raven'))
  if(a.startsWith('hon'))return HonorUI.action(a,i,b.dataset.origin);
  if(a==='turnCard')return zoom(i,true,b.dataset.side==='foe',false,[],turnDetail)
@@ -4101,6 +4104,7 @@ function makeGuest(){
  if(!checkDeck(deck).valid)deck.splice(0,deck.length,...completeDraft(deck,ordinaryIds))
  return {players:[{me:1,deck,bag:deck.slice(),foils:[],packs:0,coins:0,dust:0,wins:0,rev:0,receipts:[],log:[]}],games:[],offers:[],seq:0}
 }
+const links={185:[27,186,187,188,189,190],188:[27,185,186,187,189,190],1:[9],2:[100],3:[44],4:[13],6:[7],7:[6],8:[38],9:[2],14:[94],15:[97],16:[30,4,36,80],17:[97],18:[12],20:[34,125],22:[14],23:[86],30:[2,16,66],31:[4,16,36,80],36:[32],37:[11,46],38:[8],40:[41],41:[40],44:[3],45:[3,4,7,9,13],47:[92],48:[97],49:[93],50:[56,2],52:[51],54:[79],65:[103],73:[70],76:[3],77:[75],83:[84],84:[83],88:[86],91:[24],92:[94],94:[92],100:[2],109:epics,135:[134],139:order.filter(v=>v!==139),110:[109],121:[24,44],122:[43],123:[19],125:[79],126:[68],128:[12,14],129:[31],130:[40,41],131:[85],141:[55,56],142:[25],143:[86,88,2],144:[83,84,85],145:[76],146:[79],147:[],148:[92,5],149:[4,5],150:[2,41],151:[81],152:[93],153:[90,53,91],154:[103],155:[85],156:[78],157:[77],158:[142],159:[5],160:[6,4]}
 const guestRun=(()=>{
 const check=(v,msg='Действие недоступно. Обнови игру.')=>{if(!v)throw new Error(msg)}
 const rand=n=>Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]/4294967296*n)
@@ -4205,7 +4209,7 @@ function pay(p,k,n){
  if(p.dailies.includes(j)&&k!=='streak'){seal(p);pay(p,'streak',1);pay(p,'daily',1)}
  }
 }
-const links={185:[27,186,187,188,189,190],188:[27,185,186,187,189,190],1:[9],2:[100],3:[44],4:[13],6:[7],7:[6],8:[38],9:[2],14:[94],15:[97],16:[30,4,36,80],17:[97],18:[12],20:[34,125],22:[14],23:[86],30:[2,16,66],31:[4,16,36,80],36:[32],37:[11,46],38:[8],40:[41],41:[40],44:[3],45:[3,4,7,9,13],47:[92],48:[97],49:[93],50:[56,2],52:[51],54:[79],65:[103],73:[70],76:[3],77:[75],83:[84],84:[83],88:[86],91:[24],92:[94],94:[92],100:[2],109:epics,135:[134],139:order.filter(v=>v!==139),110:[109],121:[24,44],122:[43],123:[19],125:[79],126:[68],128:[12,14],129:[31],130:[40,41],131:[85],141:[55,56],142:[25],143:[86,88,2],144:[83,84,85],145:[76],146:[79],147:[],148:[92,5],149:[4,5],150:[2,41],151:[81],152:[93],153:[90,53,91],154:[103],155:[85],156:[78],157:[77],158:[142],159:[5],160:[6,4]}
+
 const rivals={5:[110],11:[70],12:[95],20:[79],21:order,37:[94],39:[104],42:[119],46:order,48:[26,27,95]}
 function track(g){
  for(let side of [0,1]){
@@ -5106,6 +5110,10 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
     summary.title='Правила, награды и обновления'
     summary.setAttribute('aria-label',identity+' · Правила, награды и обновления')
     extras.open=false
+    const lessonButton=document.createElement('button')
+    lessonButton.textContent='Боевое крещение'
+    lessonButton.dataset.btMenu=''
+    if(!s.battle&&!bot&&!s.search)status.append(lessonButton)
     extras.replaceChildren(summary,status)
     for(const entry of ui.querySelectorAll(':scope > details.rules')){
       const recent=entry.querySelector('summary')?.textContent==='Последние награды'
@@ -5489,6 +5497,252 @@ function createSoundtrack(refresh, isToggle) {
       }
     })
   }
+})()
+
+function modernMagic(){return {copies048:true,balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,diplomacyUnique042:true,rowAura042:true,exhaustion031:true,balance030:true,gods026:true,summon025:true,summonTest:[[26,67,95,119,120,122,125,130,148],[26,67,95,119,120,122,125,130,148]],ratAura:true,formationTest:2,auraTest:4,tokenPowerTest:2,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,rows013:true,knights019:true,aura617:true,reserve616:true,balance613:true,balance614:true,supply1:true,pantheon55:true,diplomacy54:true,balance53:true,casts52:[0,0],held:[{},{}],states:[{},{}],dead:[[],[]],discard:[[],[]]}}
+// Canonical practice replay. Only player decisions travel over the bridge.
+function baptismReplay(trace){
+ if(!Array.isArray(trace)||trace.length>14)return null
+ const hand=[38,8,2,18,15,175,104,3,7,10],stock=[12,16,20,1,6,9,13,17,19,23]
+ const g={a:1,b:-1,opener:1,tactical:true,magic:modernMagic(),boards:[[],[]],rounds:[],step:0}
+ const score=()=>[arc(g).score(0),arc(g).score(1)]
+ let mine=0,foe=0,passed=false,done=false,target=false
+ const play=(side,id,v=null)=>{
+  if(!side)hand.splice(hand.indexOf(id),1)
+  arc(g).apply(side,id,v)
+  g.step++
+ }
+ const plan=[[38,3],[8,2],[0,15],[2,7],[18,1],[0],[15,8],[175],[8,38],[104,20]]
+ function options(n){
+  if(done)return []
+  if(n<plan.length)return [plan[n][0]]
+  return [0,...hand.filter(id=>[3,7,10].includes(id))]
+ }
+ for(const [n,id] of trace.entries()){
+  if(!options(n).includes(id))return null
+  const reply=plan[n]?.[1]
+  if(!id){
+   const [a,b]=score()
+   if(a>=b)mine++
+   if(b>=a)foe++
+   g.rounds.push({a,b,left:g.boards[0],right:g.boards[1]})
+   done=Math.max(mine,foe)>=2||g.rounds.length===3
+   if(done)continue
+   g.boards=carryOver(g)
+   g.magic.casts52=[0,0]
+   hand.push(...stock.splice(0,Math.min(3,10-hand.length)))
+   passed=false
+  }else if(target){
+   play(0,175,id)
+   target=false
+  }else if(id===175)target=true
+  else play(0,id)
+  if(reply)play(1,reply)
+  if(n===1||n===9)passed=true
+ }
+ return {g,hand,options:options(trace.length),target,passed,score:score(),mine,foe,done}
+}
+
+const baptism=(()=>{
+ const box=document.createElement('dialog'),style=document.createElement('style')
+ box.id='baptism'
+ box.setAttribute('aria-label','Боевое крещение')
+ root.append(style,box)
+ style.textContent=`
+ #baptism{box-sizing:border-box;width:min(610px,96vw);max-width:96vw;max-height:95dvh;overflow:auto;padding:clamp(12px,3vw,24px);margin:auto;color:#f1e4ce;border:1px solid #ae8751;border-radius:16px;background:radial-gradient(ellipse at top,#273344,#101520 70%);font:15px/1.45 system-ui;text-align:left;overscroll-behavior:contain}
+ #baptism::backdrop{background:#030611db}
+ #baptism h2{color:#ffe0a2;font:600 25px Georgia;margin:10px 0}
+ #baptism header,#baptism .btScore,.btBar{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+ #baptism header{color:#e6c690;font-size:13px;border-bottom:1px solid #ffffff24;padding-bottom:8px}
+ #baptism p{margin:10px 0;color:#e3e6ee}
+ #baptism .btNote{background:#0b111c;padding:10px;border-left:3px solid #d6aa69}
+ #baptism button,.btBar button,.deckItem .btLink{white-space:normal;height:auto;min-height:38px;line-height:1.3;padding:8px;border-radius:8px;cursor:pointer;font-size:14px}
+ #baptism .btNext{border:1px solid #f9cd7e;color:#ffe7bd;background:#51341d;box-shadow:0 0 12px #ecaf4838}
+ .btNext:before{content:'➜ ';color:#ffda8c}
+ #baptism .btField{padding:7px 0;border-bottom:1px solid #ffffff20;font-size:13px}
+ #baptism .btUnits{display:grid;grid-template-columns:repeat(auto-fit,minmax(144px,1fr));gap:4px;margin-top:3px}
+ #baptism .btUnits button,#baptism .btUnit{display:flex;align-items:center;gap:5px}
+ #baptism .btUnit{min-width:0;background:#121c2c;border:1px solid #ffffff20;border-radius:6px;padding:4px;font-size:12px;line-height:1.28;overflow-wrap:anywhere}
+ #baptism .btUnit img{flex-shrink:0;width:30px;height:40px}
+ #baptism .btField b{white-space:nowrap;flex-shrink:0;color:#f3cd8d;margin-left:auto;font-size:17px}
+ #baptism .btUnit span{min-width:0}
+ #baptism .btUnit:has(.btSiblings){border-color:#65c692}
+ #baptism .btSiblings{color:#96efbb}
+ #baptism .btScore{font-size:16px;color:#ffdc95}
+ #baptism .btCards{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;margin:10px 0}
+ #baptism .btCards button{display:flex;align-items:center;text-align:left;gap:5px}
+ #baptism img{width:53px;height:68px;object-fit:cover;border-radius:5px}
+ #baptism small{display:block;color:#bbc4d1;font-size:13px;margin:7px 0}
+ .btBar{margin:8px 0;justify-content:flex-start}
+ .btBar .btIn,.deckItem .btIn{color:#a7f5bf;border:1px solid #64b887;background:#112e29}
+ .btBar .btHave,.deckItem .btHave{color:#ffda89;border:1px solid #daaa56;background:#362817}
+ .btBar .btMissing,.deckItem .btMissing{color:#c4c6cc;background:#282c37}
+ .deckItem.btMate{outline:2px solid #ecb952;border-radius:9px}
+ .deckItem.btMade{outline:2px solid #64b887;border-radius:9px}
+ .deckItem .btLink{width:100%;font-size:12px;padding:4px}
+ `
+ let phase,trace,chosen,pair,slot,writing=false,problem='',focus=0,only=false,passSeen=false
+ const key=kind=>'mardita.baptism.'+gameKey+'.'+kind
+ function read(k){try{return localStorage.getItem(key(k))}catch{}}
+ function save(k,v){try{localStorage.setItem(key(k),v)}catch{}}
+ const level=()=>read('level')||(s.lesson||s.guest?'Новичок':'Опытный')
+ const partners=new Map()
+ function related(i){
+  if(!partners.has(i))partners.set(i,[...new Set([...(links[i]||[]),...Object.keys(links).map(Number).filter(j=>links[j].includes(i))])].filter(j=>j!==i&&supplyPrices[j]!=null))
+  return partners.get(i)
+ }
+ const state=i=>draft?.includes(i)?'btIn':s.bag.includes(i)?'btHave':'btMissing'
+ function combo(i){
+  const ids=related(i)
+  if(!ids.length)return ''
+  return '<div class="btBar"><strong>Связки · '+name(i)+'</strong>'+ids.map(j=>'<button data-bt-view="'+j+'" class="'+state(j)+'">'+name(j)+' · '+({btIn:'в колоде',btHave:'в коллекции',btMissing:'нет карты'})[state(j)]+'</button>').join('')+'</div>'
+ }
+ function panel(){
+  return '<div class="btBar"><button data-bt-menu>Боевое крещение</button>'+(focus?'<button data-bt-filter>'+(only?'Все карты':'Только связки')+'</button><button data-bt-clear>Сбросить</button>':'<small>Нажми «Связки» под картой, чтобы увидеть её партнёров.</small>')+'</div>'+(focus?combo(focus):'')
+ }
+ function link(i){
+  const ids=related(i),n=ids.filter(j=>draft.includes(j)).length
+  return ids.length?'<button data-bt-link="'+i+'" class="btLink '+(n?'btIn':ids.some(j=>s.bag.includes(j))?'btHave':'btMissing')+'">Связки · '+n+'/'+ids.length+'</button>':''
+ }
+ function highlight(i){
+  if(level()==='Ветеран'&&!focus)return ''
+  if(focus&&!related(focus).includes(i))return ''
+  if(focus)return draft.includes(i)?' btMade':' btMate'
+  return related(i).some(j=>draft.includes(j))?(draft.includes(i)?' btMade':' btMate'):''
+ }
+ const button=(cmd,label,next=false)=>'<button data-bt="'+cmd+'" class="'+(next?'btNext':'')+'">'+label+'</button>'
+ function portrait(i){
+  const src=fullArt(i)&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':card(i)[2]
+  return typeof src==='string'&&src&&!isSpell(i)?'<img alt="" src="'+esc(src)+'">':''
+ }
+ function begin(){
+  trace=[];chosen=[];problem=''
+  const pool=completeDraft(s.deck,s.bag)
+  if(pool.length<2)pool.splice(0,pool.length,38,8)
+  const first=pool.find(i=>related(i).some(j=>pool.includes(j)))??pool[0]
+  pair=[first,related(first).find(j=>pool.includes(j))??pool.find(j=>j!==first)]
+  slot=s.slots?.findIndex(x=>!x)??-1
+  if(s.guest||s.lesson==='done'||s.slots?.some(t=>t?.name==='Боевое крещение')||!checkDeck(pool,s.bag).valid)slot=-1
+  phase='intro'
+  render()
+ }
+ function menu(){
+  if(s.battle||s.search||bot||!s.bag?.length)return
+  phase='menu';problem='';render()
+ }
+ function render(){
+  let body='',label='Настройки'
+  if(phase==='menu'){
+   body='<h2>Боевое крещение</h2><p>Помощь Ворона · '+level()+'</p><div class="btBar">'+['Новичок','Опытный','Ветеран'].map(v=>button(v,(v===level()?'✓ ':'')+v)).join('')+'</div><small>Новичок — подсказки и предупреждение о пасе. Опытный — подсветка связок. Ветеран — связки по запросу.</small>'+button('begin','Пройти обучение',true)
+  }else if(phase==='intro'){
+   label='Ворон · Введение'
+   body='<h2>Боевое крещение</h2><p>Выиграй два раунда из трёх. Когда оба пасуют, побеждает сторона с большей суммарной силой на поле. При равенстве по очку получают оба.</p><p class="btNote">Соберём колоду и сыграем короткий бой. В историю, рейтинг и поручения он не попадёт.</p><small>'+(s.guest?'Гостевой урок без наград.':s.lesson==='done'?'Повтор без наград.':'За первое прохождение — набор, 100 золота, достижение и титул.')+'</small>'+button('deck','Открыть колоду',true)
+  }else if(phase==='deck'){
+   label='Шаг 0 · Сборка колоды'
+   const n=chosen.length,i=pair[n],linked=related(pair[0]).includes(pair[1])
+   body='<h2>Колода · '+n+'/20</h2><p>20 разных карт, до 100 очков снабжения (ОС), максимум один бог и четыре заклинания.</p><b>'+chosen.reduce((a,j)=>a+supplyCost(j),0)+' / 100 ОС</b>'+
+    (n===20?'<p>'+chosen.map(name).join(' · ')+'</p>'+button('deckSave',slot<0?'Продолжить с учебной копией':'Сохранить в свободный слот №'+(slot+1),true)+ '<small>Активная колода останется прежней.</small>':
+     n===2?'<p>'+chosen.map(name).join(' + ')+'</p>'+button('fill','Дополнить до 20 карт',true):
+     '<p class="btNote">'+(n?(linked?'Есть связка с '+name(pair[0])+'. Добавь вторую карту.':'Добавь ещё одну карту. Связку попробуем в бою.'):'Выбери первую карту из своей коллекции.')+'</p><div class="btCards">'+button('add',portrait(i)+name(i)+' · '+supplyCost(i)+' ОС',true)+'</div><small>'+marks[row(i)]+' · '+esc(battleDesc(null,i))+'</small>')
+  }else if(phase==='start'){
+   label='Шаг 1 · Выбор соперника'
+   body='<h2>Тренировка с Вороном</h2><p>Для этого боя я одолжу тебе учебные карты. Начинаешь с десятью в руке. За ход играй одну карту или пасуй. Отдельного лимита ходов нет. Пустая рука означает автоматический пас.</p>'+button('fight','Новичок · начать бой',true)
+  }else{
+   const {g,options,hand,score,passed,done,target,mine,foe}=baptismReplay(trace)
+   const rounds=g.rounds.map(({a,b},j)=>'Раунд '+(j+1)+' · '+a+' : '+b).join('　')
+   label='Шаг 2 · Ворон / Новичок'
+   if(done){
+    body='<h2>Победа · '+mine+' : '+foe+'</h2><p>'+rounds+'</p>'+
+      (phase==='paid'?'<p>+100 золота · +1 набор</p><p>Достижение «Боевое крещение» и титул «Новобранец Авангарда» открыты.</p>':s.guest?'<p>Урок пройден. Награды доступны при прохождении в аккаунте.</p>':s.lesson==='done'?'<p>Боевое крещение пройдено. Повторных наград нет.</p>':'')+
+      (s.guest||s.lesson==='done'||phase==='paid'?button('exit','Завершить',true):button('claim','Получить награду',true))
+   }else{
+    const hints=[
+     'Ты начинаешь. За первую карту в первом раунде получишь +1 к счёту. Выбери Ричарда. Он встанет в Оплот. Сила всех трёх рядов складывается.',
+     'Ворон ответил Люциусом. Добавь Бенедикта в Дозор. Каждый брат получит +3 силы.',
+     'Связка дала +6. Ворон спасовал. Ты впереди! Пас завершит твои ходы до конца раунда. Забирай победу.',
+     'Ты выиграл первый раунд. Между раундами добираешь до трёх карт, максимум до десяти в руке. Ворон начал. Сыграй Келгара.',
+     'Ворон усилил Авангард. Ответь Нюктой.',
+     'Можно уступить раунд, чтобы сохранить сильные карты. После паса ты больше не ходишь в этом раунде, а Ворон может продолжать.',
+     'Ворон тоже спасовал. Счёт 1 : 1. Решающий раунд! Начни с Хуана.',
+     'У соперника Бенедикт. Выбери заклинание «Молния».',
+     'Выбери Бенедикта на поле Ворона. Молния нанесёт ему 5 урона.',
+     'Молния сработала, но Ричард усилил брата. Призови Кегадора. Он усилит первую карту в каждом твоём ряду.'
+    ]
+    const table=arc(g)
+    const board=side=>'<div class="btField">'+(side?'Ворон':'Ты')+(table.initiative(side)?' · +1 инициатива':'')+'<div class="btUnits">'+(g.boards[side].map(i=>target&&side?button('move'+i,portrait(i)+name(i),true):'<span class="btUnit">'+portrait(i)+'<span'+(g.boards[side].includes(38)&&g.boards[side].includes(8)&&[38,8].includes(i)?' class="btSiblings"':'')+'>'+marks[row(i)]+'<br>'+name(i)+'</span><b>'+table.power(side,i)+'</b></span>').join('')||'Поле пусто')+'</div></div>'
+    body='<h2>Раунд '+(g.rounds.length+1)+'　·　'+mine+' : '+foe+'</h2><div class="btScore"><span>Ты '+score[0]+'</span><span>Ворон '+score[1]+(passed?' · пас':'')+'</span></div>'+board(1)+board(0)+
+     '<p class="btNote">'+(hints[trace.length]||'Ворон спасовал. Кегадор усиливает первую карту в каждом твоём ряду. Решай сам, усилить поле или завершить раунд.')+'</p>'+
+     '<div class="btCards">'+(target?'':options.map(i=>button('move'+i,i?portrait(i)+name(i)+' · '+marks[row(i)]:'Пас до конца раунда',options.length===1)).join(''))+'</div>'+
+     '<details><summary>В руке · '+hand.length+'</summary>'+hand.map(name).join(' · ')+'</details><small>'+rounds+'</small>'
+   }
+  }
+  box.innerHTML='<header>'+label+button('exit',phase==='menu'||phase==='paid'?'Закрыть':'Пропустить')+'</header><section aria-live="polite">'+body+'</section>'+(problem?'<p role="alert">'+esc(problem)+'</p>':'')
+  if(!box.open)box.showModal()
+  box.querySelector('.btNext, .btCards button')?.focus({preventScroll:true})
+  box.scrollTop=0
+ }
+ async function submit(action,payload){
+  if(busy){problem='Идёт обновление. Повтори через секунду.';return false}
+  writing=true;box.inert=true
+  const account=gameKey
+  try{await rpc(action,payload)}finally{writing=false;box.inert=false}
+  if(account!==gameKey||!box.open)return false
+  return true
+ }
+ box.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.hidden=true},true)
+ box.addEventListener('cancel' ,e=>{if(writing)e.preventDefault()})
+ box.addEventListener('click',async e=>{
+  e.stopPropagation()
+  const cmd=e.target.closest('button')?.dataset.bt
+  if(!cmd||writing)return
+  problem=''
+  if(cmd==='exit')return box.close()
+  if(cmd==='begin')return begin()
+  if(cmd==='add')chosen.push(pair[chosen.length])
+  else if(cmd==='fill')chosen=completeDraft(chosen,s.bag)
+  else if(cmd==='deckSave'){
+   if(slot>=0){
+    if(!await submit('lessonDeck',{slot,deck:chosen}))return
+    if(!s.slots?.[slot]?.cards.every((i,j)=>chosen[j]===i)){
+     problem='Сохранить не удалось. Можно продолжить с учебной копией.';slot=-1;return render()
+    }
+   }
+   phase='start'
+  }else if(cmd==='claim'){
+   if(!await submit('baptism',{trace}))return
+   if(s.lesson==='done')phase='paid'
+   else problem=err||'Не удалось подтвердить награду. Попробуй ещё раз.'
+  }else if(cmd.startsWith('move'))trace.push(Number(cmd.slice(4)))
+  else if(['Новичок','Опытный','Ветеран'].includes(cmd)){save('level',cmd);paint()}
+  else phase=cmd
+  render()
+ })
+ root.addEventListener('click',e=>{
+  const b=e.target.closest('button')
+  if(!b||box.contains(b))return
+  const d=b.dataset
+  if('btMenu' in d)return menu()
+  if('btView' in d)return zoom(+d.btView)
+  if('btLink' in d){focus=+d.btLink;only=false}
+  else if('btClear' in d){focus=0;only=false}
+  else if('btFilter' in d)only=!only
+  else return
+  paint()
+  root.querySelector('[data-bt-filter]')?.scrollIntoView({block:'center'})
+ })
+ return {menu,panel,combo,link,highlight,visible:i=>!only||!focus||focus===i||related(focus).includes(i),
+  reset(){box.close();focus=0;only=false;passSeen=false},
+  confirmPass(){
+   if(passSeen||level()!=='Новичок')return true
+   passSeen=confirm('После паса ты не сможешь ходить до конца раунда. Соперник сможет продолжить. Пасовать?')
+   return passSeen
+  },
+  offer(){
+   if(box.open)return true
+   if(s.battle||bot||!s.bag?.length||(!s.guest&&s.lesson!=='new')||read('seen'))return false
+   if(!read('level'))save('level','Новичок')
+   save('seen','1');begin();return true
+  }}
 })()
 
 paint();rpc()
