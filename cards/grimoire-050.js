@@ -5292,6 +5292,10 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
   const hostFooter=document.querySelector('body > footer')
   const menu=hostFooter.querySelector('a'), accountButton=hostFooter.querySelector('#account')
   const tools=el('nav','rm-tools')
+  tools.style.flexWrap='wrap'
+  const council=el('a','rm-menu-link rm-council-link')
+  council.href='/feedback/'
+  council.textContent='Совет игроков'
   tools.setAttribute('aria-label','Меню и аккаунт')
   const extras=el('details','rm-extras'), summary=el('summary','')
   const sound=el('span','rm-sound')
@@ -5346,7 +5350,7 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
       if(event.target.closest('.releaseButton'))summary.classList.remove('rm-new')
       if(event.target.closest('button'))extras.open=false
     }
-    tools.append(menu,accountButton)
+    tools.append(menu,accountButton,council)
     hostFooter.style.display='none'
     banner.append(tools)
   }
