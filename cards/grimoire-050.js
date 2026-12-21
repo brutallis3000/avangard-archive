@@ -201,7 +201,7 @@ if(invitation||offerTraining)mode='Дуэль';
 else mode=({duel:'Дуэль',deck:'Колода',album:'Альбом',shop:'Магазин',auction:'Аукцион',forge:'Кузница','honor':'Достижения','hunt':'Доска розыска','style':'Персонализация'})[new URLSearchParams(location.search).get('section')]||mode;
 const isGold=i=>s.gilt?.includes(i)
 const diamondIds=[24,72,104,105,106,107,108,113,114,115,116,117,118,119,120],isDiamond=i=>diamondIds.includes(i)&&s.diamondOwned?.includes(i)
-const diamondSrc=i=>'/cards/diamond/'+i+'.webp'+(i===72?'':'?v=pantheon14')
+const diamondSrc=i=>'/cards/diamond/'+i+'.webp'+(i===72?'?v=059-ladron':'?v=pantheon14')
 function chosenFinish(i,foreign=false,act='zoom'){
  if(i===0)return 1
  if(act==='lotCard')return 0
@@ -228,7 +228,7 @@ const before018Profiles=Object.fromEntries(Object.keys(directed018).map(i=>[i,pr
 for(const [i,d] of Object.entries(directed018))profiles[i][4]=d
 for(const i of [72,78,141,178])before018Profiles[i]=profiles[i].slice()
 cards[72][0]='Ладрон Вердиктор'
-cards[72][2]='/cards/portraits/ladron-verdiktor.webp'
+cards[72][2]='/cards/portraits/ladron-verdiktor.webp?v=059-ladron'
 cards[72][3]='Ладрон · Убийца богов. Сущность в потусторонних доспехах.'
 profiles[72]=['Богоубийца',9,'godslayer',0,'Когда Ладрон находится на поле и его способность активна, вражеские боги уязвимы для атак и враждебных заклинаний (включая Изгнание и Порчу). Один раз за раунд наносит 2 урона вражескому богу, а если бога нет — сильнейшей по текущей силе вражеской карте. Иммунитет богов к перемещению, подавлению и казни сохраняется.']
 profiles[78][4]='Снижает силу каждой карты противника с базовой силой от 7 на 1. Позволяет выбрать NPC или Предмет Миллера целью «Удержания личности». Если заклинание отключает активную способность, Хуберт получает +2 к силе до конца раунда.'
