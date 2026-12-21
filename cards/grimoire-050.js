@@ -542,6 +542,8 @@ for(const id of ordinaryIds){
 }
 const rowAuraIds=new Set([5,7,9,10,14,25,29,35,51,55,56,58,75,79,80,82,85,90,101,103,111,126,127,137,159]);
 function arc(duel,campaign=null){
+ // round counters on a completed table refer to the round just recorded.
+ if(!campaign&&duel.done&&!duel.conceded&&duel.rounds.length)duel={...duel,rounds:duel.rounds.slice(0,-1)}
  const unified=!campaign||campaign.unified===true
  const rules047=unified&&duel.magic.balance047===true;
  const rw=unified&&duel.magic.rework046===true;
@@ -1607,6 +1609,12 @@ function battlefield(g){
  const m=g.bot||s.me===g.a?0:1,foe=1-m,mine=g.boards[m],enemy=g.boards[foe],myTurn=!g.done&&g.turn===(m?g.b:g.a);
  const z=g.magic?arc(g):null;const scores=[g.wa,g.wb],sizes=g.bot?[g.hand.length,g.foeSize??g.foe.length]:g.sizes,chosen=g.hand.includes(choice)?choice:null;
  const delta=sizes[m]-sizes[foe]
+ const finalRound=g.done&&!g.conceded?g.rounds.at(-1):null
+ const finalScores=finalRound?[finalRound.a,finalRound.b]:null
+ const winner=g.conceded?g.result===s.me?1:-1:Math.sign(scores[m]-scores[foe])
+ const lastMove=g.moves?.at(-1),lastCard=g.moves?.findLast(v=>v[3]!=null)
+ const describeMove=v=>v?(v[2]===m?'Ты':'Соперник')+' · '+(v[3]==null?'пас':name(printedId(v[3]))) :''
+ const review=g.done?'<div class="finalReview"><div><b>Последний ход</b> '+describeMove(lastMove)+(lastCard&&lastCard!==lastMove?'<small>Последняя карта · '+describeMove(lastCard)+'</small>':'')+'</div>'+btn('turnLog','Посмотреть ходы')+btn('nextOpponent',g.bot?'Следующий противник':'Найти соперника','',false,'gold finalNext')+'</div>':''
  const roundsLabel=g.rounds.map(({a,b,shared},i)=>'Р'+(i+1)+' '+(a===b?(shared?'оба':'ничья'):((a>b)!==!!m?'ты':'соперник'))).join(' · ')
  const advantage='<span style="text-align:center;line-height:1.12;min-width:0" role="status"><strong style="color:#ffdc91">'+(g.done?'Итог':g.pass[foe]?'Противник спасовал':g.pass[m]?'Ты спасовал':'Раунд '+(g.rounds.length+1))+'</strong> · Ты '+scores[m]+' — '+scores[foe]+' Соперник'+(roundsLabel?' · '+roundsLabel:'')+'</span>'
  const peek=mine.includes(60)?(g.peek||g.foe?.slice(0,2)||[]):[];
@@ -1614,7 +1622,7 @@ function battlefield(g){
   const player=i===m?s.hall?.self:g.opponent;
   const label=i===m?'Ты':g.bot?levels[g.level]:g.opponent?.name||'Игрок №'+(i?g.b:g.a);
   const badge=player?HonorUI.badge(player,i===m?faces[face]:g.rivalFace,label):'<strong>'+esc(label)+'</strong>';
-  return `<div class="score">${badge}<small>${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${z?(z.initiative(i)?'<small>+1 ✦ </small>':'')+z.score(i):sum(g.boards[i],g.boards[1-i])}</b></div>`;
+  return `<div class="score">${badge}<small>${'◆'.repeat(scores[i])}${'◇'.repeat(2-scores[i])}　${g.pass[i]?'Пас':'В руке · '+sizes[i]}</small><b>${finalScores?finalScores[i]:z?(z.initiative(i)?'<small>+1 ✦ </small>':'')+z.score(i):sum(g.boards[i],g.boards[1-i])}</b></div>`;
  };
  const transfers=[shieldCarry(g,0),shieldCarry(g,1)]
  const line=(i,r)=>{
@@ -1625,10 +1633,10 @@ function battlefield(g){
  return `<div data-team="${i}" data-lane="${r}" ${i===m?'data-drop-row="'+r+'"':''} class="rank ${guard!=null?'guarded':''} ${cold?'frozen':''} ${i===m&&chosen!=null&&row(chosen)===r?'aim':''}"><small>${marks[r]} ${cold?'↓':''}${protection}</small><div class="units">${units.map(v=>`<div>${tile(v,i!==m?(v===0?'neutral':'rival'):'info',false,i!==m)}${state(v)}${GrimoireField.powerBadge(val(v),base(v))}</div>`).join('')}</div><b>${units.reduce((n,x)=>n+val(x),0)}</b></div>`
  };
  const controls=prepPanel(g)||forecastHtml(g,chosen);
- return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(g.wa===g.wb?'Ничья':g.wa>g.wb?'Победа!':levels[g.level]+' победил'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${g.done?'':btn('expand','⛶ На весь экран')}${btn(g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
+ return `${pending(g)}${classic?'<small>Этот матч завершится по правилам 2.0.</small>':''}<div class="line match"><h2>${g.done?(winner===0?'Ничья':winner>0?'Победа!':'Поражение'):'Раунд '+(g.rounds.length+1)+' / 3'}</h2><b>${g.done?'Матч завершён':g.preparing?(g.locked?'Ожидание':'Замена карт'):g.pass[foe]?'Противник спасовал':myTurn?'Твой ход':'Ход соперника'}</b><div class="matchActions"><button data-a="turnLog" title="Журнал ходов">Ходы</button>${'<button data-a="during" class="during" aria-label="Поручения в бою" title="Поручения в бою">☷</button>'}${btn('expand','⛶ На весь экран')}${btn(g.done?'stop':g.bot?'stop':'quit',g.done?'К столам':g.bot?'Выйти':'Сдаться')}</div></div>
  ${GrimoireField.render({g,header,line,m,foe,sizes,peek,tile,advantage,delta,myTurn,btn,piles,chosen,marked,backs:g.bot&&['raven','flock'].includes(g.level)?null:HonorUI.handBack(g.opponent?.skin?.[0],sizes[foe]-peek.length)})}
  ${g.done?"":controls}
- <div class="results">${g.done?advantage:""}${!s.guest&&g.credited&&g.done&&g.level==='flock'&&g.wa>g.wb?'<p class="notice">'+(g.flockPrize?'★ Стая Воронов повержена! +2 набора.':'★ Стая Воронов повержена! +20 монет. Недельные наборы уже получены.')+'</p>':g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
+ <div class="results">${g.done?advantage+review:""}${!s.guest&&g.credited&&g.done&&g.level==='flock'&&g.wa>g.wb?'<p class="notice">'+(g.flockPrize?'★ Стая Воронов повержена! +2 набора.':'★ Стая Воронов повержена! +20 монет. Недельные наборы уже получены.')+'</p>':g.credited&&g.done&&g.level==='raven'&&g.wa>g.wb?'<p class="notice">'+(g.wonPack?'★ Победа над Вороном! +1 набор в альбоме.':'Недельная награда уже получена.')+'</p>':''}${history(g)}</div>`
 }
 const count=i=>s.bag.filter(v=>v===i).length;
 function heroArt(h){
@@ -3679,7 +3687,7 @@ async function rpc(act='read',payload={},silent=false){
   dialog.close();draft=null;repairSlot=null;bot=null;choice=null;faces=[];face=0;logPage=0;confirmAction=null
   s=structuredClone(base);HonorUI.reset();gameKey=key;act='read';payload={};guestWorld=null
  }
- const body={balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,log:logMode,page:logPage,...payload,faces:(!silent&&(act==='read'||act==='award')||act==='read'&&reconnectFaces)?'yes':'no'}
+ const body={balance047:true,rework046:true,balance045:true,ladron044:true,godLab043:true,rowAura042:true,playback:!GrimoireField.reduced(),catalogVersion:159,flock027:true,mutants015:true,diamond019:true,gods026:true,summon025:true,gods024:true,balance023:true,directed022:true,balance018:true,balance017:true,balanceVersion:"5.0",knights52:true,balance53:true,diplomacy54:true,pantheon55:true,supply1:true,balance613:true,balance614:true,aura617:true,knights019:true,raven010:true,rows013:true,albumSeen:[...readNewSeen().seen].filter(i=>newCatalogueCards.has(i)),rev:s.rev,review:prior&&!prior.bot?prior.id:null,log:logMode,page:logPage,...payload,faces:(!silent&&(act==='read'||act==='award')||act==='read'&&reconnectFaces)?'yes':'no'}
  requestedFaces=body.faces==='yes'
  let data
  if(!registeredSession){
@@ -3749,8 +3757,9 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
  if(data.prize){if(['pack','loginPack','landsPack','spellPack','mutantPack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
+ else if(!s.battle&&prior&&!prior.bot&&data.finishedBattle?.id===prior.id&&act!=='leave'){bot=data.finishedBattle;choice=null}
  else if(s.battle)bot=null;
- if(prior&&!s.battle&&!prior.bot&&prior.b&&s.recent?.[0]?.id===prior.id&&mode==='Дуэль'){
+ if(prior&&!s.battle&&!bot&&!prior.bot&&prior.b&&s.recent?.[0]?.id===prior.id&&mode==='Дуэль'){
  const v=s.recent[0]
  show('<h2>'+outcome(v)+' · '+matchScore(v)+'</h2><p>'+(v.credited?'Матч засчитан':'Вне зачёта поручений и наград')+'</p>'+history(v)+btn('page','История игр','История'))
  }
@@ -3835,7 +3844,7 @@ root.addEventListener('click',async e=>{
   draft=proposed;mode='Колода';queries[mode]='';tier='';err='';dialog.close();paint();return
  }
  if(a==='turnLog'){show('<h2>Журнал ходов</h2>'+moveList(bot||s.battle));return}
- if(a==='stock'||a==='discard')return viewPile(s.battle,a==='stock')
+ if(a==='stock'||a==='discard'){if(bot||s.battle)return viewPile(bot||s.battle,a==='stock');return}
  if(a==='returnUnit')return resolveAim(i)
  if(a==='cancelAim')return resetChoice()
  if(a==='skipDamage'){
@@ -4024,7 +4033,15 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
 
  if(s.battle)return rpc(a,{x:i,y:s.battle.id,step:s.battle.step});
  }
- else if(a==='stop'){if(s.battle)return askAction('Завершить тренировку?','Сдача не приносит наград.','leave',{y:s.battle.id});bot=null;choice=null}
+ else if(a==='nextOpponent'){
+ if(busy||!bot?.done)return
+ const level=bot.level
+ choice=null
+ await (level?rpc('train',{x:level}):rpc('queue'))
+ if(s.search||s.battle){bot=null;paint()}
+ return
+ }
+ else if(a==='stop'){if(busy)return;if(s.battle)return askAction('Завершить тренировку?','Сдача не приносит наград.','leave',{y:s.battle.id});bot=null;choice=null}
  else if(a==='copy'){const link=location.origin+'/grimoire/?table='+s.battle.id;try{await navigator.clipboard.writeText(link);err='Ссылка и номер стола скопированы.'}catch{err=link}}
  else if(a==='quit'){show('<h2>Сдаться?</h2><p>Результат останется в истории без наград и прогресса.</p>'+btn('leave','Да, сдаться'));return}
  else if(a==='lotCard')return zoom(i,true)
@@ -5744,6 +5761,25 @@ const baptism=(()=>{
    save('seen','1');begin();return true
   }}
 })()
+
+
+const reviewStyle=document.createElement('style');reviewStyle.textContent=`
+:host .rmTable.rmFinished{--head:52px;grid-template-rows:var(--head) minmax(0,1fr) minmax(130px,32dvh)}
+:host .rmTable.rmFinished .matchActions button[data-a=stop]:not([hidden]){height:44px;min-width:118px;padding:0 12px;font-size:15px;font-weight:700;color:#ffdf9d;border-color:#c49b5c;background:linear-gradient(#553921,#211812)}
+:host .rmTable.rmFinished .matchActions button[data-a=stop] span{display:inline}
+:host .rmTable.rmFinished .arena .backs{display:none}
+:host .finalReview{width:100%;display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:6px;border:1px solid #9c79555e;border-radius:10px;background:#141c25c9}
+:host .finalReview>div{flex:1 1 190px;font-size:13px;text-align:left;overflow-wrap:anywhere}
+:host .finalReview small{display:block;color:#b8c5d3}
+:host .finalReview button{min-height:44px;padding:8px 12px;white-space:normal}
+:host .finalReview .finalNext{font-size:15px;font-weight:700;background:linear-gradient(#f5d399,#bd9254);color:#281a0b;border-color:#edc77f}
+@media(max-width:600px){:host .rmTable.rmFinished{--head:48px;grid-template-rows:var(--head) minmax(0,1fr) minmax(156px,39dvh)}
+:host .rmTable.rmFinished>.match>b{display:none}
+:host .rmTable.rmFinished .matchActions button[data-a=stop]:not([hidden]){height:40px;min-width:80px;padding:0 6px;font-size:12px}
+:host .rmTable.rmFinished .matchActions button[data-a=stop] svg{display:none}
+:host .finalReview>div{flex-basis:100%}
+:host .finalReview button{flex:1 1 125px;font-size:12px}
+}`;root.append(reviewStyle);
 
 paint();rpc()
 })();
