@@ -2605,9 +2605,9 @@ function editor(){
  '<section class="supplyBar" aria-label="Состав колоды"><div class="supplyStats" role="status">'+
  '<b>Карты '+draft.length+'/20</b><strong>'+(state.spent??'—')+'/100 ОС</strong><span>Боги '+(state.gods??0)+'/1</span><span>Заклинания '+(state.spells??0)+'/4</span>'+
  '<small class="'+(state.error?'supplyIssue':'')+'">'+budget+'</small></div>'+
- '<div class="supplyActions">'+fill+btn('writeSlot','Сохранить в №'+(slot+1),slot,!state.valid,'gold')+'</div></section>'+
+ '<div class="supplyActions">'+btn('clearDraft','Очистить колоду','',!draft.length)+fill+btn('writeSlot','Сохранить в №'+(slot+1),slot,!state.valid,'gold')+'</div></section>'+
  '<p>Нажми на карту для замены или перенеси её в запас. Автоподбор меняет только черновик. Изменения вступят в силу со следующей дуэли.</p>'+
- finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Сбросить колоду'))+
+ finder(true)+'<div id="currentCards">'+deckGrid(draft)+'</div>'+title('В запасе',btn('reset','Вернуть активную колоду'))+
  '<div id="reserveCards">'+deckGrid(unique().filter(i=>!draft.includes(i)))+'</div>'
 }
 const lotOptions=ids=>ids.map(i=>{
@@ -3982,6 +3982,11 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
  }
  else if(a==='add'){if(capError([...draft,i],s.bag))err=capError([...draft,i],s.bag);else if(draft.length===DECK_SIZE)err='Сначала убери карту из колоды.';else draft.push(i)}
  else if(a==='remove'){if(mode!=='Колода')mode='Колода';draft=draft.filter(x=>x!==i)}
+ else if(a==='clearDraft'){
+  if(mode!=='Колода'||!draft?.length)return
+  draft=[];queries['Колода']='';selectedAction['Колода']='';tier=supplyOrder='' 
+  err='Черновик очищен. Все карты в запасе. Собери новую колоду и сохрани её; активная колода не изменена.'
+ }
  else if(a==='reset'){draft=null;repairSlot=null}
  else if(a==='repairSlot'){
   const slot=s.slots[i]
