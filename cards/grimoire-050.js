@@ -138,6 +138,12 @@ rarityFrameStyle.textContent+=`
  -webkit-text-stroke:.25px #10141a;paint-order:stroke fill;
 }
 `;
+rarityFrameStyle.textContent+=`
+ /* Gold finish: inner contour and moving light, without gold medallions or ornamental corner marks. */
+ :host button.tile[data-rarity].foil:not(.diamond) .giltWork{display:block;inset:3.3cqw;border:1px solid #fbd576ad;box-shadow:inset 0 0 4cqw #e2a33036;z-index:2}
+ :host button.tile[data-rarity].foil:not(.diamond) .giltWork :is(i,b){display:none!important}
+ :host button.tile[data-rarity].foil:not(.diamond)::after{inset:2.5cqw;padding:clamp(1px,.65cqw,3px);border-radius:5cqw}
+ `;
 root.append(rarityFrameStyle);
 const newAlbumStyle=document.createElement('style');newAlbumStyle.textContent=`
 #albumCards .tile.albumNew{outline:1px solid #e6b569;outline-offset:1px}
@@ -223,7 +229,7 @@ function chosenFinish(i,foreign=false,act='zoom'){
  const v=s.finishes?.[i]
  return v===0?0:v===1&&isGold(i)?1:v===2&&isDiamond(i)?2:isDiamond(i)?2:isGold(i)?1:0
 }
-const finishText=v=>v===2?'◆ Алмазная версия · ':v===1?'★ Золотая версия · ':''
+const finishText=v=>v===2?'◆ Алмазная версия · ':v===1?'★ Золотая версия · ':'Обычная версия · '
 function finishControls(i,view=chosenFinish(i)){
  const owned=count(i)>0,actual=chosenFinish(i)
  const available=v=>owned&&(v===0||v===1&&isGold(i)||v===2&&isDiamond(i))
@@ -255,7 +261,7 @@ const trialCards=[
  ["Порыв ветра",3,"Отбрось до трёх врагов одного ряда назад; каждому 2 урона."],
  ["Цепная молния",6,"До четырёх разных врагов получают по 2 урона."],
  ["Дребезги",3,"До трёх врагов одного ряда получают по 2 урона, постройки по 3."],
- ["Массовое лечение ран",3,"Вылечи до шести союзников на 4; излишек даёт щит 1."],
+ ["Массовое лечение ран",3,"Вылечи до четырёх союзников на 4; излишек даёт щит 1."],
  ["Дверь в пространстве",2,"Перемести до двух союзников в другие ряды; +3 и +2 силы соответственно."],
  ["Доспех Агатиса",3,"Союзник получает +4 силы, щит 4 и отвечает 4 уроном атакующему существу, пока щит действует."],
  ["Благословение",4,"До трёх союзников получают +2 силы. Концентрация."],
@@ -644,7 +650,7 @@ function arc(duel,campaign=null){
    if(!Array.isArray(v)||!v.length)return false;
    if(id===234)return v.length<=2&&new Set(v.map(x=>x?.[0])).size===v.length&&v.every(x=>Array.isArray(x)&&x.length===2&&valid.includes(x[0])&&[0,1,2].includes(x[1])&&pos(side,x[0])!==x[1]);
    if(id===239)return v.length===3&&v.every(x=>valid.includes(x));
-   return v.length<=({230:3,231:4,232:3,233:6,236:3,238:3}[id]||0)&&new Set(v).size===v.length&&v.every(x=>valid.includes(x))&&(![230,232].includes(id)||v.every(x=>pos(1-side,x)===pos(1-side,v[0])));
+   return v.length<=({230:3,231:4,232:3,233:4,236:3,238:3}[id]||0)&&new Set(v).size===v.length&&v.every(x=>valid.includes(x))&&(![230,232].includes(id)||v.every(x=>pos(1-side,x)===pos(1-side,v[0])));
  }
  function trialPlans(side,id){
    const valid=trialTargets(side,id),t=[233,234,235,236].includes(id)?side:1-side;
@@ -656,7 +662,7 @@ function arc(duel,campaign=null){
       return [sorted.slice(0,2).map(x=>[x,dest(x)]),...sorted.slice(0,3).map(x=>[[x,dest(x)]])];
    }
    if(id===239)return [[sorted[0],sorted[0],sorted[0]],...sorted.slice(1,3).map(x=>[x,x,x]),...(sorted.length>=3?[sorted.slice(0,3)]:[])];
-   const max={230:3,231:4,232:3,233:6,236:3,238:3}[id]
+   const max={230:3,231:4,232:3,233:4,236:3,238:3}[id]
    if([230,232].includes(id))return [0,1,2].map(r=>sorted.filter(x=>pos(t,x)===r).slice(0,max)).filter(a=>a.length);
    return [sorted.slice(0,max),...(sorted.length>max?[sorted.slice(-max)]:[])];
  }
@@ -1734,6 +1740,7 @@ function forecastHtml(g,chosen){
  const skip=myTurn&&(damage||moveOptional)&&(has||auto)?btn('skipDamage',moveOptional?'Без перемещения':'Без урона',chosen):''
  let caption=has?(damage?'Цель':'На поле'):must?'Нет цели':auto?'С ударом':damage?'Без урона':'Разыграть'
  if(chosen===24&&has&&g.magic?.gods026)caption='Выбрать, кого воскресить · '+options.length;
+ if(trialSet(chosen)&&aiming?.i===chosen)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line massHealControls">'+'<div class="trialExtra"></div>'+btn('massHealCommit','Применить · 0',chosen,true,'gold')+btn('cancelAim','Отмена')+'</div></div>'
  if(chosen===173&&aiming?.i===173)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line">'+(g.swaps?btn('swap','Заменить',173):'')+btn('cancelAim','Отмена')+'</div></div>'
  if(chosen===198&&g.magic.balance018&&aiming?.i===198)return '<div class="forecast"><div><b class="arrowHint" aria-live="polite"></b></div><div class="line">'+btn('cancelAim','Отмена')+'</div></div>'
  if(aiming?.i===chosen)return '<div class="forecast"><div role="status"><b>'+name(chosen)+'</b> · '+(isSpell(chosen)?'Коснись подсвеченной цели':'Выбери цель или протяни к ней линию')+'</div><div class="line">'+(g.swaps&&isSpell(chosen)?btn('swap','Заменить',chosen):'')+skip+btn('cancelAim','Отмена')+'</div></div>'
@@ -1884,7 +1891,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  const [title,type,img]=card(i,foreign);
  const summoned=isToken(i);
  const finish=summoned||instance!==i?0:(forceFinish??chosenFinish(i,foreign,act)),gilded=finish===1,diamond=finish===2;
- const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
+ const illustrated=fullArt(i),tokenIllustrated=summoned&&typeof img==="string"&&!!img,staticSrc=i===67?'/cards/portraits/fulko-miller.webp?v=065':i===122?'./cards/paintings/v1/122.webp?v=shibayla3':i===142?'./cards/citadel-snow.webp':illustrated&&!missionArt(i)?'./cards/paintings/v1/'+i+'.webp':img;
  const src=diamond&&!matchMedia('(prefers-reduced-motion: reduce)').matches?diamondSrc(i):staticSrc;
  return `<button class="tile ${summoned?'summonedToken'+(tokenIllustrated?' tokenIllustrated':''):''} ${type==="Маршалы"?"marshal":""} ${order.includes(i)&&epics.includes(i)?"epicKnight":""} ${i===0?'bannerHero':''} ${gilded?'foil':''} ${diamond?'diamond':''} ${divine(i)?'divine':''} suit${row(i)} ${legendary.includes(i)||rareIds.includes(i)?'rare':''} ${locked?'locked':''} ${albumNew?'albumNew':''}" data-rarity="${tiers[rarity(i)][0]}" data-side="${foreign?'foe':'own'}" data-a="${act}" data-x="${instance}" aria-label="${esc(title)} · ${rarity(i)}${diamond?' · Алмазная':gilded?' · Золото':''}${price?' · '+price:''}${albumNew?' · Новинка':''}">
  <span ${isSpell(i)?'style="'+spellArtStyle(i)+'"':''} class="art${illustrated?' painting':''}">${summoned&&!tokenIllustrated?'<span class="tokenEmblem" aria-hidden="true">✦</span>':''}${!isSpell(i)&&typeof src==='string'&&src?`<img src="${esc(src)}" alt="" referrerpolicy="no-referrer" loading="${act==='zoom'||act==='lotCard'?'lazy':'eager'}" decoding="async">`:''}</span>
@@ -1896,7 +1903,7 @@ function tile(i,act='zoom',locked=false,foreign=false,albumNew=false,forceFinish
  ${price?'<span class="supplyPrice" title="Очки снабжения">'+price+'</span>':''}
  ${act==='close'?badge(rarity(i)):''}
  <span class="giltWork" aria-hidden="true"><i></i><i></i><i></i><i></i><b>✦</b></span>
- <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':gilded?'★ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}${instance!==i?" · переманена":""}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
+ <span class="label"><small${order.includes(i)?' class="clearSight"':''}>${diamond?'◆ ':''}${divine(i)?'Пантеон':type}</small><strong>${esc(title)}${instance!==i?" · переманена":""}</strong><em>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</em></span>
  ${act==='zoom'?(locked?'<span class="tag">Не собрано</span>':count(i)>1?`<span class="tag">×${count(i)}</span>`:''):''}</button>`;
 }
 const grid=(ids,a='zoom')=>`<div class="grid">${ids.map(i=>tile(i,a,a==='zoom'&&!count(i))).join('')}</div>`;
@@ -2903,6 +2910,60 @@ preview.inert=true;
 root.append(preview);
 let source;
 function dismiss(){source=null;preview.replaceChildren()}
+
+const massHealStyle=document.createElement('style');
+massHealStyle.textContent=`
+:host .arena .tile.massHealSelected{outline:3px solid #9af4a5!important;outline-offset:-3px;box-shadow:0 0 18px #65d881ad,inset 0 0 12px #63d67570!important}
+:host .arena .tile.massHealLimit{opacity:.55!important}
+@media(max-width:600px){
+:host .arena.massHealMode .rank>.units{display:flex!important;flex-direction:row!important;min-height:0;min-width:0}
+:host .arena.massHealMode .rank{position:relative}
+:host .arena.massHealMode .rank>.units{position:absolute!important;inset:2px 27px 2px 49px;width:auto!important;height:auto!important}
+:host .arena.massHealMode .rank>small{position:absolute!important;left:2px;top:50%;transform:translateY(-50%);width:45px;pointer-events:none!important}
+}
+:host .massHealBadge{position:absolute;top:3px;right:3px;z-index:25;pointer-events:none;background:#154529;color:#dbffe0;border:1px solid #a2edb3;border-radius:4px;padding:2px 6px;font-size:12px;font-weight:800;line-height:1.2}
+:host .massHealControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+:host .massHealControls .arrowHint{white-space:normal}
+`;
+root.append(massHealStyle);
+const trialSet=i=>trialIds.includes(i);
+function trialLimit(a){return a.i===239?3:[235,237].includes(a.i)?1:Math.min({230:3,231:4,232:3,233:4,234:2,236:3,238:3}[a.i]||0,a.targets.length)}
+function trialReady(a){return a.arrows.length>0&&(a.i!==239||a.arrows.length===3)&&(a.i!==234||a.arrows.every(v=>Number.isInteger(a.dest[v])))}
+function trialPayload(a){return [235,237].includes(a.i)?a.arrows[0]:a.i===234?a.arrows.map(v=>[v,a.dest[v]]):a.arrows.slice()}
+function trialSelectable(a,v){return a.targets.includes(v)&&(a.i===239?a.arrows.length<3:[235,237].includes(a.i)||a.arrows.includes(v)||a.arrows.length<trialLimit(a)&&(![230,232].includes(a.i)||!a.arrows.length||a.rows[v]===a.rows[a.arrows[0]]))}
+function markMassHealing(){
+ const a=aiming;if(!a||!trialSet(a.i))return;
+ ui.querySelector('.arena')?.classList.add('massHealMode');
+ const list=a.arrows,limit=trialLimit(a),hint=ui.querySelector('.arrowHint'),own=[233,234,235,236].includes(a.i),lanes=['Авангард','Дозор','Оплот'];
+ if(hint)hint.textContent=a.i===239?'Распредели три луча · '+list.length+' / 3':(own?'Отметь союзников':'Отметь противников')+' на поле · '+list.length+' / '+limit+([230,232].includes(a.i)?' · один ряд':a.i===234?' · выбери новые ряды':'');
+ const commit=ui.querySelector('[data-a=massHealCommit]');
+ if(commit){commit.disabled=!trialReady(a);commit.textContent=(a.i===233?'Исцелить':'Применить')+' · '+list.length;}
+ const controls=ui.querySelector('.trialExtra');
+ if(controls){
+  controls.innerHTML=a.i===239?btn('trialUndo','Убрать последний луч','',!list.length):a.i===234?list.map((v,k)=>'<div class="line"><small>Цель '+(k+1)+' →</small>'+lanes.map((l,r)=>r===a.rows[v]?'':btn('trialDest',l,v*10+r,false,a.dest[v]===r?'gold':'')).join('')+'</div>').join(''):'';
+ }
+ for(const el of ui.querySelectorAll('.units .tile[data-side="'+(own?'own':'foe')+'"]')){
+  const id=+el.dataset.x;if(!a.targets.includes(id))continue;
+  const n=list.filter(v=>v===id).length,marked=n>0;
+  el.classList.add('readyTarget');el.classList.toggle('massHealSelected',marked);
+  el.classList.toggle('massHealLimit',!marked&&!trialSelectable(a,id));
+  el.setAttribute('data-mass-heal','');el.setAttribute('aria-pressed',String(marked));
+  el.parentElement.querySelector('.massHealBadge')?.remove();
+  if(marked)el.parentElement.insertAdjacentHTML('beforeend','<span class="massHealBadge">'+(a.i===239?'×'+n:a.i===234?(list.indexOf(id)+1)+(Number.isInteger(a.dest[id])?' → '+lanes[a.dest[id]]:' ?'):a.i===238?list.indexOf(id)+1:'✓')+'</span>');
+ }
+}
+function toggleMassHealing(a,v){
+ if(!trialSelectable(a,v))return;
+ const k=a.arrows.indexOf(v);
+ if(a.i===239)a.arrows.push(v);
+ else if(k>=0){a.arrows.splice(k,1);delete a.dest[v]}
+ else if([235,237].includes(a.i))a.arrows=[v];
+ else a.arrows.push(v);
+ markMassHealing();
+}
+function trialDest(a,i){const v=Math.floor(i/10),r=i%10;if(a?.i!==234||!a.arrows.includes(v)||r>2||a.rows[v]===r)return;a.dest[v]=r;markMassHealing()}
+function trialUndo(a){if(a?.i===239){a.arrows.pop();markMassHealing()}}
+
 function markHealing(){
  const first=aiming.arrows[0],hint=ui.querySelector('.arrowHint')
  if(hint)hint.textContent=first==null?'Выбери союзника для лечения на 2':'Выбери другого союзника для лечения на 1'
@@ -2952,6 +3013,10 @@ function stopBeam(){
 function clearAim(){
  stopBeam()
  aiming=null
+
+ ui.querySelector('.arena')?.classList.remove('massHealMode');
+ ui.querySelectorAll('.massHealBadge').forEach(el=>el.remove());
+ ui.querySelectorAll('[data-mass-heal]').forEach(el=>{el.classList.remove('massHealSelected','massHealLimit');el.removeAttribute('data-mass-heal');el.removeAttribute('aria-pressed')});
  ui.querySelectorAll('.arrowCount').forEach(el=>el.remove())
  ui.querySelectorAll('.readyTarget').forEach(el=>el.classList.remove('readyTarget'))
  ui.querySelector('.stagedUnit')?.remove()
@@ -2978,14 +3043,9 @@ function placeCard(i){
   if(isSpell(i))return
   choice=null;return rpc('play',{x:i,y:g.id,step:g.step})
  }
- if(trialIds.includes(i)){
-  return window.MarditaSpellTargets.open({dialog,id:i,targets,side:z.friend(i)?side:1-side,z,cardName:v=>card(printedId(v))[0],title:card(i)[0],description:profiles[i][4],onCast:target=>{
-   if(busy||s.battle?.id!==g.id||s.battle?.step!==g.step)return;
-   choice=null;return rpc('play',{x:i,y:g.id,step:g.step,target})
-  }})
- }
+
  choice=i
- aiming={arrows:[],game:g.id,step:g.step,i,targets,side:z.friend(i)?side:1-side}
+ aiming={arrows:[],game:g.id,step:g.step,i,targets,side:z.friend(i)?side:1-side,rows:Object.fromEntries(targets.map(v=>[v,z.pos(z.friend(i)?side:1-side,v)])),dest:{}}
  if(i===183||i===24&&g.magic?.gods026)return viewPile(g,false,i)
  const arena=ui.querySelector('.arena')
  arena.classList.add('targetMode')
@@ -3004,7 +3064,7 @@ function placeCard(i){
  }
  hand.closest('.handLayout').nextElementSibling.outerHTML=forecastHtml(g,i)
  baptism.coach()
- if(i===173)markArrows();if(i===198&&g.magic.balance018)markHealing()
+ if(trialSet(i))markMassHealing();if(i===173)markArrows();if(i===198&&g.magic.balance018)markHealing()
  const target=arena.querySelector('.readyTarget')
  if(target&&!ui.classList.contains('fit')){
   const r=target.getBoundingClientRect()
@@ -3014,6 +3074,7 @@ function placeCard(i){
 function resolveAim(v){
  const a=aiming,g=s.battle
  if(!a||!g||busy||a.game!==g.id||a.step!==g.step||!a.targets.includes(v)||!g.hand.includes(a.i))return
+ if(trialSet(a.i)){toggleMassHealing(a,v);return}
  if(a.i===198&&g.magic.balance018){
   if(a.arrows.includes(v))return
   a.arrows.push(v)
@@ -3706,6 +3767,7 @@ function paint(){
   else {
    placeCard(choice)
    if(aiming?.i===173){aiming.arrows=restore.arrows;markArrows()}
+   if(trialSet(aiming?.i)){aiming.arrows=restore.arrows.filter(v=>aiming.targets.includes(v)).slice(0,trialLimit(aiming));aiming.dest={...restore.dest};markMassHealing()}
   }
  }
 }
@@ -4073,6 +4135,15 @@ root.addEventListener('click',async e=>{
  if(a==='turnLog'){show('<h2>Журнал ходов</h2>'+moveList(bot||s.battle));return}
  if(a==='stock'||a==='discard'){if(bot||s.battle)return viewPile(bot||s.battle,a==='stock');return}
  if(a==='returnUnit')return resolveAim(i)
+ if(a==='trialDest')return trialDest(aiming,i)
+ if(a==='trialUndo')return trialUndo(aiming)
+ if(a==='massHealCommit'){
+  const a=aiming,g=s.battle;
+  if(!a||!trialSet(a.i)||!g||a.game!==g.id||a.step!==g.step||!canDragCard(g,a.i)||!trialReady(a))return;
+  const valid=arc(g).options(mineSide(g),a.i),target=trialPayload(a);
+  if(!a.arrows.every(v=>valid.includes(v)))return resetChoice();
+  clearAim();choice=null;return rpc('play',{x:a.i,y:g.id,step:g.step,target});
+ }
  if(a==='cancelAim')return resetChoice()
  if(a==='skipDamage'){
   const g=s.battle
@@ -5562,8 +5633,7 @@ const rmBoard = createMarditaBoard({section,ui,dialog,dismiss,show,btn,marks,min
 let preparePackSound=()=>{},playPackSound=()=>{};
 ;(() => {
 function createSoundtrack(refresh, isToggle) {
-  const sources={menu:'menu.mp3',battle:'duel.mp3',flock:'flock.mp3',miller:'miller.mp3'};
-  const titles={menu:'Dreamlike',battle:'The Descent',flock:'Clash Defiant',miller:'Final Battle of the Dark Wizards'};
+  const sources={"menu":[["menu.mp3","Dreamlike"],["music-067/lord-of-the-land.mp3","Lord of the Land"],["music-067/angevin.mp3","Angevin"],["music-067/celtic-impulse.mp3","Celtic Impulse"],["music-067/darkest-child.mp3","Darkest Child"],["music-067/rites.mp3","Rites"],["music-067/halls-of-the-undead.mp3","Halls of the Undead"],["music-067/oppressive-gloom.mp3","Oppressive Gloom"],["music-067/lightless-dawn.mp3","Lightless Dawn"]],"battle":[["duel.mp3","The Descent"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]],"flock":[["flock.mp3","Clash Defiant"],["music-067/death-of-kings.mp3","Death of Kings"],["music-067/black-vortex.mp3","Black Vortex"],["music-067/devastation-and-revenge.mp3","Devastation and Revenge"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]],"miller":[["miller.mp3","Final Battle of the Dark Wizards"],["music-067/despair-and-triumph.mp3","Despair and Triumph"],["music-067/the-snow-queen.mp3","The Snow Queen"],["music-067/dark-times.mp3","Dark Times"],["music-067/prelude-and-action.mp3","Prelude and Action"],["music-067/five-armies.mp3","Five Armies"],["music-067/crusade.mp3","Crusade"],["music-067/the-path-of-the-goblin-king.mp3","The Path of the Goblin King"]]};
   const key='mardita.music',a=new Audio(),fx=new Audio();
   fx.preload='auto';fx.volume=.65;fx.setAttribute('playsinline','');
   function stopFx(){fx.pause();try{fx.currentTime=0}catch{}}
@@ -5576,14 +5646,38 @@ function createSoundtrack(refresh, isToggle) {
     if(!enabled||away||document.hidden||!packThemes.includes(theme))return;
     try{preparePackSound(theme);stopFx();fx.play().catch(()=>{})}catch{}
   };
-  a.loop=true;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
+  a.loop=false;a.preload='none';a.volume=.35;a.hidden=true;a.setAttribute('aria-hidden','true');a.dataset.marditaSoundtrack='';document.body.append(a);
   let enabled=false,scene='menu',unlocked=false,blocked=false,away=false,revision=0,pending=false;
   try{enabled=localStorage.getItem(key)==='on'}catch{}
-  function publish(){refresh({enabled:enabled&&!blocked, title:titles[scene],blocked})}
+  const bags={},last={},failed=new Set();let selected=null,selectedScene=null;
+  function choose(){
+    if(!bags[scene]?.length){
+      const pool=sources[scene].filter(t=>!failed.has(t[0]));
+      if(!pool.length)return null;
+      for(let j=pool.length-1;j>0;j--){const k=Math.floor(Math.random()*(j+1));[pool[j],pool[k]]=[pool[k],pool[j]]}
+      if(pool.length>1&&pool[0][0]===last[scene])pool.push(pool.shift());
+      bags[scene]=pool;
+    }
+    const next=bags[scene].shift();last[scene]=next[0];return next
+  }
+  function publish(){refresh({enabled:enabled&&!blocked,title:selected?.[1]||sources[scene][0][1],blocked})}
+  function advance(){
+    if(!enabled||away||document.hidden)return;
+    selected=null;blocked=false;sync()
+  }
+  a.addEventListener('ended',advance);
+  a.addEventListener('error',()=>{
+    if(!selected||!enabled||away||document.hidden)return;
+    failed.add(selected[0]);bags[scene]=[];selected=null;revision++;pending=false;
+    sync()
+  });
   function sync(){
     if(!enabled||away||document.hidden){revision++;pending=false;a.pause();stopFx();publish();return}
     if(!unlocked){publish();return}
-    const src='/audio-test/'+sources[scene];
+    if(selectedScene!==scene||!selected||a.ended){
+      selectedScene=scene;selected=choose();if(!selected){blocked=true;publish();return}
+    }
+    const src='/audio-test/'+selected[0];
     if(a.getAttribute('src')!==src){revision++;pending=false;a.pause();a.src=src}
     if(pending||!a.paused){publish();return}
     const id=++revision;pending=true;
@@ -5593,7 +5687,7 @@ function createSoundtrack(refresh, isToggle) {
     publish()
   }
   function toggle(){enabled=blocked||!enabled;blocked=false;unlocked=true;try{localStorage.setItem(key,enabled?'on':'off')}catch{}sync()}
-  function setScene(name){if(!Object.hasOwn(sources,name))name='menu';if(name===scene)return;scene=name;blocked=false;sync()}
+  function setScene(name){if(!Object.hasOwn(sources,name))name='menu';if(name===scene)return;scene=name;selected=null;blocked=false;sync()}
   document.addEventListener('click',e=>{if(isToggle(e))return;if(enabled&&(!unlocked||blocked)){unlocked=true;blocked=false;sync()}},true);
   window.addEventListener('storage',e=>{if(e.key===key){enabled=e.newValue==='on';blocked=false;sync()}});
   document.addEventListener('visibilitychange',sync);
