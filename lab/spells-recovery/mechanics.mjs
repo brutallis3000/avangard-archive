@@ -63,4 +63,13 @@ for(const god of R.divines){
 {
  const g=game([3],[8,15]);play(g,0,206,3);play(g,1,173,[3,3]);eq(R.arc(g).st(0,3).agathys,undefined);eq(R.arc(g).st(0,3).shield,0)
 }
+{
+ const old=game([3],[50],1),candidate=game([3],[50],2);
+ eq(R.arc(old).power(1,50),9);ok(R.arc(old).options(0,208).includes(50));ok(!R.arc(candidate).options(0,208).includes(50))
+}
+{
+ const g=game([7,3],[8,-1008,15]);let z=R.arc(g);
+ play(g,0,208,-1008);ok(g.boards[1].includes(8));ok(!g.boards[1].includes(-1008));
+ play(g,0,207,[3]);eq(g.boards[1],[8,-1008,15]);
+}
 console.log(checks,'mechanic assertions OK')
