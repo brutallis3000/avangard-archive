@@ -7,6 +7,7 @@ export {pre047,cardProfile024,cardProfile023,cardProfile018,cardProfile017,knigh
 export const legacyUnits=profiles
 export const units=sharedProfiles.slice(0,profiles.length),cards=sharedCards.slice(0,profiles.length)
 export const summonCards=sharedCards,summonProfiles=sharedProfiles
+export const newSpellIds=Array.from({length:10},(_,i)=>230+i)
 export function carryOver(game,powers){return (game.magic?.unified041?sharedCarryOver:legacyCarryOver)(game,powers)}
 // Old campaigns stored Miller at 173..194. Only translate card fields, never scores.
 export function upgrade(state){
@@ -37,7 +38,7 @@ function duel(game,boards,context){
  const state={boards,rounds:game.archive,pass:game.pass,magic:game.magic,step:game.turn,a:0,b:1,hands:game.hands,stocks:game.stocks}
  const z=(game.magic.unified041?sharedArc:arc)(state,context)
  return {...z,play(i,target,preview=false,side=0){
-  if(!Number.isInteger(i)||i<0||!(i<units.length||side===1&&game.magic.unified041&&context.story?.includes(i)))throw Error('Недоступная карта')
+  if(!Number.isInteger(i)||i<0||!(i<units.length||newSpellIds.includes(i)&&game.magic?.spellTrial===2||side===1&&game.magic.unified041&&context.story?.includes(i)))throw Error('Недоступная карта')
   z.apply(side,i,target,preview)
   if(!side&&game.magic.supply1&&i===61&&state.magic.fx?.v!=null){
    // A recruit joins our side at its printed position, free of enemy displacement.
@@ -68,7 +69,7 @@ export function protectedRow(game,side,board,r,row,fallback){
 }
 export function campaign(game,boards,{profiles,basePower,row,cards,ordinaryIds,doctor,penaltyTargets,penalty,rowProtected,first,suit,miller}){
  // Planning a move must not persist states for hidden cards in the bot hand.
- if(boards!==game.boards)game={...game,magic:{...game.magic,states:game.magic.states.map(side=>Object.fromEntries(Object.entries(side).map(([id,status])=>[id,{...status}])))}}
+ if(boards!==game.boards)game={...game,magic:{...game.magic,concentration:structuredClone(game.magic.concentration),states:game.magic.states.map(side=>Object.fromEntries(Object.entries(side).map(([id,status])=>[id,{...status}])))}}
  const weak=penaltyTargets(game,boards)
  return duel(game,boards,{
   profiles,basePower,row,cards,unified:!!game.magic.unified041,story:doctor,ordinaryIds:ordinaryIds.concat(game.magic.unified041?doctor.filter(i=>i!==first+19&&i!==first+20):doctor),bosses:[first+19,first+20],
