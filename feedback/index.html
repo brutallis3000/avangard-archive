@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#100e11"><title>Совет игроков — Гримуар Мардиты</title>
+<link rel="icon" href="/book.svg"><link rel="stylesheet" href="/feedback/council.css">
+<script defer src="/assets/vendor/supabase-2.120.1.js"></script><script defer src="/feedback/council.js"></script>
+</head><body>
+<header class="top"><a href="/" class="brand">Гримуар <span>Мардиты</span></a><a href="/" class="back">← Главное меню</a><button id="account" hidden></button></header>
+<main>
+<section class="hero"><div><p class="eyebrow">Гримуар Мардиты</p><h1>Совет игроков</h1><p>Предлагайте улучшения, голосуйте за идеи и следите за решениями разработчика.</p></div><button id="new" class="gold" disabled>＋ Предложить улучшение</button></section>
+<div class="stats"><div><span id="total">—</span>Предложения</div><div><span id="working">—</span>В плане и разработке</div><div><span id="released">—</span>Внедрено</div></div>
+<section id="gate" class="panel" hidden><h2>Вход в Совет</h2><p>Войди с тем же аккаунтом, который используешь в игре.</p><form id="login"><label>Электронная почта<input type="email" name="email" autocomplete="username" required></label><label>Пароль<input type="password" name="password" autocomplete="current-password" required></label><button class="gold" type="submit">Войти</button></form><a href="https://xn--80adhdqak4alhnh5d1e3aj.xn--p1ai/?cabinet=1">Регистрация и восстановление доступа</a></section>
+<section id="board" hidden>
+<div class="toolbar"><label class="search">Поиск<input id="search" type="search" placeholder="Номер, название, текст" maxlength="120"></label><label>Категория<select id="category"><option value="">Все категории</option></select></label><label>Статус<select id="status"><option value="">Все статусы</option></select></label><label>Порядок<select id="sort"><option value="recent">Сначала новые</option><option value="popular">По голосам</option></select></label><label class="check"><input type="checkbox" id="mine"> Мои предложения</label><button id="refresh" title="Обновить">↻ Обновить</button></div>
+<div class="listhead"><h2>Предложения</h2><span id="count"></span></div><div id="list"></div>
+<div class="pagination"><button id="prev">← Назад</button><span id="page"></span><button id="next">Далее →</button></div>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+</main>
+<dialog id="compose"><form id="proposal"><div class="dialoghead"><h2>Новое предложение</h2><button type="button" class="close" aria-label="Закрыть">×</button></div><label>Название<input name="title" minlength="3" maxlength="120" required></label><label>Категория<select name="category" required></select></label><label>Описание<textarea name="body" minlength="5" maxlength="4000" rows="5" required placeholder="Что стоит изменить и зачем?"></textarea></label><label>Скриншот (необязательно)<input name="image" type="file" accept="image/png,image/jpeg,image/webp"></label><p class="muted">Скриншот будет виден другим участникам Совета. Не прикладывай личные данные.</p><img id="imagePreview" alt="Предпросмотр скриншота" hidden><p id="composeError" role="alert"></p><button class="gold" type="submit">Отправить предложение</button></form></dialog>
+<dialog id="detail"><div class="dialoghead"><h2 id="detailTitle">Предложение</h2><button class="close" type="button" aria-label="Закрыть">×</button></div><p id="detailMeta" class="muted"></p><p id="detailBody" class="bodytext"></p><img id="detailImage" alt="Скриншот предложения" hidden><h3>Ответы разработчика</h3><div id="comments"></div><form id="moderate" hidden><label>Статус<select name="status"></select></label><label>Комментарий разработчика<textarea name="body" rows="3" maxlength="2000" placeholder="Что решили, что изменилось?"></textarea></label><button class="gold" type="submit">Сохранить ответ и статус</button></form><p id="detailError" role="alert"></p></dialog>
+</body></html>
