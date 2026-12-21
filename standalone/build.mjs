@@ -84,10 +84,11 @@ const menu=replaceOnce(read('standalone/menu.html'),'<main>',`<main data-counter
 write('index.html',addAnalytics(replaceOnce(menu,'/menu.js','/menu-6.js?v='+version(music))))
 write('menu-6.js',music)
 write('book.svg', read('standalone/book.svg'))
+copyFileSync(join(root,'standalone/favicon.ico'),join(out,'favicon.ico'))
 write('manifest.webmanifest', JSON.stringify({
   id:'/', name:'Гримуар Мардиты', short_name:'Гримуар', lang:'ru',
   start_url:'/', scope:'/', display:'standalone',
   background_color:'#0b1019', theme_color:'#0b1019',
-  icons:[192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png',sizes:size+'x'+size,type:'image/png',purpose:'any'}))
+  icons:[...([192,512].map(size=>({src:'/standalone/icons/mardita-'+size+'.png?v=20261221',sizes:size+'x'+size,type:'image/png',purpose:'any'}))),{src:'/standalone/icons/mardita-maskable-512.png?v=20261221',sizes:'512x512',type:'image/png',purpose:'maskable'}]
 }, null, 2))
 console.log('Гримуар собран в',out)
