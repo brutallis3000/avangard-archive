@@ -556,6 +556,7 @@ export function needsRefresh(snapshot,body){
  if(body.mutants015!==true)return true
  const state=snapshot.state,start=body.act==='start'
  if(body.spell055!==true)return true
+ if((start||state?.magic?.ladron058)&&body.ladron058!==true)return true
  if((start||state?.magic?.balance047)&&body.balance047!==true)return true
  if((start||state?.magic?.rework046)&&body.rework046!==true)return true
  if((start||state?.magic?.balance045)&&body.balance045!==true)return true
