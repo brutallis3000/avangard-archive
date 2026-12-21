@@ -1600,7 +1600,68 @@ function goLog(kind,page=0){
 }
 
 const summonDescriptions={"5": "Снижает силу каждой карты противника в противоположном ряду на 1. Если на поле противника есть «Сэр Альдор Стремительный», получает +3 к силе. Иначе получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "11": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на поле противника есть Абрайл \"Барон\" Вольфгард.", "12": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Геллард (Трёхметровый Некроматон)».", "17": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Ставка Разведки».", "19": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "21": "Получает +2 к силе, если в своём ряду нет других самостоятельных карт или в противоположном ряду ровно 1 самостоятельная карта. Получает +2 к силе, если на поле противника есть рыцарь Ясного Взора.", "36": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если на твоём поле есть «Осколок Мардиты». Если «Волшебная стрела» наносит урон 2 разным картам, первый союзный маг получает +1 к силе до конца раунда. Если урон получили 3 карты, бонус равен +2.", "39": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты. Получает +2 к силе, если на поле противника есть «Кегадор, Второе Солнце».", "62": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт.", "68": "При выходе перемещает выбранного врага из Оплота в Дозор или из Дозора в Авангард и наносит ему 1 урон. Получает +1 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "81": "При выходе наносит по 1 урону первым двум врагам в Дозоре. Получает +1 к силе, если в своём ряду ровно 3 самостоятельные карты. Пропускает богов и боссов Хроник.", "93": "При выходе оттесняет первого врага из Авангарда в Дозор. Получает +2 к силе, если в своём ряду нет других самостоятельных карт. Пропускает богов и боссов Хроник.", "96": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "105": "Даёт +4 к силе первым двум непризванным союзным картам, в чьих рядах нет других самостоятельных карт. Сам бог занимает место в ряду.", "107": "Даёт +4 к силе первой непризванной союзной карте в Дозоре. В Авангарде и Оплоте даёт +2 к силе первым двум непризванным союзным картам каждого ряда, если в этом ряду не меньше двух самостоятельных карт.", "110": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +2 к силе, если в своём ряду есть другая самостоятельная карта, а на твоём поле есть «Сэр Мэритан Ясный».", "123": "Получает +3 к силе, если в своём ряду нет других самостоятельных карт. Получает +1 к силе, если на твоём поле есть «Элвар Вас'Сар».", "124": "Получает +2 к силе, если противоположный ряд занят, а в своём ряду не больше 2 самостоятельных карт.", "127": "Защищает свой ряд от снижения силы. Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "131": "Получает +2 к силе, если в противоположном ряду 1 или 2 самостоятельные карты. Получает +2 к силе, если на твоём поле есть «Феодорикс Несущий Свет».", "134": "Получает +3 к силе против одной самостоятельной карты в противоположном ряду или +2 против двух самостоятельных карт. При выходе может нанести 1 урон единственной самостоятельной карте в противоположном ряду.", "157": "Получает +3 к силе, если на твоём поле есть «Магистр Виллиам Хилл». Получает +1 к силе, если в своём ряду нет других самостоятельных карт.", "162": "Получает +2 к силе, если в своём ряду ровно 2 самостоятельные карты.", "164": "Получает +3 к силе, если на поле противника есть рыцарь Ясного Взора или в противоположном ряду ровно 1 самостоятельная карта.", "194": "Получает +3 к силе, если в его ряду нет других самостоятельных союзных карт.", "26": "При выходе призывает одну Крысиную стаю силой 1 в свой ряд.", "67": "При выходе призывает Экспериментального мутанта силой 1 в свой ряд. При успешном Рассеивании магии первый из союзников (Фулько или Амидэль) получает переданную силу и ещё +1 до конца раунда.", "95": "При выходе призывает двух Некромеханических слуг силой 1. Получает +1 за каждую другую карту из группы Павшие, максимум +2.", "119": "При выходе призывает Культиста силой 2. Снижает силу первых двух карт противника с базовой силой от 5 на 3; с Ингваром или Хубертом — на 4.", "120": "При выходе призывает две Крысиные стаи силой 1. Даёт +2 первой самостоятельной союзной карте в ряду с не менее чем 3 существами.", "122": "При выходе призывает Заражённое существо силой 1. Получает +2 при наличии Ингвара Улгорда.", "125": "При выходе призывает Бойца гарнизона силой 2. Получает +2 при наличии Капитана Северина Крейна.", "130": "При выходе призывает двух Некрофей силой 1. Получает +2 при наличии Рагнара или Каскара.", "148": "При выходе призывает Лесную фею силой 1. Получает +2 при наличии Принцессы Мухоловки.", "1": null, "9": null, "10": null, "56": null, "79": null, "82": null, "87": null, "99": null, "103": null, "90": null, "100": null};
+// Actions are assigned to the source of the effect, not to cards mentioning it in a combo.
+const actionGroups={
+ 'Усиление':[0,1,2,3,4,5,7,8,9,10,11,12,13,15,16,17,18,19,20,21,23,24,25,26,28,29,30,31,32,33,36,37,38,39,40,41,42,44,45,46,48,49,50,52,53,54,55,56,57,58,62,63,64,65,66,67,68,69,70,71,73,74,75,76,77,78,79,80,81,82,83,84,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,103,104,105,106,107,108,109,110,111,112,113,115,116,118,120,121,122,123,124,125,126,127,128,129,130,131,132,133,134,135,136,138,139,140,141,142,143,144,145,146,147,148,149,150,151,152,153,154,155,156,157,158,159,160,161,173,174,175,176,177,178,179,180,181,182,183,184,185,187,188,190,192,193,194,195,197,198,199,200,234,235,236],
+ 'Урон':[4,6,14,22,27,47,68,71,72,74,81,93,102,108,114,134,173,174,175,176,177,178,179,184,186,188,189,191,196,230,231,232,235,239],
+ 'Исцеление':[25,61,65,116,118,181,184,193,198,233],
+ 'Щит':[63,137,180,186,192,194,197,233,235],
+ 'Истощение':[5,43,70,78,80,111,117,119,126,238],
+ 'Защита ряда':[7,10,29,51,58,82,85,101,127,137],
+ 'Призыв':[26,67,95,106,113,119,120,122,125,130,148],
+ 'Перемещение':[17,68,93,179,188,194,230,234],
+ 'Возрождение':[24,183],
+ 'Защита от гибели':[118,182],
+ 'Хрупкость':[14,159,176],
+ 'Рассеивание':[89,177],
+ 'Подавление':[178],
+ 'Казнь':[59],
+ 'Переманивание':[61],
+ 'Изгнание':[237],
+ 'Концентрация':[236,237,238],
+ 'Замена карты':[60],
+ 'Разведка':[60],
+ 'Перенос между раундами':[180],
+ 'Ответный урон':[235]
+}
+const selectedAction={'Колода':'','Альбом':''}
+function actionNames(i){
+ return Object.keys(actionGroups).filter(key=>actionGroups[key].includes(i))
+}
+function actionMenu(){
+ const options=Object.keys(actionGroups).sort((a,b)=>a.localeCompare(b,'ru'))
+ return '<select id="cardAction" aria-label="Действие карты"><option value="">Все действия</option>'+options.map(a=>'<option'+(selectedAction[mode]===a?' selected':'')+'>'+a+'</option>').join('')+'</select>'
+}
+function actionText(raw){
+ return raw.replace(/([+-]\d+) к силе/g,'$1 силы')
+ .replace(/([Дд]аёт|[Пп]олучает) (\+\d+) (?=при наличии|перв)/g,'$1 $2 силы ')
+ .replace(/([Щщ]ит) на (\d+) урона?/g,'$1 $2')
+ .replace(/([Сс]нижает силу)(?! \(истощение\))/g,'$1 (истощение)')
+ .replace(/от снижения силы/g,'от истощения')
+ .replace(/исходный ряд/g,'родной ряд')
+ .replace(/может оттеснить/g,'может переместить')
+ .replace(/Отбрось/g,'Перемести')
+ .replace(/выбранной вражеской карте/g,'выбранной карте противника')
+ .replace(/Вылечи/g,'Исцели').replace(/лечит/g,'исцеляет')
+ .replace(/исцеляет до 2 урона первой раненой союзной карте/g,'исцеляет до 2 ран у первой раненой союзной карты')
+ .replace(/исцеляет до ([23]) урона/g,'исцеляет до $1 ран')
+ .replace(/исцеление 2 урона/g,'исцеление на 2')
+ .replace(/снимает с неё весь урон/g,'исцеляет все её раны')
+ .replace(/снимает хотя бы 1 рану/g,'исцеляет хотя бы 1 рану')
+ .replace(/Отключи способность/g,'Подави способность')
+ .replace(/отключает активную способность/g,'подавляет активную способность')
+ .replace(/Верни погибшую карту/g,'Возроди погибшую карту')
+ .replace(/Возвращает её без урона/g,'Возрождает её без ран')
+ .replace(/Убери врага текущей силы до 8/g,'Изгони врага с текущей силой до 8')
+ .replace(/До трёх врагов теряют по 2 силы, первый ещё 1/g,'Истощение: до трёх врагов теряют по 2 силы, первый — ещё 1')
+ .replace(/Эффект выхода не повторяется/g,'Эффекты при выходе не повторяются')
+}
 function battleDesc(g,i){
+ const raw=originalCardDescription(g,i)
+ if(!raw||isToken(printedId(i)))return raw
+ return actionText(raw)
+}
+function originalCardDescription(g,i){
  i=printedId(i)
  if(pre047[i]&&(!g||g.magic?.balance047))return profiles[i][4]
  if(pre047[i]&&g?.magic?.rework046)return pre047[i][4]
@@ -2470,12 +2531,14 @@ function deckFacet(id,label,all,choices,selected){
  return '<select id="'+id+'" aria-label="'+label+'"><option value="">'+all+'</option>'+choices.map(t=>'<option value="'+esc(t)+'"'+(selected===t?' selected':'')+'>'+esc(t)+'</option>').join('')+'</select>';
 }
 function matches(i){
- const text=normalizeCard([card(i)[0],card(i)[1],godTalent(i),battleDesc(null,i)].join(' '));
+ const actions=actionNames(i)
+ if(selectedAction[mode]&&!actions.includes(selectedAction[mode]))return false
+ const text=normalizeCard([card(i)[0],card(i)[1],godTalent(i),...actions,battleDesc(null,i),originalCardDescription(null,i)].join(' '));
  return normalizeCard(queries[mode]).split(/\s+/).every(word=>text.includes(word))&&
  (mode!=='Колода'||((!deckGroup||card(i)[1]===deckGroup)&&(!deckLane||marks[row(i)]===deckLane)&&supplyMatches(i)&&(!tier||(tier==='Золотые'?isGold(i)||i===0:tier==='Алмазные'?isDiamond(i):rarity(i)===tier))))
 }
 function finder(deck=false,extra=''){
- return '<div class="finder'+(deck?' deckFinder':'')+'"><input type="search" id="cardQuery" aria-label="Поиск карт" placeholder="Название или эффект…" value="'+esc(queries[mode])+'">'+(deck?deckFacet('deckGroup','Категория карт','Все категории',[...new Set(Object.keys(supplyPrices).map(i=>card(Number(i))[1]))],deckGroup)+deckFacet('deckLane','Ряд карты','Все ряды',marks,deckLane)+'<select aria-label="Редкость" id="tier"><option value="">Все редкости</option>'+[...Object.keys(tiers),'Золотые','Алмазные'].map(t=>'<option '+(tier===t?'selected':'')+'>'+t+'</option>').join('')+'</select><select id="supplyFilter" aria-label="Стоимость карт (ОС)">'+supplyFilterOptions()+'</select><select id="supplyOrder" aria-label="Сортировка по очкам снабжения"><option value="">По порядку</option>'+['ОС ↑','ОС ↓'].map(t=>'<option '+(supplyOrder===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':'')+extra+btn('clearQuery','Сбросить фильтры')+'</div>'
+ return '<div class="finder'+(deck?' deckFinder':'')+'"><input type="search" id="cardQuery" aria-label="Поиск карт" placeholder="Название или эффект…" value="'+esc(queries[mode])+'">'+actionMenu()+(deck?deckFacet('deckGroup','Категория карт','Все категории',[...new Set(Object.keys(supplyPrices).map(i=>card(Number(i))[1]))],deckGroup)+deckFacet('deckLane','Ряд карты','Все ряды',marks,deckLane)+'<select aria-label="Редкость" id="tier"><option value="">Все редкости</option>'+[...Object.keys(tiers),'Золотые','Алмазные'].map(t=>'<option '+(tier===t?'selected':'')+'>'+t+'</option>').join('')+'</select><select id="supplyFilter" aria-label="Стоимость карт (ОС)">'+supplyFilterOptions()+'</select><select id="supplyOrder" aria-label="Сортировка по очкам снабжения"><option value="">По порядку</option>'+['ОС ↑','ОС ↓'].map(t=>'<option '+(supplyOrder===t?'selected':'')+'>'+t+'</option>').join('')+'</select>':'')+extra+btn('clearQuery','Сбросить фильтры')+'</div>'
 }
 function refreshCards(){
  dismiss();
@@ -2501,7 +2564,7 @@ function zoom(i,inspect=false,foreign=false,deckView=false,path=[],panel=dialog,
  const h=card(i,foreign)
  const match=mode==='Дуэль'?(bot||s.battle):null,side=match?mineSide(match)^Number(foreign):0
  const activeRow=inspect&&match?.magic&&match.boards[side].includes(i)?arc(match).pos(side,i):row(i)
- show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b><p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${mode==='Колода'&&!inspect?baptism.combo(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
+ show(`${path.length?btn("backCard","← "+name(path.at(-1)[0])):""}<div class="detail${mode==='Дуэль'?' battleDetail':''}">${tile(i,'close',false,foreign,false,previewDiamond?2:forceFinish)}<div><small>${finishText(previewDiamond?2:forceFinish??chosenFinish(i,foreign))}${rarity(i)} · ${marks[activeRow]}${supplyLabel(i)&&!foreign&&!inspect?' · '+supplyLabel(i):''}</small><h2>${esc(h[0])}</h2><p>${isSpell(i)?'Сыграй на подходящую цель. После розыгрыша карта покидает руку.':linked(h[3],i)}</p><b>${godTalent(kind(i),mode==='Дуэль'?(bot||s.battle):null)}</b>${['Альбом','Колода'].includes(mode)?'<p class="cardActions" style="color:#e4c28a">'+actionNames(printedId(i)).join(' · ')+'</p>':''}<p>${linked(battleDesc(mode==='Дуэль'?(bot||s.battle):null,i),i)}</p>${panel===dialog&&inspect&&!path.length?combatInfo(i,foreign):""}<p>${foreign?'':i<=-1000?'Переманенная карта':count(i)?'В коллекции ×'+count(i):'Пока нет в коллекции'}</p>${['Альбом','Колода'].includes(mode)&&!inspect&&!foreign&&i!==0?finishControls(i,previewDiamond?2:forceFinish??chosenFinish(i)):''}${!inspect&&!foreign&&divine(i)?patronTip(i):''}${mode==='Колода'&&!inspect?baptism.combo(i):''}${inspect?'':previewAction(i)}</div></div>`,panel)
 }
 function rewardsPanel(){
  if(!s.me)return '';
@@ -2551,6 +2614,7 @@ function markAlbumSeen(i){
 }
 const albumState={group:'',rarities:new Set(),gold:false,diamond:false,owned:'',lane:'',sort:''}
 function resetAlbum(){
+ selectedAction['Альбом']=''
  Object.assign(albumState,{group:'',gold:false,diamond:false,owned:'',lane:'',sort:''})
  albumState.rarities.clear()
 }
@@ -2598,7 +2662,7 @@ function deckAction(i,explain=false){
 function deckGrid(ids){
  ids=ids.filter(matches).filter(baptism.visible);
  if(supplyOrder)ids.sort((a,b)=>((supplyPrices[a]??0)-(supplyPrices[b]??0))*(supplyOrder==='ОС ↑'?1:-1))
- if(!ids.length)return '<p>'+(tier||supplyFilter||deckGroup||deckLane||queries[mode]?'Нет подходящих карт':'Пусто')+'</p>';
+ if(!ids.length)return '<p>'+(tier||supplyFilter||deckGroup||deckLane||queries[mode]||selectedAction[mode]?'Нет подходящих карт':'Пусто')+'</p>';
  return '<div class="grid">'+ids.map(i=>'<div class="deckItem'+baptism.highlight(i)+'">'+tile(i,'study')+deckAction(i)+baptism.link(i)+'</div>').join('')+'</div>'
 }
 function deckSlots(edit){
@@ -3909,14 +3973,14 @@ async function rpc(act='read',payload={},silent=false){
  if(act==='reward')err='Набор выдан. Игрок получит его при обновлении Гримуара.'
  if(act==='award')err='Золотая личная карта выдана.'
  if(['join','host','resume'].includes(act))choice=null
- if(act==='deck'||act==='selectDeck'){draft=null;repairSlot=null;err=(act==='deck'?'Сохранена и выбрана':'Выбрана')+' колода «'+s.slots[s.activeSlot].name+'».';queries['Колода']='';tier=''}
+ if(act==='deck'||act==='selectDeck'){draft=null;repairSlot=null;err=(act==='deck'?'Сохранена и выбрана':'Выбрана')+' колода «'+s.slots[s.activeSlot].name+'».';queries['Колода']='';selectedAction['Колода']='';tier=''}
  if(act==='melt')err='Получено '+(s.dust-last.dust)+' пыли. Последние копии сохранены.'
  if(act==='create')err=cards[payload.x][0]+' · Карта добавлена в альбом.'
  if(act==='roll')err='Поручение заменено. Следующая замена в полночь по Москве.'
  if(act==='listLot')err='Лот выставлен на 72 часа.'
  if(act==='removeLot')err='Лот снят. Повтор снова доступен.'
  if(act==='purchaseLot')err='Карта добавлена в альбом. Списано '+payload.y+' монет.'
- if(data.prize){if(['pack','loginPack','landsPack','spellPack','newSpellPack','mutantPack'].includes(act)){mode='Альбом';queries[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
+ if(data.prize){if(['pack','loginPack','landsPack','spellPack','newSpellPack','mutantPack'].includes(act)){mode='Альбом';queries[mode]='';selectedAction[mode]='';resetAlbum()}reveal(data.prize,act,payload.x)}
  if(s.battle?.done){bot=s.battle;s.battle=null}
  else if(!s.battle&&prior&&!prior.bot&&data.finishedBattle?.id===prior.id&&act!=='leave'){bot=data.finishedBattle;choice=null}
  else if(s.battle)bot=null;
@@ -3967,6 +4031,7 @@ ui.onchange=e=>{
  if(e.target.id==='deckLane'){deckLane=e.target.value;refreshCards();return}
  if(e.target.id==='supplyFilter'){supplyFilter=e.target.value;refreshCards();return}
  if(e.target.id==='supplyOrder'){supplyOrder=e.target.value;refreshCards();return}
+ if(e.target.id==='cardAction'){selectedAction[mode]=e.target.value;refreshCards();return}
  if(e.target.id==='tier'){tier=e.target.value;refreshCards();return}if(e.target.id==='recipient')$('[data-a=confirmAward]').disabled=!e.target.value;if(e.target.dataset.facet){albumState[e.target.dataset.facet]=e.target.value;refreshCards();return}if(e.target.id==='face'){const hero=faces[+e.target.value];if(!hero||busy){e.target.value=face;return}e.target.disabled=true;rpc('face',{hero:hero.id})}};
 ui.addEventListener('click',e=>{
  const rank=e.target.closest('.rank')
@@ -4003,7 +4068,7 @@ root.addEventListener('click',async e=>{
  if(a==='patronBuild'){
   const proposed=patronDeck(i,s.bag,draft||s.deck)
   if(!checkDeck(proposed,s.bag).valid)return
-  draft=proposed;mode='Колода';queries[mode]='';tier='';err='';dialog.close();paint();return
+  draft=proposed;mode='Колода';queries[mode]='';selectedAction[mode]='';tier='';err='';dialog.close();paint();return
  }
  if(a==='turnLog'){show('<h2>Журнал ходов</h2>'+moveList(bot||s.battle));return}
  if(a==='stock'||a==='discard'){if(bot||s.battle)return viewPile(bot||s.battle,a==='stock');return}
@@ -4061,11 +4126,11 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
   resetAlbum()
   albumState.group='Герои'
   if(allIds.some(i=>cards[i][1]==='Герои'&&count(i)))albumState.owned='Собраны'
-  mode='Альбом';queries[mode]='';paint()
+  mode='Альбом';queries[mode]='';selectedAction[mode]='';paint()
   $('#albumControls')?.scrollIntoView({block:'start'})
   return
  }
- if(a==='clearQuery'){queries[mode]='';if(mode==='Колода')tier=supplyOrder=supplyFilter=deckGroup=deckLane='';else resetAlbum();paint();return}
+ if(a==='clearQuery'){queries[mode]='';selectedAction[mode]='';if(mode==='Колода')tier=supplyOrder=supplyFilter=deckGroup=deckLane='';else resetAlbum();paint();return}
  if(a==='chronicles'){dialog.close();if(s.guest)return window.openCabinetModal();location.assign('/pve/');return}
  if(a==='related'){
   const path=dialog.open?trail:[];
@@ -4130,7 +4195,7 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
    if(!value||!canSwap(i,+value))return;
    draft=draft.map(v=>v===+value?i:v)
   }else if(draft.length<DECK_SIZE&&!capError([...draft,i],s.bag))draft.push(i);else return;
-  dialog.close();mode='Колода';queries[mode]='';tier='';
+  dialog.close();mode='Колода';queries[mode]='';selectedAction[mode]='';tier='';
   err=card(i)[0]+' в колоде. Нажми «Сохранить», чтобы применить изменения.';
  }
  else if(a==='add'){if(capError([...draft,i],s.bag))err=capError([...draft,i],s.bag);else if(draft.length===DECK_SIZE)err='Сначала убери карту из колоды.';else draft.push(i)}
@@ -4140,12 +4205,12 @@ if(a==='close610'){closed610=true;try{localStorage.setItem('mardita610_'+gameKey
   const slot=s.slots[i]
   if(!slot)return
   if(draft&&JSON.stringify(draft)!==JSON.stringify(s.deck)&&!window.confirm('Открыть другую колоду? Правки черновика пропадут.'))return
-  draft=slot.cards.slice();repairSlot=i;mode='Колода';queries[mode]='';tier=''
+  draft=slot.cards.slice();repairSlot=i;mode='Колода';queries[mode]='';selectedAction[mode]='';tier=''
  }
  else if(a==='supplyFill'){
   const proposed=completeDraft(draft,s.bag)
   if(!checkDeck(proposed,s.bag).valid)return
-  draft=proposed;queries[mode]='';tier='';err='Автоподбор готов. Проверь карты и сохрани колоду в нужный слот.'
+  draft=proposed;queries[mode]='';selectedAction[mode]='';tier='';err='Автоподбор готов. Проверь карты и сохрани колоду в нужный слот.'
  }
  else if(a==='useSlot'){
  if(draft&&JSON.stringify(draft)!==JSON.stringify(s.deck))return askAction('Сменить колоду?','Несохранённые правки пропадут. Будет выбрана «'+esc(s.slots[i].name)+'».','selectDeck',{slot:i})
@@ -5816,7 +5881,7 @@ const baptism=(()=>{
   box.close();savedDraft=draft?.slice()??null;savedSlot=repairSlot
   deckPhase=true;lobbyPhase=false;hiddenHints=false;coachKey=''
   draft=[];focus=0;only=false;repairSlot=null
-  queries['Колода']='';tier='';supplyFilter='';deckGroup='';deckLane=''
+  queries['Колода']='';selectedAction['Колода']='';tier='';supplyFilter='';deckGroup='';deckLane=''
   mode='Колода';paint()
  }
  function menu(){
