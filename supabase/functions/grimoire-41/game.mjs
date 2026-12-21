@@ -8,7 +8,7 @@ const kind=i=>divine(i)?3:legendary.includes(i)?2:rareIds.includes(i)||epics.inc
 const cost=i=>epics.includes(i)?250:[40,100,500,null][kind(i)]
 const value=i=>epics.includes(i)?50:[5,20,100,300][kind(i)]
 const count=(p,i)=>cnt(p.bag,i)
-export const diamondIds=[24,72,107,108]
+export const diamondIds=[24,72,104,107,108]
 export const diamondPrice=6000
 export const pantheonPrice=4000
 const gold=(p,i)=>cnt(p.foils,i)
@@ -57,7 +57,7 @@ export function pack(p,t,paid=false){
   const pool=mutantPool.filter(i=>tier(i)===tier(ids[k]))
   ids[k]=draw(pool.length?pool:mutantPool.filter(i=>rareIds.includes(i)))
  }
- // One guaranteed card in the diamond pack, uniformly selected from the four.
+ // One guaranteed card in the diamond pack, uniformly selected from the diamond pool.
  // Prefer replacing a common slot; the other four keep their original rolls.
  let guaranteed
  if(t===5){
