@@ -127,13 +127,13 @@ rarityFrameStyle.textContent+=`
 `;
 
 rarityFrameStyle.textContent+=`
-:host button.tile[data-rarity].diamond:has(.art>img) .label{
+:host button.tile[data-rarity]:is(.diamond,.foil):has(.art>img) .label{
  background:linear-gradient(180deg,transparent 0%,rgba(4,10,16,.08) 45%,rgba(4,10,16,.28) 100%)!important;
  border-top:0!important;
  text-shadow:0 1px 3px #000,0 0 7px #000!important;
 }
-:host button.tile[data-rarity].diamond:has(.art>img) .label::before{content:none!important;background:none!important}
-:host button.tile[data-rarity].diamond:has(.art>img) .label :is(strong,small,em){
+:host button.tile[data-rarity]:is(.diamond,.foil):has(.art>img) .label::before{content:none!important;background:none!important}
+:host button.tile[data-rarity]:is(.diamond,.foil):has(.art>img) .label :is(strong,small,em){
  text-shadow:0 1px 2px #000,0 0 5px #000,0 0 9px #000!important;
  -webkit-text-stroke:.25px #10141a;paint-order:stroke fill;
 }
