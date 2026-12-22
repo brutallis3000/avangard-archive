@@ -120,7 +120,8 @@ document.addEventListener('visibilitychange',animate);
  vendor.onload=()=>{
   client=window.supabase.createClient(main.dataset.counter,main.dataset.publishable,{auth:{detectSessionInUrl:false}})
   readCounts()
-  setInterval(readCounts,20000)
+  // Keep a 30-second heartbeat while the legacy counter uses a 60-second TTL.
+  setInterval(readCounts,30000)
   document.addEventListener('visibilitychange',readCounts)
  }
  document.head.append(vendor)
