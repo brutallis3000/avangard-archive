@@ -75,6 +75,16 @@ test('PvE: network failure retains last count, retries normally, leave is not lo
  assert.equal(f.bar.children[0].textContent,'В Гримуаре · 10');h.step(30000);await flush();
  assert.deepEqual(h.calls.map(x=>x[1]),['pve','leave','leave'])
 });
+test('PvE: initial pageshow while first request is pending does not cause a duplicate',async()=>{
+ const h=fixture(),f=startField(h);let resolve;h.replies.push(new Promise(r=>resolve=r));
+ f.pulse(null);h.winEvents.pageshow();resolve({data:count,error:null});await flush();
+ assert.deepEqual(h.calls.map(x=>x[1]),['online']);
+});
+test('PvE: lost start response still clears possible server-side activity on leave',async()=>{
+ const h=fixture(),f=startField(h);h.replies.push(Promise.reject(Error('lost after commit')));
+ f.pulse('pve');await flush();f.pulse(null);await flush();
+ assert.deepEqual(h.calls.map(x=>x[1]),['pve','leave'])
+});
 function startConnect(transport){
  const calls=[];const ctx=vm.createContext({document:{getElementById:()=>({})},AbortController,console,Math,setTimeout,clearTimeout,GrimoireBridge:{invoke:async(...a)=>{calls.push(a[3].act);return transport(...a)}}});
  vm.runInContext(connect.slice(0,connect.indexOf('async function loadGame()'))+'\nsb={auth:{getSession:async()=>({data:{session:{user:{id:"u"}}}})}};viewer="u";',ctx);
