@@ -72,7 +72,9 @@ jobs:
         run: |
           test "$PGHOST" = 127.0.0.1 && test "$PGDATABASE" = mardita_qa_069b
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file ops/io-optimization/069b/postgres-integration.sql
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file ops/io-optimization/069b/postgres-pve-reward.test.sql
       - name: Install Chromium for independent browser QA
+        if: success() || failure()
         shell: bash
         run: |
           d="$RUNNER_TEMP/grimoire-qa-browser"
@@ -82,4 +84,5 @@ jobs:
           echo "NODE_PATH=$d/node_modules" >> "$GITHUB_ENV"
           echo "CHROMIUM_PATH=$(NODE_PATH="$d/node_modules" node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Actual desktop and mobile Chromium, isolated mocked API
+        if: success() || failure()
         run: node --test ops/io-optimization/069b/browser.test.mjs
