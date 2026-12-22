@@ -44,7 +44,7 @@
   .gux-deck-grip{cursor:grab}
   .gux-deck-grip:active{cursor:grabbing}
   @media(pointer:coarse){.gux-touch-transfer{touch-action:none}}
-  dialog[data-gux-inspect][open]{width:min(920px,96vw);max-width:96vw;max-height:94dvh;overscroll-behavior:contain}
+  dialog[data-gux-inspect][open]{box-sizing:border-box;overflow:auto;width:min(920px,96vw);max-width:96vw;max-height:94dvh;overscroll-behavior:contain}
   dialog[data-gux-inspect] .detail>.tile{touch-action:pan-y}
   .gux-swipe-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
   .gux-swipe-nav button{min-width:44px;min-height:44px}
@@ -181,7 +181,7 @@
       const id=neighbor(info.items.map(x=>x.dataset.x),info.id,direction);
       const next=info.items.find(x=>x.dataset.x===id);
       if(!next||next.disabled)return false;
-      if(focus)pendingFocus=direction;next.click();haptic();return true;
+      if(focus)pendingFocus=direction;next.click();inspect();haptic();return true;
     }
     root.addEventListener('pointerdown',e=>{
       const art=e.target.closest?.('dialog[data-gux-inspect] .detail>.tile');
@@ -201,11 +201,12 @@
         global.setTimeout(()=>root.removeEventListener('click',guard,true),300);
       }
     },{passive:true});
-    root.addEventListener('keydown',e=>{
-      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches?.('input,select,textarea,[contenteditable=true]'))return;
-      const dialog=e.target.closest?.('dialog[data-gux-inspect]');
+    if(game())doc.addEventListener('keydown',e=>{
+      const target=e.composedPath()[0];
+      if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||target.matches?.('input,select,textarea,[contenteditable=true]'))return;
+      const dialog=qa('dialog[open]').find(d=>albumInfo(d));
       if(dialog&&['ArrowLeft','ArrowRight'].includes(e.key)&&navigate(dialog,e.key==='ArrowRight'?1:-1,true))e.preventDefault();
-    });
+    },true);
     function inspect() {
       for(const dialog of qa('dialog')){
         const info=albumInfo(dialog);
