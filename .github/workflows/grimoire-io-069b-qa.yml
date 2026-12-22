@@ -42,7 +42,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - name: Fetch public client assets only and check baseline
+      - name: Fetch public client assets and verify deployed 069b
         shell: bash
         run: |
           set -euo pipefail
@@ -54,11 +54,33 @@ jobs:
           fetch cards/field-055.js field-055.js
           fetch pve/connect-balance069.js connect-balance069.js
           fetch pve/ui-055.js ui-055.js
-          fetch pve/index.html pve-index.html
+          fetch pve/index.html pve-deployed.html
+          # After 069b publication the live manifest uses three versioned assets.
+          # Reconstruct the verified baseline manifest in disposable QA storage;
+          # reject unrelated HTML changes via release-gate.mjs's exact SHA check.
+          node --input-type=module - "$d" <<'JS'
+          import {readFileSync,writeFileSync} from 'node:fs';
+          const d=process.argv[2];
+          let html=readFileSync(d+'/pve-deployed.html','utf8');
+          for(const [a,b] of [
+            ['/cards/field-pve-069b.js?v=069b','/cards/field-055.js?v=055'],
+            ['/pve/connect-balance069-io-test.js?v=069b','/pve/connect-balance069.js?v=069']
+          ]){
+            if(html.split(a).length!==2)throw Error('Missing/duplicate deployed reference: '+a);
+            html=html.replace(a,b);
+          }
+          writeFileSync(d+'/pve-index.html',html);
+          JS
           fetch cards/grimoire-balance069a.js grimoire-balance069a.js
           node ops/io-optimization/069b/release-gate.mjs "$d" "$RUNNER_TEMP/grimoire-qa-build"
           echo "a0ee4c45d3a98426339efbe3668e92f495287b7f87c9bac1f42d09034f2e942c  $d/grimoire-balance069a.js" | sha256sum --check
           for f in "$RUNNER_TEMP/grimoire-qa-build"/*.js; do node --check "$f"; done
+          fetch menu-067-io-test.js deployed-menu.js
+          fetch cards/field-pve-069b.js deployed-field.js
+          fetch pve/connect-balance069-io-test.js deployed-connect.js
+          cmp "$d/deployed-menu.js" "$RUNNER_TEMP/grimoire-qa-build/menu-067-io-test.js"
+          cmp "$d/deployed-field.js" "$RUNNER_TEMP/grimoire-qa-build/field-pve-069b.js"
+          cmp "$d/deployed-connect.js" "$RUNNER_TEMP/grimoire-qa-build/connect-balance069-io-test.js"
           {
             echo "GRIMOIRE_MENU_SOURCE=$d/menu-067.js"
             echo "GRIMOIRE_FIELD_SOURCE=$d/field-055.js"
@@ -74,7 +96,6 @@ jobs:
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file ops/io-optimization/069b/postgres-integration.sql
           psql --no-psqlrc --set ON_ERROR_STOP=1 --file ops/io-optimization/069b/postgres-pve-reward.test.sql
       - name: Install Chromium for independent browser QA
-        if: success() || failure()
         shell: bash
         run: |
           d="$RUNNER_TEMP/grimoire-qa-browser"
@@ -84,5 +105,4 @@ jobs:
           echo "NODE_PATH=$d/node_modules" >> "$GITHUB_ENV"
           echo "CHROMIUM_PATH=$(NODE_PATH="$d/node_modules" node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
       - name: Actual desktop and mobile Chromium, isolated mocked API
-        if: success() || failure()
         run: node --test ops/io-optimization/069b/browser.test.mjs
