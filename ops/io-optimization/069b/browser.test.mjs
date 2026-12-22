@@ -12,10 +12,10 @@ const ui=read('GRIMOIRE_PVE_UI_SOURCE','pve/ui-055.js');
 const handler=ui.slice(ui.indexOf('async function sendTurn('),ui.indexOf('function begin()'));
 const base='http://qa.invalid';
 const setup=`
-window.qa={calls:[],rewards:0,fights:0,popups:0};
+window.qa={calls:[],rewards:0,fights:0,popups:0,rpcErrors:[]};
 window.qaClient={
  rpc(name,body){
-  const run=signal=>fetch('/rpc',{method:'POST',body:JSON.stringify({name,...body}),signal}).then(r=>r.json()).catch(()=>({error:'offline'}));
+  const run=signal=>fetch('/rpc',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name,...body}),signal}).then(r=>r.json()).catch(e=>{qa.rpcErrors.push(String(e));return {error:'offline'}});
   return {abortSignal:run,then:(resolve,reject)=>run().then(resolve,reject)};
  },
  auth:{getSession:async()=>({data:{session:{user:{id:"qa-user"}}}})}
@@ -68,10 +68,14 @@ async function harness({mobile=false,kind='menu'}={}){
  await page.goto(base);
  return {page,context,calls,errors,unexpected};
 }
+async function visibleCount(h,locator){
+ try{await locator.waitFor({timeout:5000})}
+ catch(e){console.error('counter diagnostics', JSON.stringify({calls:h.calls,errors:h.errors,unexpected:h.unexpected,page:await h.page.evaluate(()=>({visibility:document.visibilityState,hidden:document.hidden,body:document.body.innerText,rpcErrors:qa.rpcErrors,abortTimeout:typeof AbortSignal.timeout}))}));throw e}
+}
 async function waitCount(h,n){for(let i=0;i<50&&h.calls.length<n;i++)await new Promise(r=>setTimeout(r,20));assert.equal(h.calls.length,n)}
 for(const mobile of [false,true])test('Chromium '+(mobile?'mobile':'desktop')+': current menu, actual DOM and network cadence',async()=>{
  const h=await harness({mobile});try{
-  await h.page.locator('[role=status]').filter({hasText:'В Гримуаре · 10'}).waitFor();
+  await visibleCount(h,h.page.locator('[role=status]').filter({hasText:'В Гримуаре · 10'}));
   assert.equal(await h.page.locator('#music').getAttribute('aria-pressed'),'false');
   await waitCount(h,1);
   await h.page.clock.fastForward(20000);assert.equal(h.calls.length,1);
@@ -86,14 +90,14 @@ for(const mobile of [false,true])test('Chromium '+(mobile?'mobile':'desktop')+':
 test('Chromium PvE: actual field renders counter, rerender storm is quiet, enter/leave immediate',async()=>{
  const h=await harness({kind:'pve'});try{
   await h.page.evaluate(()=>{const app=document.querySelector('#app');app.innerHTML=GrimoireField.online;GrimoireField.presence(qaClient,app,null)});
-  await h.page.getByText('В Гримуаре · 10').waitFor();
+  await visibleCount(h,h.page.getByText('В Гримуаре · 10'));
   await h.page.evaluate(()=>{const app=document.querySelector('#app');for(let i=0;i<100;i++){app.innerHTML=GrimoireField.online;GrimoireField.presence(qaClient,app,null)}});
   assert.deepEqual(h.calls,['online']);
   await h.page.evaluate(()=>GrimoireField.presence(qaClient,document.querySelector('#app'),'pve'));
   await waitCount(h,2);
   await h.page.evaluate(()=>GrimoireField.presence(qaClient,document.querySelector('#app'),null));
   await waitCount(h,3);assert.deepEqual(h.calls,['online','pve','leave']);
-  await h.page.getByText('В Гримуаре · 10').waitFor();
+  await visibleCount(h,h.page.getByText('В Гримуаре · 10'));
   assert.deepEqual(h.errors,[]);assert.deepEqual(h.unexpected,[]);
  }finally{await h.context.close()}
 });
