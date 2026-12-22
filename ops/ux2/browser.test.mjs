@@ -68,3 +68,35 @@ test('browser mobile: dialog bounds, reduced motion and original tap paths', {sk
   assert.deepEqual(await page.evaluate(()=>window.calls),[['add','2']]);
  });
 });
+test('utility icons preserve accessible labels and confirmed round animation is one-shot', {skip:!available&&'Chromium/Playwright unavailable'},async()=>{
+ await launch({viewport:{width:1440,height:900}},async page=>{
+  await page.evaluate(()=>{const r=document.querySelector('#tab-cards').shadowRoot; r.querySelector('.ui').insertAdjacentHTML('beforeend','<div class="match"><h2>Раунд 1 / 3</h2><button data-a="turnLog">Ходы</button><button data-a="clearQuery">Сбросить фильтры</button></div>')});
+  const icon=page.getByRole('button',{name:'Ходы',exact:true});await icon.locator('xpath=.').waitFor();
+  await page.locator('[data-gux-icon][data-a="turnLog"]').waitFor();
+  assert.equal(await icon.innerText(),'Ходы');
+  await page.waitForTimeout(500);
+  await page.evaluate(()=>document.querySelector('#tab-cards').shadowRoot.querySelector('.match h2').textContent='Раунд 2 / 3');
+  await page.waitForTimeout(120);
+  assert.equal(await page.locator('.match h2').evaluate(e=>e.getAnimations().length),1);
+  await page.waitForTimeout(500);
+  await page.evaluate(()=>document.querySelector('#tab-cards').shadowRoot.querySelector('.match').append(document.createElement('span')));
+  await page.waitForTimeout(120);
+  assert.equal(await page.locator('.match h2').evaluate(e=>e.getAnimations().length),0);
+ });
+});
+test('all 14 gods decorate only existing renderer and preserve canvas state', {skip:!available&&'Chromium/Playwright unavailable'},async()=>{
+ const b=await chromium.launch({executablePath:executable,headless:true});
+ try {
+  for(const motion of ['no-preference','reduce']){
+   const p=await b.newPage({reducedMotion:motion});await p.setContent('<canvas width="360" height="360"></canvas>');
+   await p.evaluate(()=>{window.calls=0;window.MarditaCombatFX={godLayer(){window.calls++;return 13}}});
+   await p.addScriptTag({path:modulePath});
+   const result=await p.evaluate(()=>{const c=document.querySelector('canvas').getContext('2d');c.translate(180,180);c.globalAlpha=.73;const alpha=c.globalAlpha,orig=c.getTransform().toString();let drawn=0,returns=[];
+    for(const id of [24,104,105,106,107,108,113,114,115,116,117,118,119,120]){
+      c.clearRect(-180,-180,360,360);returns.push(window.MarditaCombatFX.godLayer(c,id,.5));if(c.getImageData(0,0,360,360).data.some(x=>x))drawn++;if(c.globalAlpha!==alpha||c.getTransform().toString()!==orig)throw Error('canvas state changed')
+    }return {drawn,returns,calls:window.calls}});
+   assert.equal(result.calls,14);assert.ok(result.returns.every(x=>x===13));assert.equal(result.drawn,motion==='reduce'?0:14);
+   await p.close();
+  }
+ }finally{await b.close()}
+});
