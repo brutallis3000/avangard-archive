@@ -78,7 +78,7 @@ test('PvE: network failure retains last count, retries normally, leave is not lo
 function startConnect(transport){
  const calls=[];const ctx=vm.createContext({document:{getElementById:()=>({})},AbortController,console,Math,setTimeout,clearTimeout,GrimoireBridge:{invoke:async(...a)=>{calls.push(a[3].act);return transport(...a)}}});
  vm.runInContext(connect.slice(0,connect.indexOf('async function loadGame()'))+'\nsb={auth:{getSession:async()=>({data:{session:{user:{id:"u"}}}})}};viewer="u";',ctx);
- return {calls,read:()=>vm.runInContext('campaignRequest({act:"read"})',ctx),move:()=>vm.runInContext('campaignRequest({act:"play",step:1})',ctx)}
+ return {ctx,calls,read:()=>vm.runInContext('campaignRequest({act:"read"})',ctx),move:()=>vm.runInContext('campaignRequest({act:"play",step:1})',ctx)}
 }
 const success=()=>({data:{me:606,step:2},error:null});
 test('PvE transport: concurrent identical reads share one request, settled reads are fresh',async()=>{
@@ -95,6 +95,26 @@ test('PvE transport: mutation invalidates pending reads and recovery does not re
  const h=startConnect(async(_sb,_s,_fn,body)=>body.act==='read'&&n++===0?first:success());
  const stale=h.read();const checked=assert.rejects(stale,/network/);await flush();await h.move();await h.read();
  resolve(success());await checked;assert.deepEqual(h.calls,['read','play','read'])
+});
+test('PvE UI + connector: double click and lost committed reply reconcile once',async()=>{
+ const ui=source('GRIMOIRE_PVE_UI_SOURCE','pve/ui-055.js');
+ const handler=ui.slice(ui.indexOf('async function sendTurn('),ui.indexOf('function begin()'));
+ assert.ok(handler.includes('campaignRequest({act:'));
+ const state={k:0,done:false,pause:false,pass:[false,false]};
+ const h=startConnect(async(_sb,_s,_fn,body)=>{
+  if(body.act==='play')throw Error('response lost after server committed');
+  return {data:{me:606,step:2,state},error:null}
+ });
+ const effects={rewards:0,fight:0,popup:0};
+ Object.assign(h.ctx,{sending:false,timer:null,stage:0,g:{...state},document:{body:{classList:{add(){},remove(){}}}},syncRewards:()=>effects.rewards++,fight:()=>effects.fight++,popup:()=>effects.popup++,isSpell:()=>false});
+ vm.runInContext('snapshot={me:606,step:1,state:g};\n'+handler,h.ctx);
+ const first=vm.runInContext('sendTurn("play",1)',h.ctx);
+ const second=vm.runInContext('sendTurn("play",1)',h.ctx);
+ await Promise.all([first,second]);
+ assert.deepEqual(h.calls,['play','read']);
+ assert.deepEqual(effects,{rewards:1,fight:1,popup:0});
+ assert.equal(vm.runInContext('snapshot.step',h.ctx),2);
+ assert.equal(vm.runInContext('sending',h.ctx),false)
 });
 test('patches reject drift instead of silently replacing incompatible clients',()=>{
  for(const patch of [patchMenu,patchPveField,patchPveConnect])assert.throws(()=>patch('not source'),/Source mismatch/)
