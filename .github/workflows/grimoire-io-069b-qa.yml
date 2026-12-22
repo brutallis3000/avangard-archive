@@ -1,0 +1,85 @@
+name: Grimoire 069b isolated QA
+on:
+  push:
+    branches:
+      - test/io-optimization-20261222
+    paths:
+      - '.github/workflows/grimoire-io-069b-qa.yml'
+      - 'ops/io-optimization/069b/**'
+permissions:
+  contents: read
+concurrency:
+  group: grimoire-069b-qa
+  cancel-in-progress: true
+jobs:
+  qa:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: qa-local-only
+          POSTGRES_DB: mardita_qa_069b
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d mardita_qa_069b"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGDATABASE: mardita_qa_069b
+      PGUSER: postgres
+      PGPASSWORD: qa-local-only
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Fetch public client assets only and check baseline
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/grimoire-qa-source"
+          d="$RUNNER_TEMP/grimoire-qa-source"
+          base=https://grimoireofmardita.com
+          fetch() { curl --fail --silent --show-error --max-time 30 --proto '=https' "$base/$1" -o "$d/$2"; }
+          fetch menu-067.js menu-067.js
+          fetch cards/field-055.js field-055.js
+          fetch pve/connect-balance069.js connect-balance069.js
+          fetch pve/ui-055.js ui-055.js
+          fetch pve/index.html pve-index.html
+          fetch cards/grimoire-balance069a.js grimoire-balance069a.js
+          node ops/io-optimization/069b/release-gate.mjs "$d" "$RUNNER_TEMP/grimoire-qa-build"
+          echo "a0ee4c45d3a98426339efbe3668e92f495287b7f87c9bac1f42d09034f2e942c  $d/grimoire-balance069a.js" | sha256sum --check
+          for f in "$RUNNER_TEMP/grimoire-qa-build"/*.js; do node --check "$f"; done
+          {
+            echo "GRIMOIRE_MENU_SOURCE=$d/menu-067.js"
+            echo "GRIMOIRE_FIELD_SOURCE=$d/field-055.js"
+            echo "GRIMOIRE_PVE_SOURCE=$d/connect-balance069.js"
+            echo "GRIMOIRE_PVE_UI_SOURCE=$d/ui-055.js"
+            echo "GRIMOIRE_069A_SOURCE=$d/grimoire-balance069a.js"
+          } >> "$GITHUB_ENV"
+      - name: Local VM and loopback HTTP
+        run: node --test ops/io-optimization/tests/*.test.mjs ops/io-optimization/069a/client.test.mjs ops/io-optimization/069b/integration.test.mjs ops/io-optimization/069b/http-integration.test.mjs
+      - name: Real isolated PostgreSQL with synthetic claims and actors
+        run: |
+          test "$PGHOST" = 127.0.0.1 && test "$PGDATABASE" = mardita_qa_069b
+          psql --no-psqlrc --set ON_ERROR_STOP=1 --file ops/io-optimization/069b/postgres-integration.sql
+      - name: Install Chromium for independent browser QA
+        shell: bash
+        run: |
+          d="$RUNNER_TEMP/grimoire-qa-browser"
+          mkdir -p "$d"
+          npm install --prefix "$d" --no-save --ignore-scripts playwright@1.56.1
+          "$d/node_modules/.bin/playwright" install --with-deps chromium
+          echo "NODE_PATH=$d/node_modules" >> "$GITHUB_ENV"
+          echo "CHROMIUM_PATH=$(NODE_PATH="$d/node_modules" node -e "console.log(require('playwright').chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Actual desktop and mobile Chromium, isolated mocked API
+        run: node --test ops/io-optimization/069b/browser.test.mjs
