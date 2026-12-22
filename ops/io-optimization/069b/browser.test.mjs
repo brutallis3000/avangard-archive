@@ -27,7 +27,7 @@ window.GrimoireBridge={invoke:async(_client,_session,fn,body,signal)=>{
  return {data:await r.json(),error:null};
 }};
 `;
-const html=(scripts,body)=>`<!doctype html><html lang="ru"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${body}<script src="/setup.js"></script>${scripts.map(x=>'<script src="'+x+'"></script>').join('')}</body></html>`;
+const html=(scripts,body)=>`<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"></head><body>${body}<script src="/setup.js"></script>${scripts.map(x=>'<script src="'+x+'"></script>').join('')}</body></html>`;
 const count={online:10,pve:2,raven:1,pvp:3};
 const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||'/usr/bin/chromium',headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
 test.after(()=>browser.close());
@@ -50,8 +50,8 @@ async function harness({mobile=false,kind='menu'}={}){
  await context.route('**/*',async route=>{
   const u=new URL(route.request().url()),path=u.pathname;
   if(u.origin!==base){unexpected.push(u.origin);return route.abort()}
-  if(path==='/')return route.fulfill({contentType:'text/html',body:kind==='menu'?menuHtml:pveHtml});
-  if(Object.hasOwn(sources,path))return route.fulfill({contentType:'application/javascript',body:sources[path]});
+  if(path==='/')return route.fulfill({contentType:'text/html; charset=utf-8',body:kind==='menu'?menuHtml:pveHtml});
+  if(Object.hasOwn(sources,path))return route.fulfill({contentType:'application/javascript; charset=utf-8',body:sources[path]});
   if(path==='/rpc'){
    const body=route.request().postDataJSON();calls.push(body.activity);
    return route.fulfill({json:{data:count,error:null}})
