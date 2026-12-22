@@ -9,6 +9,7 @@ const date=v=>new Intl.DateTimeFormat('ru-RU',{dateStyle:'medium'}).format(new D
 const fill=(select,values)=>Object.entries(values).forEach(([key,name])=>select.add(new Option(name,key)));
 fill($('#category'),categories);fill($('#status'),statuses);fill($('#proposal').elements.category,categories);fill($('#moderate').elements.status,statuses);
 let sb,session,developer=false,items=[],page=0,total=0,epoch=0,detailEpoch=0,opened=null,requestId=null,moderateId=null,jpeg='',imageJob=0,compressing=false;
+let loaded=false, listFlight=null;
 const notice=text=>$('#notice').textContent=text;
 async function api(cmd,args={}){
   const {data,error}=await sb.auth.getSession();if(error||!data.session||data.session.user.is_anonymous)throw Error('Войди в игровой аккаунт.');
@@ -19,10 +20,20 @@ async function api(cmd,args={}){
   return result;
 }
 function setSession(s){
-  const changed=session?.user?.id!==s?.user?.id;session=s&&!s.user.is_anonymous?s:null;
-  $('#gate').hidden=!!session;$('#board').hidden=!session;$('#account').hidden=!session;$('#new').disabled=true;
-  if(session){$('#account').textContent='Выйти'; if(changed||!items.length)refresh()}
-  else{epoch++;detailEpoch++;items=[];developer=false;page=0;$('#list').replaceChildren();['total','working','released'].forEach(id=>$('#'+id).textContent='—');for(const d of document.querySelectorAll('dialog[open]'))d.close();notice('')}
+  const next=s&&!s.user.is_anonymous?s:null;
+  const changed=session?.user?.id!==next?.user?.id;
+  session=next;
+  if(changed||!session){
+    epoch++;detailEpoch++;listFlight=null;loaded=false;items=[];developer=false;page=0;total=0;
+    $('#list').replaceChildren();['total','working','released'].forEach(id=>$('#'+id).textContent='—');
+    for(const d of document.querySelectorAll('dialog[open]'))d.close();notice('');
+  }
+  $('#gate').hidden=!!session;$('#board').hidden=!session;$('#account').hidden=!session;
+  $('#new').disabled=!session||!loaded;
+  if(session){
+    $('#account').textContent='Выйти';
+    if(changed||(!loaded&&!listFlight))refresh();
+  }
 }
 async function initialize(){
   if(!window.supabase?.createClient){notice('Не удалось загрузить вход. Обнови страницу.');return}
@@ -39,15 +50,23 @@ $('#login').addEventListener('submit',async e=>{
 });
 $('#account').onclick=async()=>{if(confirm('Выйти из игрового аккаунта на этом устройстве?')){const {error}=await sb.auth.signOut({scope:'local'});if(error)notice('Не удалось выйти.');else setSession(null)}};
 function filters(){return {page,category:$('#category').value,status:$('#status').value,q:$('#search').value,sort:$('#sort').value,mine:$('#mine').checked}}
-async function refresh(){
-  if(!session)return;const generation=++epoch;notice('');$('#refresh').disabled=true;
-  try{
-    const data=await api('list',filters());if(generation!==epoch)return;
-    developer=data.developer;items=data.items;total=data.total;$('#new').disabled=false;
-    for(const id of ['total','working','released'])$('#'+id).textContent=data.stats[id==='total'?'all':id];
-    render();
-  }catch(e){if(generation===epoch){notice(e.message);$('#new').disabled=true;if(!items.length)$('#list').replaceChildren(make('p','empty','Не удалось загрузить предложения.'))}}
-  finally{if(generation===epoch)$('#refresh').disabled=false}
+function refresh({force=false}={}){
+  if(!session)return Promise.resolve();
+  const args=filters(),owner=session.user.id,key=JSON.stringify(args);
+  if(!force&&listFlight?.owner===owner&&listFlight.key===key)return listFlight.promise;
+  const generation=++epoch;notice('');$('#refresh').disabled=true;
+  const flight={owner,key,promise:null};listFlight=flight;
+  flight.promise=(async()=>{
+    try{
+      const data=await api('list',args);
+      if(generation!==epoch||session?.user?.id!==owner)return;
+      developer=data.developer;items=data.items;total=data.total;loaded=true;$('#new').disabled=false;
+      for(const id of ['total','working','released'])$('#'+id).textContent=data.stats[id==='total'?'all':id];
+      render();
+    }catch(e){if(generation===epoch){notice(e.message);$('#new').disabled=true;if(!items.length)$('#list').replaceChildren(make('p','empty','Не удалось загрузить предложения.'))}}
+    finally{if(listFlight===flight){listFlight=null;$('#refresh').disabled=false}}
+  })();
+  return flight.promise;
 }
 function render(){
   const list=$('#list');list.replaceChildren();$('#count').textContent='Найдено: '+total;$('#page').textContent=(page+1)+' / '+Math.max(1,Math.ceil(total/20));$('#prev').disabled=page===0;$('#next').disabled=(page+1)*20>=total;
@@ -55,15 +74,15 @@ function render(){
   for(const item of items){
     const card=make('article','proposal'),vote=make('button','vote');vote.type='button';vote.setAttribute('aria-pressed',String(item.voted));vote.setAttribute('aria-label',(item.voted?'Убрать голос':'Проголосовать')+' за предложение '+item.id);
     vote.append(make('span','', '▲ '+item.votes),make('small','','Голос'));
-    vote.onclick=async()=>{vote.disabled=true;try{await api('vote',{id:item.id,selected:!item.voted});await refresh()}catch(e){notice(e.message)}finally{vote.disabled=false}};
+    vote.onclick=async()=>{vote.disabled=true;try{await api('vote',{id:item.id,selected:!item.voted});await refresh({force:true})}catch(e){notice(e.message)}finally{vote.disabled=false}};
     const content=make('div'),meta=make('div','meta');meta.append(make('span','','#'+String(item.id).padStart(3,'0')),make('span','tag '+item.status,statuses[item.status]||item.status),make('span','',categories[item.category]),make('span','','Игрок #'+item.player_id+' · '+date(item.created_at)));
     const bottom=make('div','bottom');bottom.append(make('span','',item.comment_count?'Ответов: '+item.comment_count:'Пока без ответа'));if(item.has_image)bottom.append(make('span','','Скриншот'));
     const open=make('button','',developer?'Открыть и ответить':'Подробнее');open.type='button';open.onclick=()=>openDetail(item);bottom.append(open);
     content.append(meta,make('h3','',item.title),make('p','excerpt',item.body),bottom);card.append(vote,content);list.append(card);
   }
 }
-let timer;$('#search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=0;refresh()},280)};for(const id of ['category','status','sort','mine'])$('#'+id).onchange=()=>{page=0;refresh()};
-$('#refresh').onclick=refresh;$('#prev').onclick=()=>{if(page>0){page--;refresh()}};$('#next').onclick=()=>{if((page+1)*20<total){page++;refresh()}};
+let timer;$('#search').oninput=()=>{clearTimeout(timer);timer=setTimeout(()=>{page=0;refresh()},600)};for(const id of ['category','status','sort','mine'])$('#'+id).onchange=()=>{page=0;refresh()};
+$('#refresh').onclick=()=>refresh({force:true});$('#prev').onclick=()=>{if(page>0){page--;refresh()}};$('#next').onclick=()=>{if((page+1)*20<total){page++;refresh()}};
 for(const btn of document.querySelectorAll('dialog .close'))btn.onclick=()=>btn.closest('dialog').close();
 $('#new').onclick=()=>{if(!session)return;$('#proposal').reset();$('#imagePreview').hidden=true;$('#imagePreview').removeAttribute('src');$('#composeError').textContent='';jpeg='';compressing=false;imageJob++;requestId=crypto.randomUUID();$('#compose').showModal()};
 $('#compose').addEventListener('close',()=>{imageJob++;compressing=false;$('#imagePreview').removeAttribute('src')});
@@ -86,7 +105,7 @@ $('#proposal').elements.image.onchange=async e=>{
 $('#proposal').onsubmit=async e=>{
   e.preventDefault();const f=e.currentTarget,b=f.querySelector('[type=submit]');if(compressing){$('#composeError').textContent='Подожди, скриншот обрабатывается.';return}
   b.disabled=true;$('#composeError').textContent='';
-  try{await api('create',{title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,jpeg,request_id:requestId});$('#compose').close();page=0;$('#category').value='';$('#status').value='';$('#search').value='';$('#sort').value='recent';$('#mine').checked=false;await refresh()}
+  try{await api('create',{title:f.elements.title.value.trim(),body:f.elements.body.value.trim(),category:f.elements.category.value,jpeg,request_id:requestId});$('#compose').close();page=0;$('#category').value='';$('#status').value='';$('#search').value='';$('#sort').value='recent';$('#mine').checked=false;await refresh({force:true})}
   catch(e){$('#composeError').textContent=e.message}finally{b.disabled=false}
 };
 async function openDetail(item){
@@ -101,7 +120,8 @@ async function openDetail(item){
 $('#detail').addEventListener('close',()=>{detailEpoch++;opened=null;$('#detailImage').removeAttribute('src')});
 $('#moderate').onsubmit=async e=>{
   e.preventDefault();if(!developer||!opened)return;const f=e.currentTarget,b=f.querySelector('button'),id=opened.id,st=f.elements.status.value;b.disabled=true;$('#detailError').textContent='';
-  try{await api('moderate',{id,status:st,body:f.elements.body.value,request_id:moderateId});await refresh();if($('#detail').open&&opened?.id===id)await openDetail(items.find(x=>x.id===id)||{...opened,status:st})}
+  try{await api('moderate',{id,status:st,body:f.elements.body.value,request_id:moderateId});await refresh({force:true});if($('#detail').open&&opened?.id===id)await openDetail(items.find(x=>x.id===id)||{...opened,status:st})}
   catch(e){$('#detailError').textContent=e.message}finally{b.disabled=false}
 };
 initialize();
+

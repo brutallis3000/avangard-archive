@@ -22,10 +22,6 @@ Deno.serve(async req=>{
   const auth=req.headers.get('authorization')
   if(req.method!=='POST'||!auth?.startsWith('Bearer '))return reply({error:'Войди в игровой аккаунт.'},401)
   try {
-    const identity=await fetch(authUrl+'/auth/v1/user',{headers:{authorization:auth,apikey:authKey},signal:AbortSignal.timeout(6000)})
-    if(!identity.ok)return reply({error:'Войди в игровой аккаунт заново.'},401)
-    const user=await identity.json()
-    if(!uuid(user.id)||user.is_anonymous||!user.email_confirmed_at)return reply({error:'Подтверди свой аккаунт.'},401)
     let input
     try{input=await readBounded(req)}catch{return reply({error:'Некорректный или слишком большой запрос.'},400)}
     const {cmd,args:a}=input??{}
@@ -43,6 +39,10 @@ Deno.serve(async req=>{
     else if(cmd==='vote'&&positiveId(a.id)&&typeof a.selected==='boolean')args={id:a.id,selected:a.selected}
     else if(cmd==='moderate'&&positiveId(a.id)&&statuses.includes(a.status)&&validText(a.body??'',0,2000)&&uuid(a.request_id))args={id:a.id,status:a.status,body:a.body??'',request_id:a.request_id}
     else return reply({error:'Некорректное действие.'},400)
+    const identity=await fetch(authUrl+'/auth/v1/user',{headers:{authorization:auth,apikey:authKey},signal:AbortSignal.timeout(6000)})
+    if(!identity.ok)return reply({error:'Войди в игровой аккаунт заново.'},401)
+    const user=await identity.json()
+    if(!uuid(user.id)||user.is_anonymous||!user.email_confirmed_at)return reply({error:'Подтверди свой аккаунт.'},401)
     if(!url||!key)return reply({error:'Совет временно недоступен.'},503)
     const result=await fetch(url+'/rest/v1/rpc/grimoire_council',{method:'POST',headers:{apikey:key,authorization:'Bearer '+key,'content-type':'application/json'},body:JSON.stringify({actor:user.id,cmd,args}),signal:AbortSignal.timeout(12000)})
     if(!result.ok){console.error('council RPC status',result.status);return reply({error:'Не удалось сохранить или загрузить данные. Попробуй ещё раз.'},503)}
@@ -50,3 +50,4 @@ Deno.serve(async req=>{
     return reply(data,data.error?data.code||400:200)
   }catch{return reply({error:'Совет временно недоступен. Попробуй ещё раз.'},503)}
 })
+
