@@ -43,6 +43,7 @@
   .gux-dragging{opacity:.55}
   .gux-deck-grip{cursor:grab}
   .gux-deck-grip:active{cursor:grabbing}
+  @media(pointer:coarse){.gux-touch-transfer{touch-action:none}}
   dialog[data-gux-inspect][open]{width:min(920px,96vw);max-width:96vw;max-height:94dvh;overscroll-behavior:contain}
   dialog[data-gux-inspect] .detail>.tile{touch-action:pan-y}
   .gux-swipe-nav{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;margin:8px 0}
@@ -72,7 +73,7 @@
     roots.add(root);
     const style=doc.createElement('style');style.textContent=css;
     (root===doc?doc.head:root).append(style);
-    let lastTab='',lastScene='',lastDeckOrder='',previousMoney=new Map(),previousDeck=new Map(),previousAwards=new Map(),drag=null,touch=null,scheduled=false;
+    let lastTab='',lastScene='',lastDeckOrder='',previousMoney=new Map(),previousDeck=new Map(),previousAwards=new Map(),drag=null,touch=null,touchDrag=null,pendingFocus=0,skipClick=null,scheduled=false;
     const q=s=>root.querySelector(s), qa=s=>[...root.querySelectorAll(s)];
     const game=()=>root!==doc;
     const validDeck=()=>game() && !!q('#currentCards') && !!q('#reserveCards') && !q('.arena') && !q('dialog[open]');
@@ -117,6 +118,54 @@
     });
     root.addEventListener('dragend',clearDrag);
     root.addEventListener('keydown',e=>{if(e.key==='Escape')clearDrag()});
+    // A transfer button doubles as a mobile drag handle. A stationary tap
+    // remains the original click; scroll anywhere outside the handle.
+    root.addEventListener('pointerdown',e=>{
+      if(e.pointerType!=='touch'||!validDeck()||!e.target.closest?.('.gux-touch-transfer'))return;
+      const {card,bucket,action,control}=transfer(e);
+      if(!card||!control||control.disabled)return;
+      touchDrag={id:e.pointerId,x:e.clientX,y:e.clientY,node:card,from:bucket.id,action,control,moved:false};
+      try{control.setPointerCapture(e.pointerId)}catch{}
+    },{passive:true});
+    function touchBucket(e) {
+      if(!touchDrag||!validDeck()||!touchDrag.control.isConnected||touchDrag.control.disabled)return null;
+      const to=touchDrag.from==='currentCards'?'reserveCards':'currentCards';
+      const target=q('#'+to),r=target?.getBoundingClientRect();
+      return r&&e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom&&
+        transferTarget(touchDrag.from,to,touchDrag.action,true)?target:null;
+    }
+    root.addEventListener('pointermove',e=>{
+      const t=touchDrag;
+      if(!t||t.id!==e.pointerId)return;
+      if(!t.moved&&Math.hypot(e.clientX-t.x,e.clientY-t.y)<12)return;
+      t.moved=true;t.node.classList.add('gux-dragging');
+      const bucket=touchBucket(e);
+      qa('.gux-drop-ready').forEach(el=>{if(el!==bucket)el.classList.remove('gux-drop-ready')});
+      bucket?.classList.add('gux-drop-ready');
+      // Keep autoscroll bounded and presentation-only.
+      if(e.clientY<52)global.scrollBy(0,-18);
+      else if(e.clientY>global.innerHeight-52)global.scrollBy(0,18);
+    },{passive:true});
+    function finishTouchDrag(e,cancelled=false){
+      const t=touchDrag;
+      if(!t||t.id!==e.pointerId)return;
+      const target=!cancelled&&t.moved&&touchBucket(e);
+      touchDrag=null;
+      t.node.classList.remove('gux-dragging');
+      qa('.gux-drop-ready').forEach(el=>el.classList.remove('gux-drop-ready'));
+      try{t.control.releasePointerCapture(e.pointerId)}catch{}
+      if(!t.moved)return;
+      skipClick={control:t.control,id:t.id,until:performance.now()+400};
+      if(target&&t.control.isConnected&&!t.control.disabled){t.control.click();haptic()}
+    }
+    root.addEventListener('pointerup',e=>finishTouchDrag(e),{passive:true});
+    root.addEventListener('pointercancel',e=>finishTouchDrag(e,true),{passive:true});
+    root.addEventListener('lostpointercapture',e=>finishTouchDrag(e,true),{passive:true});
+    root.addEventListener('click',e=>{
+      if(skipClick&&performance.now()<skipClick.until&&e.isTrusted&&(e.target.closest?.('button')===skipClick.control||e.pointerId===skipClick.id)){
+        e.preventDefault();e.stopImmediatePropagation();skipClick=null;
+      }
+    },true);
     function albumInfo(dialog) {
       if(!game()||activeTab(root)!=='Альбом'||!dialog?.open||!q('#albumCards')||q('.arena'))return null;
       const art=dialog.querySelector('.detail:not(.battleDetail)>.tile');
@@ -126,13 +175,13 @@
       if(!items.some(x=>x.dataset.x===id))return null;
       return {art,items,id};
     }
-    function navigate(dialog,direction) {
+    function navigate(dialog,direction,focus=false) {
       const info=albumInfo(dialog);
       if(!info)return false;
       const id=neighbor(info.items.map(x=>x.dataset.x),info.id,direction);
       const next=info.items.find(x=>x.dataset.x===id);
       if(!next||next.disabled)return false;
-      next.click();haptic();return true;
+      if(focus)pendingFocus=direction;next.click();haptic();return true;
     }
     root.addEventListener('pointerdown',e=>{
       const art=e.target.closest?.('dialog[data-gux-inspect] .detail>.tile');
@@ -155,7 +204,7 @@
     root.addEventListener('keydown',e=>{
       if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||e.target.matches?.('input,select,textarea,[contenteditable=true]'))return;
       const dialog=e.target.closest?.('dialog[data-gux-inspect]');
-      if(dialog&&['ArrowLeft','ArrowRight'].includes(e.key)&&navigate(dialog,e.key==='ArrowRight'?1:-1))e.preventDefault();
+      if(dialog&&['ArrowLeft','ArrowRight'].includes(e.key)&&navigate(dialog,e.key==='ArrowRight'?1:-1,true))e.preventDefault();
     });
     function inspect() {
       for(const dialog of qa('dialog')){
@@ -166,11 +215,15 @@
           const nav=doc.createElement('nav');nav.className='gux-swipe-nav';
           nav.setAttribute('aria-label','Просмотр карт альбома');
           for(const [direction,label] of [[-1,'← Предыдущая'],[1,'Следующая →']]){
-            const button=doc.createElement('button');button.type='button';button.textContent=label;
+            const button=doc.createElement('button');button.type='button';button.textContent=label;button.dataset.direction=String(direction);
             button.disabled=neighbor(info.items.map(x=>x.dataset.x),info.id,direction)===undefined;
-            button.addEventListener('click',()=>navigate(dialog,direction));nav.append(button);
+            button.addEventListener('click',()=>navigate(dialog,direction,true));nav.append(button);
           }
           dialog.querySelector('.detail').before(nav);
+          if(pendingFocus){
+            const destination=nav.querySelector('button[data-direction="'+pendingFocus+'"]:not(:disabled)')||nav.querySelector('button:not(:disabled)')||info.art;
+            pendingFocus=0;destination.focus({preventScroll:true});
+          }
           pulse(info.art,[{opacity:.25,transform:'scale(.94)'},{opacity:1,transform:'none'}],{duration:280});
         }
       }
@@ -206,7 +259,7 @@
               if(!tile||!button)continue;
               const enabled=!button.disabled;
               if(tile.draggable!==enabled)tile.draggable=enabled;
-              tile.classList.toggle('gux-deck-grip',enabled);
+              tile.classList.toggle('gux-deck-grip',enabled);button.classList.toggle('gux-touch-transfer',enabled);
               const old=previousDeck.get(tile.dataset.x);
               const rect=card.getBoundingClientRect();
               next.set(tile.dataset.x,{bucket:bucket.id,left:rect.left,top:rect.top});
@@ -220,7 +273,7 @@
             }
           }
           previousDeck=next;lastDeckOrder=order;
-        }else{previousDeck.clear();lastDeckOrder='';clearDrag()}
+        }else{previousDeck.clear();lastDeckOrder='';clearDrag();if(touchDrag){touchDrag.node.classList.remove('gux-dragging');touchDrag=null}}
         const reveal=q('.packTheatre .packSlot.revealed');
         if(reveal){
           const slots=qa('.packTheatre:not(.packFast) .packSlot.revealed:not([data-gux-revealed])');
