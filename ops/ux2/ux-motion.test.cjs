@@ -34,3 +34,8 @@ test('no game APIs, account writes, network calls or game state references',()=>
  assert.match(source,/prefers-reduced-motion/);
  assert.match(source,/button\.click\(\)/);
 });
+test('round effects recognize only the rendered round/result titles',()=>{
+ const {roundLabel}=require('../../cards/ux-motion-2.js');
+ for(const s of ['Раунд 1 / 3','Раунд 2 / 3','Раунд 3 / 3','Победа!','Поражение','Ничья'])assert.equal(roundLabel(s),s);
+ for(const s of ['Раунд 4 / 3','Твой ход','Пас','Выбери карту','','Победа'])assert.equal(roundLabel(s),'');
+});
