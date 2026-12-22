@@ -5,7 +5,7 @@ function replaceOnce(source,old,next){
  return source.replace(old,next);
 }
 export function patchMenu(source){
- // Legacy expiry is 60 seconds: retain the 30s heartbeat, never run it hidden.
+ // Legacy expiry is 60 seconds: use a 30s heartbeat, never run it hidden.
  source=replaceOnce(source,' let pending=false\n async function readCounts(){\n  if(document.hidden||pending)return\n  pending=true',
  ` let pending=false,timer,away=false,epoch=0,lastStart=-Infinity,queued=false
  function clear(){if(timer!==undefined){clearTimeout(timer);timer=undefined}}
@@ -33,7 +33,9 @@ export function patchMenu(source){
    if(queued&&active()){queued=false;if(generation!==epoch)lastStart=-Infinity}
    plan()
   }`);
- source=replaceOnce(source,"  // Keep a 30-second heartbeat while the legacy counter uses a 60-second TTL.\n  setInterval(readCounts,30000)\n  document.addEventListener('visibilitychange',readCounts)",
+ const archived="  // Keep a 30-second heartbeat while the legacy counter uses a 60-second TTL.\n  setInterval(readCounts,30000)\n  document.addEventListener('visibilitychange',readCounts)";
+ const live="  setInterval(readCounts,20000)\n  document.addEventListener('visibilitychange',readCounts)";
+ source=replaceOnce(source,source.includes(archived)?archived:live,
  `  document.addEventListener('visibilitychange',visibility)
   window.addEventListener('pagehide',()=>{away=true;visibility()})
   window.addEventListener('pageshow',()=>{away=false;visibility()})`);
@@ -43,7 +45,7 @@ export function patchPveField(source){
  // This candidate asset is for the PvE page only. Do not replace the shared PvP asset.
  const start='let mode=null,client=null,container=null,previous,stats,pending=false,timer,showing=false';
  source=replaceOnce(source,start,`let mode=null,client=null,container=null,previous,stats,pending=false,timer,showing=false
-let epoch=0,lastStart=-Infinity,dirty=false,away=false,installed=false
+let epoch=0,lastStart=-Infinity,dirty=false,away=false,installed=false,requestEpoch=-1
 function active(){return !away&&!document.hidden}
 function clearPulse(){if(timer!==undefined){clearTimeout(timer);timer=undefined}}
 function planPulse(){
@@ -53,6 +55,7 @@ function planPulse(){
 function onVisibility(){
  clearPulse()
  if(!active()){epoch++;return}
+ if(pending){if(requestEpoch!==epoch)dirty=true;return}
  if(dirty||Date.now()-lastStart>=30000)void refresh()
  else planPulse()
 }`);
@@ -80,7 +83,9 @@ function presence(sb,ui,activity){
  if(pending||!client?.rpc||!active())return
  clearPulse()
  const current=mode,owner=client,gen=epoch
- pending=true;dirty=false;lastStart=Date.now()
+ pending=true;dirty=false;lastStart=Date.now();requestEpoch=gen
+ // A failed response may still follow a successful server write.
+ if(current)previous=current
  try{
   const {data,error}=await owner.rpc('mardita_activity',{activity:current||(previous?'leave':'online')}).abortSignal(AbortSignal.timeout(8000))
   if(owner===client&&!error)previous=current
