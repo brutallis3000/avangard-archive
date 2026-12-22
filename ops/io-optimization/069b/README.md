@@ -18,7 +18,9 @@ node --check /tmp/pve-field-io-test.js
 node --check /tmp/pve-connect-io-test.js
 node --test ops/io-optimization/069b/integration.test.mjs ops/io-optimization/tests/*.test.mjs
 ```
-Override GRIMOIRE_MENU_SOURCE, GRIMOIRE_FIELD_SOURCE and GRIMOIRE_PVE_SOURCE for approved local copies. Tests execute the actual patched source sections in VM with a simulated browser lifecycle, clock, and RPC/bridge. They do not hit actual infrastructure, test rendered layouts or prove database integration.
+Override GRIMOIRE_MENU_SOURCE, GRIMOIRE_FIELD_SOURCE GRIMOIRE_PVE_SOURCE and GRIMOIRE_PVE_UI_SOURCE for approved local copies. Tests execute the actual patched source sections in VM with a simulated browser lifecycle, clock, and RPC/bridge. The UI test also exercises the actual sendTurn handler with the patched connector: a double click plus a lost committed response results in one move, one recovery read and one UI reward sync. They do not hit actual infrastructure, test rendered layouts or prove database integration.
+
+Local result (2026-12-22): 11 new tests passed, 29 combined with the earlier presence/Council/069a tests, zero failures.
 
 ## Remaining staging gate
 Obtain the exact current menu, PvE connector, shared field, and page/build manifest from REG.RU. Stage unique asset names referenced only by isolated test pages, point all service clients to a disposable database and test auth (not production or real players). Verify guest/authenticated presence, user switch, background/resume, start/finish/resume every act, PvP/Raven unchanged, lost-response reward idempotency, exact rules and spell parity, and monitor request counts. The existing 069a production-bundle patch remains separately scoped. No deployment, no merges into main, no schema/cron changes.
