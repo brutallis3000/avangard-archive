@@ -39,10 +39,14 @@ export const confirmed = s=>s.entries.filter(e=>e.status==='confirmed');
 export const reserve = s=>s.entries.filter(e=>e.status==='reserve');
 export const count = s=>s.prefilled.length+confirmed(s).length;
 export function openDue(state,now,enqueue) {
+  const groups=new Map();
   for(const s of Object.values(state.sessions)) if(s.status==='scheduled'&&s.opensAt<=now){
+    if(s.batchId&&state.batches?.[s.batchId]?.publishStatus!=='sent')continue;
     s.status='open';s.announced=true;
-    enqueue(announcement(s,state.publicNames));
+    if(s.batchId){const batch=groups.get(s.batchId)??[];batch.push(s);groups.set(s.batchId,batch);}
+    else enqueue(announcement(s,state.publicNames));
   }
+  for(const list of groups.values())enqueue(['⚔️ ЗАПИСЬ НА МИССИИ АВАНГАРДА ОТКРЫТА!',...list.map(s=>`• ${s.title} · ${s.seats-s.prefilled.length} мест\nЗАПИШИТЕ НА ${s.commandPhrase??JOIN_PHRASES[s.branch]}`),'После заполнения мест действует резерв.'].join('\n\n'));
 }
 export function parse(text,botName='') {
   const raw=String(text??'').trim();
@@ -56,8 +60,11 @@ export function parse(text,botName='') {
 export function target(sessions,arg) {
   const a=norm(arg);const b=aliases[a];
   const list=Object.values(sessions).filter(s=>s.status!=='cancelled'&&s.status!=='closed');
-  const exact=list.filter(s=>norm(s.id)===a||norm(s.title)===a||(b&&s.branch===b));
-  return exact;
+  const explicit=list.filter(s=>norm(s.id)===a||norm(s.title)===a||(!b&&s.commandPhrase&&norm(s.commandPhrase)===a));
+  if(explicit.length)return explicit;
+  const branches=list.filter(s=>b&&s.branch===b);
+  const opened=branches.filter(s=>s.status==='open');
+  return opened.length?opened:branches;
 }
 export function displayName(from){
   return clean([from.first_name,from.last_name].filter(Boolean).join(' '),100)||clean(from.username,100)||'Игрок';

@@ -49,7 +49,7 @@ export function processUpdate(state,update,config,{now=Date.now(),db=null,source
   // By title, branch, or unambiguous exact ID. Closed missions can be queried by ID.
   let matches=target(state.sessions,cmd.arg);
   if(cmd.type==='roster'&&Object.hasOwn(state.sessions,cmd.arg))matches=[state.sessions[cmd.arg]];
-  if(matches.length!==1){reply(matches.length?'Несколько миссий этой ветки — укажите ID:\n'+matches.map(s=>`${s.id} · ${s.title}`).join('\n'):'Миссия не найдена среди действующих наборов.');return;}
+  if(matches.length!==1){reply(matches.length?'Несколько миссий этой ветки — укажите ID:\n'+matches.map(s=>`${s.id} · ${s.title}${s.commandPhrase?' · ЗАПИШИТЕ НА '+s.commandPhrase:''}`).join('\n'):'Миссия не найдена среди действующих наборов.');return;}
   const s=matches[0];
   if(cmd.type==='roster'){reply(rosterText(s));return;}
   if(cmd.type==='close'||cmd.type==='cancel'){

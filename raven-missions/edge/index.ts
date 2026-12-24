@@ -4,6 +4,9 @@ import {createClient} from 'npm:@supabase/supabase-js@2.120.1';
 import {availableMissions,makeSession,nextThursday,openDue,parse} from './engine.mjs';
 import {enqueue,groupScope,processUpdate} from './service.mjs';
 import fixture from './fixture.json' with {type:'json'};
+import {validateInitData} from './mini-auth.mjs';
+import {adminView,adminAction} from './weekend-admin.mjs';
+const MINI_URL='https://avangard-raven-marshals.palebasin8.chatgpt.site';
 const TOKEN=Deno.env.get('RAVEN_BOT_TOKEN'),SECRET=Deno.env.get('RAVEN_WEBHOOK_SECRET');
 const URL=Deno.env.get('SUPABASE_URL'),KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const TABLE='raven_mission_test_state',BOT='avangardravenbot';
@@ -17,7 +20,7 @@ async function read(){const {data,error}=await db.from(TABLE).select('rev,chat_i
 async function mutate(fn){for(let i=0;i<12;i++){const row=await read();const state=structuredClone(row.state);const changed=fn(state,row);if(changed===false)return null;const patch=changed??{};const {data,error}=await db.from(TABLE).update({state,rev:Number(row.rev)+1,...patch}).eq('id',1).eq('rev',row.rev).select('rev').maybeSingle();if(error)throw error;if(data)return {state,row:{...row,...patch}};await sleep(5+i*5);}throw Error('state conflict');}
 const allowed=(msg)=>msg&&['group','supergroup'].includes(msg.chat?.type)&&String(msg.chat.id)===EXPECTED_CHAT&&Number(msg.message_thread_id)===EXPECTED_TOPIC&&!msg.sender_chat&&!msg.from?.is_bot&&Number.isSafeInteger(msg.from?.id);
 async function admin(chatId,userId){try{const m=await tg('getChatMember',{chat_id:chatId,user_id:userId});return ['creator','administrator'].includes(m.status);}catch{return false;}}
-async function send(row,item){return tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:item.text,...(item.replyTo?{reply_parameters:{message_id:item.replyTo,allow_sending_without_reply:true}}:{})});}
+async function send(row,item){return tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:item.text,link_preview_options:{is_disabled:true},...(item.replyTo?{reply_parameters:{message_id:item.replyTo,allow_sending_without_reply:true}}:{})});}
 async function flush(){
  const lease=crypto.randomUUID();const start=Date.now();
  const acquired=await mutate((s,r)=>{if(!r.chat_id||!s.outbox.length||(s.deliveryUntil??0)>Date.now())return false;s.deliveryLease=lease;s.deliveryUntil=Date.now()+55_000;});if(!acquired)return;
@@ -25,19 +28,43 @@ async function flush(){
   const row=await read();const s=row.state;if(s.deliveryLease!==lease)break;
   const item=s.outbox.find(e=>e.priority)??s.outbox[0];if(!item)break;
   const delay=Math.max(0,(s.nextSendAt??0)-Date.now());if(delay>10_000)break;if(delay)await sleep(delay);
-  try{await send(row,item);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;});}
-  catch(e){if([400,403].includes(e.status)){console.error('Raven notification rejected',e.status,item.id);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.deadLetters=(v.deadLetters??0)+1;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;});}else{await mutate(v=>{if(v.deliveryLease!==lease)return false;v.nextSendAt=Date.now()+Math.max(3200,Number(e.retryAfter??0)*1000);});break;}}
+  try{const sent=await send(row,item);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;if(item.batchPublishId&&v.batches?.[item.batchPublishId]){v.batches[item.batchPublishId].publishStatus='sent';v.batches[item.batchPublishId].telegramMessageId=sent.message_id;}});}
+  catch(e){if([400,403].includes(e.status)){console.error('Raven notification rejected',e.status,item.id);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.deadLetters=(v.deadLetters??0)+1;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;if(item.batchPublishId&&v.batches?.[item.batchPublishId])v.batches[item.batchPublishId].publishStatus='failed';});}else{await mutate(v=>{if(v.deliveryLease!==lease)return false;v.nextSendAt=Date.now()+Math.max(3200,Number(e.retryAfter??0)*1000);});break;}}
  }}finally{await mutate(s=>{if(s.deliveryLease!==lease)return false;s.deliveryUntil=0;s.deliveryLease=null;});}
 }
 function background(){const p=flush().catch(()=>console.error('Raven test outbox failed'));if(typeof EdgeRuntime!=='undefined')EdgeRuntime.waitUntil(p);else return p;}
 async function source(){const r=await fetch('https://втораяэкспедиция.рф/db.json',{signal:AbortSignal.timeout(8000),headers:{'Cache-Control':'no-cache'}});if(!r.ok||Number(r.headers.get('content-length'))>12_000_000)throw Error('source unavailable');const s=await r.text();if(s.length>12_000_000)throw Error('source too large');const v=JSON.parse(s);if(!Array.isArray(v.missions))throw Error('source invalid');return v;}
 const reply=(status=200)=>new Response(null,{status});
+const miniHeaders={'Access-Control-Allow-Origin':MINI_URL,'Access-Control-Allow-Methods':'POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type','Cache-Control':'no-store','Content-Type':'application/json; charset=utf-8','Vary':'Origin'};
+const miniJson=(data,status=200)=>new Response(JSON.stringify(data),{status,headers:miniHeaders});
+async function mini(req){
+ if(req.headers.get('origin')!==MINI_URL)return miniJson({error:'Недопустимый источник.'},403);
+ if(req.method==='OPTIONS')return new Response(null,{status:204,headers:miniHeaders});
+ if(req.method!=='POST')return miniJson({error:'Метод не поддерживается.'},405);
+ if(Number(req.headers.get('content-length'))>60000)return miniJson({error:'Запрос слишком длинный.'},413);
+ let body;try{const raw=await req.text();if(raw.length>60000)return miniJson({error:'Запрос слишком длинный.'},413);body=JSON.parse(raw);}catch{return miniJson({error:'Некорректный запрос.'},400);}
+ const user=await validateInitData(body.initData,TOKEN);if(!user)return miniJson({error:'Откройте приложение из Telegram заново.'},401);
+ const row=await read();if(String(row.chat_id)!==EXPECTED_CHAT||Number(row.topic_id)!==EXPECTED_TOPIC||!await admin(row.chat_id,user.id))return miniJson({error:'Доступ только администраторам группы Авангарда.'},403);
+ if(body.action==='list')return miniJson({user:{name:user.name},...adminView(row.state)});
+ let result,domainError;
+ try{await mutate((s,r)=>{if(String(r.chat_id)!==EXPECTED_CHAT)return false;try{result=adminAction(s,body.action,body.payload??{},Date.now());}catch(e){domainError=e.message;return false;}domainError=null;});}catch{console.error('Raven mini persistence failed');return miniJson({error:'Не удалось сохранить. Обновите список и повторите.'},503);}
+ if(domainError)return miniJson({error:domainError},400);if(!result)return miniJson({error:'Операция не выполнена.'},409);
+ background();return miniJson({ok:true,...result});
+}
 Deno.serve(async req=>{try{
- if(req.method!=='POST')return reply(405);if(!TOKEN||!SECRET||!URL||!KEY)return reply(503);
+ if(!TOKEN||!SECRET||!URL||!KEY)return reply(503);
+ if(new globalThis.URL(req.url).pathname.endsWith('/mini'))return await mini(req);
+ if(req.method!=='POST')return reply(405);
  const t=req.headers.get('x-raven-test-tick');
  if(t){if(!/^[a-f0-9]{64}$/.test(t))return reply(403);const row=await read();if(!equal(t,row.tick_token))return reply(403);await mutate((s,r)=>{if(!r.chat_id)return false;const before=s.outbox.length;openDue(s,Date.now(),text=>enqueue(s,text,{priority:true}));if(before===s.outbox.length)return false;});background();return reply();}
  if(!equal(req.headers.get('x-telegram-bot-api-secret-token'),SECRET))return reply(403);
- const update=await req.json(),msg=update.message;if(!allowed(msg)||!Number.isSafeInteger(update.update_id))return reply();
+ const update=await req.json(),msg=update.message;
+ if(msg?.chat?.type==='private'&&!msg.from?.is_bot&&Number.isSafeInteger(msg.from?.id)&&/^\/(?:start(?:\s+admin)?|admin)(?:@AvangardRavenBot)?$/i.test(String(msg.text??'').trim())){
+  const row=await read();if(!row.chat_id||!await admin(row.chat_id,msg.from.id)){await tg('sendMessage',{chat_id:msg.chat.id,text:'Ставка Маршалов доступна только администраторам группы Авангарда.'});return reply();}
+  try{await tg('setChatMenuButton',{chat_id:msg.chat.id,menu_button:{type:'web_app',text:'Ставка Маршалов',web_app:{url:MINI_URL}}});}catch{console.error('Raven menu button not set');}
+  await tg('sendMessage',{chat_id:msg.chat.id,text:'🐦‍⬛ Ставка Маршалов. Создавайте общий анонс выходных и управляйте записью.',reply_markup:{inline_keyboard:[[{text:'⚔️ Открыть Ставку Маршалов',web_app:{url:MINI_URL}}]]}});return reply();
+ }
+ if(!allowed(msg)||!Number.isSafeInteger(update.update_id))return reply();
  let row=await read();
  if(!row.chat_id){
   const m=/^\/raven_bind(?:@AvangardRavenBot)?\s+([A-Za-z0-9_-]+)$/i.exec(String(msg.text??'').trim());
@@ -49,7 +76,8 @@ Deno.serve(async req=>{try{
   if(bound)background();return reply();
  }
  if(String(row.chat_id)!==EXPECTED_CHAT||Number(row.topic_id)!==EXPECTED_TOPIC)return reply();
- const raw=String(msg.text??'').trim(),cmd=parse(raw,BOT),testOpen=/^\/testopen(?:@AvangardRavenBot)?\s+(msn_test_[\w-]+)$/i.exec(raw);
+ const raw=String(msg.text??'').trim();if(/^\/admin(?:@AvangardRavenBot)?$/i.test(raw)){if(await admin(msg.chat.id,msg.from.id))await tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:'⚔️ Ставка Маршалов открывается в личном чате Ворона: https://t.me/AvangardRavenBot?start=admin',link_preview_options:{is_disabled:true}});return reply();}
+ const cmd=parse(raw,BOT),testOpen=/^\/testopen(?:@AvangardRavenBot)?\s+(msn_test_[\w-]+)$/i.exec(raw);
  if(!cmd&&!testOpen)return reply();
  const adminOnly=testOpen||['missions','schedule','time','close','cancel','remove'].includes(cmd?.type);
  const gm=adminOnly?await admin(msg.chat.id,msg.from.id):false;
