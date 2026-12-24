@@ -1,7 +1,16 @@
-import { availableMissions, makeSession, nextThursday, thursdayDate, dateMsk, formatMsk, parse, target, displayName, signup, withdraw, count, rosterText, reserve, openDue } from './engine.mjs';
+import { availableMissions, makeSession, nextThursday, thursdayDate, dateMsk, formatMsk, parse, target, displayName, signup, withdraw, count, rosterText, reserve, openDue, finalRosterMessages } from './engine.mjs';
 
 export const newState = ({publicNames=false, now=Date.now()}={})=>({version:1,createdAt:now,offset:null,lastUpdateAt:0,sessions:{},outbox:[],nextOutboxId:1,publicNames});
 export const enqueue = (state,text,opts={})=>state.outbox.push({id:state.nextOutboxId++,text:String(text).slice(0,3900),...opts});
+// The caller commits status and final outbox messages atomically.
+export function closeMission(state,session,now,{notify=true}={}){
+ if(!session||!['open','scheduled'].includes(session.status))return false;
+ session.status='closed';session.closedAt=now;
+ if(notify)for(const text of finalRosterMessages(session))enqueue(state,text);
+ const b=session.batchId?state.batches?.[session.batchId]:null;
+ if(b?.status==='active'&&b.sessionIds.every(id=>['closed','cancelled'].includes(state.sessions[id]?.status)))b.status='closed';
+ return true;
+}
 const adminTypes=new Set(['missions','schedule','time','close','cancel','remove']);
 const help='🐦‍⬛ Ворон Авангарда\nЗапись: ЗАПИШИТЕ НА ЦИТАДЕЛЬ / ЗАПИШИТЕ НА РАЗВЕДКУ / ЗАПИШИТЕ НА ОХОТУ / ЗАПИШИТЕ НА ДИПЛОМАТИЮ (или название/ID миссии)\nОтказ: ВЫПИШИТЕ НА ЦИТАДЕЛЬ\n/roster — составы и резерв.\nМастер: /missions, /schedule ID [ДД.ММ.ГГГГ] [ЧЧ:ММ] — четверг 18:00 МСК по умолчанию, /time ID ЧЧ:ММ — перенос, /close ID, /cancel ID, /remove ID (ответом на сообщение игрока).';
 export function groupScope(msg,config){
@@ -55,13 +64,14 @@ export function processUpdate(state,update,config,{now=Date.now(),db=null,source
   const s=matches[0];
   if(cmd.type==='roster'){reply(rosterText(s));return;}
   if(cmd.type==='close'||cmd.type==='cancel'){
+    if(cmd.type==='close'){closeMission(state,s,now);return;}
     if(s.batchId){reply('Общим анонсом управляйте через Ставку Маршалов.');return;}
-    s.status=cmd.type==='close'?'closed':'cancelled';s.closedAt=msg.date*1000;
-    reply((cmd.type==='close'?'🔒 Запись закрыта.':'❌ Набор отменён.')+'\n'+rosterText(s));return;
+    s.status='cancelled';s.closedAt=msg.date*1000;
+    reply('❌ Набор отменён.\n'+rosterText(s));return;
   }
   const at=msg.date*1000;
   if(cmd.type==='join'){
-    const result=signup(s,{id:String(msg.from.id),name:displayName(msg.from)},at,msg.message_id);
+    const result=signup(s,{id:String(msg.from.id),name:displayName(msg.from),username:msg.from.username},at,msg.message_id);
     const label=s.title;
     if(result.code==='early')reply(`⏳ Запись на «${label}» ещё не началась. Старт: ${formatMsk(s.opensAt)}.`);
     else if(result.code==='closed')reply('Запись закрыта.');

@@ -24,3 +24,27 @@ test('invalid publication dates rejected; date and opening can move separately; 
  assert.equal(b.publishAt,moscowDate('24.12.2026','18:15'));assert.equal(b.opensAt,moscowDate('24.12.2026','19:00'));
  adminAction(s,'cancelBatch',{id},now);assert.equal(queueDuePublications(s,b.opensAt),false);assert.equal(s.outbox.length,0);assert.equal(b.publishStatus,'cancelled');
 });
+test('final roster per mission, reserve promotion, no duplicates, closing all only emits remaining finals',async()=>{
+ const {withdraw}=await import('./engine.mjs');
+ const s=newState({now}),r=adminAction(s,'save',{draft:fixture(),version:0},now).draft,b=adminAction(s,'publish',{id,version:r.version},now).batch;
+ b.publishStatus='sent';s.outbox=[];openDue(s,b.opensAt,t=>enqueue(s,t));s.outbox=[];
+ const list=b.sessionIds.map(id=>s.sessions[id]),first=list[0];
+ for(let i=0;i<6;i++)signup(first,{id:String(i),name:'Игрок '+i,username:'player_'+i},b.opensAt,i);
+ assert.equal(first.status,'open');assert.equal(reserve(first).length,2);
+ withdraw(first,'0',b.opensAt+1);
+ assert.equal(confirmed(first).at(-1).username,'player_4');
+ adminAction(s,'closeMission',{id,sessionId:first.id},b.opensAt+2);
+ assert.equal(first.status,'closed');assert.ok(list.slice(1).every(x=>x.status==='open'));
+ assert.equal(s.outbox.length,1);assert.match(s.outbox[0].text,/НАБОР ЗАВЕРШЁН/);assert.match(s.outbox[0].text,/Основной состав · 4\/4/);assert.match(s.outbox[0].text,/Резерв · 1:\n• @player_5/);assert.doesNotMatch(s.outbox[0].text,/@player_0/);
+ assert.equal(signup(first,{id:'99',name:'Поздно'},b.opensAt+3,99).code,'closed');
+ adminAction(s,'closeMission',{id,sessionId:first.id},b.opensAt+4);assert.equal(s.outbox.length,1);
+ adminAction(s,'closeBatch',{id},b.opensAt+5);assert.equal(s.outbox.length,4);assert.equal(b.status,'closed');
+ assert.throws(()=>adminAction(s,'closeBatch',{id},b.opensAt+6));assert.equal(s.outbox.length,4);
+});
+test('long reserves are split without dropped players; absent usernames use display names',async()=>{
+ const {finalRosterMessages}=await import('./engine.mjs');
+ const first=makeWeekend(fixture(),now).sessions[0];first.status='open';
+ for(let i=0;i<150;i++)signup(first,{id:String(i),name:'Игрок '+String(i).padStart(3,'0')+' '+ 'я'.repeat(65)},first.opensAt,i);
+ const messages=finalRosterMessages(first);assert.ok(messages.length>1);assert.ok(messages.every(m=>m.length<=3800));
+ const all=messages.join('\n');for(let i=0;i<150;i++)assert.equal(all.split('Игрок '+String(i).padStart(3,'0')+' ').length,2);
+});

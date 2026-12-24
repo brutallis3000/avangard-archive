@@ -22,3 +22,8 @@ Admin accounts are identified by Telegram usernames during bootstrap and pinned 
 ## Scheduled publication
 
 Admin drafts accept publishMode (now or scheduled), publishDate and publishTime in Moscow time. Scheduled publication must precede the future Thursday opening. The existing per-minute cron also checks active batches with publishStatus=scheduled and publishAt <= now; the tick atomically queues one announcement, and registration opens only after Telegram confirms sending. Admins may reschedule both dates before publication or only opening after publication; cancelling before publication is silent. No cron or state changes affect the base website.
+
+
+## Final rosters
+
+The mini app can close each open mission separately, or close all remaining missions in a published batch. The transition and final roster outbox insert are atomic, and repeat close requests do not create duplicate final messages. The final roster uses a valid Telegram username when captured at signup, otherwise the display name. Long final rosters are split without losing players. Unpublished batch closure stays silent. The existing reserve promotion remains active until closure.

@@ -1,6 +1,6 @@
 import {sanitizeDraft,makeWeekend,openingAt,publicationAt,commandsFor,weekendAnnouncement} from './weekend.mjs';
 import {confirmed,reserve,count,formatMsk} from './engine.mjs';
-import {enqueue} from './service.mjs';
+import {enqueue,closeMission} from './service.mjs';
 const values=o=>Object.values(o??{});
 function safeSession(s){return {id:s.id,title:s.title,branch:s.branch,status:s.status,seats:s.seats,prefilled:s.prefilled.length,confirmed:count(s),reserve:reserve(s).length,roster:[...s.prefilled,...confirmed(s).map(e=>e.name)],waiting:reserve(s).map(e=>e.name),commandPhrase:s.commandPhrase,opensAt:s.opensAt};}
 export function adminView(s){return {drafts:values(s.drafts).sort((a,b)=>b.updatedAt-a.updatedAt),batches:values(s.batches).sort((a,b)=>(b.createdAt??b.publishedAt)-(a.createdAt??a.publishedAt)).map(b=>({...b,sessions:b.sessionIds.map(id=>s.sessions[id]).filter(Boolean).map(safeSession)})),legacy:values(s.sessions).filter(s=>!s.batchId).map(safeSession)};}
@@ -48,13 +48,27 @@ export function adminAction(s,action,payload={},now=Date.now()){
   b.draft=next;b.opensAt=at;for(const session of list)session.opensAt=at;
   if(b.publishStatus==='queued'){const pending=s.outbox.find(e=>e.batchPublishId===id);if(pending)pending.text=weekendAnnouncement(next);else enqueue(s,`🗓 Перенос открытия записи: ${b.draft.title}\nНовое время: ${formatMsk(at)}.`,{priority:true});}else if(b.publishStatus==='sent')enqueue(s,`🗓 Перенос открытия записи: ${b.draft.title}\nНовое время: ${formatMsk(at)}.`,{priority:true});return {batch:b};
  }
+ if(action==='closeMission'){
+  if(b.publishStatus!=='sent')throw Error('Закрыть запись можно только после публикации анонса.');
+  const session=list.find(s=>s.id===payload.sessionId);
+  if(!session)throw Error('Миссия не найдена в этом анонсе.');
+  if(session.status==='closed')return {batch:b,alreadyClosed:true};
+  if(b.status!=='active'||session.status!=='open')throw Error('Запись на эту миссию не открыта.');
+  closeMission(s,session,now);return {batch:b};
+ }
  if(action==='cancelBatch'||action==='closeBatch'){
   if(b.status!=='active')throw Error('Анонс уже закрыт или отменён.');
   if(b.publishStatus==='queued'&&(s.deliveryUntil??0)>now)throw Error('Анонс сейчас отправляется. Повторите после отправки.');
   const visible=b.publishStatus==='sent';
   if(!visible){s.outbox=s.outbox.filter(e=>e.batchPublishId!==id);b.publishStatus='cancelled';}
-  b.status=action==='cancelBatch'?'cancelled':'closed';for(const session of list)if(['open','scheduled'].includes(session.status)){session.status=b.status;session.closedAt=now;}
-  if(visible)enqueue(s,`${action==='cancelBatch'?'❌ Анонс отменён':'🔒 Запись закрыта'}: ${b.draft.title}.`,{priority:true});return {batch:b};
+  if(action==='closeBatch'){
+   for(const session of list)closeMission(s,session,now,{notify:visible});
+   b.status='closed';
+  }else{
+   b.status='cancelled';for(const session of list)if(['open','scheduled'].includes(session.status)){session.status='cancelled';session.closedAt=now;}
+   if(visible)enqueue(s,`❌ Анонс отменён: ${b.draft.title}.`,{priority:true});
+  }
+  return {batch:b};
  }
  if(action==='retryPublish'){
   if(b.publishStatus!=='failed'||b.status!=='active')throw Error('Повтор доступен только для неотправленного активного анонса.');
