@@ -1,0 +1,60 @@
+import {test} from 'node:test';import assert from 'node:assert/strict';import {createHmac} from 'node:crypto';
+import {BRANCHES,openDue,signup,target,reserve,confirmed,moscowDate} from './engine.mjs';import {newState,enqueue} from './service.mjs';import {makeWeekend,sanitizeDraft} from './weekend.mjs';import {adminAction,adminView} from './weekend-admin.mjs';import {validateInitData} from './mini-auth.mjs';
+const now=moscowDate('24.12.2026','17:00');const id='12345678-1234-abcd-9234-123456789012';const fixture=()=>({id,title:'Миссии Авангарда',openDate:'2026-12-24',openTime:'18:00',missions:BRANCHES.map((branch,i)=>({branch,title:'Миссия '+branch,gm:'Мастер',date:'2026-12-26',time:'12:00',seats:4+i,level:'3-5',cost:'',briefing:'Описание',art:''}))});
+test('one common announcement; four exact commands without suffixes; four independent sessions',()=>{const p=makeWeekend(fixture(),now);assert.equal(p.sessions.length,4);for(const phrase of ['ЦИТАДЕЛЬ','ОХОТУ','РАЗВЕДКУ','ДИПЛОМАТИЮ'])assert.match(p.announcement,new RegExp('ЗАПИШИТЕ НА '+phrase+'\\n|ЗАПИШИТЕ НА '+phrase+'$'));assert.doesNotMatch(p.announcement,/ЗАПИШИТЕ НА [^\n]+ \d/);assert.equal(new Set(p.sessions.map(s=>s.id)).size,4);assert.equal(new Set(p.sessions.map(s=>s.opensAt)).size,1);});
+test('duplicate Marshal, fifth mission and non-Thursday opening rejected',()=>{const a=fixture();a.missions[1].branch=a.missions[0].branch;assert.throws(()=>sanitizeDraft(a));const b=fixture();b.missions.push(b.missions[0]);assert.throws(()=>makeWeekend(b,now));const c=fixture();c.openDate='2026-12-25';assert.throws(()=>makeWeekend(c,now));});
+test('shared publish atomic and idempotent, one publish outbox, one opening post, separate capacity and reserve',()=>{const s=newState({now});const rec=adminAction(s,'save',{draft:fixture(),version:0},now).draft;const p=adminAction(s,'publish',{id,version:rec.version},now);assert.equal(s.outbox.length,1);assert.equal(s.outbox[0].batchPublishId,id);assert.equal(Object.keys(s.sessions).length,4);assert.equal(adminAction(s,'publish',{id,version:rec.version},now).alreadyPublished,true);assert.equal(s.outbox.length,1);openDue(s,p.batch.opensAt,t=>enqueue(s,t));assert.equal(Object.values(s.sessions).filter(x=>x.status==='open').length,0);s.batches[id].publishStatus='sent';openDue(s,p.batch.opensAt-1,t=>enqueue(s,t));openDue(s,p.batch.opensAt,t=>enqueue(s,t));openDue(s,p.batch.opensAt+100,t=>enqueue(s,t));assert.equal(s.outbox.length,2);assert.equal(Object.values(s.sessions).filter(x=>x.status==='open').length,4);for(const branch of BRANCHES){const [x]=target(s.sessions,branch);for(let n=0;n<12;n++)signup(x,{id:String(n),name:'Тест'},p.batch.opensAt,n+1);assert.equal(confirmed(x).length,x.seats);assert.equal(reserve(x).length,12-x.seats);}const view=adminView(s);assert.equal(view.batches[0].sessions.length,4);assert.equal(view.batches[0].sessions[0].entries,undefined);});
+test('reschedule edits shared time while scheduled, stale draft rejected and close stops all',()=>{const s=newState({now});const d=adminAction(s,'save',{draft:fixture(),version:0},now).draft;assert.throws(()=>adminAction(s,'save',{draft:fixture(),version:0},now));adminAction(s,'publish',{id,version:d.version},now);adminAction(s,'reschedule',{id,openDate:'2026-12-24',openTime:'19:30'},now);assert.equal(new Set(Object.values(s.sessions).map(x=>x.opensAt)).size,1);assert.equal(s.outbox.length,1);assert.match(s.outbox[0].text,/19:30/);adminAction(s,'closeBatch',{id},now);assert.ok(Object.values(s.sessions).every(x=>x.status==='closed'));});
+test('signed Telegram data only; rejects tampering, expiration and duplicate claims',async()=>{const token='123:fake_test_only',at=Math.floor(now/1000);function signed(user,ts=at){const p=new URLSearchParams({auth_date:String(ts),query_id:'fake',user:JSON.stringify(user)});const check=[...p.entries()].sort(([a],[b])=>a<b?-1:1).map(([k,v])=>`${k}=${v}`).join('\n');const secret=createHmac('sha256','WebAppData').update(token).digest();p.set('hash',createHmac('sha256',secret).update(check).digest('hex'));return p.toString();}const raw=signed({id:42,first_name:'Test'});assert.deepEqual(await validateInitData(raw,token,now),{id:42,name:'Test'});assert.equal(await validateInitData(raw.replace('Test','Evil'),token,now),null);assert.equal(await validateInitData(signed({id:42},at-4000),token,now),null);assert.equal(await validateInitData(raw+'&auth_date='+at,token,now),null);assert.equal(await validateInitData(raw,'wrong',now),null);});
+test('scheduled announcement is queued only when due and only once, registration waits for sent status',async()=>{
+ const {queueDuePublications}=await import('./weekend-admin.mjs');
+ const s=newState({now}),d={...fixture(),publishMode:'scheduled',publishDate:'2026-12-24',publishTime:'17:30'};
+ const r=adminAction(s,'save',{draft:d,version:0},now).draft,b=adminAction(s,'publish',{id,version:r.version},now).batch;
+ assert.equal(b.publishStatus,'scheduled');assert.equal(s.outbox.length,0);
+ assert.equal(queueDuePublications(s,b.publishAt-1),false);assert.equal(queueDuePublications(s,b.publishAt),true);assert.equal(queueDuePublications(s,b.publishAt+1),false);assert.equal(s.outbox.length,1);
+ openDue(s,b.opensAt,t=>enqueue(s,t));assert.ok(Object.values(s.sessions).every(v=>v.status==='scheduled'));
+ b.publishStatus='sent';openDue(s,b.opensAt,t=>enqueue(s,t));assert.ok(Object.values(s.sessions).every(v=>v.status==='open'));assert.equal(s.outbox.length,2);
+});
+test('invalid publication dates rejected; date and opening can move separately; cancellation stays silent',async()=>{
+ const {queueDuePublications}=await import('./weekend-admin.mjs');
+ const d={...fixture(),publishMode:'scheduled',publishDate:'2026-12-24',publishTime:'17:30'};
+ for(const t of ['16:00','18:00','19:00','25:00'])assert.throws(()=>makeWeekend({...d,publishTime:t},now));
+ const s=newState({now}),r=adminAction(s,'save',{draft:d,version:0},now).draft,b=adminAction(s,'publish',{id,version:r.version},now).batch;
+ adminAction(s,'reschedule',{id,openDate:'2026-12-24',openTime:'19:00',publishDate:'2026-12-24',publishTime:'18:15'},now);
+ assert.equal(b.publishAt,moscowDate('24.12.2026','18:15'));assert.equal(b.opensAt,moscowDate('24.12.2026','19:00'));
+ adminAction(s,'cancelBatch',{id},now);assert.equal(queueDuePublications(s,b.opensAt),false);assert.equal(s.outbox.length,0);assert.equal(b.publishStatus,'cancelled');
+});
+test('final roster per mission, reserve promotion, no duplicates, closing all only emits remaining finals',async()=>{
+ const {withdraw}=await import('./engine.mjs');
+ const s=newState({now}),r=adminAction(s,'save',{draft:fixture(),version:0},now).draft,b=adminAction(s,'publish',{id,version:r.version},now).batch;
+ b.publishStatus='sent';s.outbox=[];openDue(s,b.opensAt,t=>enqueue(s,t));s.outbox=[];
+ const list=b.sessionIds.map(id=>s.sessions[id]),first=list[0];
+ for(let i=0;i<6;i++)signup(first,{id:String(i),name:'Игрок '+i,username:'player_'+i},b.opensAt,i);
+ assert.equal(first.status,'open');assert.equal(reserve(first).length,2);
+ withdraw(first,'0',b.opensAt+1);
+ assert.equal(confirmed(first).at(-1).username,'player_4');
+ adminAction(s,'closeMission',{id,sessionId:first.id},b.opensAt+2);
+ assert.equal(first.status,'closed');assert.ok(list.slice(1).every(x=>x.status==='open'));
+ assert.equal(s.outbox.length,1);assert.match(s.outbox[0].text,/НАБОР ЗАВЕРШЁН/);assert.match(s.outbox[0].text,/Основной состав · 4\/4/);assert.match(s.outbox[0].text,/Резерв · 1:\n• @player_5/);assert.doesNotMatch(s.outbox[0].text,/@player_0/);
+ assert.equal(signup(first,{id:'99',name:'Поздно'},b.opensAt+3,99).code,'closed');
+ adminAction(s,'closeMission',{id,sessionId:first.id},b.opensAt+4);assert.equal(s.outbox.length,1);
+ adminAction(s,'closeBatch',{id},b.opensAt+5);assert.equal(s.outbox.length,4);assert.equal(b.status,'closed');
+ assert.throws(()=>adminAction(s,'closeBatch',{id},b.opensAt+6));assert.equal(s.outbox.length,4);
+});
+test('long reserves are split without dropped players; absent usernames use display names',async()=>{
+ const {finalRosterMessages}=await import('./engine.mjs');
+ const first=makeWeekend(fixture(),now).sessions[0];first.status='open';
+ for(let i=0;i<150;i++)signup(first,{id:String(i),name:'Игрок '+String(i).padStart(3,'0')+' '+ 'я'.repeat(65)},first.opensAt,i);
+ const messages=finalRosterMessages(first);assert.ok(messages.length>1);assert.ok(messages.every(m=>m.length<=3800));
+ const all=messages.join('\n');for(let i=0;i<150;i++)assert.equal(all.split('Игрок '+String(i).padStart(3,'0')+' ').length,2);
+});
+test('photos are registered server-side; caption or gallery plan preserves text and hides internal photo references',async()=>{
+ const {photoPlan}=await import('./weekend.mjs');const s=newState({now});
+ const photoId='12345678-4321-abcd-9234-123456789012';const d=fixture();d.missions=d.missions.slice(0,1);d.missions[0].photoId=photoId;d.missions[0].photoName='art.jpg';d.missions[0].art='https://example.com/old.jpg';
+ assert.throws(()=>adminAction(s,'save',{draft:d,version:0},now),/Фото не найдено/);
+ s.ravenPhotos={[photoId]:{fileId:'fake-file'}};const r=adminAction(s,'save',{draft:d,version:0},now).draft;
+ const p=makeWeekend(r,now);assert.equal(photoPlan(p.draft,p.announcement).inline,true);assert.doesNotMatch(p.announcement,/example.com|12345678/);
+ assert.equal(photoPlan(p.draft,'x'.repeat(1025)).inline,false);
+ const b=adminAction(s,'publish',{id,version:r.version},now).batch;assert.equal(b.photoStatus,'pending');assert.equal(s.outbox.length,1);
+ b.publishStatus='sent';b.photoStatus='failed';adminAction(s,'retryPhotos',{id},now);assert.equal(s.outbox.at(-1).batchPhotoId,id);assert.throws(()=>adminAction(s,'retryPhotos',{id},now));
+});
