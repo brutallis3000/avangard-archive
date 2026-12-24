@@ -1,5 +1,6 @@
 // Domain logic; no network, no production secrets, UTC internally.
 export const BRANCHES = ['Цитадель', 'Охота', 'Разведка', 'Дипломатия'];
+export const JOIN_PHRASES={Цитадель:'ЦИТАДЕЛЬ',Охота:'ОХОТУ',Разведка:'РАЗВЕДКУ',Дипломатия:'ДИПЛОМАТИЮ'};
 const aliases = {цитадель:'Цитадель',цитадели:'Цитадель',охота:'Охота',охоту:'Охота',охоты:'Охота',разведка:'Разведка',разведку:'Разведка',разведки:'Разведка',дипломатия:'Дипломатия',дипломатию:'Дипломатия',дипломатии:'Дипломатия'};
 export const norm = s => String(s ?? '').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[«»"“”]/g,'').trim().replace(/\s+/g,' ').replace(/[.!?]+$/,'');
 export const clean = (s,max=150) => String(s??'').replace(/[\x00-\x1f\x7f\u202a-\u202e\u2066-\u2069]/g,' ').trim().slice(0,max);
@@ -76,6 +77,6 @@ export function withdraw(s,id,at) {
   const promoted=was==='confirmed'?reserve(s)[0]:null;if(promoted)promoted.status='confirmed';
   return {code:'left',promoted};
 }
-export function announcement(s,publicNames=false){return [`⚔️ ПРИКАЗ МАРШАЛА · ${s.branch.toUpperCase()}`,s.title,`📅 ${s.date} · ${s.time}`,s.gm?`Мастер: ${s.gm}`:'',s.level?`Уровень: ${s.level}`:'',s.cost?`Взнос: ${s.cost}`:'',`👥 Свободно: ${s.seats-count(s)} из ${s.seats}`,`Запись открыта! Напишите: ЗАПИШИТЕ НА ${s.branch.toUpperCase()}`,`Если одновременно несколько миссий: ЗАПИШИТЕ НА ${s.id}`,`Отказ: ВЫПИШИТЕ НА ${s.id}`,`Не успели — попадёте в резерв.`,publicNames?'Имена участников будут отображаться в составе на сайте.':''].filter(Boolean).join('\n');}
+export function announcement(s,publicNames=false){return [`⚔️ ПРИКАЗ МАРШАЛА · ${s.branch.toUpperCase()}`,s.title,`📅 ${s.date} · ${s.time}`,s.gm?`Мастер: ${s.gm}`:'',s.level?`Уровень: ${s.level}`:'',s.cost?`Взнос: ${s.cost}`:'',`👥 Свободно: ${s.seats-count(s)} из ${s.seats}`,`Запись открыта! Напишите: ЗАПИШИТЕ НА ${JOIN_PHRASES[s.branch]??s.branch.toUpperCase()}`,`Если одновременно несколько миссий: ЗАПИШИТЕ НА ${s.id}`,`Отказ: ВЫПИШИТЕ НА ${s.id}`,`Не успели — попадёте в резерв.`,publicNames?'Имена участников будут отображаться в составе на сайте.':''].filter(Boolean).join('\n');}
 export function rosterText(s){return [`⚔️ ${s.title} · ${s.branch}`,`Состав: ${count(s)}/${s.seats}`,s.status==='scheduled'?`Начало: ${formatMsk(s.opensAt)}`:s.status==='open'?'Запись открыта':'Запись закрыта',...s.prefilled.map((n,i)=>`${i+1}. ${n} (у Маршала)`),...confirmed(s).map((e,i)=>`${s.prefilled.length+i+1}. ${e.name}`),`Резерв: ${reserve(s).length}`, ...reserve(s).map((e,i)=>`${i+1}. ${e.name}`)].join('\n');}
 export function publicRoster(state){return Object.values(state.sessions).map(s=>({id:s.id,title:s.title,status:s.status,opensAt:s.opensAt,seats:s.seats,confirmed:count(s),reserve:reserve(s).length,...(state.publicNames?{roster:[...s.prefilled,...confirmed(s).map(e=>e.name)],waiting:reserve(s).map(e=>e.name)}:{})}));}

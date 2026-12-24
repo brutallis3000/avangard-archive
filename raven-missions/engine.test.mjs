@@ -4,7 +4,7 @@ import {mkdtempSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {newState,processUpdate,enqueue} from './service.mjs';
-import {moscowDate,nextThursday,thursdayDate,formatMsk,openDue,confirmed,reserve,publicRoster,parse} from './engine.mjs';
+import {moscowDate,nextThursday,thursdayDate,formatMsk,openDue,confirmed,reserve,publicRoster,parse,announcement} from './engine.mjs';
 import {openStore} from './store.mjs';
 const opened=moscowDate('24.12.2026','18:00'), now=opened-60_000;
 const config={chatId:'-100111',topicId:7,gmIds:['700'],botName:'raventestbot'};
@@ -26,3 +26,5 @@ test('SQLite persists queue, cursor, announcement and roster after restart',()=>
 test('only explicit message patterns match, no substring, no wrong bot command',()=>{assert.equal(parse('мы запишите на цитадель'),null);assert.equal(parse('/schedule@OtherBot msn_a','raventestbot'),null);assert.equal(parse('ЗАПИШИТЕ МЕНЯ НА РАЗВЕДКУ').type,'join');assert.equal(parse('ВЫПИШИТЕ НА ДИПЛОМАТИЮ').type,'leave');});
 test('timer opens exactly once without an inbound message',()=>{const d=driver();d.send('/schedule msn_a');openDue(d.state,opened-1,t=>enqueue(d.state,t));assert.equal(d.state.sessions.msn_a.status,'scheduled');openDue(d.state,opened,t=>enqueue(d.state,t));openDue(d.state,opened+60000,t=>enqueue(d.state,t));assert.equal(d.state.sessions.msn_a.status,'open');assert.equal(d.state.outbox.filter(e=>e.text.includes('ПРИКАЗ МАРШАЛА')).length,1);});
 test('invalid seats and fully prefilled missions fail closed',()=>{const d=driver(newState({now:now-60000}),{missions:[mission('msn_invalid','Цитадель','много'),mission('msn_full','Охота',1,['hero'])]});d.send('/schedule msn_invalid');d.send('/schedule msn_full');assert.deepEqual(Object.keys(d.state.sessions),[]);});
+
+test('four branch phrases use correct accusative and route independently',()=>{const data={missions:[mission('msn_cit','Цитадель',4),mission('msn_hunt','Охота',4),mission('msn_scout','Разведка',4),mission('msn_dip','Дипломатия',4)]};const d=driver(newState({now:now-60000}),data);const cases=[['msn_cit','ЦИТАДЕЛЬ'],['msn_hunt','ОХОТУ'],['msn_scout','РАЗВЕДКУ'],['msn_dip','ДИПЛОМАТИЮ']];for(const [id] of cases)d.send(`/schedule ${id}`);for(const [i,[id,phrase]] of cases.entries()){d.send(`запишите на ${phrase}`,i+1,opened);assert.deepEqual(confirmed(d.state.sessions[id]).map(e=>e.id),[String(i+1)]);assert.ok(announcement(d.state.sessions[id]).includes(`ЗАПИШИТЕ НА ${phrase}`));}});

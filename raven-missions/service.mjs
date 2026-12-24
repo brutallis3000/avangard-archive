@@ -3,7 +3,7 @@ import { availableMissions, makeSession, nextThursday, thursdayDate, dateMsk, fo
 export const newState = ({publicNames=false, now=Date.now()}={})=>({version:1,createdAt:now,offset:null,lastUpdateAt:0,sessions:{},outbox:[],nextOutboxId:1,publicNames});
 export const enqueue = (state,text,opts={})=>state.outbox.push({id:state.nextOutboxId++,text:String(text).slice(0,3900),...opts});
 const adminTypes=new Set(['missions','schedule','time','close','cancel','remove']);
-const help='🐦‍⬛ Ворон Авангарда\nЗапись: ЗАПИШИТЕ НА ЦИТАДЕЛЬ (или название/ID миссии)\nОтказ: ВЫПИШИТЕ НА ЦИТАДЕЛЬ\n/roster — составы и резерв.\nМастер: /missions, /schedule ID [ДД.ММ.ГГГГ] [ЧЧ:ММ] — четверг 18:00 МСК по умолчанию, /time ID ЧЧ:ММ — перенос, /close ID, /cancel ID, /remove ID (ответом на сообщение игрока).';
+const help='🐦‍⬛ Ворон Авангарда\nЗапись: ЗАПИШИТЕ НА ЦИТАДЕЛЬ / ЗАПИШИТЕ НА РАЗВЕДКУ / ЗАПИШИТЕ НА ОХОТУ / ЗАПИШИТЕ НА ДИПЛОМАТИЮ (или название/ID миссии)\nОтказ: ВЫПИШИТЕ НА ЦИТАДЕЛЬ\n/roster — составы и резерв.\nМастер: /missions, /schedule ID [ДД.ММ.ГГГГ] [ЧЧ:ММ] — четверг 18:00 МСК по умолчанию, /time ID ЧЧ:ММ — перенос, /close ID, /cancel ID, /remove ID (ответом на сообщение игрока).';
 export function groupScope(msg,config){
   return !!msg && ['group','supergroup'].includes(msg.chat?.type) && String(msg.chat.id)===String(config.chatId) && (config.topicId==null||Number(msg.message_thread_id)===Number(config.topicId));
 }
