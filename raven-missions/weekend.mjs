@@ -6,10 +6,17 @@ const text=(v,max)=>String(v??'').replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f\u202a
 const oneLine=(v,max)=>text(v,max).replace(/\s+/g,' ');
 export function isoToRu(s){if(!DATE.test(s))throw Error('Укажите дату в формате ГГГГ-ММ-ДД.');return s.split('-').reverse().join('.');}
 export function openingAt(d){if(!TIME.test(d.openTime))throw Error('Укажите время открытия.');return thursdayDate(isoToRu(d.openDate),d.openTime);}
+export function publicationAt(d,now=Date.now()){
+ if(d.publishMode!=='scheduled')return now;
+ const at=moscowDate(isoToRu(d.publishDate),d.publishTime);
+ if(at<=now)throw Error('Дата и время публикации должны быть в будущем.');
+ if(at>=openingAt(d))throw Error('Публикация должна быть раньше открытия записи.');
+ return at;
+}
 export function sanitizeDraft(input,{strict=false,now=Date.now()}={}){
  if(!input||!UUID.test(String(input.id)))throw Error('Некорректный ID анонса.');
  if(!Array.isArray(input.missions)||input.missions.length<1||input.missions.length>BRANCHES.length)throw Error('В анонсе от одной до четырёх миссий: по одной на Маршала.');
- const d={id:String(input.id).toLowerCase(),title:oneLine(input.title,120)||'Миссии Авангарда',openDate:oneLine(input.openDate,10),openTime:oneLine(input.openTime,5)||'18:00',missions:input.missions.map((m,i)=>{
+ const d={id:String(input.id).toLowerCase(),title:oneLine(input.title,120)||'Миссии Авангарда',publishMode:input.publishMode==='scheduled'?'scheduled':'now',publishDate:oneLine(input.publishDate,10),publishTime:oneLine(input.publishTime,5),openDate:oneLine(input.openDate,10),openTime:oneLine(input.openTime,5)||'18:00',missions:input.missions.map((m,i)=>{
   const art=oneLine(m.art,300);if(art){let u;try{u=new URL(art);}catch{throw Error(`Миссия ${i+1}: ссылка на арт должна начинаться с https://.`);}if(u.protocol!=='https:'||u.username||u.password)throw Error(`Миссия ${i+1}: требуется HTTPS-ссылка на арт.`);}
   const seats=Number(m.seats);if(!Number.isInteger(seats)||seats<1||seats>100)throw Error(`Миссия ${i+1}: количество мест 1–100.`);
   if(!BRANCHES.includes(m.branch))throw Error(`Миссия ${i+1}: выберите Маршала.`);
@@ -29,7 +36,7 @@ export function weekendAnnouncement(d){const commands=commandsFor(d.missions);co
  }lines.push('До открытия заявки не принимаются. После заполнения мест — резерв в порядке сообщений.');const result=lines.join('\n');if(result.length>3900)throw Error('Анонс слишком длинный для одного сообщения Telegram. Сократите описания или ссылки.');return result;}
 export function makeWeekend(d,now=Date.now()){
  const clean=sanitizeDraft(d,{strict:true,now}),opens=openingAt(clean),commands=commandsFor(clean.missions);
- const announcement=weekendAnnouncement(clean);const sessions=clean.missions.map((m,i)=>({...makeSession({...m,id:'msn_web_'+clean.id.replaceAll('-','')+'_'+(i+1),date:isoToRu(m.date),prefilled:[]},opens,now),batchId:clean.id,commandPhrase:commands[i]}));
- return {draft:clean,sessions,announcement,opens};
+ const publishAt=publicationAt(clean,now);const announcement=weekendAnnouncement(clean);const sessions=clean.missions.map((m,i)=>({...makeSession({...m,id:'msn_web_'+clean.id.replaceAll('-','')+'_'+(i+1),date:isoToRu(m.date),prefilled:[]},opens,now),batchId:clean.id,commandPhrase:commands[i]}));
+ return {draft:clean,sessions,announcement,opens,publishAt};
 }
 export function openingAnnouncement(sessions){return ['⚔️ ЗАПИСЬ НА МИССИИ АВАНГАРДА ОТКРЫТА!',...sessions.map(s=>`• ${s.title} · ${s.seats-s.prefilled.length} мест\nЗАПИШИТЕ НА ${s.commandPhrase??JOIN_PHRASES[s.branch]}`),'После заполнения мест действует резерв.'].join('\n\n');}

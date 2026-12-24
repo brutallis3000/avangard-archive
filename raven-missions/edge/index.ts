@@ -5,7 +5,7 @@ import {availableMissions,makeSession,nextThursday,openDue,parse} from './engine
 import {enqueue,groupScope,processUpdate} from './service.mjs';
 import fixture from './fixture.json' with {type:'json'};
 import {validateInitData} from './mini-auth.mjs';
-import {adminView,adminAction} from './weekend-admin.mjs';
+import {adminView,adminAction,queueDuePublications} from './weekend-admin.mjs';
 const MINI_URL='https://avangard-raven-marshals.palebasin8.chatgpt.site';
 const TOKEN=Deno.env.get('RAVEN_BOT_TOKEN'),SECRET=Deno.env.get('RAVEN_WEBHOOK_SECRET');
 const URL=Deno.env.get('SUPABASE_URL'),KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
@@ -49,7 +49,7 @@ async function flush(){
   const row=await read();const s=row.state;if(s.deliveryLease!==lease)break;
   const item=s.outbox.find(e=>e.priority)??s.outbox[0];if(!item)break;
   const delay=Math.max(0,(s.nextSendAt??0)-Date.now());if(delay>10_000)break;if(delay)await sleep(delay);
-  try{const sent=await send(row,item);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;if(item.batchPublishId&&v.batches?.[item.batchPublishId]){v.batches[item.batchPublishId].publishStatus='sent';v.batches[item.batchPublishId].telegramMessageId=sent.message_id;}});}
+  try{const sent=await send(row,item);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;if(item.batchPublishId&&v.batches?.[item.batchPublishId]){v.batches[item.batchPublishId].publishStatus='sent';v.batches[item.batchPublishId].publishedAt=Number.isSafeInteger(sent.date)?sent.date*1000:Date.now();for(const id of v.batches[item.batchPublishId].sessionIds){if(v.sessions[id])v.sessions[id].publicationAt=v.batches[item.batchPublishId].publishedAt;}v.batches[item.batchPublishId].telegramMessageId=sent.message_id;}});}
   catch(e){if([400,403].includes(e.status)){console.error('Raven notification rejected',e.status,item.id);await mutate(v=>{if(v.deliveryLease!==lease)return false;v.deadLetters=(v.deadLetters??0)+1;v.outbox=v.outbox.filter(e=>e.id!==item.id);v.nextSendAt=Date.now()+3200;if(item.batchPublishId&&v.batches?.[item.batchPublishId])v.batches[item.batchPublishId].publishStatus='failed';});}else{await mutate(v=>{if(v.deliveryLease!==lease)return false;v.nextSendAt=Date.now()+Math.max(3200,Number(e.retryAfter??0)*1000);});break;}}
  }}finally{await mutate(s=>{if(s.deliveryLease!==lease)return false;s.deliveryUntil=0;s.deliveryLease=null;});}
 }
@@ -77,7 +77,7 @@ Deno.serve(async req=>{try{
  if(new globalThis.URL(req.url).pathname.endsWith('/mini'))return await mini(req);
  if(req.method!=='POST')return reply(405);
  const t=req.headers.get('x-raven-test-tick');
- if(t){if(!/^[a-f0-9]{64}$/.test(t))return reply(403);const row=await read();if(!equal(t,row.tick_token))return reply(403);if(req.headers.get('x-raven-admin-discovery')==='1'){if(String(row.chat_id)!==EXPECTED_CHAT)return reply(403);await discoverAdmins(row.chat_id);return reply();}await mutate((s,r)=>{if(!r.chat_id)return false;const before=s.outbox.length;openDue(s,Date.now(),text=>enqueue(s,text,{priority:true}));if(before===s.outbox.length)return false;});background();return reply();}
+ if(t){if(!/^[a-f0-9]{64}$/.test(t))return reply(403);const row=await read();if(!equal(t,row.tick_token))return reply(403);if(req.headers.get('x-raven-admin-discovery')==='1'){if(String(row.chat_id)!==EXPECTED_CHAT)return reply(403);await discoverAdmins(row.chat_id);return reply();}await mutate((s,r)=>{if(!r.chat_id)return false;const before=s.outbox.length;queueDuePublications(s,Date.now());openDue(s,Date.now(),text=>enqueue(s,text,{priority:true}));if(before===s.outbox.length)return false;});background();return reply();}
  if(!equal(req.headers.get('x-telegram-bot-api-secret-token'),SECRET))return reply(403);
  const update=await req.json(),msg=update.message;
  if(msg?.chat?.type==='private'&&!msg.from?.is_bot&&Number.isSafeInteger(msg.from?.id)&&/^\/(?:start(?:\s+admin)?|admin)(?:@AvangardRavenBot)?$/i.test(String(msg.text??'').trim())){

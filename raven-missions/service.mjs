@@ -17,6 +17,7 @@ export function processUpdate(state,update,config,{now=Date.now(),db=null,source
   const cmd=parse(msg.text,config.botName);if(!cmd)return;
   const reply=(text)=>enqueue(state,text,{replyTo:msg.message_id});
   const isMaster=config.gmIds.includes(String(msg.from.id));
+  const visibleSessions=Object.fromEntries(Object.entries(state.sessions).filter(([id,s])=>!s.batchId||state.batches?.[s.batchId]?.publishStatus==='sent'));
   if(adminTypes.has(cmd.type)&&!isMaster){reply('Эта команда доступна только мастерам.');return;}
   if(cmd.type==='help'){reply(help);return;}
   if(cmd.type==='missions'){
@@ -41,18 +42,20 @@ export function processUpdate(state,update,config,{now=Date.now(),db=null,source
   if(cmd.type==='time'){
     const [id,first,second,...rest]=cmd.arg.split(/\s+/);
     const s=Object.hasOwn(state.sessions,id)?state.sessions[id]:null;
+    if(s?.batchId){reply('Общим анонсом управляйте через Ставку Маршалов.');return;}
     if(!s||s.status!=='scheduled'){reply('Перенос доступен только для запланированного набора.');return;}
     if(!first||rest.length||(first.includes(':')&&second)){reply('Формат: /time ID [ДД.ММ.ГГГГ] ЧЧ:ММ');return;}
     try{const date=first.includes(':')?dateMsk(s.opensAt):first;const time=first.includes(':')?first:second;if(!time)throw Error('Укажите новое время ЧЧ:ММ.');const opensAt=thursdayDate(date,time);if(opensAt<=now)throw Error('Новое время должно быть в будущем.');s.opensAt=opensAt;reply(`🗓 ${s.title}: новое открытие ${formatMsk(opensAt)}.`);}catch(e){reply(e.message);}return;
   }
-  if(cmd.type==='roster'&&!cmd.arg){const arr=Object.values(state.sessions).filter(s=>!['cancelled','closed'].includes(s.status));if(!arr.length)reply('Сейчас нет запланированных или открытых наборов.');else for(const s of arr)reply(rosterText(s));return;}
+  if(cmd.type==='roster'&&!cmd.arg){const arr=Object.values(visibleSessions).filter(s=>!['cancelled','closed'].includes(s.status));if(!arr.length)reply('Сейчас нет запланированных или открытых наборов.');else for(const s of arr)reply(rosterText(s));return;}
   // By title, branch, or unambiguous exact ID. Closed missions can be queried by ID.
-  let matches=target(state.sessions,cmd.arg);
-  if(cmd.type==='roster'&&Object.hasOwn(state.sessions,cmd.arg))matches=[state.sessions[cmd.arg]];
+  let matches=target(visibleSessions,cmd.arg);
+  if(cmd.type==='roster'&&Object.hasOwn(visibleSessions,cmd.arg))matches=[visibleSessions[cmd.arg]];
   if(matches.length!==1){reply(matches.length?'Несколько миссий этой ветки — укажите ID:\n'+matches.map(s=>`${s.id} · ${s.title}${s.commandPhrase?' · ЗАПИШИТЕ НА '+s.commandPhrase:''}`).join('\n'):'Миссия не найдена среди действующих наборов.');return;}
   const s=matches[0];
   if(cmd.type==='roster'){reply(rosterText(s));return;}
   if(cmd.type==='close'||cmd.type==='cancel'){
+    if(s.batchId){reply('Общим анонсом управляйте через Ставку Маршалов.');return;}
     s.status=cmd.type==='close'?'closed':'cancelled';s.closedAt=msg.date*1000;
     reply((cmd.type==='close'?'🔒 Запись закрыта.':'❌ Набор отменён.')+'\n'+rosterText(s));return;
   }

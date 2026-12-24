@@ -70,7 +70,7 @@ export function displayName(from){
   return clean([from.first_name,from.last_name].filter(Boolean).join(' '),100)||clean(from.username,100)||'Игрок';
 }
 export function signup(s,user,at,messageId) {
-  if(at<s.opensAt||s.status==='scheduled')return {code:'early'};
+  if(at<Math.max(s.opensAt,s.publicationAt??0)||s.status==='scheduled')return {code:'early'};
   if(s.status!=='open')return {code:'closed'};
   const old=s.entries.find(e=>e.id===user.id&&e.status!=='left');
   if(old)return {code:'duplicate',entry:old,position:old.status==='reserve'?reserve(s).indexOf(old)+1:null};
