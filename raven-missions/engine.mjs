@@ -89,13 +89,23 @@ export function announcement(s,publicNames=false){return [`⚔️ ПРИКАЗ �
 export function rosterText(s){return [`⚔️ ${s.title} · ${s.branch}`,`Состав: ${count(s)}/${s.seats}`,s.status==='scheduled'?`Начало: ${formatMsk(s.opensAt)}`:s.status==='open'?'Запись открыта':'Запись закрыта',...s.prefilled.map((n,i)=>`${i+1}. ${n} (у Маршала)`),...confirmed(s).map((e,i)=>`${s.prefilled.length+i+1}. ${e.name}`),`Резерв: ${reserve(s).length}`, ...reserve(s).map((e,i)=>`${i+1}. ${e.name}`)].join('\n');}
 export function publicRoster(state){return Object.values(state.sessions).map(s=>({id:s.id,title:s.title,status:s.status,opensAt:s.opensAt,seats:s.seats,confirmed:count(s),reserve:reserve(s).length,...(state.publicNames?{roster:[...s.prefilled,...confirmed(s).map(e=>e.name)],waiting:reserve(s).map(e=>e.name)}:{})}));}
 
+const rosterLabel=e=>/^[a-zA-Z0-9_]{1,32}$/.test(e.username??'')?'@'+e.username:clean(e.name,100)||'Игрок';
+export function filledRosterText(s,last){
+ const main=[...s.prefilled.map(n=>clean(n,100)),...confirmed(s).map(rosterLabel)];
+ const header=['🐦‍⬛ ВОРОН АВАНГАРДА','⚔️ ОТРЯД УКОМПЛЕКТОВАН',s.branch.toUpperCase()+' — «'+clean(s.title,200)+'»',rosterLabel(last)+', последнее место подтверждено.','', 'Основной состав · '+main.length+'/'+s.seats+':'].join('\n');
+ const footer='\n\nЗапись в резерв открыта. Заявки принимаются в порядке поступления.';
+ let out=header, shown=0;
+ for(const n of main){if(out.length+n.length+footer.length+100>3800)break;out+='\n• '+n;shown++;}
+ if(shown<main.length)out+='\n… и ещё '+(main.length-shown)+' участников.';
+ return out+footer;
+}
+
 // Final roster snapshot. Plain text, with complete FIFO reserve even if Telegram needs several messages.
 export function finalRosterMessages(s){
- const label=e=>/^[a-zA-Z0-9_]{1,32}$/.test(e.username??'')?'@'+e.username:clean(e.name,100)||'Игрок';
  const header='🐦‍⬛ ВОРОН АВАНГАРДА\n⚔️ НАБОР ЗАВЕРШЁН\n\n'+s.branch.toUpperCase()+' — «'+clean(s.title,200)+'»';
  const continuation='🐦‍⬛ ВОРОН АВАНГАРДА\n'+s.branch.toUpperCase()+' — «'+clean(s.title,200)+'» · продолжение списка';
- const main=[...s.prefilled.map(n=>clean(n,100)),...confirmed(s).map(label)];
- const waiting=reserve(s).map(label);
+ const main=[...s.prefilled.map(n=>clean(n,100)),...confirmed(s).map(rosterLabel)];
+ const waiting=reserve(s).map(rosterLabel);
  const lines=['','Основной состав · '+main.length+'/'+s.seats+':',...(main.length?main.map(n=>'• '+n):['— Нет участников']), '', 'Резерв · '+waiting.length+':',...(waiting.length?waiting.map(n=>'• '+n):['— Нет резервистов']), '',main.length?'Состав отряда утверждён. Да хранит вас Авангард.':'Отряд не сформирован. Набор закрыт.'];
  const messages=[];let current=header;
  for(const line of lines){if(current.length+line.length+1>3800){messages.push(current);current=continuation;}current+='\n'+line;}

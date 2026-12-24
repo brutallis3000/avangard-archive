@@ -28,3 +28,16 @@ test('timer opens exactly once without an inbound message',()=>{const d=driver()
 test('invalid seats and fully prefilled missions fail closed',()=>{const d=driver(newState({now:now-60000}),{missions:[mission('msn_invalid','Цитадель','много'),mission('msn_full','Охота',1,['hero'])]});d.send('/schedule msn_invalid');d.send('/schedule msn_full');assert.deepEqual(Object.keys(d.state.sessions),[]);});
 
 test('four branch phrases use correct accusative and route independently',()=>{const data={missions:[mission('msn_cit','Цитадель',4),mission('msn_hunt','Охота',4),mission('msn_scout','Разведка',4),mission('msn_dip','Дипломатия',4)]};const d=driver(newState({now:now-60000}),data);const cases=[['msn_cit','ЦИТАДЕЛЬ'],['msn_hunt','ОХОТУ'],['msn_scout','РАЗВЕДКУ'],['msn_dip','ДИПЛОМАТИЮ']];for(const [id] of cases)d.send(`/schedule ${id}`);for(const [i,[id,phrase]] of cases.entries()){d.send(`запишите на ${phrase}`,i+1,opened);assert.deepEqual(confirmed(d.state.sessions[id]).map(e=>e.id),[String(i+1)]);assert.ok(announcement(d.state.sessions[id]).includes(`ЗАПИШИТЕ НА ${phrase}`));}});
+test('last confirmed player triggers one short filled summary, reserve stays open, duplicate and promotion do not repeat it',()=>{
+ const d=driver();d.send('/schedule msn_b');
+ const filled=()=>d.state.outbox.filter(e=>e.text.includes('ОТРЯД УКОМПЛЕКТОВАН'));
+ for(let i=1;i<=3;i++)d.send('запишите на охоту',i,opened);
+ assert.equal(filled().length,0);
+ const last=d.send('запишите на охоту',4,opened,{from:{id:4,first_name:'Игрок 4',username:'last_hunter'}});
+ assert.equal(filled().length,1);assert.match(filled()[0].text,/Основной состав · 4\/4/);assert.match(filled()[0].text,/@last_hunter/);assert.match(filled()[0].text,/Запись в резерв открыта/);
+ processUpdate(d.state,last,config,{now:opened,db});
+ d.send('запишите на охоту',4,opened);d.send('запишите на охоту',5,opened);
+ assert.equal(d.state.sessions.msn_b.status,'open');assert.equal(reserve(d.state.sessions.msn_b).length,1);assert.equal(filled().length,1);
+ d.send('выпишите на охоту',1,opened);assert.equal(filled().length,1);
+ d.send('выпишите на охоту',2,opened);d.send('запишите на охоту',6,opened);assert.equal(filled().length,2);
+});

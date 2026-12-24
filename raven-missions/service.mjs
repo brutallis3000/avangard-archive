@@ -1,4 +1,4 @@
-import { availableMissions, makeSession, nextThursday, thursdayDate, dateMsk, formatMsk, parse, target, displayName, signup, withdraw, count, rosterText, reserve, openDue, finalRosterMessages } from './engine.mjs';
+import { availableMissions, makeSession, nextThursday, thursdayDate, dateMsk, formatMsk, parse, target, displayName, signup, withdraw, count, rosterText, reserve, openDue, finalRosterMessages, filledRosterText } from './engine.mjs';
 
 export const newState = ({publicNames=false, now=Date.now()}={})=>({version:1,createdAt:now,offset:null,lastUpdateAt:0,sessions:{},outbox:[],nextOutboxId:1,publicNames});
 export const enqueue = (state,text,opts={})=>state.outbox.push({id:state.nextOutboxId++,text:String(text).slice(0,3900),...opts});
@@ -76,7 +76,7 @@ export function processUpdate(state,update,config,{now=Date.now(),db=null,source
     if(result.code==='early')reply(`⏳ Запись на «${label}» ещё не началась. Старт: ${formatMsk(s.opensAt)}.`);
     else if(result.code==='closed')reply('Запись закрыта.');
     else if(result.code==='duplicate')reply(result.entry.status==='confirmed'?`Вы уже записаны на «${label}».`:`Вы уже в резерве на «${label}», позиция №${result.position}.`);
-    else if(result.code==='confirmed')reply(`✅ ${result.entry.name}, запись на «${label}» подтверждена! Занято ${count(s)}/${s.seats}.`+(count(s)===s.seats?' Следующие заявки — в резерв.':''));
+    else if(result.code==='confirmed')reply(count(s)===s.seats?filledRosterText(s,result.entry):`✅ ${result.entry.name}, запись на «${label}» подтверждена! Занято ${count(s)}/${s.seats}.`);
     else if(result.code==='reserve')reply(`🟡 ${result.entry.name}, все места на «${label}» заняты. Вы в резерве №${result.position}.`);
     return;
   }
