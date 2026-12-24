@@ -10,7 +10,7 @@ const MINI_URL='https://avangard-raven-marshals.palebasin8.chatgpt.site';
 const TOKEN=Deno.env.get('RAVEN_BOT_TOKEN'),SECRET=Deno.env.get('RAVEN_WEBHOOK_SECRET');
 const URL=Deno.env.get('SUPABASE_URL'),KEY=Deno.env.get('SUPABASE_SERVICE_ROLE_KEY');
 const TABLE='raven_mission_test_state',BOT='avangardravenbot';
-const EXPECTED_CHAT=Deno.env.get('RAVEN_TEST_CHAT_ID')??'',EXPECTED_TOPIC=Number(Deno.env.get('RAVEN_TEST_TOPIC_ID')); // Private deployment configuration
+const EXPECTED_CHAT=Deno.env.get('RAVEN_TEST_CHAT_ID'),EXPECTED_TOPIC=Number(Deno.env.get('RAVEN_TEST_TOPIC_ID'));
 const db=createClient(URL!,KEY!,{auth:{persistSession:false,autoRefreshToken:false}});
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 function equal(a,b){if(typeof a!=='string'||typeof b!=='string'||a.length!==b.length)return false;let n=0;for(let i=0;i<a.length;i++)n|=a.charCodeAt(i)^b.charCodeAt(i);return n===0;}
@@ -20,6 +20,27 @@ async function read(){const {data,error}=await db.from(TABLE).select('rev,chat_i
 async function mutate(fn){for(let i=0;i<12;i++){const row=await read();const state=structuredClone(row.state);const changed=fn(state,row);if(changed===false)return null;const patch=changed??{};const {data,error}=await db.from(TABLE).update({state,rev:Number(row.rev)+1,...patch}).eq('id',1).eq('rev',row.rev).select('rev').maybeSingle();if(error)throw error;if(data)return {state,row:{...row,...patch}};await sleep(5+i*5);}throw Error('state conflict');}
 const allowed=(msg)=>msg&&['group','supergroup'].includes(msg.chat?.type)&&String(msg.chat.id)===EXPECTED_CHAT&&Number(msg.message_thread_id)===EXPECTED_TOPIC&&!msg.sender_chat&&!msg.from?.is_bot&&Number.isSafeInteger(msg.from?.id);
 async function admin(chatId,userId){try{const m=await tg('getChatMember',{chat_id:chatId,user_id:userId});return ['creator','administrator'].includes(m.status);}catch{return false;}}
+const ADMIN_NAMES=['brutallis3000','brusinjr'];
+const member=(m)=>['creator','administrator','member'].includes(m?.status)||(m?.status==='restricted'&&m.is_member===true);
+const username=(u)=>String(u?.username??'').toLowerCase();
+async function pinAdmins(users){
+ const matches=users.filter(u=>!u?.is_bot&&Number.isSafeInteger(u?.id)&&u.id>0&&ADMIN_NAMES.includes(username(u)));
+ if(!matches.length)return;
+ await mutate(s=>{const ids=s.ravenAdminIds??={};let changed=false;for(const u of matches){const key=username(u);if(!ids[key]&&!Object.values(ids).includes(u.id)){ids[key]=u.id;changed=true;}}return changed?undefined:false;});
+}
+async function discoverAdmins(chatId){
+ try{const before=await read();if(ADMIN_NAMES.every(n=>Number.isSafeInteger(before.state.ravenAdminIds?.[n])))return;
+ const list=await tg('getChatAdministrators',{chat_id:chatId});await pinAdmins(list.map(m=>m.user));}catch{console.error('Raven admin discovery unavailable');}
+}
+async function approvedAdmin(chatId,userId){
+ if(String(chatId)!==EXPECTED_CHAT||!Number.isSafeInteger(userId))return false;
+ try{const m=await tg('getChatMember',{chat_id:chatId,user_id:userId});if(!member(m)||m.user?.id!==userId||m.user?.is_bot)return false;
+ const row=await read();if(Object.values(row.state.ravenAdminIds??{}).includes(userId))return true;
+ if(!ADMIN_NAMES.includes(username(m.user)))return false;
+ await pinAdmins([m.user]);const verified=await read();return Object.values(verified.state.ravenAdminIds??{}).includes(userId);
+ }catch{return false;}
+}
+
 async function send(row,item){return tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:item.text,link_preview_options:{is_disabled:true},...(item.replyTo?{reply_parameters:{message_id:item.replyTo,allow_sending_without_reply:true}}:{})});}
 async function flush(){
  const lease=crypto.randomUUID();const start=Date.now();
@@ -44,7 +65,7 @@ async function mini(req){
  if(Number(req.headers.get('content-length'))>60000)return miniJson({error:'Запрос слишком длинный.'},413);
  let body;try{const raw=await req.text();if(raw.length>60000)return miniJson({error:'Запрос слишком длинный.'},413);body=JSON.parse(raw);}catch{return miniJson({error:'Некорректный запрос.'},400);}
  const user=await validateInitData(body.initData,TOKEN);if(!user)return miniJson({error:'Откройте приложение из Telegram заново.'},401);
- const row=await read();if(String(row.chat_id)!==EXPECTED_CHAT||Number(row.topic_id)!==EXPECTED_TOPIC||!await admin(row.chat_id,user.id))return miniJson({error:'Доступ только администраторам группы Авангарда.'},403);
+ const row=await read();if(String(row.chat_id)!==EXPECTED_CHAT||Number(row.topic_id)!==EXPECTED_TOPIC||!await approvedAdmin(row.chat_id,user.id))return miniJson({error:'Доступ только назначенным администраторам Ворона.'},403);
  if(body.action==='list')return miniJson({user:{name:user.name},...adminView(row.state)});
  let result,domainError;
  try{await mutate((s,r)=>{if(String(r.chat_id)!==EXPECTED_CHAT)return false;try{result=adminAction(s,body.action,body.payload??{},Date.now());}catch(e){domainError=e.message;return false;}domainError=null;});}catch{console.error('Raven mini persistence failed');return miniJson({error:'Не удалось сохранить. Обновите список и повторите.'},503);}
@@ -56,11 +77,11 @@ Deno.serve(async req=>{try{
  if(new globalThis.URL(req.url).pathname.endsWith('/mini'))return await mini(req);
  if(req.method!=='POST')return reply(405);
  const t=req.headers.get('x-raven-test-tick');
- if(t){if(!/^[a-f0-9]{64}$/.test(t))return reply(403);const row=await read();if(!equal(t,row.tick_token))return reply(403);await mutate((s,r)=>{if(!r.chat_id)return false;const before=s.outbox.length;openDue(s,Date.now(),text=>enqueue(s,text,{priority:true}));if(before===s.outbox.length)return false;});background();return reply();}
+ if(t){if(!/^[a-f0-9]{64}$/.test(t))return reply(403);const row=await read();if(!equal(t,row.tick_token))return reply(403);if(req.headers.get('x-raven-admin-discovery')==='1'){if(String(row.chat_id)!==EXPECTED_CHAT)return reply(403);await discoverAdmins(row.chat_id);return reply();}await mutate((s,r)=>{if(!r.chat_id)return false;const before=s.outbox.length;openDue(s,Date.now(),text=>enqueue(s,text,{priority:true}));if(before===s.outbox.length)return false;});background();return reply();}
  if(!equal(req.headers.get('x-telegram-bot-api-secret-token'),SECRET))return reply(403);
  const update=await req.json(),msg=update.message;
  if(msg?.chat?.type==='private'&&!msg.from?.is_bot&&Number.isSafeInteger(msg.from?.id)&&/^\/(?:start(?:\s+admin)?|admin)(?:@AvangardRavenBot)?$/i.test(String(msg.text??'').trim())){
-  const row=await read();if(!row.chat_id||!await admin(row.chat_id,msg.from.id)){await tg('sendMessage',{chat_id:msg.chat.id,text:'Ставка Маршалов доступна только администраторам группы Авангарда.'});return reply();}
+  const row=await read();if(!row.chat_id||!await approvedAdmin(row.chat_id,msg.from.id)){await tg('sendMessage',{chat_id:msg.chat.id,text:'Ставка Маршалов доступна только назначенным администраторам Ворона.'});return reply();}
   try{await tg('setChatMenuButton',{chat_id:msg.chat.id,menu_button:{type:'web_app',text:'Ставка Маршалов',web_app:{url:MINI_URL}}});}catch{console.error('Raven menu button not set');}
   await tg('sendMessage',{chat_id:msg.chat.id,text:'🐦‍⬛ Ставка Маршалов. Создавайте общий анонс выходных и управляйте записью.',reply_markup:{inline_keyboard:[[{text:'⚔️ Открыть Ставку Маршалов',web_app:{url:MINI_URL}}]]}});return reply();
  }
@@ -76,11 +97,11 @@ Deno.serve(async req=>{try{
   if(bound)background();return reply();
  }
  if(String(row.chat_id)!==EXPECTED_CHAT||Number(row.topic_id)!==EXPECTED_TOPIC)return reply();
- const raw=String(msg.text??'').trim();if(/^\/admin(?:@AvangardRavenBot)?$/i.test(raw)){if(await admin(msg.chat.id,msg.from.id))await tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:'⚔️ Ставка Маршалов открывается в личном чате Ворона: https://t.me/AvangardRavenBot?start=admin',link_preview_options:{is_disabled:true}});return reply();}
+ const raw=String(msg.text??'').trim();if(/^\/admin(?:@AvangardRavenBot)?$/i.test(raw)){if(await approvedAdmin(msg.chat.id,msg.from.id))await tg('sendMessage',{chat_id:row.chat_id,message_thread_id:row.topic_id,text:'⚔️ Ставка Маршалов открывается в личном чате Ворона: https://t.me/AvangardRavenBot?start=admin',link_preview_options:{is_disabled:true}});return reply();}
  const cmd=parse(raw,BOT),testOpen=/^\/testopen(?:@AvangardRavenBot)?\s+(msn_test_[\w-]+)$/i.exec(raw);
  if(!cmd&&!testOpen)return reply();
  const adminOnly=testOpen||['missions','schedule','time','close','cancel','remove'].includes(cmd?.type);
- const gm=adminOnly?await admin(msg.chat.id,msg.from.id):false;
+ const gm=adminOnly?await approvedAdmin(msg.chat.id,msg.from.id):false;
  const conf={chatId:String(row.chat_id),topicId:Number(row.topic_id),gmIds:gm?[String(msg.from.id)]:[],botName:BOT};
  let missions=null,sourceError=false;
  if(gm&&['missions','schedule'].includes(cmd?.type)){
