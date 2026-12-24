@@ -10174,7 +10174,7 @@ function initAll(visibleOnly = false) {
         </div>`;
 
       return `
-        <article class="mission-card ${m.deadly ? 'deadly' : ''} ${m.status === 'done' ? 'completed' : ''}">
+        <article data-raven-mission-id="${encodeURIComponent(m.id)}" class="mission-card ${m.deadly ? 'deadly' : ''} ${m.status === 'done' ? 'completed' : ''}">
           <div>
             <div class="mission-head"><div class="mission-kicker"><span>${m.act || 'АВАНГАРД'} • ${m.marshalHeader || ('МИССИЯ: ' + m.branch)}</span><span class="mission-status-pill ${st.cls}">${st.text}</span></div><h3 class="mission-title">${m.title}</h3></div>
             <div class="mission-meta-grid"><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 2v3" />   <path d="M16 2v3" />   <rect x="3" y="3" width="18" height="18" rx="2" />   <path d="M3 9h18" />   <path d="M8 13h.01" />   <path d="M12 13h.01" />   <path d="M16 13h.01" />   <path d="M8 17h.01" />   <path d="M12 17h.01" />   <path d="M16 17h.01" /> </svg> Дата</span><strong>${m.date || '—'}</strong></div><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" />   <path d="M12 6v6l4 2" /> </svg> Сбор</span><strong>${m.time || '—'}</strong></div><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M13.744 17.736a6 6 0 1 1-7.48-7.48" />   <path d="M15 6h1v4" />   <path d="m6.134 14.768.866-.5 2 3.464" />   <circle cx="16" cy="8" r="6" /> </svg> Взнос</span><strong>${m.cost || '—'}</strong></div><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />   <path d="M16 3.128a4 4 0 0 1 0 7.744" />   <path d="M22 21v-2a4 4 0 0 0-3-3.87" />   <circle cx="9" cy="7" r="4" /> </svg> Места</span><strong>${rosterArr.length}/${m.seats || '—'}</strong></div><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><rect width="12" height="12" x="2" y="10" rx="2" ry="2" />   <path d="m17.92 14 3.5-3.5a2.24 2.24 0 0 0 0-3l-5-4.92a2.24 2.24 0 0 0-3 0L10 6" />   <path d="M6 18h.01" />   <path d="M10 14h.01" />   <path d="M15 6h.01" />   <path d="M18 9h.01" /> </svg> Уровень</span><strong>${m.level || '—'}</strong></div><div class="m-meta-cell"><span><svg class="avico" aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="8" r="5" />   <path d="M20 21a8 8 0 0 0-16 0" /> </svg> Мастер</span><strong>${gmLinkedHtml}</strong></div></div>
@@ -21242,5 +21242,6 @@ body.is-gm #tab-heroes .av-record-tile .av-record-kicker{padding-right:36px!impo
 </script>
 <script src="winter26/night.js?v=3" defer></script>
 
+<script src="raven-missions/site-overlay.js" defer></script>
 </body>
 </html>
