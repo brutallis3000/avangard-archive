@@ -1,7 +1,8 @@
-import {sanitizeDraft,makeWeekend,openingAt,publicationAt,commandsFor,weekendAnnouncement} from './weekend.mjs';
+import {sanitizeDraft,makeWeekend,openingAt,publicationAt,commandsFor,weekendAnnouncement,photoPlan} from './weekend.mjs';
 import {confirmed,reserve,count,formatMsk} from './engine.mjs';
 import {enqueue,closeMission} from './service.mjs';
 const values=o=>Object.values(o??{});
+function assertPhotos(s,d){for(const m of d.missions)if(m.photoId&&!Object.hasOwn(s.ravenPhotos??{},m.photoId))throw Error('Фото не найдено. Загрузите его заново.');}
 function safeSession(s){return {id:s.id,title:s.title,branch:s.branch,status:s.status,seats:s.seats,prefilled:s.prefilled.length,confirmed:count(s),reserve:reserve(s).length,roster:[...s.prefilled,...confirmed(s).map(e=>e.name)],waiting:reserve(s).map(e=>e.name),commandPhrase:s.commandPhrase,opensAt:s.opensAt};}
 export function adminView(s){return {drafts:values(s.drafts).sort((a,b)=>b.updatedAt-a.updatedAt),batches:values(s.batches).sort((a,b)=>(b.createdAt??b.publishedAt)-(a.createdAt??a.publishedAt)).map(b=>({...b,sessions:b.sessionIds.map(id=>s.sessions[id]).filter(Boolean).map(safeSession)})),legacy:values(s.sessions).filter(s=>!s.batchId).map(safeSession)};}
 // The state update and outbox insert use the same CAS transaction.
@@ -17,7 +18,7 @@ export function queueDuePublications(s,now=Date.now()){
 export function adminAction(s,action,payload={},now=Date.now()){
  s.drafts??={};s.batches??={};
  if(action==='save'){
-  const draft=sanitizeDraft(payload.draft),old=Object.hasOwn(s.drafts,draft.id)?s.drafts[draft.id]:null;
+  const draft=sanitizeDraft(payload.draft);assertPhotos(s,draft);const old=Object.hasOwn(s.drafts,draft.id)?s.drafts[draft.id]:null;
   if(Object.hasOwn(s.batches,draft.id))throw Error('Анонс уже опубликован.');
   if((old?.version??0)!==Number(payload.version??0))throw Error('Черновик изменён другим мастером. Обновите список.');
   if(!old&&Object.keys(s.drafts).length>=40)throw Error('Удалите ненужные черновики.');
@@ -28,11 +29,11 @@ export function adminAction(s,action,payload={},now=Date.now()){
  if(action==='publish'){
   if(Object.hasOwn(s.batches,id))return {batch:s.batches[id],alreadyPublished:true};
   const d=Object.hasOwn(s.drafts,id)?s.drafts[id]:null;if(!d)throw Error('Сначала сохраните черновик.');if(d.version!==Number(payload.version))throw Error('Черновик изменился. Обновите список.');
-  const p=makeWeekend(d,now);if(Object.keys(s.batches).length>=100)throw Error('Достигнут лимит архива теста.');
+  const p=makeWeekend(d,now);assertPhotos(s,p.draft);if(Object.keys(s.batches).length>=100)throw Error('Достигнут лимит архива теста.');
   // Avoid exact phrase conflicts at the same opening time (group can still have other future weekends).
   const conflict=values(s.sessions).some(old=>['open','scheduled'].includes(old.status)&&old.opensAt===p.opens&&p.sessions.some(n=>n.branch===old.branch));
   if(conflict)throw Error('На это время уже опубликована миссия того же Маршала. Соберите их в одном анонсе либо перенесите прежний набор.');
-  const batch={id,draft:p.draft,sessionIds:p.sessions.map(x=>x.id),opensAt:p.opens,createdAt:now,publishAt:p.publishAt,publishedAt:null,publishStatus:p.publishAt>now?'scheduled':'queued',status:'active'};s.batches[id]=batch;
+  const batch={id,draft:p.draft,sessionIds:p.sessions.map(x=>x.id),opensAt:p.opens,createdAt:now,publishAt:p.publishAt,publishedAt:null,publishStatus:p.publishAt>now?'scheduled':'queued',photoStatus:photoPlan(p.draft,p.announcement).photos.length?'pending':'none',status:'active'};s.batches[id]=batch;
   for(const session of p.sessions)s.sessions[session.id]=session;
   if(batch.publishStatus==='queued')enqueue(s,p.announcement,{priority:true,batchPublishId:id});delete s.drafts[id];return {batch};
  }
@@ -69,6 +70,10 @@ export function adminAction(s,action,payload={},now=Date.now()){
    if(visible)enqueue(s,`❌ Анонс отменён: ${b.draft.title}.`,{priority:true});
   }
   return {batch:b};
+ }
+ if(action==='retryPhotos'){
+  if(b.publishStatus!=='sent'||b.photoStatus!=='failed')throw Error('Нет неотправленных фотографий.');
+  b.photoStatus='queued';enqueue(s,'Фото к анонсу',{priority:true,batchPhotoId:id});return {batch:b};
  }
  if(action==='retryPublish'){
   if(b.publishStatus!=='failed'||b.status!=='active')throw Error('Повтор доступен только для неотправленного активного анонса.');

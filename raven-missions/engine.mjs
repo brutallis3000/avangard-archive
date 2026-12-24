@@ -44,7 +44,7 @@ export function openDue(state,now,enqueue) {
     if(s.batchId&&state.batches?.[s.batchId]?.publishStatus!=='sent')continue;
     s.status='open';s.announced=true;
     if(s.batchId){const batch=groups.get(s.batchId)??[];batch.push(s);groups.set(s.batchId,batch);}
-    else enqueue(announcement(s,state.publicNames));
+    else enqueue(s.testOnly?'🐦‍⬛ ТЕСТ ВОРОНА · НЕ ИГРОВАЯ МИССИЯ\nЗапись открыта: одно тестовое место.\nНапишите: ЗАПИШИТЕ НА ПРОВЕРКУ ВОРОНА\nВторой участник попадёт в резерв.\nОтказ: ВЫПИШИТЕ НА ПРОВЕРКУ ВОРОНА.\nРеальные миссии не затрагиваются.':announcement(s,state.publicNames));
   }
   for(const list of groups.values())enqueue(['⚔️ ЗАПИСЬ НА МИССИИ АВАНГАРДА ОТКРЫТА!',...list.map(s=>`• ${s.title} · ${s.seats-s.prefilled.length} мест\nЗАПИШИТЕ НА ${s.commandPhrase??JOIN_PHRASES[s.branch]}`),'После заполнения мест действует резерв.'].join('\n\n'));
 }
@@ -62,7 +62,7 @@ export function target(sessions,arg) {
   const list=Object.values(sessions).filter(s=>s.status!=='cancelled'&&s.status!=='closed');
   const explicit=list.filter(s=>norm(s.id)===a||norm(s.title)===a||(!b&&s.commandPhrase&&norm(s.commandPhrase)===a));
   if(explicit.length)return explicit;
-  const branches=list.filter(s=>b&&s.branch===b);
+  const branches=list.filter(s=>b&&s.branch===b&&!s.testOnly);
   const opened=branches.filter(s=>s.status==='open');
   return opened.length?opened:branches;
 }

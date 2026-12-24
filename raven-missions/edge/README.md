@@ -27,3 +27,8 @@ Admin drafts accept publishMode (now or scheduled), publishDate and publishTime 
 ## Final rosters
 
 The mini app can close each open mission separately, or close all remaining missions in a published batch. The transition and final roster outbox insert are atomic, and repeat close requests do not create duplicate final messages. The final roster uses a valid Telegram username when captured at signup, otherwise the display name. Long final rosters are split without losing players. Unpublished batch closure stays silent. The existing reserve promotion remains active until closure.
+
+
+## Photo uploads and live flow test
+
+Authenticated mini-photo accepts JPEG/PNG up to 5 MB and uploads it to the requesting administrator’s private bot conversation as a preview. The durable state stores the Telegram file ID under an opaque photo ID, not binary data. Save/publish requires a registered photo ID; photos appear as a single photo caption when short enough, otherwise text plus a photo or album. The gallery is queued after text succeeds, with independent retry. The dedicated live flow test uses the isolated phrase ПРОВЕРКУ ВОРОНА, one place, and the authenticated test tick start/close operations. It never intercepts normal Citadel requests.

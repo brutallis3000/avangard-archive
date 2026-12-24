@@ -41,3 +41,8 @@ test('last confirmed player triggers one short filled summary, reserve stays ope
  d.send('выпишите на охоту',1,opened);assert.equal(filled().length,1);
  d.send('выпишите на охоту',2,opened);d.send('запишите на охоту',6,opened);assert.equal(filled().length,2);
 });
+test('live flow test has isolated phrase and cannot intercept normal Citadel requests',()=>{
+ const d=driver();d.send('/schedule msn_a');const normal=d.state.sessions.msn_a;const flow={...structuredClone(normal),id:'msn_test_flow',title:'Проверка Ворона — ТЕСТ',seats:1,testOnly:true,commandPhrase:'ПРОВЕРКУ ВОРОНА'};d.state.sessions[flow.id]=flow;
+ d.send('ЗАПИШИТЕ НА ЦИТАДЕЛЬ',1,opened);d.send('ЗАПИШИТЕ НА ПРОВЕРКУ ВОРОНА',2,opened);d.send('ЗАПИШИТЕ НА ПРОВЕРКУ ВОРОНА',3,opened);
+ assert.equal(confirmed(normal).length,1);assert.deepEqual(confirmed(flow).map(e=>e.id),['2']);assert.deepEqual(reserve(flow).map(e=>e.id),['3']);
+});

@@ -48,3 +48,13 @@ test('long reserves are split without dropped players; absent usernames use disp
  const messages=finalRosterMessages(first);assert.ok(messages.length>1);assert.ok(messages.every(m=>m.length<=3800));
  const all=messages.join('\n');for(let i=0;i<150;i++)assert.equal(all.split('Игрок '+String(i).padStart(3,'0')+' ').length,2);
 });
+test('photos are registered server-side; caption or gallery plan preserves text and hides internal photo references',async()=>{
+ const {photoPlan}=await import('./weekend.mjs');const s=newState({now});
+ const photoId='12345678-4321-abcd-9234-123456789012';const d=fixture();d.missions=d.missions.slice(0,1);d.missions[0].photoId=photoId;d.missions[0].photoName='art.jpg';d.missions[0].art='https://example.com/old.jpg';
+ assert.throws(()=>adminAction(s,'save',{draft:d,version:0},now),/Фото не найдено/);
+ s.ravenPhotos={[photoId]:{fileId:'fake-file'}};const r=adminAction(s,'save',{draft:d,version:0},now).draft;
+ const p=makeWeekend(r,now);assert.equal(photoPlan(p.draft,p.announcement).inline,true);assert.doesNotMatch(p.announcement,/example.com|12345678/);
+ assert.equal(photoPlan(p.draft,'x'.repeat(1025)).inline,false);
+ const b=adminAction(s,'publish',{id,version:r.version},now).batch;assert.equal(b.photoStatus,'pending');assert.equal(s.outbox.length,1);
+ b.publishStatus='sent';b.photoStatus='failed';adminAction(s,'retryPhotos',{id},now);assert.equal(s.outbox.at(-1).batchPhotoId,id);assert.throws(()=>adminAction(s,'retryPhotos',{id},now));
+});
